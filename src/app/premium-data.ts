@@ -9,6 +9,7 @@ export class PremiumAccessError extends Error {
 }
 
 const DATA_VERSION_PATTERN = /^[0-9a-f]{16}$/;
+const stampKey = [...dataVersionKey, "stamp"] as const;
 
 const requestDataVersion = async (fresh = false): Promise<string> => {
   const response = await (fresh
@@ -32,24 +33,34 @@ const requestDataVersion = async (fresh = false): Promise<string> => {
 export const loadDataVersion = (): Promise<string> =>
   queryClient.fetchQuery({
     queryKey: dataVersionKey,
-    queryFn: () => requestDataVersion(),
+    queryFn: () =>
+      requestDataVersion().then((version) => {
+        queryClient.setQueryData(stampKey, (queryClient.getQueryData<number>(stampKey) ?? 0) + 1);
+        return version;
+      }),
     staleTime: Infinity,
   });
 
 // Concurrent callers share the one in-flight request.
-const refreshDataVersion = async (stale: string): Promise<string> => {
-  const version = await queryClient.fetchQuery({
-    queryKey: [...dataVersionKey, "refresh", stale],
-    queryFn: () =>
-      requestDataVersion(true).then((next) => {
-        queryClient.setQueryData(dataVersionKey, next);
-        return next;
-      }),
-    staleTime: Infinity,
-  });
-  const refreshKey = [...dataVersionKey, "refresh", stale];
-  if (version === stale) queryClient.removeQueries({ queryKey: refreshKey, exact: true });
-  return version;
+const refreshDataVersion = (stale: string, stamp: number): Promise<string> => {
+  const refreshKey = [...dataVersionKey, "refresh", stale, stamp];
+  return queryClient
+    .fetchQuery({
+      queryKey: refreshKey,
+      queryFn: () =>
+        requestDataVersion(true).then((next) => {
+          if (next !== stale) {
+            queryClient.setQueryData(dataVersionKey, next);
+            queryClient.setQueryData(stampKey, (queryClient.getQueryData<number>(stampKey) ?? 0) + 1);
+          }
+          return next;
+        }),
+      staleTime: Infinity,
+    })
+    .then((next) => {
+      if (next === stale) queryClient.removeQueries({ queryKey: refreshKey, exact: true });
+      return next;
+    });
 };
 
 const sha256Hex = async (text: string): Promise<string> => {
@@ -94,10 +105,11 @@ const loadArtefactAtVersion = async (
 
 export const loadPremiumArtefact = async (name: string): Promise<unknown> => {
   let version = await loadDataVersion();
+  const stamp = queryClient.getQueryData<number>(stampKey) ?? 0;
   let result = await loadArtefactAtVersion(name, version);
   if (result.found) return result.value;
 
-  version = await refreshDataVersion(version);
+  version = await refreshDataVersion(version, stamp);
   result = await loadArtefactAtVersion(name, version);
   if (!result.found) {
     throw new Error(`Premium artefact ${name} is missing for version ${version}`);

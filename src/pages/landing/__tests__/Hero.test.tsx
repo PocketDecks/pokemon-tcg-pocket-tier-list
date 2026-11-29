@@ -17,8 +17,8 @@ vi.mock("../../../app/use-deck-tiers", () => ({
 }));
 
 vi.mock("../../../components/DeckCard", () => ({
-  HERO_PRIMARY_SIZES: "(max-width: 900px) calc((100vw - 14.6rem) / 4), 184px",
-  HERO_SECONDARY_SIZES: "(max-width: 900px) calc((100vw - 14.6rem) / 8), 96px",
+  HERO_PRIMARY_SIZES: "(max-width: 900px) calc((100vw - 146px) / 4), 184px",
+  HERO_SECONDARY_SIZES: "(max-width: 900px) calc((100vw - 146px) / 8), 96px",
   default: ({ lazy, primarySizes, secondarySizes }: { lazy?: boolean; primarySizes?: string; secondarySizes?: string }) => (
     <div
       data-testid="deck-card"
@@ -60,8 +60,8 @@ describe("Hero", () => {
       "true",
     ]);
     cards.forEach((card) => {
-      expect(card).toHaveAttribute("data-primary-sizes", "(max-width: 900px) calc((100vw - 14.6rem) / 4), 184px");
-      expect(card).toHaveAttribute("data-secondary-sizes", "(max-width: 900px) calc((100vw - 14.6rem) / 8), 96px");
+      expect(card).toHaveAttribute("data-primary-sizes", "(max-width: 900px) calc((100vw - 146px) / 4), 184px");
+      expect(card).toHaveAttribute("data-secondary-sizes", "(max-width: 900px) calc((100vw - 146px) / 8), 96px");
     });
   });
 

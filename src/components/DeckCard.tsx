@@ -12,8 +12,8 @@ import NavIcon from "./NavIcon";
 const THUMB_SIZES = { small: 96, large: 183 };
 const DEFAULT_PRIMARY_SIZES = "(max-width: 900px) 25vw, 184px";
 const DEFAULT_SECONDARY_SIZES = "(max-width: 900px) 12.5vw, 96px";
-export const HERO_PRIMARY_SIZES = "(max-width: 900px) calc((100vw - 14.6rem) / 4), 184px";
-export const HERO_SECONDARY_SIZES = "(max-width: 900px) calc((100vw - 14.6rem) / 8), 96px";
+export const HERO_PRIMARY_SIZES = "(max-width: 900px) calc((100vw - 146px) / 4), 184px";
+export const HERO_SECONDARY_SIZES = "(max-width: 900px) calc((100vw - 146px) / 8), 96px";
 
 const Container = styled.div`
   position: relative;

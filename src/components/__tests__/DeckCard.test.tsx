@@ -168,19 +168,19 @@ describe("DeckCard", () => {
       <MemoryRouter>
         <DeckCard
           deck={pairDeck}
-          primarySizes="(max-width: 900px) calc((100vw - 14.6rem) / 4), 184px"
-          secondarySizes="(max-width: 900px) calc((100vw - 14.6rem) / 8), 96px"
+          primarySizes="(max-width: 900px) calc((100vw - 146px) / 4), 184px"
+          secondarySizes="(max-width: 900px) calc((100vw - 146px) / 8), 96px"
         />
       </MemoryRouter>
     );
 
     expect(screen.getByAltText("Mega Blaziken ex / Greninja")).toHaveAttribute(
       "sizes",
-      "(max-width: 900px) calc((100vw - 14.6rem) / 4), 184px"
+      "(max-width: 900px) calc((100vw - 146px) / 4), 184px"
     );
     expect(screen.getByAltText("Greninja")).toHaveAttribute(
       "sizes",
-      "(max-width: 900px) calc((100vw - 14.6rem) / 8), 96px"
+      "(max-width: 900px) calc((100vw - 146px) / 8), 96px"
     );
   });
 

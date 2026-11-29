@@ -183,6 +183,20 @@ describe("ExpansionPage", () => {
     expect(image).toHaveAttribute("loading", "lazy");
   });
 
+  it("sizes fixed expansion secondary portraits for narrow high zoom", () => {
+    const deck = fixtures.decks[0] as { iconSecondary: unknown };
+    const original = deck.iconSecondary;
+    deck.iconSecondary = { id: "a1-089", name: "Greninja", image: "/cards/greninja.webp" };
+    try {
+      const { container } = renderPage();
+      const image = container.querySelector('img[alt="Greninja"]');
+      expect(image).not.toBeNull();
+      expect(image).toHaveAttribute("sizes", "(max-width: 899px) 28px, 40px");
+    } finally {
+      deck.iconSecondary = original;
+    }
+  });
+
   it("shows the meta share once, on the deck card", () => {
     renderPage();
     expect(screen.getAllByText(/%/)).toHaveLength(1);

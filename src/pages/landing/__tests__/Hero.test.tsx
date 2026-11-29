@@ -17,7 +17,16 @@ vi.mock("../../../app/use-deck-tiers", () => ({
 }));
 
 vi.mock("../../../components/DeckCard", () => ({
-  default: ({ lazy }: { lazy?: boolean }) => <div data-testid="deck-card" data-lazy={lazy ? "true" : "false"} />,
+  HERO_PRIMARY_SIZES: "(max-width: 900px) calc((100vw - 14.6rem) / 4), 184px",
+  HERO_SECONDARY_SIZES: "(max-width: 900px) calc((100vw - 14.6rem) / 8), 96px",
+  default: ({ lazy, primarySizes, secondarySizes }: { lazy?: boolean; primarySizes?: string; secondarySizes?: string }) => (
+    <div
+      data-testid="deck-card"
+      data-lazy={lazy ? "true" : "false"}
+      data-primary-sizes={primarySizes}
+      data-secondary-sizes={secondarySizes}
+    />
+  ),
 }));
 
 vi.mock("react-i18next", () => ({
@@ -50,6 +59,10 @@ describe("Hero", () => {
       "true",
       "true",
     ]);
+    cards.forEach((card) => {
+      expect(card).toHaveAttribute("data-primary-sizes", "(max-width: 900px) calc((100vw - 14.6rem) / 4), 184px");
+      expect(card).toHaveAttribute("data-secondary-sizes", "(max-width: 900px) calc((100vw - 14.6rem) / 8), 96px");
+    });
   });
 
   it("uses the tier-list image when deck data resolves without ranked tiers", () => {

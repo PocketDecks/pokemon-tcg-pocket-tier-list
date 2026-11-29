@@ -62,9 +62,9 @@ describe("DeckCard", () => {
     );
     const images = container.querySelectorAll("img");
     expect(images).toHaveLength(2);
-    expect(images[0]).toHaveAttribute("sizes", "(max-width: 900px) 66px, 184px");
+    expect(images[0]).toHaveAttribute("sizes", "(max-width: 900px) 25vw, 184px");
     expect(images[0].getAttribute("srcset")).toContain("183w");
-    expect(images[1]).toHaveAttribute("sizes", "(max-width: 900px) 31px, 48px");
+    expect(images[1]).toHaveAttribute("sizes", "(max-width: 900px) 12.5vw, 96px");
     expect(images[1].getAttribute("srcset")).toContain("96w");
   });
 
@@ -155,12 +155,51 @@ describe("DeckCard", () => {
 
     expect(screen.getByAltText("Mega Blaziken ex / Greninja")).toHaveAttribute(
       "sizes",
-      "(max-width: 900px) 66px, 184px"
+      "(max-width: 900px) 25vw, 184px"
     );
     expect(screen.getByAltText("Greninja")).toHaveAttribute(
       "sizes",
-      "(max-width: 900px) 31px, 48px"
+      "(max-width: 900px) 12.5vw, 96px"
     );
+  });
+
+  it("uses the hero container size hints when the landing page supplies them", () => {
+    render(
+      <MemoryRouter>
+        <DeckCard
+          deck={pairDeck}
+          primarySizes="(max-width: 900px) calc((100vw - 14.6rem) / 4), 184px"
+          secondarySizes="(max-width: 900px) calc((100vw - 14.6rem) / 8), 96px"
+        />
+      </MemoryRouter>
+    );
+
+    expect(screen.getByAltText("Mega Blaziken ex / Greninja")).toHaveAttribute(
+      "sizes",
+      "(max-width: 900px) calc((100vw - 14.6rem) / 4), 184px"
+    );
+    expect(screen.getByAltText("Greninja")).toHaveAttribute(
+      "sizes",
+      "(max-width: 900px) calc((100vw - 14.6rem) / 8), 96px"
+    );
+  });
+
+  it("sets lazy loading on both real portraits and keeps eager portraits eager", () => {
+    const { container } = render(
+      <MemoryRouter>
+        <DeckCard deck={pairDeck} lazy />
+        <DeckCard deck={{ ...pairDeck, id: "deck-2" }} />
+      </MemoryRouter>
+    );
+
+    const images = container.querySelectorAll("img");
+    expect(images).toHaveLength(4);
+    expect([...images].map((image) => image.getAttribute("loading"))).toEqual([
+      "lazy",
+      "lazy",
+      null,
+      null,
+    ]);
   });
 
   it("shows the full deck name while the tile is hovered", () => {

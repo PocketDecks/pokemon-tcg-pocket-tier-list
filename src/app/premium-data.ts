@@ -110,6 +110,8 @@ export const loadPremiumArtefact = async (name: string): Promise<unknown> => {
   if (result.found) return result.value;
 
   version = await refreshDataVersion(version, stamp);
+  const current = queryClient.getQueryData<string>(dataVersionKey);
+  if (current !== undefined) version = current;
   result = await loadArtefactAtVersion(name, version);
   if (!result.found) {
     throw new Error(`Premium artefact ${name} is missing for version ${version}`);

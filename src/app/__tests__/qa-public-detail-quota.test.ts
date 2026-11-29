@@ -19,7 +19,7 @@ it("keeps a current public promo detail reachable outside the tier-list quota", 
   const filtered = buildDecks(decks, options);
   const unlimited = buildDecks(decks, { ...options, deckAmount: decks.length });
   const currentDeckIds = unlimited.map((deck) => deck.id);
-  const routeFor = (offered: ReturnType<typeof buildDecks>) => resolveDeckRoute({ deckId: id, status: "ready", decks: offered, isPremium: false, premiumWindows: premiumWindowsForSlug(id), window: DEFAULT_WINDOW, switchedFor: null, entryHub: entry?.hub ?? null, hubHasDecks: archiveForHub(id).length > 0, currentDeckIds });
+  const routeFor = (offered: ReturnType<typeof buildDecks>) => resolveDeckRoute({ deckId: id, status: "ready", decks: offered, isPremium: false, premiumWindows: premiumWindowsForSlug(id), window: DEFAULT_WINDOW, switchedFor: null, entryHub: entry?.hub ?? null, hubHasDecks: archiveForHub(id).length > 0, currentDeckIds, hasResolvableDetail: detail !== null });
   const detail = resolveDeckDetail(decks, id, {});
   const current = routeFor(filtered);
   const unlimitedRoute = routeFor(unlimited);

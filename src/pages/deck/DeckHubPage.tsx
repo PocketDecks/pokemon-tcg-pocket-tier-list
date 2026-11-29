@@ -303,7 +303,7 @@ const HubPage = () => {
       {liveVariants.length > 0 && (
         <List>
           {liveVariants.map((entry) => {
-            const deck = liveBySlug.get(entry.variant);
+            const deck = liveBySlug.get(entry.variant) ?? currentById.get(entry.variant);
             const share = metaShareBySlug?.[entry.variant]?.share;
             return (
               <Variant key={entry.variant} to={deckHref(entry.variant)}>

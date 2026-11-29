@@ -153,7 +153,9 @@ describe("refresh job decisions with a fake runner", () => {
     const h = harness(() => undefined);
     await runJob({ root: h.root, runner: h.runner, date: "2026-11-23" });
     const indexOf = (prefix: string): number => h.calls.findIndex((c) => commandText(c).startsWith(prefix));
-    expect(indexOf("download")).toBeLessThan(indexOf("card-printings:generate"));
+    const downloadIndex = indexOf("download");
+    expect(downloadIndex).toBeGreaterThanOrEqual(0);
+    expect(downloadIndex).toBeLessThan(indexOf("card-printings:generate"));
     expect(indexOf("card-printings:generate")).toBeLessThan(indexOf("golden:generate"));
     expect(indexOf("golden:generate")).toBeLessThan(indexOf("validate:refresh"));
     expect(indexOf("golden:generate")).toBeLessThan(indexOf("test"));

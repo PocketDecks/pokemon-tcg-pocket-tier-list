@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Navigate, useParams } from "react-router";
 import { DECK_ARCHIVE, archiveForHub } from "../../app/deck-archive";
+import { resolveDeckDetail } from "../../app/deck-resolution";
 import { premiumWindowsForSlug } from "../../app/premium-deck-slugs";
 import { useDecks } from "../../app/use-decks";
 import useIsPremium from "../../app/use-is-premium";
@@ -15,7 +16,7 @@ import NotFoundPage from "../not-found/NotFoundPage";
 
 const DeckRoute = () => {
   const { deckId = "" } = useParams();
-  const { status, decks, currentDeckIds } = useDecks();
+  const { status, decks, rawDecks, currentDeckIds } = useDecks();
   const isPremium = useIsPremium();
   const { window, setWindow } = useMetaWindow();
   const [switchedFor, setSwitchedFor] = useState<string | null>(null);
@@ -33,6 +34,7 @@ const DeckRoute = () => {
     entryHub: entry?.hub ?? null,
     hubHasDecks: archiveForHub(deckId).length > 0,
     currentDeckIds,
+    hasResolvableDetail: resolveDeckDetail(rawDecks ?? [], deckId, {}) !== null,
   });
   const { switchTo } = route;
 

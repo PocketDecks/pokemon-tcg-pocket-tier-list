@@ -18,6 +18,8 @@ export interface DeckRouteInput {
   hubHasDecks: boolean;
   /** Ids present in the current public data, including those outside the tier-list quota. */
   currentDeckIds?: readonly string[] | null;
+  /** Whether the detail page can resolve a list for this deck. */
+  hasResolvableDetail?: boolean;
 }
 
 export type DeckRouteKind = "skeleton" | "gate" | "detail" | "hub" | "redirect" | "not-found";
@@ -31,6 +33,7 @@ export interface DeckRouteDecision {
 export const resolveDeckRoute = (input: DeckRouteInput): DeckRouteDecision => {
   const offered = input.decks?.some((deck) => deck.id === input.deckId) ?? false;
   const current = input.currentDeckIds?.includes(input.deckId) ?? false;
+  const resolvable = input.hasResolvableDetail ?? true;
   const gated = input.premiumWindows.length > 0 && !offered;
   const needsSwitch =
     gated && input.isPremium === true && !input.premiumWindows.includes(input.window);
@@ -51,7 +54,7 @@ export const resolveDeckRoute = (input: DeckRouteInput): DeckRouteDecision => {
   }
 
   if (offered) return decide("detail");
-  if (current && input.premiumWindows.length === 0) return decide("detail");
+  if (current && resolvable && input.premiumWindows.length === 0) return decide("detail");
   if (input.entryHub !== null && input.entryHub !== input.deckId) return decide("redirect");
   if (input.hubHasDecks) return decide("hub");
   return decide("not-found");

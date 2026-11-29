@@ -19,14 +19,11 @@ it("accepts a snapshot with known icon ids in every window", () => {
   expect(() => assertAllWindowIconIdsKnown(artefacts([]))).not.toThrow();
 });
 
-it("refuses an unknown icon id in the default window", () => {
-  expect(() => assertAllWindowIconIdsKnown(artefacts(["20d"]))).toThrow(
-    "Icon card not found in API: zz-999"
-  );
-});
-
-it("refuses an unknown icon id that appears only in longer windows", () => {
-  expect(() => assertAllWindowIconIdsKnown(artefacts(["30d", "all"]))).toThrow(
-    "Icon card not found in API: zz-999"
-  );
-});
+it.each(["10d", "20d", "30d", "all"] as const)(
+  "refuses an unknown icon id in the %s window",
+  (window) => {
+    expect(() => assertAllWindowIconIdsKnown(artefacts([window]))).toThrow(
+      "Icon card not found in API: zz-999"
+    );
+  }
+);

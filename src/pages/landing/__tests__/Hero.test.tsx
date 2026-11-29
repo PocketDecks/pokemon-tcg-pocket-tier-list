@@ -16,18 +16,20 @@ vi.mock("../../../app/use-deck-tiers", () => ({
   default: () => state.tiers,
 }));
 
-vi.mock("../../../components/DeckCard", () => ({
-  HERO_PRIMARY_SIZES: "(max-width: 900px) calc((100vw - 146px) / 4), 184px",
-  HERO_SECONDARY_SIZES: "(max-width: 900px) calc((100vw - 146px) / 8), 96px",
-  default: ({ lazy, primarySizes, secondarySizes }: { lazy?: boolean; primarySizes?: string; secondarySizes?: string }) => (
-    <div
-      data-testid="deck-card"
-      data-lazy={lazy ? "true" : "false"}
-      data-primary-sizes={primarySizes}
-      data-secondary-sizes={secondarySizes}
-    />
-  ),
-}));
+vi.mock("../../../components/DeckCard", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("../../../components/DeckCard")>();
+  return {
+    ...actual,
+    default: ({ lazy, primarySizes, secondarySizes }: { lazy?: boolean; primarySizes?: string; secondarySizes?: string }) => (
+      <div
+        data-testid="deck-card"
+        data-lazy={lazy ? "true" : "false"}
+        data-primary-sizes={primarySizes}
+        data-secondary-sizes={secondarySizes}
+      />
+    ),
+  };
+});
 
 vi.mock("react-i18next", () => ({
   useTranslation: () => ({ t: (key: string) => key }),

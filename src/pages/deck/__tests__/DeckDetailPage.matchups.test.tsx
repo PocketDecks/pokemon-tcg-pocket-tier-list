@@ -143,6 +143,20 @@ describe("DeckDetailPage matchups", () => {
     expect(await screen.findByText("70%")).toBeInTheDocument();
   });
 
+  it("uses the fixed-matchup secondary size hint beside the fixed-size container", async () => {
+    renderDetailPage(FREE_DECK);
+
+    await screen.findByText("70%");
+    const matchupImages = [...document.querySelectorAll("img")].filter((image) =>
+      (image.getAttribute("srcset") || "").includes("96w")
+    );
+    const hinted = matchupImages.filter(
+      (image) => image.getAttribute("sizes") === "(max-width: 900px) 64px, 96px"
+    );
+
+    expect(hinted.length).toBeGreaterThanOrEqual(2);
+  });
+
   it("no longer blurs any matchup list", async () => {
     renderDetailPage(FREE_DECK);
 

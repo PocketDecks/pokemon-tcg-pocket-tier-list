@@ -10,8 +10,10 @@ import { deltaTrend } from "../app/delta-trend";
 import NavIcon from "./NavIcon";
 
 const THUMB_SIZES = { small: 96, large: 183 };
-const PRIMARY_IMAGE_SIZES = "(max-width: 900px) 66px, 184px";
-const SECONDARY_IMAGE_SIZES = "(max-width: 900px) 31px, 48px";
+const DEFAULT_PRIMARY_SIZES = "(max-width: 900px) 25vw, 184px";
+const DEFAULT_SECONDARY_SIZES = "(max-width: 900px) 12.5vw, 96px";
+export const HERO_PRIMARY_SIZES = "(max-width: 900px) calc((100vw - 14.6rem) / 4), 184px";
+export const HERO_SECONDARY_SIZES = "(max-width: 900px) calc((100vw - 14.6rem) / 8), 96px";
 
 const Container = styled.div`
   position: relative;
@@ -159,12 +161,14 @@ interface Props {
   metaShareLabel?: string;
   linkTo?: string;
   lazy?: boolean;
+  primarySizes?: string;
+  secondarySizes?: string;
 }
 
 const formatShare = (share: number): string => `${(share * 100).toFixed(1)}%`;
 
 
-const DeckCard = ({ deck, metaShare, metaShareLabel, linkTo, lazy = false }: Props) => {
+const DeckCard = ({ deck, metaShare, metaShareLabel, linkTo, lazy = false, primarySizes = DEFAULT_PRIMARY_SIZES, secondarySizes = DEFAULT_SECONDARY_SIZES }: Props) => {
     const deckHref = useDeckHref();
     const target = linkTo ?? deckHref(deck.id);
     const share = metaShare?.share ?? null;
@@ -218,7 +222,7 @@ const DeckCard = ({ deck, metaShare, metaShareLabel, linkTo, lazy = false }: Pro
                     loading={lazy ? "lazy" : undefined}
                     src={deckThumbUrl(deck.iconPrimary.id, THUMB_SIZES.large)}
                     srcSet={`${deckThumbUrl(deck.iconPrimary.id, THUMB_SIZES.small)} ${THUMB_SIZES.small}w, ${deckThumbUrl(deck.iconPrimary.id, THUMB_SIZES.large)} ${THUMB_SIZES.large}w`}
-                    sizes={PRIMARY_IMAGE_SIZES}
+                    sizes={primarySizes}
                     onError={onDeckThumbError(deck.iconPrimary.image)}
                     alt={name}
                     width={183}
@@ -244,7 +248,7 @@ const DeckCard = ({ deck, metaShare, metaShareLabel, linkTo, lazy = false }: Pro
                         loading={lazy ? "lazy" : undefined}
                         src={deckThumbUrl(deck.iconSecondary.id, THUMB_SIZES.large)}
                         srcSet={`${deckThumbUrl(deck.iconSecondary.id, THUMB_SIZES.small)} ${THUMB_SIZES.small}w, ${deckThumbUrl(deck.iconSecondary.id, THUMB_SIZES.large)} ${THUMB_SIZES.large}w`}
-                        sizes={SECONDARY_IMAGE_SIZES}
+                        sizes={secondarySizes}
                         onError={onDeckThumbError(deck.iconSecondary.image)}
                         alt={deck.iconSecondary.name}
                         width={183}

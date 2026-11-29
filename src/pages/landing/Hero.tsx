@@ -5,7 +5,7 @@ import { LocaleLink as Link } from "../../app/locale-link";
 import { useDecks } from "../../app/use-decks";
 import { sortRanked } from "../../app/ranked-deck";
 import useDeckTiers from "../../app/use-deck-tiers";
-import DeckCard from "../../components/DeckCard";
+import DeckCard, { HERO_PRIMARY_SIZES, HERO_SECONDARY_SIZES } from "../../components/DeckCard";
 import NavIcon from "../../components/NavIcon";
 
 const PREVIEW_DECKS = 5;
@@ -254,6 +254,8 @@ const Hero = () => {
                             metaShare={metaShareBySlug?.[deck.id] ?? null}
                             metaShareLabel={t("tierList.metaShare")}
                             lazy={index >= PREVIEW_DECKS_MOBILE}
+                            primarySizes={HERO_PRIMARY_SIZES}
+                            secondarySizes={HERO_SECONDARY_SIZES}
                           />
                         </Slot>
                       ))}

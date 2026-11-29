@@ -1063,11 +1063,6 @@
         "type": 301
       },
       {
-        "source": "/deck/entei-ex-a4a-010{,/**}",
-        "destination": "/deck/entei-ex/",
-        "type": 301
-      },
-      {
         "source": "/deck/entei-ex-a4a-010&magby-a4-032{,/**}",
         "destination": "/deck/entei-ex/",
         "type": 301
@@ -2828,11 +2823,6 @@
         "type": 301
       },
       {
-        "source": "/deck/mega-blaziken-ex-b1-036&greninja-a1-089{,/**}",
-        "destination": "/deck/mega-blaziken-ex/",
-        "type": 301
-      },
-      {
         "source": "/deck/mega-blaziken-ex-b1-036&heatmor-b1-044{,/**}",
         "destination": "/deck/mega-blaziken-ex/",
         "type": 301
@@ -3084,11 +3074,6 @@
       },
       {
         "source": "/deck/mega-lucario-ex-b3-081&darkrai-b2b-040{,/**}",
-        "destination": "/deck/mega-lucario-ex/",
-        "type": 301
-      },
-      {
-        "source": "/deck/mega-lucario-ex-b3-081&greninja-a1-089{,/**}",
         "destination": "/deck/mega-lucario-ex/",
         "type": 301
       },
@@ -5758,11 +5743,6 @@
         "type": 301
       },
       {
-        "source": "/ja/deck/entei-ex-a4a-010{,/**}",
-        "destination": "/ja/deck/entei-ex/",
-        "type": 301
-      },
-      {
         "source": "/ja/deck/entei-ex-a4a-010&magby-a4-032{,/**}",
         "destination": "/ja/deck/entei-ex/",
         "type": 301
@@ -7523,11 +7503,6 @@
         "type": 301
       },
       {
-        "source": "/ja/deck/mega-blaziken-ex-b1-036&greninja-a1-089{,/**}",
-        "destination": "/ja/deck/mega-blaziken-ex/",
-        "type": 301
-      },
-      {
         "source": "/ja/deck/mega-blaziken-ex-b1-036&heatmor-b1-044{,/**}",
         "destination": "/ja/deck/mega-blaziken-ex/",
         "type": 301
@@ -7779,11 +7754,6 @@
       },
       {
         "source": "/ja/deck/mega-lucario-ex-b3-081&darkrai-b2b-040{,/**}",
-        "destination": "/ja/deck/mega-lucario-ex/",
-        "type": 301
-      },
-      {
-        "source": "/ja/deck/mega-lucario-ex-b3-081&greninja-a1-089{,/**}",
         "destination": "/ja/deck/mega-lucario-ex/",
         "type": 301
       },

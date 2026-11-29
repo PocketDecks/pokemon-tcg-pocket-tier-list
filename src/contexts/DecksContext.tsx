@@ -14,7 +14,7 @@ import type {
 import type { FullDeckType, MatchupType } from "../app/deck-types";
 import { settleAllNewShares } from "../app/meta-share-window";
 import { buildDecks } from "../app/build-decks";
-import { resolveDeckDetail } from "../app/deck-resolution";
+import { rawDeckId, resolveDeckDetail } from "../app/deck-resolution";
 import {
   fetchBestDecks,
   fetchMatchupData,
@@ -39,6 +39,7 @@ export { sanitiseMatchupData };
 
 interface DecksShared {
   rawDecks: PipelinePartialDeck[] | null;
+  currentDeckIds?: readonly string[] | null;
   metaShare: PipelineMetaShare | null;
   metaShareBySlug: Record<string, MetaShareEntry> | null;
 }
@@ -78,6 +79,11 @@ export const DecksProvider: React.FC<{ children: React.ReactNode }> = ({
     return { ...metaShare, decks: settleAllNewShares(metaShare.decks) };
   }, [metaShare]);
 
+  const currentDeckIds = useMemo(
+    () => (rawDecks ? rawDecks.map(rawDeckId) : null),
+    [rawDecks]
+  );
+
   const metaShareBySlug = useMemo(() => {
     if (!settledMetaShare) return null;
     return Object.fromEntries(
@@ -116,6 +122,7 @@ export const DecksProvider: React.FC<{ children: React.ReactNode }> = ({
   const value = useMemo<DecksState>(() => {
     const shared = {
       rawDecks,
+      currentDeckIds,
       metaShare: settledMetaShare,
       metaShareBySlug,
     };
@@ -129,6 +136,7 @@ export const DecksProvider: React.FC<{ children: React.ReactNode }> = ({
   }, [
     decks,
     rawDecks,
+    currentDeckIds,
     scoreBaseline,
     settledMetaShare,
     metaShareBySlug,

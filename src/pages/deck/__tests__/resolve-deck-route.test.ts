@@ -110,6 +110,16 @@ const rows: Row[] = [
     "detail",
   ],
   [
+    "detail for a current public deck missing from the offered list",
+    { currentDeckIds: [DECK], decks: [], entryHub: "other-hub", hubHasDecks: true },
+    "detail",
+  ],
+  [
+    "redirect a current deck without a resolvable list",
+    { currentDeckIds: [DECK], decks: [], hasResolvableDetail: false, entryHub: "other-hub", hubHasDecks: true },
+    "redirect",
+  ],
+  [
     "redirect a retired variant to its hub",
     { deckId: "umbreon-ex-a4-112&greninja-a1-089", entryHub: "umbreon-ex", hubHasDecks: true },
     "redirect",

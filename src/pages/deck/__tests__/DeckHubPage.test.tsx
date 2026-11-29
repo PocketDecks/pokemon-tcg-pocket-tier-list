@@ -6,8 +6,10 @@ import i18n from "../../../i18n";
 import DeckHubPage from "../DeckHubPage";
 
 const decksState = vi.hoisted(() => ({
-  value: { decks: [], metaShareBySlug: {}, status: "ready" } as {
+  value: { decks: [], rawDecks: [], currentDeckIds: [], metaShareBySlug: {}, status: "ready" } as {
     decks: unknown[] | null;
+    rawDecks?: unknown[] | null;
+    currentDeckIds?: readonly string[] | null;
     metaShareBySlug: object;
     status: "ready" | "loading" | "error";
     error?: Error;
@@ -108,11 +110,36 @@ beforeEach(() => {
 
 afterEach(() => {
   vi.unstubAllGlobals();
-  decksState.value = { decks: [], metaShareBySlug: {}, status: "ready" };
+  decksState.value = { decks: [], rawDecks: [], currentDeckIds: [], metaShareBySlug: {}, status: "ready" };
   matchupsState.value = { matchupsByName: null, loading: false, error: null };
 });
 
 describe("DeckHubPage", () => {
+  it("shows the win rate for a current variant excluded by the tier-list quota", async () => {
+    decksState.value = {
+      decks: [liveDeck(VENUSAUR, 1, ["Venusaur ex", null])],
+      rawDecks: [{ id: GRENINJA, name: GRENINJA, powerScore: 0.9, expectedWinRate: 0.52, lists: [{ cards: ["2:b2b-007"], score: 0.5, strength: 0.5 }] }],
+      currentDeckIds: [GRENINJA],
+      metaShareBySlug: {},
+      status: "ready",
+    };
+    renderAt("/deck/mega-greninja-ex");
+    await waitFor(() => expect(screen.getByText("52.0% win rate")).toBeTruthy());
+  });
+
+  it("hides a current variant with no resolvable list from the hub rows", async () => {
+    decksState.value = {
+      decks: [liveDeck(VENUSAUR, 1, ["Venusaur ex", null])],
+      rawDecks: [{ id: GRENINJA, name: GRENINJA, powerScore: 0.9, expectedWinRate: 0.52, lists: [] }],
+      currentDeckIds: [GRENINJA],
+      metaShareBySlug: {},
+      status: "ready",
+    };
+    renderAt("/deck/mega-greninja-ex");
+    await waitFor(() => expect(screen.queryByText("52.0% win rate")).toBeNull());
+    expect(screen.queryByText("Mega Greninja ex-C1-042&Greninja ex-B1-073")).toBeNull();
+  });
+
   it("renders a known hub from the deck route parameter", () => {
     renderAt("/deck/mega-greninja-ex");
     expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("Mega Greninja ex Deck");

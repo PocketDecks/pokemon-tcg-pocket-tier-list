@@ -9,6 +9,7 @@ export class PremiumAccessError extends Error {
 }
 
 const DATA_VERSION_PATTERN = /^[0-9a-f]{16}$/;
+const stampKey = [...dataVersionKey, "stamp"] as const;
 
 const requestDataVersion = async (fresh = false): Promise<string> => {
   const response = await (fresh
@@ -32,17 +33,35 @@ const requestDataVersion = async (fresh = false): Promise<string> => {
 export const loadDataVersion = (): Promise<string> =>
   queryClient.fetchQuery({
     queryKey: dataVersionKey,
-    queryFn: () => requestDataVersion(),
+    queryFn: () =>
+      requestDataVersion().then((version) => {
+        queryClient.setQueryData(stampKey, (queryClient.getQueryData<number>(stampKey) ?? 0) + 1);
+        return version;
+      }),
     staleTime: Infinity,
   });
 
 // Concurrent callers share the one in-flight request.
-const refreshDataVersion = (): Promise<string> =>
-  queryClient.fetchQuery({
-    queryKey: dataVersionKey,
-    queryFn: () => requestDataVersion(true),
-    staleTime: 0,
-  });
+const refreshDataVersion = (stale: string, stamp: number): Promise<string> => {
+  const refreshKey = [...dataVersionKey, "refresh", stale, stamp];
+  return queryClient
+    .fetchQuery({
+      queryKey: refreshKey,
+      queryFn: () =>
+        requestDataVersion(true).then((next) => {
+          if (next !== stale) {
+            queryClient.setQueryData(dataVersionKey, next);
+            queryClient.setQueryData(stampKey, (queryClient.getQueryData<number>(stampKey) ?? 0) + 1);
+          }
+          return next;
+        }),
+      staleTime: Infinity,
+    })
+    .then((next) => {
+      if (next === stale) queryClient.removeQueries({ queryKey: refreshKey, exact: true });
+      return next;
+    });
+};
 
 const sha256Hex = async (text: string): Promise<string> => {
   const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
@@ -57,7 +76,7 @@ const loadArtefactAtVersion = async (
   version: string
 ): Promise<{ found: true; value: unknown } | { found: false }> => {
   const [{ doc, getDoc, getFirestore }, { default: app }] = await Promise.all([
-    import("firebase/firestore/lite"),
+    import("./firestore-lite"),
     import("../config/firebase"),
   ]);
   const reference = doc(getFirestore(app), "premiumData", version, "artefacts", name);
@@ -86,10 +105,13 @@ const loadArtefactAtVersion = async (
 
 export const loadPremiumArtefact = async (name: string): Promise<unknown> => {
   let version = await loadDataVersion();
+  const stamp = queryClient.getQueryData<number>(stampKey) ?? 0;
   let result = await loadArtefactAtVersion(name, version);
   if (result.found) return result.value;
 
-  version = await refreshDataVersion();
+  version = await refreshDataVersion(version, stamp);
+  const current = queryClient.getQueryData<string>(dataVersionKey);
+  if (current !== undefined) version = current;
   result = await loadArtefactAtVersion(name, version);
   if (!result.found) {
     throw new Error(`Premium artefact ${name} is missing for version ${version}`);

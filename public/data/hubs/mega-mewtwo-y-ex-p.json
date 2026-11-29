@@ -1,0 +1,27 @@
+{
+  "hub": "mega-mewtwo-y-ex-p",
+  "name": "Mega Mewtwo Y ex P",
+  "variants": [
+    {
+      "variant": "mega-mewtwo-y-ex-p-c-002&giratina-ex-a2b-035",
+      "name": "mega-mewtwo-y-ex-p-c-002&giratina-ex-a2b-035",
+      "firstSeen": "2026-11-28",
+      "lastSeen": "2026-11-28",
+      "peakShare": 0.00360202492211838,
+      "peakDate": "2026-11-28",
+      "cards": [
+        "2:b2-073",
+        "2:pc-002",
+        "2:a2b-035",
+        "2:pa-007",
+        "2:b1-225",
+        "1:c1-127",
+        "1:a1-225",
+        "2:pa-005",
+        "2:pc-009",
+        "2:c1-123",
+        "2:b2-155"
+      ]
+    }
+  ]
+}

@@ -11,6 +11,8 @@ const firebase = vi.hoisted(() => ({
   currentUser: { current: null as { getIdToken: (force: boolean) => Promise<string> } | null },
 }));
 
+vi.mock("firebase/app", () => ({ initializeApp: vi.fn(() => ({ name: "app" })) }));
+vi.mock("firebase/auth", () => ({ getAuth: vi.fn(() => ({})), GoogleAuthProvider: vi.fn() }));
 vi.mock("firebase/firestore/lite", () => firestore);
 vi.mock("../../config/firebase", () => ({
   __esModule: true,
@@ -193,12 +195,18 @@ describe("loadPremiumArtefact", () => {
       } as unknown as Response);
     firestore.getDoc.mockResolvedValue({ exists: () => false });
 
-    const results = await Promise.all([
-      loadPremiumArtefact("best-decks-30d").catch(() => "missing"),
-      loadPremiumArtefact("best-decks-30d").catch(() => "missing"),
+    const settled = await Promise.allSettled([
+      loadPremiumArtefact("best-decks-30d"),
+      loadPremiumArtefact("best-decks-30d"),
     ]);
 
-    expect(results).toEqual(["missing", "missing"]);
+    expect(settled.map((result) => result.status)).toEqual(["rejected", "rejected"]);
+    for (const result of settled) {
+      expect(String((result as PromiseRejectedResult).reason)).toContain(
+        "Premium artefact best-decks-30d is missing for version"
+      );
+    }
+    expect(firestore.getDoc).toHaveBeenCalledTimes(4);
     expect(fetchSpy).toHaveBeenCalledTimes(2);
     expect(
       fetchSpy.mock.calls.filter(
@@ -224,5 +232,43 @@ describe("loadPremiumArtefact", () => {
 
     expect(firestore.getDoc).toHaveBeenCalledTimes(2);
     expect(fetchSpy).toHaveBeenCalledTimes(2);
+  });
+
+  it("retries the current version after a delayed load replays an older refresh", async () => {
+    const A = "abcdef0123456789";
+    const B = "0123456789abcdef";
+    const C = "fedcba9876543210";
+    const payload = JSON.stringify({ recovered: true });
+    const digest = await sha256(payload);
+    let releaseFirst!: () => void;
+    const firstRead = new Promise<void>((resolve) => {
+      releaseFirst = resolve;
+    });
+    let firstARead = true;
+    let noStore = 0;
+
+    firestore.getDoc.mockImplementation((reference: { path: string }) => {
+      const version = reference.path.split("/")[1];
+      if (version === A && firstARead) {
+        firstARead = false;
+        return firstRead.then(() => ({ exists: () => false }));
+      }
+      if (version === C) return Promise.resolve(snapshot(payload, digest));
+      return Promise.resolve({ exists: () => false });
+    });
+    fetchSpy.mockImplementation((_url: string, options?: RequestInit) => {
+      const premium = options?.cache === "no-store" ? (++noStore === 1 ? B : C) : A;
+      return Promise.resolve({
+        ok: true,
+        json: () => Promise.resolve({ premium }),
+      } as unknown as Response);
+    });
+
+    const delayed = loadPremiumArtefact("best-decks-30d");
+    await expect(loadPremiumArtefact("best-decks-30d")).rejects.toThrow(`missing for version ${B}`);
+    await expect(loadPremiumArtefact("best-decks-30d")).resolves.toEqual({ recovered: true });
+    releaseFirst();
+    await expect(delayed).resolves.toEqual({ recovered: true });
+    expect(noStore).toBe(2);
   });
 });

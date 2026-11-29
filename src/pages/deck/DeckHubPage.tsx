@@ -3,6 +3,7 @@ import { Link, useParams } from "react-router";
 import { useTranslation } from "react-i18next";
 import { useMarkContentReady } from "../../ads/ContentReadyContext";
 import { archiveForHub } from "../../app/deck-archive";
+import { rawDeckId, resolveDeckDetail } from "../../app/deck-resolution";
 import { LocaleLink, useLocaleHref } from "../../app/locale-link";
 import useDeckHref from "../../app/use-deck-href";
 import { hubDisplayName, hubSeenRange } from "../../app/deck-archetype";
@@ -169,7 +170,7 @@ const shareText = (value: number) => (value > 0 && value < 0.0005 ? "<0.1" : per
 
 const HubPage = () => {
   const { deckId: hubSlug } = useParams();
-  const { status, decks, metaShareBySlug } = useDecks();
+  const { status, decks, rawDecks, currentDeckIds, metaShareBySlug } = useDecks();
   const { matchupsByName, loading: matchupsLoading } = useMatchups();
   const { t, i18n } = useTranslation();
   const tierListHref = useLocaleHref("/tier-list");
@@ -179,12 +180,22 @@ const HubPage = () => {
   const hubQuery = useHubFile(hubSlug);
   const hub = hubQuery.data;
   const liveBySlug = new Map((decks ?? []).map((deck) => [deck.id, deck]));
+  const currentById = new Map((rawDecks ?? []).map((deck) => [rawDeckId(deck), deck]));
+  const currentIdSet = new Set(
+    (currentDeckIds ?? []).filter((id) => {
+      const raw = currentById.get(id);
+      return raw !== undefined && resolveDeckDetail([raw], id, {}) !== null;
+    })
+  );
   const deckByName = new Map((decks ?? []).map((deck) => [deck.name, deck]));
   const liveNames = new Set((decks ?? []).map((deck) => deck.name));
   const liveVariants = variants
-    .filter((entry) => liveBySlug.has(entry.variant))
+    .filter((entry) => liveBySlug.has(entry.variant) || currentIdSet.has(entry.variant))
     .sort((a, b) =>
-      comparePowerDescending(liveBySlug.get(a.variant)!, liveBySlug.get(b.variant)!)
+      comparePowerDescending(
+        liveBySlug.get(a.variant) ?? currentById.get(a.variant)!,
+        liveBySlug.get(b.variant) ?? currentById.get(b.variant)!
+      )
     );
   const latest = newestCoveredExpansion(ALL_EXPANSIONS, decks);
   const contentReady =
@@ -200,7 +211,9 @@ const HubPage = () => {
   const records = hub?.variants ?? [];
   const recordSeen = hubSeenRange(records.length > 0 ? records : variants);
   const strongest = liveVariants[0];
-  const strongestDeck = strongest ? liveBySlug.get(strongest.variant) : undefined;
+  const strongestDeck = strongest
+    ? liveBySlug.get(strongest.variant) ?? currentById.get(strongest.variant)
+    : undefined;
   const strongestShare = strongest ? metaShareBySlug?.[strongest.variant]?.share : undefined;
   const coreRecord = strongest
     ? records.find((record) => record.variant === strongest.variant)
@@ -295,7 +308,7 @@ const HubPage = () => {
       {liveVariants.length > 0 && (
         <List>
           {liveVariants.map((entry) => {
-            const deck = liveBySlug.get(entry.variant);
+            const deck = liveBySlug.get(entry.variant) ?? currentById.get(entry.variant);
             const share = metaShareBySlug?.[entry.variant]?.share;
             return (
               <Variant key={entry.variant} to={deckHref(entry.variant)}>

@@ -1,5 +1,5 @@
 import { useTranslation } from "react-i18next";
-import DeckCard from "../../components/DeckCard";
+import DeckCard, { MATCHUP_SECONDARY_SIZES } from "../../components/DeckCard";
 import type { FullDeckType, MatchupType } from "../../app/deck-types";
 import {
   DeckCardContainer,
@@ -41,7 +41,7 @@ const MatchupListSection = ({ title, headerColour, pending, failed, matchups, de
           {matchups.map((matchup) => (
             <MatchupContainer key={matchup.name}>
               <DeckCardContainer>
-                <DeckCard deck={decksByName.get(matchup.name)!} />
+                <DeckCard deck={decksByName.get(matchup.name)!} secondarySizes={MATCHUP_SECONDARY_SIZES} />
               </DeckCardContainer>
               <MatchupLabel $winRate={matchup.winRate}>
                 {`${(matchup.winRate * 100).toFixed(0)}%`}

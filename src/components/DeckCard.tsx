@@ -10,6 +10,12 @@ import { deltaTrend } from "../app/delta-trend";
 import NavIcon from "./NavIcon";
 
 const THUMB_SIZES = { small: 96, large: 183 };
+const DEFAULT_PRIMARY_SIZES = "(max-width: 900px) 25vw, 25vw";
+const DEFAULT_SECONDARY_SIZES = "(max-width: 900px) calc((100vw - 88px) / 6), 25vw";
+export const MATCHUP_SECONDARY_SIZES = "(max-width: 900px) 64px, 96px";
+export const EXPANSION_SECONDARY_SIZES = "(max-width: 899px) 28px, 40px";
+export const HERO_PRIMARY_SIZES = "(max-width: 900px) calc((100vw - 146px) / 4), 184px";
+export const HERO_SECONDARY_SIZES = "(max-width: 900px) calc((100vw - 146px) / 8), 96px";
 
 const Container = styled.div`
   position: relative;
@@ -156,12 +162,15 @@ interface Props {
   metaShare?: MetaShareEntry | null;
   metaShareLabel?: string;
   linkTo?: string;
+  lazy?: boolean;
+  primarySizes?: string;
+  secondarySizes?: string;
 }
 
 const formatShare = (share: number): string => `${(share * 100).toFixed(1)}%`;
 
 
-const DeckCard = ({ deck, metaShare, metaShareLabel, linkTo }: Props) => {
+const DeckCard = ({ deck, metaShare, metaShareLabel, linkTo, lazy = false, primarySizes = DEFAULT_PRIMARY_SIZES, secondarySizes = DEFAULT_SECONDARY_SIZES }: Props) => {
     const deckHref = useDeckHref();
     const target = linkTo ?? deckHref(deck.id);
     const share = metaShare?.share ?? null;
@@ -212,9 +221,10 @@ const DeckCard = ({ deck, metaShare, metaShareLabel, linkTo }: Props) => {
             >
                 <DeckImage
                     key={deck.iconPrimary.id}
+                    loading={lazy ? "lazy" : undefined}
                     src={deckThumbUrl(deck.iconPrimary.id, THUMB_SIZES.large)}
                     srcSet={`${deckThumbUrl(deck.iconPrimary.id, THUMB_SIZES.small)} ${THUMB_SIZES.small}w, ${deckThumbUrl(deck.iconPrimary.id, THUMB_SIZES.large)} ${THUMB_SIZES.large}w`}
-                    sizes="(max-width: 900px) 25vw, 8vw"
+                    sizes={primarySizes}
                     onError={onDeckThumbError(deck.iconPrimary.image)}
                     alt={name}
                     width={183}
@@ -237,9 +247,10 @@ const DeckCard = ({ deck, metaShare, metaShareLabel, linkTo }: Props) => {
                 <SubCard to={target} tabIndex={-1} aria-hidden="true">
                     <DeckImage
                         key={deck.iconSecondary.id}
+                        loading={lazy ? "lazy" : undefined}
                         src={deckThumbUrl(deck.iconSecondary.id, THUMB_SIZES.large)}
                         srcSet={`${deckThumbUrl(deck.iconSecondary.id, THUMB_SIZES.small)} ${THUMB_SIZES.small}w, ${deckThumbUrl(deck.iconSecondary.id, THUMB_SIZES.large)} ${THUMB_SIZES.large}w`}
-                        sizes="(max-width: 900px) 25vw, 8vw"
+                        sizes={secondarySizes}
                         onError={onDeckThumbError(deck.iconSecondary.image)}
                         alt={deck.iconSecondary.name}
                         width={183}

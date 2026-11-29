@@ -16,15 +16,57 @@ vi.mock("../../../app/use-deck-tiers", () => ({
   default: () => state.tiers,
 }));
 
-vi.mock("../../../components/DeckCard", () => ({
-  default: () => <div data-testid="deck-card" />,
-}));
+vi.mock("../../../components/DeckCard", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("../../../components/DeckCard")>();
+  return {
+    ...actual,
+    default: ({ lazy, primarySizes, secondarySizes }: { lazy?: boolean; primarySizes?: string; secondarySizes?: string }) => (
+      <div
+        data-testid="deck-card"
+        data-lazy={lazy ? "true" : "false"}
+        data-primary-sizes={primarySizes}
+        data-secondary-sizes={secondarySizes}
+      />
+    ),
+  };
+});
 
 vi.mock("react-i18next", () => ({
   useTranslation: () => ({ t: (key: string) => key }),
 }));
 
 describe("Hero", () => {
+  it("lazy-loads only populated hero cards hidden at the mobile breakpoint", () => {
+    state.decks = [{}];
+    state.tiers = [
+      {
+        label: "S",
+        color: "#fff",
+        decks: [1, 2, 3, 4, 5].map((rank) => ({ id: `deck-${rank}`, powerScore: rank })),
+      },
+    ];
+
+    render(
+      <MemoryRouter>
+        <Hero />
+      </MemoryRouter>
+    );
+
+    const cards = screen.getAllByTestId("deck-card");
+    expect(cards).toHaveLength(5);
+    expect(cards.map((card) => card.getAttribute("data-lazy"))).toEqual([
+      "false",
+      "false",
+      "false",
+      "true",
+      "true",
+    ]);
+    cards.forEach((card) => {
+      expect(card).toHaveAttribute("data-primary-sizes", "(max-width: 900px) calc((100vw - 146px) / 4), 184px");
+      expect(card).toHaveAttribute("data-secondary-sizes", "(max-width: 900px) calc((100vw - 146px) / 8), 96px");
+    });
+  });
+
   it("uses the tier-list image when deck data resolves without ranked tiers", () => {
     state.decks = [];
     state.tiers = [];

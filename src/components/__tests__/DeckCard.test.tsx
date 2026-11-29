@@ -54,6 +54,20 @@ const remoteImage =
   "https://raw.githubusercontent.com/chase-manning/pokemon-tcg-pocket-cards/refs/heads/main/images/webp/cards/b3/081.webp";
 
 describe("DeckCard", () => {
+  it("keeps the primary portrait resolution while allowing a smaller secondary source", () => {
+    const { container } = render(
+      <MemoryRouter>
+        <DeckCard deck={{ ...deck, iconSecondary: card }} metaShare={metaShare} />
+      </MemoryRouter>
+    );
+    const images = container.querySelectorAll("img");
+    expect(images).toHaveLength(2);
+    expect(images[0]).toHaveAttribute("sizes", "(max-width: 900px) 25vw, 25vw");
+    expect(images[0].getAttribute("srcset")).toContain("183w");
+    expect(images[1]).toHaveAttribute("sizes", "(max-width: 900px) calc((100vw - 88px) / 6), 25vw");
+    expect(images[1].getAttribute("srcset")).toContain("96w");
+  });
+
   it("uses the neutral share style and no trend arrow inside the dead-band", () => {
     render(
       <MemoryRouter>
@@ -132,7 +146,7 @@ describe("DeckCard", () => {
     });
   });
 
-  it("uses the observed desktop thumbnail size hint", () => {
+  it("uses separate observed thumbnail size hints for primary and secondary portraits", () => {
     render(
       <MemoryRouter>
         <DeckCard deck={pairDeck} />
@@ -141,12 +155,94 @@ describe("DeckCard", () => {
 
     expect(screen.getByAltText("Mega Blaziken ex / Greninja")).toHaveAttribute(
       "sizes",
-      "(max-width: 900px) 25vw, 8vw"
+      "(max-width: 900px) 25vw, 25vw"
     );
     expect(screen.getByAltText("Greninja")).toHaveAttribute(
       "sizes",
-      "(max-width: 900px) 25vw, 8vw"
+      "(max-width: 900px) calc((100vw - 88px) / 6), 25vw"
     );
+  });
+
+  it("uses a conservative shared secondary fallback for fixed and height-derived callers", () => {
+    render(
+      <MemoryRouter>
+        <DeckCard deck={pairDeck} />
+      </MemoryRouter>
+    );
+
+    expect(screen.getByAltText("Greninja")).toHaveAttribute(
+      "sizes",
+      "(max-width: 900px) calc((100vw - 88px) / 6), 25vw"
+    );
+  });
+
+  it("keeps desktop portraits adequate under browser zoom with viewport-relative fallbacks", () => {
+    render(
+      <MemoryRouter>
+        <DeckCard deck={pairDeck} />
+      </MemoryRouter>
+    );
+
+    expect(screen.getByAltText("Mega Blaziken ex / Greninja")).toHaveAttribute(
+      "sizes",
+      "(max-width: 900px) 25vw, 25vw"
+    );
+    expect(screen.getByAltText("Greninja")).toHaveAttribute(
+      "sizes",
+      "(max-width: 900px) calc((100vw - 88px) / 6), 25vw"
+    );
+  });
+
+  it("uses the tier-list container width for the shared secondary portrait hint", () => {
+    render(
+      <MemoryRouter>
+        <DeckCard deck={pairDeck} />
+      </MemoryRouter>
+    );
+
+    expect(screen.getByAltText("Greninja")).toHaveAttribute(
+      "sizes",
+      "(max-width: 900px) calc((100vw - 88px) / 6), 25vw"
+    );
+  });
+
+  it("uses the hero container size hints when the landing page supplies them", () => {
+    render(
+      <MemoryRouter>
+        <DeckCard
+          deck={pairDeck}
+          primarySizes="(max-width: 900px) calc((100vw - 146px) / 4), 184px"
+          secondarySizes="(max-width: 900px) calc((100vw - 146px) / 8), 96px"
+        />
+      </MemoryRouter>
+    );
+
+    expect(screen.getByAltText("Mega Blaziken ex / Greninja")).toHaveAttribute(
+      "sizes",
+      "(max-width: 900px) calc((100vw - 146px) / 4), 184px"
+    );
+    expect(screen.getByAltText("Greninja")).toHaveAttribute(
+      "sizes",
+      "(max-width: 900px) calc((100vw - 146px) / 8), 96px"
+    );
+  });
+
+  it("sets lazy loading on both real portraits and keeps eager portraits eager", () => {
+    const { container } = render(
+      <MemoryRouter>
+        <DeckCard deck={pairDeck} lazy />
+        <DeckCard deck={{ ...pairDeck, id: "deck-2" }} />
+      </MemoryRouter>
+    );
+
+    const images = container.querySelectorAll("img");
+    expect(images).toHaveLength(4);
+    expect([...images].map((image) => image.getAttribute("loading"))).toEqual([
+      "lazy",
+      "lazy",
+      null,
+      null,
+    ]);
   });
 
   it("shows the full deck name while the tile is hovered", () => {

@@ -11,7 +11,7 @@ import { cardThumbUrl, onDeckThumbError } from "../../app/deck-thumb";
 import { LocaleLink } from "../../app/locale-link";
 import { expansionCode, isListedExpansion } from "../../app/expansion-policy.mjs";
 import { cardHubFor } from "../../app/card-hub";
-import DeckCard from "../../components/DeckCard";
+import DeckCard, { EXPANSION_SECONDARY_SIZES } from "../../components/DeckCard";
 import NotFoundPage from "../not-found/NotFoundPage";
 
 const Page = styled.div`
@@ -240,7 +240,12 @@ const ExpansionPage = () => {
                     <DeckRow key={name}>
                       {deck && (
                         <DeckSlot>
-                          <DeckCard deck={deck} linkTo={`/deck/${hub}`} metaShare={metaShareBySlug?.[deck.id] ?? null} />
+                          <DeckCard
+                            deck={deck}
+                            linkTo={`/deck/${hub}`}
+                            metaShare={metaShareBySlug?.[deck.id] ?? null}
+                            secondarySizes={EXPANSION_SECONDARY_SIZES}
+                          />
                         </DeckSlot>
                       )}
                       <DeckName>{deck ? label : <LocaleLink to={`/deck/${hub}`}>{label}</LocaleLink>}</DeckName>

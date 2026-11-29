@@ -3,7 +3,7 @@ import { Link, useParams } from "react-router";
 import { useTranslation } from "react-i18next";
 import { useMarkContentReady } from "../../ads/ContentReadyContext";
 import { archiveForHub } from "../../app/deck-archive";
-import { rawDeckId } from "../../app/deck-resolution";
+import { rawDeckId, resolveDeckDetail } from "../../app/deck-resolution";
 import { LocaleLink, useLocaleHref } from "../../app/locale-link";
 import useDeckHref from "../../app/use-deck-href";
 import { hubDisplayName, hubSeenRange } from "../../app/deck-archetype";
@@ -181,7 +181,12 @@ const HubPage = () => {
   const hub = hubQuery.data;
   const liveBySlug = new Map((decks ?? []).map((deck) => [deck.id, deck]));
   const currentById = new Map((rawDecks ?? []).map((deck) => [rawDeckId(deck), deck]));
-  const currentIdSet = new Set(currentDeckIds ?? []);
+  const currentIdSet = new Set(
+    (currentDeckIds ?? []).filter((id) => {
+      const raw = currentById.get(id);
+      return raw !== undefined && resolveDeckDetail([raw], id, {}) !== null;
+    })
+  );
   const deckByName = new Map((decks ?? []).map((deck) => [deck.name, deck]));
   const liveNames = new Set((decks ?? []).map((deck) => deck.name));
   const liveVariants = variants

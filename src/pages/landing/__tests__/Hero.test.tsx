@@ -17,7 +17,7 @@ vi.mock("../../../app/use-deck-tiers", () => ({
 }));
 
 vi.mock("../../../components/DeckCard", () => ({
-  default: () => <div data-testid="deck-card" />,
+  default: ({ lazy }: { lazy?: boolean }) => <div data-testid="deck-card" data-lazy={lazy ? "true" : "false"} />,
 }));
 
 vi.mock("react-i18next", () => ({
@@ -25,6 +25,33 @@ vi.mock("react-i18next", () => ({
 }));
 
 describe("Hero", () => {
+  it("lazy-loads only populated hero cards hidden at the mobile breakpoint", () => {
+    state.decks = [{}];
+    state.tiers = [
+      {
+        label: "S",
+        color: "#fff",
+        decks: [1, 2, 3, 4, 5].map((rank) => ({ id: `deck-${rank}`, powerScore: rank })),
+      },
+    ];
+
+    render(
+      <MemoryRouter>
+        <Hero />
+      </MemoryRouter>
+    );
+
+    const cards = screen.getAllByTestId("deck-card");
+    expect(cards).toHaveLength(5);
+    expect(cards.map((card) => card.getAttribute("data-lazy"))).toEqual([
+      "false",
+      "false",
+      "false",
+      "true",
+      "true",
+    ]);
+  });
+
   it("uses the tier-list image when deck data resolves without ranked tiers", () => {
     state.decks = [];
     state.tiers = [];

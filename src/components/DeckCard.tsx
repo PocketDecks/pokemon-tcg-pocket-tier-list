@@ -10,6 +10,8 @@ import { deltaTrend } from "../app/delta-trend";
 import NavIcon from "./NavIcon";
 
 const THUMB_SIZES = { small: 96, large: 183 };
+const PRIMARY_IMAGE_SIZES = "(max-width: 900px) 66px, 184px";
+const SECONDARY_IMAGE_SIZES = "(max-width: 900px) 31px, 48px";
 
 const Container = styled.div`
   position: relative;
@@ -156,12 +158,13 @@ interface Props {
   metaShare?: MetaShareEntry | null;
   metaShareLabel?: string;
   linkTo?: string;
+  lazy?: boolean;
 }
 
 const formatShare = (share: number): string => `${(share * 100).toFixed(1)}%`;
 
 
-const DeckCard = ({ deck, metaShare, metaShareLabel, linkTo }: Props) => {
+const DeckCard = ({ deck, metaShare, metaShareLabel, linkTo, lazy = false }: Props) => {
     const deckHref = useDeckHref();
     const target = linkTo ?? deckHref(deck.id);
     const share = metaShare?.share ?? null;
@@ -212,9 +215,10 @@ const DeckCard = ({ deck, metaShare, metaShareLabel, linkTo }: Props) => {
             >
                 <DeckImage
                     key={deck.iconPrimary.id}
+                    loading={lazy ? "lazy" : undefined}
                     src={deckThumbUrl(deck.iconPrimary.id, THUMB_SIZES.large)}
                     srcSet={`${deckThumbUrl(deck.iconPrimary.id, THUMB_SIZES.small)} ${THUMB_SIZES.small}w, ${deckThumbUrl(deck.iconPrimary.id, THUMB_SIZES.large)} ${THUMB_SIZES.large}w`}
-                    sizes="(max-width: 900px) 25vw, 8vw"
+                    sizes={PRIMARY_IMAGE_SIZES}
                     onError={onDeckThumbError(deck.iconPrimary.image)}
                     alt={name}
                     width={183}
@@ -237,9 +241,10 @@ const DeckCard = ({ deck, metaShare, metaShareLabel, linkTo }: Props) => {
                 <SubCard to={target} tabIndex={-1} aria-hidden="true">
                     <DeckImage
                         key={deck.iconSecondary.id}
+                        loading={lazy ? "lazy" : undefined}
                         src={deckThumbUrl(deck.iconSecondary.id, THUMB_SIZES.large)}
                         srcSet={`${deckThumbUrl(deck.iconSecondary.id, THUMB_SIZES.small)} ${THUMB_SIZES.small}w, ${deckThumbUrl(deck.iconSecondary.id, THUMB_SIZES.large)} ${THUMB_SIZES.large}w`}
-                        sizes="(max-width: 900px) 25vw, 8vw"
+                        sizes={SECONDARY_IMAGE_SIZES}
                         onError={onDeckThumbError(deck.iconSecondary.image)}
                         alt={deck.iconSecondary.name}
                         width={183}

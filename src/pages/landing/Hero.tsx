@@ -253,6 +253,7 @@ const Hero = () => {
                             deck={deck}
                             metaShare={metaShareBySlug?.[deck.id] ?? null}
                             metaShareLabel={t("tierList.metaShare")}
+                            lazy={index >= PREVIEW_DECKS_MOBILE}
                           />
                         </Slot>
                       ))}

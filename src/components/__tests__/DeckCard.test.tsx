@@ -62,9 +62,9 @@ describe("DeckCard", () => {
     );
     const images = container.querySelectorAll("img");
     expect(images).toHaveLength(2);
-    expect(images[0]).toHaveAttribute("sizes", "(max-width: 900px) 25vw, 184px");
+    expect(images[0]).toHaveAttribute("sizes", "(max-width: 900px) 25vw, 25vw");
     expect(images[0].getAttribute("srcset")).toContain("183w");
-    expect(images[1]).toHaveAttribute("sizes", "(max-width: 900px) calc((100vw - 88px) / 6), 184px");
+    expect(images[1]).toHaveAttribute("sizes", "(max-width: 900px) calc((100vw - 88px) / 6), 25vw");
     expect(images[1].getAttribute("srcset")).toContain("96w");
   });
 
@@ -155,11 +155,11 @@ describe("DeckCard", () => {
 
     expect(screen.getByAltText("Mega Blaziken ex / Greninja")).toHaveAttribute(
       "sizes",
-      "(max-width: 900px) 25vw, 184px"
+      "(max-width: 900px) 25vw, 25vw"
     );
     expect(screen.getByAltText("Greninja")).toHaveAttribute(
       "sizes",
-      "(max-width: 900px) calc((100vw - 88px) / 6), 184px"
+      "(max-width: 900px) calc((100vw - 88px) / 6), 25vw"
     );
   });
 
@@ -172,7 +172,24 @@ describe("DeckCard", () => {
 
     expect(screen.getByAltText("Greninja")).toHaveAttribute(
       "sizes",
-      "(max-width: 900px) calc((100vw - 88px) / 6), 184px"
+      "(max-width: 900px) calc((100vw - 88px) / 6), 25vw"
+    );
+  });
+
+  it("keeps desktop portraits adequate under browser zoom with viewport-relative fallbacks", () => {
+    render(
+      <MemoryRouter>
+        <DeckCard deck={pairDeck} />
+      </MemoryRouter>
+    );
+
+    expect(screen.getByAltText("Mega Blaziken ex / Greninja")).toHaveAttribute(
+      "sizes",
+      "(max-width: 900px) 25vw, 25vw"
+    );
+    expect(screen.getByAltText("Greninja")).toHaveAttribute(
+      "sizes",
+      "(max-width: 900px) calc((100vw - 88px) / 6), 25vw"
     );
   });
 
@@ -185,7 +202,7 @@ describe("DeckCard", () => {
 
     expect(screen.getByAltText("Greninja")).toHaveAttribute(
       "sizes",
-      "(max-width: 900px) calc((100vw - 88px) / 6), 184px"
+      "(max-width: 900px) calc((100vw - 88px) / 6), 25vw"
     );
   });
 

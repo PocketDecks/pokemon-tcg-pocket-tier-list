@@ -175,7 +175,7 @@
       "variant": "mega-altaria-ex-b1-102&espeon-b3a-020",
       "name": "mega-altaria-ex-b1-102&espeon-b3a-020",
       "firstSeen": "2026-09-08",
-      "lastSeen": "2026-11-18",
+      "lastSeen": "2026-11-28",
       "peakShare": 0.12297197640117995,
       "peakDate": "2026-10-20",
       "cards": [
@@ -314,21 +314,21 @@
       "variant": "mega-altaria-ex-b1-102&greninja-a1-089",
       "name": "mega-altaria-ex-b1-102&greninja-a1-089",
       "firstSeen": "2025-12-22",
-      "lastSeen": "2026-11-18",
+      "lastSeen": "2026-11-28",
       "peakShare": 0.13457133478921837,
       "peakDate": "2026-03-19",
       "cards": [
         "2:b1-196",
-        "1:b1-102",
+        "2:b1-102",
         "2:a1-087",
         "2:a1-089",
         "2:b1-109",
         "2:pa-007",
-        "2:a2-150",
-        "1:b1-225",
+        "2:b1-225",
+        "1:a2-150",
         "2:pa-005",
         "2:a3-144",
-        "2:b3-148"
+        "1:b3-148"
       ]
     },
     {

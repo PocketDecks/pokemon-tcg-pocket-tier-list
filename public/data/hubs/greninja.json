@@ -114,10 +114,32 @@
       ]
     },
     {
+      "variant": "greninja-a1-089&giratina-ex-a2b-035",
+      "name": "greninja-a1-089&giratina-ex-a2b-035",
+      "firstSeen": "2026-11-28",
+      "lastSeen": "2026-11-28",
+      "peakShare": 0.0032126168224299065,
+      "peakDate": "2026-11-28",
+      "cards": [
+        "2:a1-087",
+        "2:a1-089",
+        "2:a3-066",
+        "1:a2b-035",
+        "2:b1-225",
+        "1:pa-007",
+        "1:c1-127",
+        "1:a2-150",
+        "2:a3-144",
+        "2:pa-005",
+        "2:c1-123",
+        "2:b4-154"
+      ]
+    },
+    {
       "variant": "greninja-a1-089&mega-absol-ex-b1-151",
       "name": "greninja-a1-089&mega-absol-ex-b1-151",
       "firstSeen": "2026-07-02",
-      "lastSeen": "2026-11-18",
+      "lastSeen": "2026-11-28",
       "peakShare": 0.08443123594909706,
       "peakDate": "2026-07-02",
       "cards": [
@@ -162,9 +184,9 @@
       "variant": "greninja-a1-089&mega-mewtwo-x-ex-c1-056",
       "name": "greninja-a1-089&mega-mewtwo-x-ex-c1-056",
       "firstSeen": "2026-11-14",
-      "lastSeen": "2026-11-18",
-      "peakShare": 0.00817686250757117,
-      "peakDate": "2026-11-18",
+      "lastSeen": "2026-11-28",
+      "peakShare": 0.009735202492211837,
+      "peakDate": "2026-11-28",
       "cards": [
         "2:a1-087",
         "2:a1-089",

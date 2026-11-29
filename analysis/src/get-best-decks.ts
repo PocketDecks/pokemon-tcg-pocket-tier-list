@@ -109,7 +109,7 @@ const assertCardsKnown = (bestDecks: PipelinePartialDeck[]): void => {
   }
 };
 
-const assertIconIdsKnown = (bestDecks: PipelinePartialDeck[]): void => {
+export const assertIconIdsKnown = (bestDecks: PipelinePartialDeck[]): void => {
   for (const deck of bestDecks) {
     for (const id of deckNameToIconIds(deck.name)) {
       if (!cardsById.has(id)) {
@@ -117,6 +117,12 @@ const assertIconIdsKnown = (bestDecks: PipelinePartialDeck[]): void => {
       }
     }
   }
+};
+
+export const assertAllWindowIconIdsKnown = (
+  artefacts: Record<WindowId, WindowArtefacts>
+): void => {
+  for (const window of WINDOW_IDS) assertIconIdsKnown(artefacts[window].bestDecks);
 };
 
 const ogDeckInput = (name: string) => {
@@ -237,7 +243,7 @@ export const run = async (): Promise<void> => {
   const cardScoresList = buildCardScores(allQualified, scoringWeights(population.anchor));
 
   assertCardsKnown(artefacts[DEFAULT_WINDOW].bestDecks);
-  assertIconIdsKnown(artefacts[DEFAULT_WINDOW].bestDecks);
+  assertAllWindowIconIdsKnown(artefacts);
 
   // OG images cover every deck visible in any window, so switching views
   // never lands on a missing image.

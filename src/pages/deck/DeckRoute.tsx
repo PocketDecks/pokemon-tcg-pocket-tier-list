@@ -15,7 +15,7 @@ import NotFoundPage from "../not-found/NotFoundPage";
 
 const DeckRoute = () => {
   const { deckId = "" } = useParams();
-  const { status, decks } = useDecks();
+  const { status, decks, currentDeckIds } = useDecks();
   const isPremium = useIsPremium();
   const { window, setWindow } = useMetaWindow();
   const [switchedFor, setSwitchedFor] = useState<string | null>(null);
@@ -32,6 +32,7 @@ const DeckRoute = () => {
     switchedFor,
     entryHub: entry?.hub ?? null,
     hubHasDecks: archiveForHub(deckId).length > 0,
+    currentDeckIds,
   });
   const { switchTo } = route;
 

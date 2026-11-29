@@ -64,7 +64,7 @@ describe("DeckCard", () => {
     expect(images).toHaveLength(2);
     expect(images[0]).toHaveAttribute("sizes", "(max-width: 900px) 25vw, 184px");
     expect(images[0].getAttribute("srcset")).toContain("183w");
-    expect(images[1]).toHaveAttribute("sizes", "(max-width: 900px) 12.5vw, 96px");
+    expect(images[1]).toHaveAttribute("sizes", "(max-width: 900px) calc((100vw - 88px) / 6), 96px");
     expect(images[1].getAttribute("srcset")).toContain("96w");
   });
 
@@ -159,7 +159,20 @@ describe("DeckCard", () => {
     );
     expect(screen.getByAltText("Greninja")).toHaveAttribute(
       "sizes",
-      "(max-width: 900px) 12.5vw, 96px"
+      "(max-width: 900px) calc((100vw - 88px) / 6), 96px"
+    );
+  });
+
+  it("uses the tier-list container width for the shared secondary portrait hint", () => {
+    render(
+      <MemoryRouter>
+        <DeckCard deck={pairDeck} />
+      </MemoryRouter>
+    );
+
+    expect(screen.getByAltText("Greninja")).toHaveAttribute(
+      "sizes",
+      "(max-width: 900px) calc((100vw - 88px) / 6), 96px"
     );
   });
 

@@ -10,8 +10,8 @@ import { deltaTrend } from "../app/delta-trend";
 import NavIcon from "./NavIcon";
 
 const THUMB_SIZES = { small: 96, large: 183 };
-const DEFAULT_PRIMARY_SIZES = "(max-width: 900px) 25vw, 184px";
-const DEFAULT_SECONDARY_SIZES = "(max-width: 900px) calc((100vw - 88px) / 6), 184px";
+const DEFAULT_PRIMARY_SIZES = "(max-width: 900px) 25vw, 25vw";
+const DEFAULT_SECONDARY_SIZES = "(max-width: 900px) calc((100vw - 88px) / 6), 25vw";
 export const MATCHUP_SECONDARY_SIZES = "(max-width: 900px) 64px, 96px";
 export const HERO_PRIMARY_SIZES = "(max-width: 900px) calc((100vw - 146px) / 4), 184px";
 export const HERO_SECONDARY_SIZES = "(max-width: 900px) calc((100vw - 146px) / 8), 96px";

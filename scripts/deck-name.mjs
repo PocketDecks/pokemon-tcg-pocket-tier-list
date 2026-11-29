@@ -2,8 +2,8 @@ export const deckNameToIconIds = (name) =>
   name.split("&").flatMap((cardName) => {
     const cardNameParts = cardName.split("-");
     if (cardNameParts.length < 3) return [];
-    return [[
-      cardNameParts[cardNameParts.length - 2],
-      cardNameParts[cardNameParts.length - 1],
-    ].join("-")];
+    const set = cardNameParts.at(-3) === "p"
+      ? `p${cardNameParts.at(-2)}`
+      : cardNameParts.at(-2);
+    return [`${set}-${cardNameParts.at(-1)}`];
   });

@@ -1,7 +1,14 @@
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import DeckHero from "../../pages/deck/DeckHero";
-import { MatchupLabel, SwapCount } from "../../pages/deck/deck-page.styles";
+import {
+  AlternativeSwap,
+  MatchupContainer,
+  MatchupLabel,
+  SwapCount,
+  SwapLabel,
+  SwapSide,
+} from "../../pages/deck/deck-page.styles";
 import { themeTokens, type ThemeName } from "../theme-tokens";
 
 type Rgb = [number, number, number];
@@ -105,7 +112,9 @@ describe("rendered deck contrast", () => {
   it.each(["light", "dark"] as ThemeName[])("%s matchup rates render readable text", (themeName) => {
     const wrap = (rate: number, text: string) => (
       <div style={{ backgroundColor: themeTokens[themeName]["surface-sunk"] }}>
-        <MatchupLabel $winRate={rate}>{text}</MatchupLabel>
+        <MatchupContainer>
+          <MatchupLabel $winRate={rate}>{text}</MatchupLabel>
+        </MatchupContainer>
       </div>
     );
     const { rerender } = render(wrap(0.8, "80%"));
@@ -115,14 +124,20 @@ describe("rendered deck contrast", () => {
   });
 
   it.each(["light", "dark"] as ThemeName[])("%s swap counts render readable text", (themeName) => {
-    const wrap = (out: boolean, text: string) => (
+    const wrap = (out: boolean) => (
       <div style={{ backgroundColor: themeTokens[themeName]["surface-sunk"] }}>
-        <SwapCount $out={out}>{text}</SwapCount>
+        <AlternativeSwap>
+          <SwapSide $out={out}>
+            <SwapLabel>
+              <SwapCount $out={out}>{out ? "-1" : "+1"}</SwapCount>
+            </SwapLabel>
+          </SwapSide>
+        </AlternativeSwap>
       </div>
     );
-    const { rerender } = render(wrap(false, "+1"));
+    const { rerender } = render(wrap(false));
     assertReadable(screen.getByText("+1"), themeName);
-    rerender(wrap(true, "-1"));
+    rerender(wrap(true));
     assertReadable(screen.getByText("-1"), themeName);
   });
 });

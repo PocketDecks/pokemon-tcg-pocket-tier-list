@@ -49,6 +49,11 @@ const isPositiveInteger = (value: number): boolean => Number.isInteger(value) &&
 
 const resolveName = (id: string): string | undefined => CARDS_BY_ID.get(id)?.name;
 
+const isBasicPokemon = (id: string): boolean => {
+  const card = CARDS_BY_ID.get(id);
+  return card !== undefined && card.supertype === "Pokémon" && card.stage === "Basic";
+};
+
 const isCited = (statement: CitedStatement): boolean =>
   typeof statement.text === "string" &&
   statement.text.trim().length > 0 &&
@@ -82,6 +87,7 @@ export const applySubstitution = (entry: Substitution): DeckCardEntry[] | null =
     byName.set(name, (byName.get(name) ?? 0) + card.count);
   }
   if ([...byName.values()].some((count) => count > MAX_COPIES)) return null;
+  if (!result.some((card) => isBasicPokemon(card.id))) return null;
   return result;
 };
 

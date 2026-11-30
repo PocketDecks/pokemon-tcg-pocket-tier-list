@@ -430,5 +430,11 @@
     "all": "Todas",
     "noCards": "No se encontraron cartas",
     "noDecks": "No se encontraron mazos"
+  },
+  "pilotGuide": {
+    "reviewed": "Revisado {{date}}",
+    "window": "Ventana {{window}}",
+    "data": "Datos {{data}}",
+    "swap": "Cambio"
   }
 }

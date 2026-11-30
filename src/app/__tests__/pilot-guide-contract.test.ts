@@ -104,4 +104,48 @@ describe("pilot guide legality from real source list", () => {
     const bad = { ...baseSub, addCardId: "a2-150", removeCardId: "c1-123" };
     expect(isPublished(record({ substitutions: [bad] }))).toBe(false);
   });
+
+  it("rejects a third Cyrus added through a different printing of the same name", () => {
+    const alternate = { ...baseSub, addCardId: "a4b-326", removeCardId: "c1-123" };
+    expect(applySubstitution(alternate)).toBeNull();
+    expect(validSubstitution(alternate)).toBe(false);
+  });
+
+  // Real captured Entei list: two Basic Pokémon and eighteen Trainer cards.
+  const enteiCards = [
+    { id: "a4a-010", count: 2 }, { id: "pa-007", count: 2 }, { id: "c1-127", count: 2 },
+    { id: "a2-150", count: 2 }, { id: "a2b-070", count: 1 }, { id: "a1-225", count: 1 },
+    { id: "b2-145", count: 2 }, { id: "b1-217", count: 2 }, { id: "a3a-064", count: 1 },
+    { id: "pa-005", count: 1 }, { id: "c1-123", count: 2 }, { id: "b4-155", count: 2 },
+  ];
+
+  it("rejects a substitution that removes the last Basic Pokémon", () => {
+    const allTrainer: Substitution = {
+      sourceCards: enteiCards,
+      addCardId: "b1-223",
+      addCount: 2,
+      removeCardId: "a4a-010",
+      removeCount: 2,
+      source: "official deck-building guide",
+    };
+    expect(applySubstitution(allTrainer)).toBeNull();
+    expect(validSubstitution(allTrainer)).toBe(false);
+    expect(isPublished(record({ substitutions: [allTrainer] }))).toBe(false);
+  });
+
+  it("accepts a substitution that keeps at least one Basic Pokémon", () => {
+    const keepsBasic: Substitution = {
+      sourceCards: enteiCards,
+      addCardId: "b1-223",
+      addCount: 1,
+      removeCardId: "a4a-010",
+      removeCount: 1,
+      source: "official deck-building guide",
+    };
+    const result = applySubstitution(keepsBasic);
+    expect(result).not.toBeNull();
+    const basics = result!.filter((card) => card.id === "a4a-010");
+    expect(basics).toEqual([{ id: "a4a-010", count: 1 }]);
+    expect(validSubstitution(keepsBasic)).toBe(true);
+  });
 });

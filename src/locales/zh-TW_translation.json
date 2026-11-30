@@ -429,5 +429,11 @@
     "all": "全部",
     "noCards": "找不到卡牌",
     "noDecks": "找不到牌組"
+  },
+  "pilotGuide": {
+    "reviewed": "審核日期 {{date}}",
+    "window": "統計窗口 {{window}}",
+    "data": "資料 {{data}}",
+    "swap": "替換"
   }
 }

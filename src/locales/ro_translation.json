@@ -431,5 +431,11 @@
     "all": "Toate",
     "noCards": "Nu s-au găsit cărți",
     "noDecks": "Nu s-au găsit pachete"
+  },
+  "pilotGuide": {
+    "reviewed": "Revizuit {{date}}",
+    "window": "Perioadă {{window}}",
+    "data": "Date {{data}}",
+    "swap": "Schimb"
   }
 }

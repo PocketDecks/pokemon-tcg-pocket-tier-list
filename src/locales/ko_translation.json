@@ -429,5 +429,11 @@
     "all": "전체",
     "noCards": "카드를 찾을 수 없습니다",
     "noDecks": "덱을 찾을 수 없습니다"
+  },
+  "pilotGuide": {
+    "reviewed": "검토일 {{date}}",
+    "window": "기간 {{window}}",
+    "data": "데이터 {{data}}",
+    "swap": "교체"
   }
 }

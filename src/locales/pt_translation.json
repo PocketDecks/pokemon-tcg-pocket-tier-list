@@ -430,5 +430,11 @@
     "all": "Todas",
     "noCards": "Nenhuma carta encontrada",
     "noDecks": "Nenhum deck encontrado"
+  },
+  "pilotGuide": {
+    "reviewed": "Revisado {{date}}",
+    "window": "Janela {{window}}",
+    "data": "Dados {{data}}",
+    "swap": "Troca"
   }
 }

@@ -429,5 +429,11 @@
     "all": "すべて",
     "noCards": "カードが見つかりません",
     "noDecks": "デッキが見つかりません"
+  },
+  "pilotGuide": {
+    "reviewed": "レビュー済み {{date}}",
+    "window": "集計期間 {{window}}",
+    "data": "データ {{data}}",
+    "swap": "入れ替え"
   }
 }

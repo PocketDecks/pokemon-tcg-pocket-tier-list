@@ -48,22 +48,36 @@ describe("pilot guide renderer approval gate", () => {
     if (!i18n.isInitialized) await i18n.init();
     await i18n.loadNamespaces("translation");
   });
-  it("renders an approved EN record with deck, locale and review metadata", async () => {
+  it("renders an approved EN record with translated labels and card names", async () => {
     await renderWith({ [key("en")]: approved("en", "English cited plan") }, "en");
     const guide = screen.getByTestId("pilot-guide");
     expect(guide).toHaveAttribute("data-locale", "en");
     expect(guide).toHaveAttribute("data-deck", DECK);
-    expect(screen.getByTestId("pilot-guide-meta").textContent).toContain("2026-11-30");
-    expect(screen.getByTestId("pilot-guide-meta").textContent).toContain("bed50f687105a416");
+    expect(screen.getByTestId("pilot-guide-heading").textContent).toBe("Hoopa ex & Mega Absol ex");
+    const meta = screen.getByTestId("pilot-guide-meta").textContent ?? "";
+    expect(meta).toContain("Reviewed 2026-11-30");
+    expect(meta).toContain("Window 20d");
+    expect(meta).toContain("Data bed50f687105a416");
     expect(screen.getByTestId("pilot-guide-gameplan").textContent).toContain("English cited plan");
-    expect(screen.getByTestId("pilot-guide-substitutions").textContent).toContain("b1-151");
+    expect(screen.getByTestId("pilot-guide-substitutions").textContent).toContain("+1 Mega Absol ex / -1 Field Blower");
+    expect(screen.getByTestId("pilot-guide-substitutions").textContent).not.toContain("b1-151");
     expect(screen.getByTestId("pilot-guide-matchups").textContent).toContain("Observed rate");
   });
 
-  it("renders an approved JA record with Japanese cited text", async () => {
+  it("renders an approved JA record with Japanese labels, plan and card names", async () => {
     await renderWith({ [key("ja")]: approved("ja", "日本語の引用計画") }, "ja");
     expect(screen.getByTestId("pilot-guide")).toHaveAttribute("data-locale", "ja");
+    expect(screen.getByTestId("pilot-guide-heading").textContent).toBe("Hoopa ex & Mega Absol ex");
+    const meta = screen.getByTestId("pilot-guide-meta").textContent ?? "";
+    expect(meta).toContain("レビュー済み 2026-11-30");
+    expect(meta).toContain("集計期間 20d");
+    expect(meta).toContain("データ bed50f687105a416");
+    expect(meta).not.toContain("Reviewed");
+    expect(meta).not.toContain("Window");
     expect(screen.getByTestId("pilot-guide-gameplan").textContent).toContain("日本語の引用計画");
+    const subs = screen.getByTestId("pilot-guide-substitutions").textContent ?? "";
+    expect(subs).toContain("入れ替え: +1 Mega Absol ex / -1 Field Blower");
+    expect(subs).not.toContain("b1-151");
   });
 
   it("does not render an unsigned draft", async () => {
@@ -74,6 +88,12 @@ describe("pilot guide renderer approval gate", () => {
 
   it("does not render an approved record for the wrong locale", async () => {
     await renderWith({ [key("ja")]: approved("ja", "JA only") }, "en");
+    expect(screen.queryByTestId("pilot-guide")).toBeNull();
+  });
+
+  it("does not render a record whose locale disagrees with its registry key", async () => {
+    const mismatched = approved("ja", "Japanese plan");
+    await renderWith({ [key("en")]: mismatched }, "en");
     expect(screen.queryByTestId("pilot-guide")).toBeNull();
   });
 

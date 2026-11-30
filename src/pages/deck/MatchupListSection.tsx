@@ -46,8 +46,11 @@ const MatchupListSection = ({ title, headerColour, pending, failed, matchups, de
               </DeckCardContainer>
               <MatchupLabel $winRate={matchup.winRate}>
                 <span>{`${(matchup.winRate * 100).toFixed(0)}%`}</span>
-                <MatchupSampleCount aria-label={`${matchup.totalGames}`}>
+                <MatchupSampleCount>
                   {`(${matchup.totalGames})`}
+                  <VisuallyHidden>
+                    {t("deckPage.matchupGameCount", { ns: "seo", count: matchup.totalGames })}
+                  </VisuallyHidden>
                 </MatchupSampleCount>
               </MatchupLabel>
             </MatchupContainer>

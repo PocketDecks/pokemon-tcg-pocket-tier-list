@@ -110,16 +110,39 @@ describe("DeckDetailPage matchups", () => {
     vi.clearAllMocks();
   });
 
-  it("associates each captured game count with its own rate and opponent", async () => {
+  it("gives each visible game count a translated description without a numeric aria-label", async () => {
     renderDetailPage(FREE_DECK);
 
-    await screen.findByText("70%");
-    const strong = screen.getByText("70%").closest("div");
-    const weak = screen.getByText("30%").closest("div");
-    expect(strong?.querySelector('[aria-label="37"]')?.textContent).toBe("(37)");
-    expect(weak?.querySelector('[aria-label="62"]')?.textContent).toBe("(62)");
-    expect(strong?.querySelector('[aria-label="62"]')).toBeNull();
-    expect(weak?.querySelector('[aria-label="37"]')).toBeNull();
+    await screen.findByAltText("Venusaur ex / Oddish");
+    expect(screen.getAllByText("37 games").length).toBeGreaterThanOrEqual(1);
+    expect(screen.getAllByText("62 games").length).toBeGreaterThanOrEqual(1);
+    const numericLabels = [...document.querySelectorAll("[aria-label]")].filter((node) =>
+      /^\d+$/.test(node.getAttribute("aria-label") || "")
+    );
+    expect(numericLabels).toHaveLength(0);
+  });
+
+  it("associates each captured game count with its opponent and rate", async () => {
+    renderDetailPage(FREE_DECK);
+
+    const strongImage = await screen.findByAltText("Venusaur ex / Oddish");
+    const weakImage = await screen.findByAltText("Venusaur ex / Gloom");
+    const tileOf = (image: HTMLElement) => {
+      let node: HTMLElement | null = image;
+      while (node && !/\d+%/.test(node.textContent || "")) node = node.parentElement;
+      if (!node) throw new Error("no matchup tile found for opponent");
+      return node as HTMLElement;
+    };
+    const strong = tileOf(strongImage);
+    const weak = tileOf(weakImage);
+
+    expect(strong).not.toBe(weak);
+    expect(strong.textContent).toContain("70%");
+    expect(strong.textContent).toContain("(37)");
+    expect(strong.textContent).not.toContain("(62)");
+    expect(weak.textContent).toContain("30%");
+    expect(weak.textContent).toContain("(62)");
+    expect(weak.textContent).not.toContain("(37)");
   });
 
   it("shows a free viewer the strong and weak matchups of the best-ranked deck", async () => {

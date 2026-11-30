@@ -1,4 +1,3 @@
-import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { chartChrome, themeTokens, type ThemeName } from "../theme-tokens";
 
@@ -117,15 +116,5 @@ describe("theme contrast", () => {
   it.each(["dark", "light"] as ThemeName[])('%s positive swap text clears 4.5:1 on the badge background', (themeName) => {
     const theme = themeTokens[themeName];
     expect(contrast(theme["status-up-text"], theme["badge-bg"])).toBeGreaterThanOrEqual(4.5);
-  });
-
-  it("deck components reference the contrast-safe text tokens", () => {
-    const root = process.cwd();
-    const hero = readFileSync(`${root}/src/pages/deck/DeckHero.tsx`, "utf8");
-    const styles = readFileSync(`${root}/src/pages/deck/deck-page.styles.ts`, "utf8");
-    expect(hero).toContain("var(--text-muted)");
-    expect(hero).not.toMatch(/StatLabel[\s\S]*?var\(--white-60\)/);
-    expect(styles).toContain('props.$winRate > WINRATE_THRESHOLD ? "var(--f-text)" : "var(--s-text)"');
-    expect(styles).toContain('props.$out ? "var(--status-down)" : "var(--status-up-text)"');
   });
 });

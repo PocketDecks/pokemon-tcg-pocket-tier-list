@@ -106,5 +106,8 @@
   "deckHub": {
     "expectedWinRate": "{{value}}% model-expected win rate",
     "observedWinRate": "{{value}}% observed win rate"
+  },
+  "deckPage": {
+    "matchupGameCount": "{{count}} games"
   }
 }

@@ -106,5 +106,8 @@
   "deckHub": {
     "expectedWinRate": "想定勝率 {{value}}%",
     "observedWinRate": "観測勝率 {{value}}%"
+  },
+  "deckPage": {
+    "matchupGameCount": "{{count}} ゲーム"
   }
 }

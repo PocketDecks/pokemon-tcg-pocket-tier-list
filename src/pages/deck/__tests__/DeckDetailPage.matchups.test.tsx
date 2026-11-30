@@ -1,4 +1,5 @@
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import { isInaccessible } from "@testing-library/dom";
 import { render, screen } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { MemoryRouter, Route, Routes } from "react-router";
@@ -163,8 +164,21 @@ describe("DeckDetailPage matchups", () => {
     renderDetailPage(FREE_DECK);
 
     await screen.findByAltText("Venusaur ex / Oddish");
-    expect(screen.getAllByText("37 games").length).toBeGreaterThanOrEqual(1);
-    expect(screen.getAllByText("62 games").length).toBeGreaterThanOrEqual(1);
+    const descriptions = [
+      ...screen.getAllByText("37 games"),
+      ...screen.getAllByText("62 games"),
+    ];
+    expect(descriptions.length).toBeGreaterThanOrEqual(2);
+    for (const description of descriptions) {
+      expect(isInaccessible(description)).toBe(false);
+    }
+    const visibleCounts = [...document.querySelectorAll("[aria-hidden='true']")].filter(
+      (node) => /^\(\d+\)$/.test(node.textContent || "")
+    );
+    expect(visibleCounts.length).toBeGreaterThanOrEqual(2);
+    for (const count of visibleCounts) {
+      expect(isInaccessible(count as HTMLElement)).toBe(true);
+    }
     const numericLabels = [...document.querySelectorAll("[aria-label]")].filter((node) =>
       /^\d+$/.test(node.getAttribute("aria-label") || "")
     );

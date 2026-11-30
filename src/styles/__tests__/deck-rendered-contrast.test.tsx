@@ -53,15 +53,36 @@ const colourOf = (element: Element, themeName: ThemeName) => {
   };
 };
 
-const effectiveForeground = (element: Element, themeName: ThemeName, background: Rgb): Rgb => {
-  const c = colourOf(element, themeName);
-  expect(c.opacity).toBe(1);
-  return composite(c.rgb, c.alpha, background);
+const isTransparent = (value: string): boolean => {
+  const match = value.match(/rgba?\([^)]*,\s*([\d.]+)\)/);
+  return value === "transparent" || (match !== null && Number(match[1]) === 0);
 };
 
-const assertReadable = (element: Element, themeName: ThemeName, backgroundToken: string) => {
-  const background = parseRgb(resolveToken(themeTokens[themeName][backgroundToken as keyof typeof themeTokens.light], themeName));
-  const fg = effectiveForeground(element, themeName, background);
+const renderedBackground = (element: Element, themeName: ThemeName): Rgb => {
+  let node: Element | null = element;
+  while (node) {
+    const value = getComputedStyle(node).backgroundColor;
+    if (!isTransparent(value)) return parseRgb(resolveToken(value, themeName));
+    node = node.parentElement;
+  }
+  throw new Error("no painted background found in ancestor chain");
+};
+
+const ancestorOpacity = (element: Element): number => {
+  let product = 1;
+  let node: Element | null = element;
+  while (node && node.nodeType === 1) {
+    product *= Number(getComputedStyle(node).opacity);
+    node = node.parentElement;
+  }
+  return product;
+};
+
+const assertReadable = (element: Element, themeName: ThemeName) => {
+  const background = renderedBackground(element, themeName);
+  const c = colourOf(element, themeName);
+  const effectiveAlpha = c.alpha * ancestorOpacity(element);
+  const fg = composite(c.rgb, effectiveAlpha, background);
   const ratio = contrast(fg, 1, background);
   expect(ratio).toBeGreaterThanOrEqual(4.5);
 };
@@ -69,26 +90,38 @@ const assertReadable = (element: Element, themeName: ThemeName, backgroundToken:
 describe("rendered deck contrast", () => {
   it.each(["light", "dark"] as ThemeName[])("%s hero labels render readable text", (themeName) => {
     render(
-      <DeckHero
-        deck={{ name: "test-deck" }}
-        tier={null}
-        stats={[{ label: "Win Rate", value: "52%" }]}
-      />
+      <div style={{ backgroundColor: themeTokens[themeName].bg }}>
+        <DeckHero
+          deck={{ name: "test-deck" }}
+          tier={null}
+          stats={[{ label: "Win Rate", value: "52%" }]}
+        />
+      </div>
     );
-    assertReadable(screen.getByText("Win Rate"), themeName, "bg");
+    assertReadable(screen.getByText("Win Rate"), themeName);
   });
 
   it.each(["light", "dark"] as ThemeName[])("%s matchup rates render readable text", (themeName) => {
-    const { rerender } = render(<MatchupLabel $winRate={0.8}>80%</MatchupLabel>);
-    assertReadable(screen.getByText("80%"), themeName, "surface-sunk");
-    rerender(<MatchupLabel $winRate={0.2}>20%</MatchupLabel>);
-    assertReadable(screen.getByText("20%"), themeName, "surface-sunk");
+    const wrap = (rate: number, text: string) => (
+      <div style={{ backgroundColor: themeTokens[themeName]["surface-sunk"] }}>
+        <MatchupLabel $winRate={rate}>{text}</MatchupLabel>
+      </div>
+    );
+    const { rerender } = render(wrap(0.8, "80%"));
+    assertReadable(screen.getByText("80%"), themeName);
+    rerender(wrap(0.2, "20%"));
+    assertReadable(screen.getByText("20%"), themeName);
   });
 
   it.each(["light", "dark"] as ThemeName[])("%s swap counts render readable text", (themeName) => {
-    const { rerender } = render(<SwapCount $out={false}>+1</SwapCount>);
-    assertReadable(screen.getByText("+1"), themeName, "surface-sunk");
-    rerender(<SwapCount $out={true}>-1</SwapCount>);
-    assertReadable(screen.getByText("-1"), themeName, "surface-sunk");
+    const wrap = (out: boolean, text: string) => (
+      <div style={{ backgroundColor: themeTokens[themeName]["surface-sunk"] }}>
+        <SwapCount $out={out}>{text}</SwapCount>
+      </div>
+    );
+    const { rerender } = render(wrap(false, "+1"));
+    assertReadable(screen.getByText("+1"), themeName);
+    rerender(wrap(true, "-1"));
+    assertReadable(screen.getByText("-1"), themeName);
   });
 });

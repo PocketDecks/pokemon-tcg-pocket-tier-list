@@ -5,9 +5,9 @@
     "limitless": "Limitless",
     "introAfter": "events and sort them into tiers from S to F. The list updates regularly to reflect the current metagame as new expansions and balance changes alter the format.",
     "calcHeading": "How we calculate deck rankings",
-    "calcBody": "Each deck's placement depends on how often it sees play, its tournament performance, and its win rate against the rest of the field. We aggregate decklists from recent tournaments and group them by archetype to calculate an overall score. Decks with high win rates and frequent top-cut appearances move into the S and A tiers. Fringe or underperforming decks drop to the lower tiers.",
+    "calcBody": "Each deck's placement depends on its Power Score, which estimates how often the deck would win against the current field. It uses matchup results from qualified tournaments in the selected window, smoothed with a small prior and weighted by each opponent's share of that field. Decks without enough field coverage are left unranked rather than scored as zero. Frequency Score measures play rate against the most-played deck and Meta Score averages the two. The tier list sorts decks by Power Score and divides the best-to-worst score range into six equal bands, S through F.",
     "tiersHeading": "Understanding the tiers",
-    "tiersBody": "The S tier contains the strongest and most consistent decks in the current meta, making them safe choices for ranked play. A and B tier decks are highly competitive and can win events in the right hands or with favourable matchups. C and D tier options remain viable but are less consistent, often serving as budget-friendly or matchup-dependent alternatives. F tier consists of experimental decks that struggle against the top of the meta.",
+    "tiersBody": "S contains the highest Power Score decks in the current window, with A and B following in descending score order. C and D are lower-scoring but still competitive, and F holds the lowest band. Bands are equal divisions of the observed score range, not fixed score cut-offs, so a deck's tier can move when the field changes.",
     "buildHeading": "Building your best deck",
     "buildBody": "If you do not own every card, you can open any deck to view its full list alongside card-for-card alternatives. You can also use the Best Deck Finder to mark the cards you are missing and instantly find the strongest deck you can build with your current collection. The tool allows you to filter by energy type and rank decks by popularity or raw strength.",
     "updatesHeading": "Tier list updates",
@@ -45,7 +45,7 @@
     "tierListLink": "tier list",
     "crossAfter": "to see how raw data translates into competitive rankings.",
     "matrixHeading": "Read the matchup matrix",
-    "matrixBody": "The matchup matrix breaks down head-to-head win rates across the board. The grid colours shift from deep blue for highly favourable matchups to red for the worst counters, passing through grey for even splits. Hover over any cell to check the total number of games played. This ensures the sample size is reliable before you commit to a strategy.",
+    "matrixBody": "The matchup matrix shows head-to-head observed win rates for the selected window. Colours run from favourable to unfavourable. Hover a cell for the number of games behind that rate; a low game count means the rate is less reliable.",
     "weakIntro": "If you spot a severe weakness in your own deck's matchups, use the",
     "deckFinderLink": "best deck finder",
     "weakAfter": "to see if your current card collection supports building a stronger counter-meta option."
@@ -55,7 +55,7 @@
     "intro": "{{deck}} is a top-rated Pokémon TCG Pocket deck, ranked on our",
     "tierList": "tier list",
     "introAfter": "using recent tournament data.",
-    "winRate": " It currently holds a {{winRate}}% win rate across tracked matches.",
+    "winRate": " Across the qualified games in the selected window, this deck's observed matchup rate is {{winRate}}%.",
     "body": "The recommended decklist above includes standard card counts, alternative swap options, and a breakdown of the deck's strengths and weaknesses. Check the matchup data to see which decks it counters and which ones to avoid.",
     "outro": "If you are missing cards for this build, tap them to rebuild the deck around your collection. You can also browse the",
     "outroAfter": "to find other competitive Pokémon TCG Pocket decks."
@@ -67,7 +67,7 @@
   },
   "about": {
     "heading": "About Top Pocket Decks",
-    "intro": "Top Pocket Decks is a free, data-driven Pokémon TCG Pocket (PTCGP) deck tier list and deck-building tool. It ranks decks with tournament results, win rates, participation data, and top-cut performance, rather than opinion.",
+    "intro": "Top Pocket Decks is a free, data-driven Pokémon TCG Pocket (PTCGP) deck tier list and deck-building tool. It ranks decks with tournament results, qualified matchup rates and field participation, rather than opinion.",
     "rankingsHeading": "Pokémon TCG Pocket deck rankings",
     "rankingsBody": "The tier list ranks current decks from S to F tier and updates as new tournament data becomes available. This helps players follow the current meta and choose decks with strong tournament support.",
     "toolsHeading": "Tools for players",
@@ -76,7 +76,7 @@
     "toolsMatchups": "<0>Matchups:</0> See which decks each deck performs well or poorly against, with win-rate percentages.",
     "toolsCards": "<0>Best cards:</0> Explore card-level rankings across expansions.",
     "sourcesHeading": "Data sources and ranking method",
-    "sources": "Tournament data comes from <0>Limitless</0>. The ranking model weighs tournament participation, win rates, and top-cut performance. Card data comes from the open-source <1>pokemon-tcg-pocket-cards</1> project.",
+    "sources": "Tournament data comes from <0>Limitless</0>. The ranking model uses qualified matchup win rates and field share from the selected window, with smoothing and a minimum coverage rule. Card data comes from the open-source <1>pokemon-tcg-pocket-cards</1> project.",
     "premiumHeading": "Supporter",
     "premium": "<0>The core tools are free.</0> Supporter removes ads and adds the 30-day and all-time windows, the latest published data, deck filters, alternative rankings, and up to 100 decks on the tier list. Eligible GBP tips grant one calendar month per whole pound, up to 120 months per tip; fractional pounds do not count. GBP £121 or more and tips in other currencies need review and grant no Supporter access automatically. Later eligible tips extend your existing expiry. <1>Become a Supporter on Ko-fi</1>. Sign in with Google first so your tip can be matched to your account. If no Google account email is available, use code matching in the Supporter popup or contact us.",
     "openSourceHeading": "Open source",
@@ -102,5 +102,9 @@
     "howBody": "Sign in with Google, then send a tip on Ko-fi from the same email address. Each whole pound of a GBP tip adds one month of Supporter access, up to 120 months per tip, and a later tip adds its months to the time you have left. Tips of £121 or more and tips in other currencies are checked by hand before they count. The site usually picks up a tip within a minute. If you pay from another email, add the code from this page to your Ko-fi message.",
     "perksHeading": "What Supporters get",
     "perksBody": "Supporters use the site without ads and can switch the tier list to the 30-day and all-time windows, which count more tournaments in every ranking. They can filter decks by Energy type or leave out EX cards, rank decks by popularity or card strength, show up to 100 decks, and email the developers directly."
+  },
+  "deckHub": {
+    "expectedWinRate": "{{value}}% model-expected win rate",
+    "observedWinRate": "{{value}}% observed win rate"
   }
 }

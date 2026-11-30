@@ -115,7 +115,7 @@ afterEach(() => {
 });
 
 describe("DeckHubPage", () => {
-  it("shows the win rate for a current variant excluded by the tier-list quota", async () => {
+  it("shows the model-expected win rate for a current variant excluded by the tier-list quota", async () => {
     decksState.value = {
       decks: [liveDeck(VENUSAUR, 1, ["Venusaur ex", null])],
       rawDecks: [{ id: GRENINJA, name: GRENINJA, powerScore: 0.9, expectedWinRate: 0.52, lists: [{ cards: ["2:b2b-007"], score: 0.5, strength: 0.5 }] }],
@@ -124,7 +124,7 @@ describe("DeckHubPage", () => {
       status: "ready",
     };
     renderAt("/deck/mega-greninja-ex");
-    await waitFor(() => expect(screen.getByText("52.0% win rate")).toBeTruthy());
+    await waitFor(() => expect(screen.getByText("52.0% model-expected win rate")).toBeTruthy());
   });
 
   it("hides a current variant with no resolvable list from the hub rows", async () => {
@@ -136,7 +136,7 @@ describe("DeckHubPage", () => {
       status: "ready",
     };
     renderAt("/deck/mega-greninja-ex");
-    await waitFor(() => expect(screen.queryByText("52.0% win rate")).toBeNull());
+    await waitFor(() => expect(screen.queryByText("52.0% model-expected win rate")).toBeNull());
     expect(screen.queryByText("Mega Greninja ex-C1-042&Greninja ex-B1-073")).toBeNull();
   });
 
@@ -242,6 +242,21 @@ describe("DeckHubPage", () => {
 describe("DeckHubPage content", () => {
   const liveGreninja = liveDeck(GRENINJA, 70, ["Mega Greninja ex", "Greninja ex"]);
 
+  it("distinguishes the model-expected variant rate from the observed matchup rate", async () => {
+    decksState.value = {
+      decks: [liveDeck(VENUSAUR, 1, ["Venusaur ex", null])],
+      rawDecks: [{ id: GRENINJA, name: GRENINJA, powerScore: 0.9, expectedWinRate: 0.62, lists: [{ cards: ["2:b2b-007"], score: 0.5, strength: 0.5 }] }],
+      currentDeckIds: [GRENINJA],
+      metaShareBySlug: {},
+      status: "ready",
+    };
+    renderAt("/deck/mega-greninja-ex");
+
+    expect(await screen.findByText("62.0% model-expected win rate")).toBeTruthy();
+    expect(screen.queryByText("62.0% win rate")).toBeNull();
+    expect(screen.queryByText(/^\d+\.\d% win rate$/)).toBeNull();
+  });
+
   it("lists the core cards of the strongest live variant with counts and names", async () => {
     decksState.value = { decks: [liveGreninja], metaShareBySlug: {}, status: "ready" };
     renderAt("/deck/mega-greninja-ex");
@@ -278,9 +293,9 @@ describe("DeckHubPage content", () => {
       loading: false, error: null,
     };
     renderAt("/deck/mega-greninja-ex");
-    expect(await screen.findByText("70.0% win rate")).toBeTruthy();
+    expect(await screen.findByText("70.0% observed win rate")).toBeTruthy();
     expect(screen.getByText("Venusaur ex / Bulbasaur")).toBeTruthy();
-    expect(screen.getByText("20.0% win rate")).toBeTruthy();
+    expect(screen.getByText("20.0% observed win rate")).toBeTruthy();
     expect(screen.queryByText(/Zoroark/)).toBeNull();
   });
 

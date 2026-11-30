@@ -6,6 +6,7 @@ import {
   MatchupContainer,
   MatchupLabel,
   MatchupList,
+  MatchupSampleCount,
   MatchupSection,
   MatchupSkeletonTile,
   MatchupUnavailable,
@@ -44,7 +45,10 @@ const MatchupListSection = ({ title, headerColour, pending, failed, matchups, de
                 <DeckCard deck={decksByName.get(matchup.name)!} secondarySizes={MATCHUP_SECONDARY_SIZES} />
               </DeckCardContainer>
               <MatchupLabel $winRate={matchup.winRate}>
-                {`${(matchup.winRate * 100).toFixed(0)}%`}
+                <span>{`${(matchup.winRate * 100).toFixed(0)}%`}</span>
+                <MatchupSampleCount aria-label={`${matchup.totalGames}`}>
+                  {`(${matchup.totalGames})`}
+                </MatchupSampleCount>
               </MatchupLabel>
             </MatchupContainer>
           ))}

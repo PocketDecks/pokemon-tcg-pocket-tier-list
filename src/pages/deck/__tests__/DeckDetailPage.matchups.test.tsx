@@ -52,8 +52,8 @@ const decks = names.map((name, index) => ({
 }));
 
 const rowsFor = (index: number) => [
-  { name: names[(index + 1) % 12], winRate: 0.7, totalGames: 50 },
-  { name: names[(index + 2) % 12], winRate: 0.3, totalGames: 50 },
+  { name: names[(index + 1) % 12], winRate: 0.7, totalGames: 37 },
+  { name: names[(index + 2) % 12], winRate: 0.3, totalGames: 62 },
   { name: "Total", winRate: 0.55, totalGames: 400 },
 ];
 
@@ -108,6 +108,18 @@ describe("DeckDetailPage matchups", () => {
   afterEach(() => {
     vi.restoreAllMocks();
     vi.clearAllMocks();
+  });
+
+  it("associates each captured game count with its own rate and opponent", async () => {
+    renderDetailPage(FREE_DECK);
+
+    await screen.findByText("70%");
+    const strong = screen.getByText("70%").closest("div");
+    const weak = screen.getByText("30%").closest("div");
+    expect(strong?.querySelector('[aria-label="37"]')?.textContent).toBe("(37)");
+    expect(weak?.querySelector('[aria-label="62"]')?.textContent).toBe("(62)");
+    expect(strong?.querySelector('[aria-label="62"]')).toBeNull();
+    expect(weak?.querySelector('[aria-label="37"]')).toBeNull();
   });
 
   it("shows a free viewer the strong and weak matchups of the best-ranked deck", async () => {

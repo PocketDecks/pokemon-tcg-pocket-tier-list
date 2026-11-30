@@ -387,11 +387,17 @@ export const MatchupLabel = styled.div<{ $winRate: number }>`
   font-size: 2.4rem;
   font-weight: 500;
   color: ${(props) =>
-      props.$winRate > WINRATE_THRESHOLD ? "var(--f)" : "var(--s)"};
+      props.$winRate > WINRATE_THRESHOLD ? "var(--f-text)" : "var(--s-text)"};
 
   @media (max-width: 900px) {
     font-size: 2rem;
   }
+`;
+
+export const MatchupSampleCount = styled.span`
+  font-size: 1.1rem;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
 `;
 
 export const KeyStats = styled.div`
@@ -486,7 +492,7 @@ export const SwapCount = styled.span<{ $out: boolean }>`
   flex-shrink: 0;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
-  color: ${(props) => (props.$out ? "var(--status-down)" : "var(--status-up)")};
+  color: ${(props) => (props.$out ? "var(--status-down)" : "var(--status-up-text)")};
 `;
 
 export const SwapName = styled.span`

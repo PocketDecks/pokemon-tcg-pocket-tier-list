@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  applySubstitution,
   isPublished,
   validGuideRecord,
   validSubstitution,
@@ -7,13 +8,22 @@ import {
   type Substitution,
 } from "../pilot-guide-contract";
 
-const legalSub: Substitution = {
+// Real captured Hoopa list from best-decks.json, first list, prefix = count.
+const hoopaCards = [
+  "2:b4-103", "1:a1-087", "2:c1-041", "2:a1-089", "1:b1-151", "2:pa-007",
+  "2:a2-150", "1:b1-223", "1:b1-225", "1:c1-127", "2:pa-005", "1:pa-002",
+  "1:b3-147", "1:c1-123",
+].map((entry) => {
+  const [count, id] = entry.split(":");
+  return { id, count: Number(count) };
+});
+
+const baseSub: Substitution = {
+  sourceCards: hoopaCards,
   addCardId: "b1-151",
   addCount: 1,
   removeCardId: "b3-147",
   removeCount: 1,
-  resultingTotal: 20,
-  maxCopies: 2,
   source: "official deck-building guide",
 };
 
@@ -22,45 +32,76 @@ const record = (overrides: Partial<PilotGuideRecord> = {}): PilotGuideRecord => 
   locale: "en",
   approved: true,
   reviewer: "project owner",
-  gamePlan: [{ text: "Frogadier moves Water Energy from deck to hand", source: "gameplay v5.5.2" }],
-  substitutions: [legalSub],
+  reviewedAt: "2026-11-30",
+  window: "20d",
+  dataVersion: "bed50f687105a416",
+  gamePlan: [{ text: "Frogadier puts a random Frogadier from deck onto the Bench", source: "gameplay v5.5.2" }],
+  substitutions: [baseSub],
+  matchupNotes: [{ text: "Observed rate over the selected window", source: "matchup-data.json" }],
   ...overrides,
 });
 
-describe("pilot guide contract", () => {
-  it("accepts a 20-card substitution with at most two copies", () => {
-    expect(validSubstitution(legalSub)).toBe(true);
+describe("pilot guide legality from real source list", () => {
+  it("applies a legal one-copy swap and keeps 20 cards with at most two of a name", () => {
+    const result = applySubstitution(baseSub);
+    expect(result).not.toBeNull();
+    expect(result!.reduce((sum, card) => sum + card.count, 0)).toBe(20);
+    expect(validSubstitution(baseSub)).toBe(true);
   });
 
-  it.each([19, 21])("rejects a substitution whose total is %i", (total) => {
-    expect(validSubstitution({ ...legalSub, resultingTotal: total })).toBe(false);
+  it("rejects a third Cyrus even when summary fields claim two copies", () => {
+    const thirdCyrus: Substitution = { ...baseSub, addCardId: "a2-150", removeCardId: "c1-123" };
+    expect(applySubstitution(thirdCyrus)).toBeNull();
+    expect(validSubstitution(thirdCyrus)).toBe(false);
   });
 
-  it("rejects a substitution exceeding two copies", () => {
-    expect(validSubstitution({ ...legalSub, maxCopies: 3 })).toBe(false);
+  it("rejects a source list whose transformed total is not 20", () => {
+    const shortSource = hoopaCards.slice(0, -1);
+    expect(validSubstitution({ ...baseSub, sourceCards: shortSource })).toBe(false);
   });
 
-  it("rejects a substitution without a source", () => {
-    expect(validSubstitution({ ...legalSub, source: "  " })).toBe(false);
+  it("rejects an unbalanced 100-copy addition", () => {
+    expect(validSubstitution({ ...baseSub, addCount: 100 })).toBe(false);
   });
 
-  it("rejects game-plan text without a citation", () => {
+  it("rejects fractional quantities", () => {
+    expect(validSubstitution({ ...baseSub, addCount: 0.5, removeCount: 0.5 })).toBe(false);
+  });
+
+  it("rejects empty card identifiers", () => {
+    expect(validSubstitution({ ...baseSub, addCardId: "", removeCardId: "" })).toBe(false);
+  });
+
+  it("rejects an unknown card id", () => {
+    expect(validSubstitution({ ...baseSub, addCardId: "not-a-card" })).toBe(false);
+  });
+
+  it("rejects removing more copies than the source list contains", () => {
+    expect(validSubstitution({ ...baseSub, removeCount: 5 })).toBe(false);
+  });
+
+  it("rejects an approved but empty record", () => {
+    const empty = record({ gamePlan: [], substitutions: [], matchupNotes: [] });
+    expect(validGuideRecord(empty)).toBe(false);
+    expect(isPublished(empty)).toBe(false);
+  });
+
+  it("rejects uncited game-plan text", () => {
     expect(validGuideRecord(record({ gamePlan: [{ text: "lead with Greninja", source: "  " }] }))).toBe(false);
   });
 
-  it("rejects an approved record without a named reviewer", () => {
-    expect(validGuideRecord(record({ reviewer: "  " }))).toBe(false);
+  it("rejects an approved record missing review metadata", () => {
+    expect(validGuideRecord(record({ reviewedAt: "" }))).toBe(false);
+    expect(validGuideRecord(record({ reviewer: "" }))).toBe(false);
   });
 
-  it("keeps an unsigned draft unpublished", () => {
+  it("keeps an unsigned draft unpublished and publishes a valid approved record", () => {
     expect(isPublished(record({ approved: false }))).toBe(false);
-  });
-
-  it("publishes only an approved, valid record", () => {
     expect(isPublished(record())).toBe(true);
   });
 
-  it("never publishes an invalid record even if approved", () => {
-    expect(isPublished(record({ substitutions: [{ ...legalSub, maxCopies: 3 }] }))).toBe(false);
+  it("never publishes a record whose substitution is illegal", () => {
+    const bad = { ...baseSub, addCardId: "a2-150", removeCardId: "c1-123" };
+    expect(isPublished(record({ substitutions: [bad] }))).toBe(false);
   });
 });

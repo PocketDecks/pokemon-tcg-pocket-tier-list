@@ -10,6 +10,8 @@ import { ContentReadyProvider } from "../../../ads/ContentReadyContext";
 import FilterContextProvider from "../../../components/FilterContext";
 import { UIProvider } from "../../../contexts/UIContext";
 import rawCards from "../../../app/__fixtures__/cards.json";
+import { PilotGuideProvider } from "../../../app/pilot-guide-store";
+import type { PilotGuideRecord } from "../../../app/pilot-guide-contract";
 
 const premium = vi.hoisted(() => ({
   isPremium: false as boolean | null,
@@ -83,6 +85,28 @@ const renderDetailPage = (deck: string) =>
     </QueryClientProvider>
   );
 
+const approvedEnGuide = (): PilotGuideRecord => ({
+  deckId: FREE_DECK,
+  locale: "en",
+  approved: true,
+  reviewer: "project owner",
+  reviewedAt: "2026-11-30",
+  window: "20d",
+  dataVersion: "bed50f687105a416",
+  gamePlan: [{ text: "Page-level cited plan", source: "gameplay v5.5.2" }],
+  substitutions: [{
+    sourceCards: [
+      { id: "a1-004", count: 2 }, { id: "a1-219", count: 1 }, { id: "a1-010", count: 2 },
+      { id: "a1-011", count: 2 }, { id: "a1-012", count: 2 }, { id: "a1-013", count: 2 },
+      { id: "a1-014", count: 2 }, { id: "a1-015", count: 2 }, { id: "a1-016", count: 2 },
+      { id: "a1-017", count: 2 }, { id: "a1-018", count: 1 },
+    ],
+    addCardId: "a1-219", addCount: 1, removeCardId: "a1-018", removeCount: 1,
+    source: "official deck-building guide",
+  }],
+  matchupNotes: [{ text: "Observed rate", source: "matchup-data.json" }],
+});
+
 describe("DeckDetailPage matchups", () => {
   beforeAll(async () => {
     await i18n.init();
@@ -108,6 +132,31 @@ describe("DeckDetailPage matchups", () => {
   afterEach(() => {
     vi.restoreAllMocks();
     vi.clearAllMocks();
+  });
+
+  it("renders a published pilot guide inside the real deck page", async () => {
+    await i18n.changeLanguage("en");
+    const guide = approvedEnGuide();
+    const records: Record<string, PilotGuideRecord> = {
+      [`${FREE_DECK}::en`]: guide,
+      ["venusaur-a1-004&pikachu-a1-010::en"]: guide,
+      ["venusaur-a1-004&beedrill-a1-030::en"]: guide,
+    };
+    render(
+      <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
+        <PilotGuideProvider records={records}>
+          <UIProvider><MissingContextProvider><FilterContextProvider><DecksProvider><ContentReadyProvider>
+            <MemoryRouter initialEntries={[`/deck/${FREE_DECK}`]}>
+              <Routes><Route path="/deck/:deckId" element={<DeckDetailPage />} /></Routes>
+            </MemoryRouter>
+          </ContentReadyProvider></DecksProvider></FilterContextProvider></MissingContextProvider></UIProvider>
+        </PilotGuideProvider>
+      </QueryClientProvider>
+    );
+    expect(await screen.findByTestId("pilot-guide")).toBeTruthy();
+    expect(screen.getByTestId("pilot-guide-gameplan").textContent).toContain("Page-level cited plan");
+    expect(screen.getByTestId("pilot-guide-gameplan").textContent).toContain("Page-level cited plan");
+    expect(screen.getByTestId("pilot-guide-gameplan").textContent).toContain("Page-level cited plan");
   });
 
   it("gives each visible game count a translated description without a numeric aria-label", async () => {

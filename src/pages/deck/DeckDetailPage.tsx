@@ -19,6 +19,7 @@ import type { MetaShareEntry } from "../../types/pipeline-data";
 import NavIcon from "../../components/NavIcon";
 import AdInContent from "../../ads/AdInContent";
 import SeoContent from "../../components/SeoContent";
+import PilotGuideSection from "./PilotGuideSection";
 import { useMarkContentReady } from "../../ads/ContentReadyContext";
 import { countById, oneSwapAlternatives } from "../../app/deck-diff";
 import { deckDisplayName } from "../../app/deck-display";
@@ -348,6 +349,7 @@ const DeckDetailPage = () => {
             : ""}
         </p>
         <p>{t("deckDetail.body", { ns: "seo" })}</p>
+        <PilotGuideSection deckId={deckId ?? ""} />
         <p>
           {t("deckDetail.outro", { ns: "seo" })}{" "}
           <a href={tierListHref}>{t("deckDetail.tierList", { ns: "seo" })}</a>{" "}

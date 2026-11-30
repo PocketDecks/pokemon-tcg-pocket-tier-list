@@ -54,8 +54,9 @@ const colourOf = (element: Element, themeName: ThemeName) => {
 };
 
 const isTransparent = (value: string): boolean => {
-  const match = value.match(/rgba?\([^)]*,\s*([\d.]+)\)/);
-  return value === "transparent" || (match !== null && Number(match[1]) === 0);
+  if (value === "transparent") return true;
+  const rgba = value.match(/^rgba\(\s*[\d.]+,\s*[\d.]+,\s*[\d.]+,\s*([\d.]+)\s*\)$/);
+  return rgba !== null && Number(rgba[1]) === 0;
 };
 
 const renderedBackground = (element: Element, themeName: ThemeName): Rgb => {

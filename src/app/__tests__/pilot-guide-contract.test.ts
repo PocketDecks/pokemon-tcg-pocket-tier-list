@@ -68,6 +68,14 @@ describe("pilot guide legality from real source list", () => {
     expect(validSubstitution({ ...baseSub, addCount: 0.5, removeCount: 0.5 })).toBe(false);
   });
 
+  it("rejects infinite quantities", () => {
+    expect(validSubstitution({ ...baseSub, addCount: Infinity, removeCount: Infinity })).toBe(false);
+  });
+
+  it("rejects unequal counts that change the deck size", () => {
+    expect(validSubstitution({ ...baseSub, addCount: 2, removeCount: 1 })).toBe(false);
+  });
+
   it("rejects empty card identifiers", () => {
     expect(validSubstitution({ ...baseSub, addCardId: "", removeCardId: "" })).toBe(false);
   });

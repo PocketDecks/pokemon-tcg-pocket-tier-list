@@ -6,6 +6,8 @@ import useMissing from "../../app/use-missing";
 import { formatCardScore } from "../../app/format-card-score";
 import { CARDS_BY_ID, type CardType } from "../../app/cards-api";
 import DeckCardGrid from "./DeckCardGrid";
+import DeckMissingSection from "./DeckMissingSection";
+import SwapCollectionTag from "./SwapCollectionTag";
 import DeckHeadTags from "./DeckHeadTags";
 import DeckHubLink from "./DeckHubLink";
 import { MIN_MATCHUP_GAMES, WINRATE_THRESHOLD } from "../../app/config";
@@ -53,6 +55,7 @@ import {
   StyledDeckPage,
   SubHeader,
   SwapArrow,
+  SwapCaveat,
   SwapCount,
   SwapLabel,
   SwapName,
@@ -210,6 +213,7 @@ const DeckDetailPage = () => {
           {canUndo && (
             <UndoButton onClick={undoMissing}>{t("deckPage.undo")}</UndoButton>
           )}
+          <DeckMissingSection listCardIds={uniqueCards.map((card) => card.id)} />
           <AdInContent placement="deck" />
         </CardSection>
         <PanelSection>
@@ -292,6 +296,9 @@ const DeckDetailPage = () => {
                 <SubHeader $backgroundColor="var(--c)">
                   {t("deckPage.alternatives")}
                 </SubHeader>
+                <SwapCaveat>
+                  {t("deckPage.swapSacrifice", "Every swap is worth less than the card it replaces; a swap only helps while the added card is in your collection.")}
+                </SwapCaveat>
                 {alternatives.map(({ list, diff }) => (
                   <AlternativeSwap
                     key={`${list.score}-${list.cards.map((c) => c.id).join("-")}`}
@@ -311,6 +318,7 @@ const DeckDetailPage = () => {
                       <SwapLabel>
                         <SwapCount $out={false}>{`+${diff.added.length}`}</SwapCount>
                         <SwapName>{diff.added[0].name}</SwapName>
+                        <SwapCollectionTag addedIds={diff.added.map((card) => card.id)} />
                       </SwapLabel>
                     </SwapSide>
                   </AlternativeSwap>

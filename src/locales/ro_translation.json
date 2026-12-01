@@ -121,7 +121,19 @@
     "shareQrDownload": "Descarcă QR",
     "premiumGateTitle": "Acest deck apare doar într-o perioadă pentru susținători",
     "premiumGateBody": "Figurează în vizualizările de 30 de zile și pentru toată perioada, rezervate susținătorilor.",
-    "premiumGateAction": "Devino susținător!"
+    "premiumGateAction": "Devino susținător!",
+    "missingHeading": "Lipsă din colecția ta",
+    "missingOtherMarks": "încă {{count}} marcaje pe cărți din afara acestei liste",
+    "missingHow": "Marchează cărțile lipsă atingându-le în deckul de mai sus; butonul Anulare restaurează ultimul lot.",
+    "fromPack": "din pachet",
+    "packPoints": "puncte de pachet",
+    "viaTrade": "prin schimb",
+    "acquisitionUnknown": "fără date de achiziție în catalog",
+    "swapSacrifice": "Fiecare schimb valorează mai puțin decât cartea înlocuită; ajută doar cât timp cartea adăugată e în colecția ta.",
+    "swapOwned": "cartea adăugată e în colecția ta",
+    "swapMissing": "cartea adăugată lipsește ×{{count}}",
+    "missingOtherMarks_one": "încă {{count}} marcaj pe cărți din afara acestei liste",
+    "missingOtherMarks_other": "încă {{count}} marcaje pe cărți din afara acestei liste"
   },
   "energyDropdown": {
     "all": "Toate tipurile de energie",

@@ -50,6 +50,7 @@ beforeAll(async () => {
 });
 
 beforeEach(() => {
+    window.localStorage.clear();
   vi.spyOn(console, "warn").mockImplementation(() => {});
   vi.spyOn(global, "fetch").mockImplementation((input) => {
     const url = String(input);

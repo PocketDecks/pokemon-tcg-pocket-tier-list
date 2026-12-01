@@ -87,6 +87,7 @@ describe("DeckDetailPage with a cut card", () => {
   });
 
   beforeEach(() => {
+    window.localStorage.clear();
     decks = [
       {
         name: GOOD_DECK,

@@ -121,7 +121,19 @@
     "shareQrDownload": "Transferir QR",
     "premiumGateTitle": "Este deck só aparece num período para apoiantes",
     "premiumGateBody": "Consta das vistas de 30 dias e de todo o período, reservadas a apoiantes.",
-    "premiumGateAction": "Torne-se apoiante!"
+    "premiumGateAction": "Torne-se apoiante!",
+    "missingHeading": "Ausentes da sua coleção",
+    "missingOtherMarks": "{{count}} outras marcações em cartas fora desta lista",
+    "missingHow": "Marque cartas como ausentes tocando nelas no baralho acima; o botão Desfazer restaura o último lote.",
+    "fromPack": "do pacote",
+    "packPoints": "pontos de pacote",
+    "viaTrade": "por troca",
+    "acquisitionUnknown": "sem dados de aquisição no catálogo",
+    "swapSacrifice": "Cada troca vale menos que a carta substituída; só ajuda enquanto a carta adicionada estiver na sua coleção.",
+    "swapOwned": "carta adicionada na sua coleção",
+    "swapMissing": "carta adicionada ausente ×{{count}}",
+    "missingOtherMarks_one": "{{count}} outra marcação em cartas fora desta lista",
+    "missingOtherMarks_other": "{{count}} outras marcações em cartas fora desta lista"
   },
   "energyDropdown": {
     "all": "Todos os Tipos de Energia",

@@ -121,7 +121,19 @@
     "shareQrDownload": "QR 다운로드",
     "premiumGateTitle": "이 덱은 서포터 집계 기간에서만 볼 수 있습니다",
     "premiumGateBody": "30일과 전체 기간 보기에 포함되어 있으며, 이 보기들은 서포터에 속합니다.",
-    "premiumGateAction": "서포터가 되어 주세요!"
+    "premiumGateAction": "서포터가 되어 주세요!",
+    "missingHeading": "컬렉션에 없는 카드",
+    "missingOtherMarks": "이 목록 외의 카드에 표시 {{count}}건 더 있음",
+    "missingHow": "위 덱의 카드를 탭해 표시하세요. 실행 취소 버튼으로 마지막 작업을 되돌릴 수 있습니다.",
+    "fromPack": "팩",
+    "packPoints": "팩 포인트",
+    "viaTrade": "교환",
+    "acquisitionUnknown": "카탈로그에 입수 정보가 없습니다",
+    "swapSacrifice": "교체는 원래 카드보다 약해집니다. 추가한 카드가 컬렉션에 있을 때만 도움이 됩니다.",
+    "swapOwned": "추가 카드가 컬렉션에 있음",
+    "swapMissing": "추가 카드 부족 ×{{count}}",
+    "missingOtherMarks_one": "이 목록 외의 카드에 표시 {{count}}건 더 있음",
+    "missingOtherMarks_other": "이 목록 외의 카드에 표시 {{count}}건 더 있음"
   },
   "energyDropdown": {
     "all": "모든 에너지 타입",

@@ -121,7 +121,19 @@
     "shareQrDownload": "下載 QR 碼",
     "premiumGateTitle": "此牌組僅出現在支持者時間範圍內",
     "premiumGateBody": "它列在 30 天與全部時間的檢視中，這些檢視屬於支持者。",
-    "premiumGateAction": "成為支持者！"
+    "premiumGateAction": "成為支持者！",
+    "missingHeading": "收藏中缺少",
+    "missingOtherMarks": "此清單之外的卡牌還有 {{count}} 個標記",
+    "missingHow": "點擊上方牌組中的卡牌即可標記缺少；「復原」按鈕可恢復最近一批操作。",
+    "fromPack": "來自卡包",
+    "packPoints": "卡包點數",
+    "viaTrade": "透過交換",
+    "acquisitionUnknown": "目錄中沒有取得資訊",
+    "swapSacrifice": "每次替換都弱於被替換的卡牌；只有當新增卡牌在你的收藏中時才有幫助。",
+    "swapOwned": "新增卡牌在收藏中",
+    "swapMissing": "新增卡牌缺少 ×{{count}}",
+    "missingOtherMarks_one": "此清單之外的卡牌還有 {{count}} 個標記",
+    "missingOtherMarks_other": "此清單之外的卡牌還有 {{count}} 個標記"
   },
   "energyDropdown": {
     "all": "所有能量屬性",

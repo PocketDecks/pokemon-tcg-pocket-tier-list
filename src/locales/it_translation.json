@@ -121,7 +121,19 @@
     "shareQrDownload": "Scarica QR",
     "premiumGateTitle": "Questo mazzo compare solo in un periodo per sostenitori",
     "premiumGateBody": "È presente nelle viste di 30 giorni e di tutto il periodo, riservate ai sostenitori.",
-    "premiumGateAction": "Diventa sostenitore!"
+    "premiumGateAction": "Diventa sostenitore!",
+    "missingHeading": "Mancanti dalla tua collezione",
+    "missingOtherMarks": "{{count}} altri contrassegni su carte fuori da questa lista",
+    "missingHow": "Contrassegna le carte mancanti toccandole nel mazzo sopra; il pulsante Annulla ripristina l'ultimo lotto.",
+    "fromPack": "dal pacchetto",
+    "packPoints": "punti pacchetto",
+    "viaTrade": "via scambio",
+    "acquisitionUnknown": "nessun dato di acquisizione nel catalogo",
+    "swapSacrifice": "Ogni scambio vale meno della carta che sostituisce; aiuta solo se la carta aggiunta è nella tua collezione.",
+    "swapOwned": "carta aggiunta nella tua collezione",
+    "swapMissing": "carta aggiunta mancante ×{{count}}",
+    "missingOtherMarks_one": "{{count}} altro contrassegno su carte fuori da questa lista",
+    "missingOtherMarks_other": "{{count}} altri contrassegni su carte fuori da questa lista"
   },
   "energyDropdown": {
     "all": "Tutti i Tipi di Energia",

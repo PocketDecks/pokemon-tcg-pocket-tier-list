@@ -121,7 +121,19 @@
     "shareQrDownload": "QRをダウンロード",
     "premiumGateTitle": "このデッキはサポーター限定の集計期間にのみ表示されます",
     "premiumGateBody": "30日間と全期間の表示に載っており、これらはサポーターに含まれます。",
-    "premiumGateAction": "サポーターになる！"
+    "premiumGateAction": "サポーターになる！",
+    "missingHeading": "コレクションにないカード",
+    "missingOtherMarks": "このリスト以外のカードにさらに{{count}}件のマーク",
+    "missingHow": "上のデッキのカードをタップしてマークできます。元に戻すボタンで直前の操作を取り消せます。",
+    "fromPack": "パック",
+    "packPoints": "パックポイント",
+    "viaTrade": "トレード",
+    "acquisitionUnknown": "カタログに入手情報がありません",
+    "swapSacrifice": "入れ替えは元のカードより弱くなります。追加カードがコレクションにある間だけ有効です。",
+    "swapOwned": "追加カードはコレクションにあります",
+    "swapMissing": "追加カードが不足 ×{{count}}",
+    "missingOtherMarks_one": "このリスト以外のカードにさらに{{count}}件のマーク",
+    "missingOtherMarks_other": "このリスト以外のカードにさらに{{count}}件のマーク"
   },
   "energyDropdown": {
     "all": "すべてのエネルギータイプ",

@@ -488,6 +488,13 @@ export const SwapLabel = styled.span`
   min-width: 0;
 `;
 
+export const SwapCaveat = styled.p`
+  margin-bottom: 0.8rem;
+  font-size: 1.3rem;
+  line-height: 1.4;
+  color: var(--text-muted);
+`;
+
 export const SwapCount = styled.span<{ $out: boolean }>`
   flex-shrink: 0;
   font-weight: 700;

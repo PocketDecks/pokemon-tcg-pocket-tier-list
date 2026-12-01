@@ -121,7 +121,19 @@
     "shareQrDownload": "Descargar QR",
     "premiumGateTitle": "Este mazo solo aparece en un periodo para colaboradores",
     "premiumGateBody": "Figura en las vistas de 30 días y de todo el tiempo, que son para colaboradores.",
-    "premiumGateAction": "¡Hazte colaborador!"
+    "premiumGateAction": "¡Hazte colaborador!",
+    "missingHeading": "Ausentes de tu colección",
+    "missingOtherMarks": "{{count}} marcas más en cartas fuera de esta lista",
+    "missingHow": "Marca cartas como ausentes tocándolas en el mazo de arriba; el botón Deshacer restaura el último lote.",
+    "fromPack": "del sobre",
+    "packPoints": "puntos de sobre",
+    "viaTrade": "por intercambio",
+    "acquisitionUnknown": "sin datos de adquisición en el catálogo",
+    "swapSacrifice": "Cada cambio vale menos que la carta que reemplaza; solo ayuda mientras la carta añadida esté en tu colección.",
+    "swapOwned": "carta añadida en tu colección",
+    "swapMissing": "carta añadida ausente ×{{count}}",
+    "missingOtherMarks_one": "{{count}} marca más en cartas fuera de esta lista",
+    "missingOtherMarks_other": "{{count}} marcas más en cartas fuera de esta lista"
   },
   "energyDropdown": {
     "all": "Todos los tipos de Energía",

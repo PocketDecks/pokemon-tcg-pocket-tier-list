@@ -121,7 +121,19 @@
     "shareQrDownload": "Télécharger le QR",
     "premiumGateTitle": "Ce deck n'apparaît que dans une période réservée aux soutiens",
     "premiumGateBody": "Il figure dans les vues de 30 jours et de toute la période, réservées aux soutiens.",
-    "premiumGateAction": "Devenir soutien !"
+    "premiumGateAction": "Devenir soutien !",
+    "missingHeading": "Manquants de votre collection",
+    "missingOtherMarks": "{{count}} autres marques sur des cartes hors de cette liste",
+    "missingHow": "Marquez les cartes manquantes en les touchant dans le deck ci-dessus ; le bouton Annuler restaure le dernier lot.",
+    "fromPack": "du pack",
+    "packPoints": "points de pack",
+    "viaTrade": "par échange",
+    "acquisitionUnknown": "aucune donnée d'obtention dans le catalogue",
+    "swapSacrifice": "Chaque échange vaut moins que la carte remplacée ; il n'aide que si la carte ajoutée est dans votre collection.",
+    "swapOwned": "carte ajoutée dans votre collection",
+    "swapMissing": "carte ajoutée manquante ×{{count}}",
+    "missingOtherMarks_one": "{{count}} autre marque sur des cartes hors de cette liste",
+    "missingOtherMarks_other": "{{count}} autres marques sur des cartes hors de cette liste"
   },
   "energyDropdown": {
     "all": "Tous les types d'énergie",

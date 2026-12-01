@@ -121,7 +121,19 @@
     "shareQrDownload": "QR herunterladen",
     "premiumGateTitle": "Dieses Deck gibt es nur in einem Unterstützer-Zeitfenster",
     "premiumGateBody": "Es steht in den Ansichten 30 Tage und Gesamtzeit, die für Unterstützer gedacht sind.",
-    "premiumGateAction": "Unterstützer werden!"
+    "premiumGateAction": "Unterstützer werden!",
+    "missingHeading": "In deiner Sammlung fehlend",
+    "missingOtherMarks": "{{count}} weitere Markierungen auf Karten außerhalb dieser Liste",
+    "missingHow": "Tippe im Deck oben auf Karten, um sie als fehlend zu markieren; die Schaltfläche Rückgängig stellt den letzten Stapel wieder her.",
+    "fromPack": "aus Packung",
+    "packPoints": "Packungspunkte",
+    "viaTrade": "per Tausch",
+    "acquisitionUnknown": "keine Bezugsdaten im Katalog",
+    "swapSacrifice": "Jeder Tausch ist weniger wert als die ersetzte Karte; er hilft nur, solange die hinzugefügte Karte in deiner Sammlung ist.",
+    "swapOwned": "hinzugefügte Karte in deiner Sammlung",
+    "swapMissing": "hinzugefügte Karte fehlt ×{{count}}",
+    "missingOtherMarks_one": "{{count}} weitere Markierung auf Karten außerhalb dieser Liste",
+    "missingOtherMarks_other": "{{count}} weitere Markierungen auf Karten außerhalb dieser Liste"
   },
   "energyDropdown": {
     "all": "Alle Energietypen",

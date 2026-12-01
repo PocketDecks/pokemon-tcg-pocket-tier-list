@@ -106,6 +106,7 @@ describe("DeckFinderPage", () => {
   });
 
   beforeEach(() => {
+    window.localStorage.clear();
     vi.spyOn(global, "fetch").mockImplementation((input) => {
       const url = String(input);
       if (url.endsWith("best-decks.json")) return jsonResponse(DECKS_JSON);

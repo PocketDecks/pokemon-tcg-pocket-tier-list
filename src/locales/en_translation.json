@@ -121,7 +121,19 @@
     "shareQrDownload": "Download QR",
     "premiumGateTitle": "This deck only appears in a Supporter window",
     "premiumGateBody": "It is listed in the 30 day and all time views, which are for Supporters.",
-    "premiumGateAction": "Become a Supporter!"
+    "premiumGateAction": "Become a Supporter!",
+    "missingHeading": "Missing from your collection",
+    "missingOtherMarks": "{{count}} more marks on cards outside this list",
+    "missingHow": "Mark cards missing by tapping them in the deck above; the Undo button restores the last batch.",
+    "fromPack": "from pack",
+    "packPoints": "pack points",
+    "viaTrade": "via trade",
+    "acquisitionUnknown": "no acquisition data in the catalogue",
+    "swapSacrifice": "Every swap is worth less than the card it replaces; a swap only helps while the added card is in your collection.",
+    "swapOwned": "added card in your collection",
+    "swapMissing": "added card marked missing ×{{count}}",
+    "missingOtherMarks_one": "{{count}} more mark on cards outside this list",
+    "missingOtherMarks_other": "{{count}} more marks on cards outside this list"
   },
   "energyDropdown": {
     "all": "All Energy Types",

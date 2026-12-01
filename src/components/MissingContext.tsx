@@ -1,4 +1,4 @@
-import { createContext, useCallback, useMemo, useState, ReactNode } from "react";
+import { createContext, useCallback, useEffect, useMemo, useState, ReactNode } from "react";
 
 interface MissingContextType {
   missing: string[];
@@ -23,11 +23,33 @@ interface Props {
   children: ReactNode;
 }
 
+const STORAGE_KEY = "pd-missing-v1";
+
+const loadMissing = (): string[] => {
+  try {
+    const raw = window.localStorage.getItem(STORAGE_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) && parsed.every((id) => typeof id === "string") ? parsed : [];
+  } catch {
+    return [];
+  }
+};
+
 const MissingContextProvider = ({ children }: Props) => {
-  const [missing, setMissing] = useState<string[]>([]);
+  const [missing, setMissing] = useState<string[]>(loadMissing);
   // Each entry is one remove action (e.g. ["a1-001", "a1-001"] when both
-  // copies of a card were cut). Undo pops the most recent batch.
+  // copies of a card were cut). Undo pops the most recent batch. Undo history
+  // stays in memory: a reload restarts it from an empty stack.
   const [history, setHistory] = useState<string[][]>([]);
+
+  useEffect(() => {
+    try {
+      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(missing));
+    } catch {
+      // storage may be unavailable (private mode); marks stay for the session
+    }
+  }, [missing]);
 
   const addMissing = useCallback((ids: string[]) => {
     if (ids.length === 0) return;

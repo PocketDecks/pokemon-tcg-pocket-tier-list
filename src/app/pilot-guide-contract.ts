@@ -50,7 +50,7 @@ export type PilotGuideBlock =
 export interface PilotGuideArticle {
   readonly title: string;
   /** What backs the article's claims; an article without citations never publishes. */
-  readonly citations: readonly string[];
+  readonly citations?: readonly string[];
   readonly blocks: readonly PilotGuideBlock[];
 }
 

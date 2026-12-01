@@ -9,6 +9,7 @@
 
 import { createContext, useContext, type ReactNode } from "react";
 import { isPublished, type PilotGuideRecord } from "./pilot-guide-contract";
+import { publishedPilotGuides } from "../content/pilot-guides";
 
 export type PilotGuideRegistry = Record<string, PilotGuideRecord>;
 
@@ -25,13 +26,16 @@ export const PilotGuideProvider = ({
 
 const keyFor = (deckId: string, locale: string) => `${deckId}::${locale}`;
 
-/** Returns a record only when it exists for the deck and locale and is published. */
+/** Returns a record only when it exists for the deck and locale and is published.
+ * Production-published records from the content module are always in the pool;
+ * provider records (owner pipeline, tests) take precedence on key collisions. */
 export const publishedGuideFor = (
   registry: PilotGuideRegistry,
   deckId: string,
   locale: string
 ): PilotGuideRecord | null => {
-  const record = registry[keyFor(deckId, locale)];
+  const merged = { ...publishedPilotGuides, ...registry };
+  const record = merged[keyFor(deckId, locale)];
   if (!record || record.deckId !== deckId || record.locale !== locale) return null;
   return isPublished(record) ? record : null;
 };

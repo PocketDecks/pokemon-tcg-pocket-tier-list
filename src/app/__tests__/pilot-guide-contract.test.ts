@@ -141,6 +141,64 @@ describe("pilot guide legality from real source list", () => {
     expect(isPublished(record({ substitutions: [allTrainer] }))).toBe(false);
   });
 
+  it("publishes an approved article record without fabricated list sections", () => {
+    const articleRecord: PilotGuideRecord = {
+      ...record({ gamePlan: [], substitutions: [], matchupNotes: [] }),
+      article: {
+        title: "Mega Charizard Y ex, Entei and the two Charizards",
+        blocks: [
+          { kind: "h2", text: "The list" },
+          {
+            kind: "p",
+            segments: [
+              { text: "Opening plan for the deck page." },
+              { text: "Deck profile", href: "/deck/mega-charizard-y-ex-b1a-014&charizard-c1-018/" },
+              { text: "Card reference", href: "https://pocket.limitlesstcg.com/cards/B1a/14", external: true },
+            ],
+          },
+          { kind: "scenario", segments: [{ text: "Worked example with prerequisites." }] },
+          {
+            kind: "table",
+            head: [[{ text: "Count" }], [{ text: "Card" }]],
+            rows: [[[{ text: "2" }], [{ text: "Charmander" }]]],
+          },
+        ],
+      },
+    };
+    expect(validGuideRecord(articleRecord)).toBe(true);
+    expect(isPublished(articleRecord)).toBe(true);
+  });
+
+  it("rejects an article whose internal link is not a deck route", () => {
+    const articleRecord: PilotGuideRecord = {
+      ...record({ gamePlan: [], substitutions: [], matchupNotes: [] }),
+      article: {
+        title: "Unsafe internal link",
+        blocks: [{ kind: "p", segments: [{ text: "Bad link", href: "/card/b1a-014" }] }],
+      },
+    };
+    expect(isPublished(articleRecord)).toBe(false);
+  });
+
+  it("rejects an article whose external link is not https", () => {
+    const articleRecord: PilotGuideRecord = {
+      ...record({ gamePlan: [], substitutions: [], matchupNotes: [] }),
+      article: {
+        title: "Insecure external link",
+        blocks: [{ kind: "p", segments: [{ text: "Bad link", href: "http://pocket.limitlesstcg.com/cards/B1a/14", external: true }] }],
+      },
+    };
+    expect(isPublished(articleRecord)).toBe(false);
+  });
+
+  it("rejects an article body without blocks", () => {
+    const articleRecord: PilotGuideRecord = {
+      ...record({ gamePlan: [], substitutions: [], matchupNotes: [] }),
+      article: { title: "Empty body", blocks: [] },
+    };
+    expect(isPublished(articleRecord)).toBe(false);
+  });
+
   it("accepts a substitution that keeps at least one Basic Pokémon", () => {
     const keepsBasic: Substitution = {
       sourceCards: enteiCards,

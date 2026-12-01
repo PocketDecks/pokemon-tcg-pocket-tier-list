@@ -29,6 +29,29 @@ export interface Substitution {
   source: string;
 }
 
+export interface PilotGuideSegment {
+  readonly text: string;
+  readonly href?: string;
+  readonly external?: boolean;
+}
+
+export type PilotGuideBlock =
+  | { readonly kind: "h2"; readonly text: string }
+  | { readonly kind: "h3"; readonly text: string }
+  | { readonly kind: "p"; readonly segments: readonly PilotGuideSegment[] }
+  | { readonly kind: "scenario"; readonly segments: readonly PilotGuideSegment[] }
+  | { readonly kind: "ul"; readonly items: readonly (readonly PilotGuideSegment[])[] }
+  | {
+      readonly kind: "table";
+      readonly head: readonly (readonly PilotGuideSegment[])[];
+      readonly rows: readonly (readonly (readonly PilotGuideSegment[])[])[];
+    };
+
+export interface PilotGuideArticle {
+  readonly title: string;
+  readonly blocks: readonly PilotGuideBlock[];
+}
+
 export interface PilotGuideRecord {
   deckId: string;
   locale: "en" | "ja";
@@ -40,6 +63,7 @@ export interface PilotGuideRecord {
   gamePlan: CitedStatement[];
   substitutions: Substitution[];
   matchupNotes: CitedStatement[];
+  article?: PilotGuideArticle;
 }
 
 const MAX_COPIES = 2;
@@ -96,13 +120,58 @@ export const validSubstitution = (entry: Substitution): boolean =>
   typeof entry.source === "string" &&
   entry.source.trim().length > 0;
 
+// Article-body safety: internal links must be deck routes on this site,
+// external links must be https, and every segment must carry visible text.
+const DECK_HREF_PATTERN = /^\/deck\/[a-z0-9&-]+\/$/;
+
+const validSegment = (segment: PilotGuideSegment): boolean =>
+  typeof segment.text === "string" &&
+  segment.text.trim().length > 0 &&
+  (segment.href === undefined ||
+    (segment.external === true
+      ? segment.href.startsWith("https://")
+      : DECK_HREF_PATTERN.test(segment.href)));
+
+const validSegments = (segments: readonly PilotGuideSegment[]): boolean =>
+  segments.length > 0 && segments.every(validSegment);
+
+const validArticleBlock = (block: PilotGuideBlock): boolean => {
+  switch (block.kind) {
+    case "h2":
+    case "h3":
+      return typeof block.text === "string" && block.text.trim().length > 0;
+    case "p":
+    case "scenario":
+      return validSegments(block.segments);
+    case "ul":
+      return block.items.length > 0 && block.items.every(validSegments);
+    case "table":
+      return (
+        block.head.length > 0 &&
+        block.head.every(validSegments) &&
+        block.rows.length > 0 &&
+        block.rows.every((row) => row.length > 0 && row.every(validSegments))
+      );
+    default:
+      return false;
+  }
+};
+
+const validArticle = (article: PilotGuideArticle): boolean =>
+  typeof article.title === "string" &&
+  article.title.trim().length > 0 &&
+  article.blocks.length > 0 &&
+  article.blocks.every(validArticleBlock);
+
 const hasMeaningfulContent = (record: PilotGuideRecord): boolean =>
-  record.gamePlan.length > 0 &&
-  record.gamePlan.every(isCited) &&
-  record.substitutions.length > 0 &&
-  record.substitutions.every(validSubstitution) &&
-  record.matchupNotes.length > 0 &&
-  record.matchupNotes.every(isCited);
+  record.article !== undefined
+    ? validArticle(record.article)
+    : record.gamePlan.length > 0 &&
+      record.gamePlan.every(isCited) &&
+      record.substitutions.length > 0 &&
+      record.substitutions.every(validSubstitution) &&
+      record.matchupNotes.length > 0 &&
+      record.matchupNotes.every(isCited);
 
 export const validGuideRecord = (record: PilotGuideRecord): boolean =>
   typeof record.deckId === "string" &&

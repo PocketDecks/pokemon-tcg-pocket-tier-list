@@ -1,7 +1,9 @@
-import { render, screen } from "@testing-library/react";
-import { beforeAll, describe, expect, it } from "vitest";
+import { cleanup, render, screen } from "@testing-library/react";
+import { MemoryRouter } from "react-router";
+import { afterEach, beforeAll, describe, expect, it } from "vitest";
 import i18n from "../../../i18n";
-import { PilotGuideProvider } from "../../../app/pilot-guide-store";
+import { PilotGuideProvider, publishedGuideFor } from "../../../app/pilot-guide-store";
+import { publishedPilotGuides } from "../../../content/pilot-guides";
 import type { PilotGuideRecord } from "../../../app/pilot-guide-contract";
 import PilotGuideSection from "../PilotGuideSection";
 
@@ -42,6 +44,8 @@ const renderWith = async (records: Record<string, PilotGuideRecord>, locale: str
 };
 
 const key = (locale: string) => `${DECK}::${locale}`;
+
+afterEach(() => cleanup());
 
 describe("pilot guide renderer approval gate", () => {
   beforeAll(async () => {
@@ -100,6 +104,81 @@ describe("pilot guide renderer approval gate", () => {
   it("does not render an approved record for a different deck", async () => {
     const other = { ...approved("en", "Other deck"), deckId: "other-deck" };
     await renderWith({ [key("en")]: other }, "en");
+    expect(screen.queryByTestId("pilot-guide")).toBeNull();
+  });
+
+  it("serves the approved production record from the published registry", () => {
+    const CHARIZARD_DECK = "mega-charizard-y-ex-b1a-014&charizard-c1-018";
+    const record = publishedGuideFor({}, CHARIZARD_DECK, "en");
+    expect(record).toBe(publishedPilotGuides[`${CHARIZARD_DECK}::en`]);
+    expect(record?.approved).toBe(true);
+    expect(record?.reviewer).toBe("drearyDusk");
+    expect(record?.article?.blocks.length).toBeGreaterThan(0);
+    expect(publishedGuideFor({}, CHARIZARD_DECK, "ja")).toBeNull();
+  });
+});
+
+describe("published Mega Charizard Y article record", () => {
+  const CHARIZARD_DECK = "mega-charizard-y-ex-b1a-014&charizard-c1-018";
+  const publishedRecord = publishedPilotGuides[`${CHARIZARD_DECK}::en`];
+
+  const renderCharizard = async (records: Record<string, PilotGuideRecord>, locale: string) => {
+    await i18n.changeLanguage(locale);
+    return render(
+      <MemoryRouter initialEntries={["/"]}>
+        <PilotGuideProvider records={records}>
+          <PilotGuideSection deckId={CHARIZARD_DECK} />
+        </PilotGuideProvider>
+      </MemoryRouter>
+    );
+  };
+
+  beforeAll(async () => {
+    if (!i18n.isInitialized) await i18n.init();
+    await i18n.loadNamespaces("translation");
+  });
+
+  it("renders the full article on the deck page", async () => {
+    await renderCharizard({ [`${CHARIZARD_DECK}::en`]: publishedRecord }, "en");
+    expect(
+      screen.getByRole("heading", {
+        level: 2,
+        name: "Mega Charizard Y ex, Entei and the two Charizards: knowing which one attacks",
+      })
+    ).toBeTruthy();
+    expect(screen.getByTestId("pilot-guide-article")).toBeTruthy();
+    expect(screen.getByTestId("pilot-guide-article-table")).toBeTruthy();
+    expect(screen.getAllByText("Hypothetical scenario.")).toHaveLength(4);
+    expect(screen.getByRole("table")).toBeTruthy();
+  });
+
+  it("keeps safe link shapes: internal deck route and https external references", async () => {
+    await renderCharizard({ [`${CHARIZARD_DECK}::en`]: publishedRecord }, "en");
+    const deckLink = screen.getByRole("link", { name: "Mega Charizard Y ex / Charizard" });
+    expect(deckLink.getAttribute("href")).toBe(`/deck/${CHARIZARD_DECK}/`);
+    const external = screen.getAllByRole("link", { name: "Entei ex" })[0];
+    expect(external.getAttribute("href")).toBe("https://pocket.limitlesstcg.com/cards/A4a/10");
+    expect(external.getAttribute("target")).toBe("_blank");
+    for (const anchor of screen.getAllByRole("link")) {
+      const href = anchor.getAttribute("href") ?? "";
+      expect(href.startsWith("https://") || href.startsWith("/deck/")).toBe(true);
+    }
+  });
+
+  it("stays hidden when the record points at a different deck", async () => {
+    const otherDeck = { ...publishedRecord, deckId: "other-deck" };
+    await renderCharizard({ [`${CHARIZARD_DECK}::en`]: otherDeck }, "en");
+    expect(screen.queryByTestId("pilot-guide")).toBeNull();
+  });
+
+  it("does not serve the published English record to the ja locale", async () => {
+    await renderCharizard({ [`${CHARIZARD_DECK}::en`]: publishedRecord }, "ja");
+    expect(screen.queryByTestId("pilot-guide")).toBeNull();
+  });
+
+  it("keeps an unapproved copy hidden", async () => {
+    const draft = { ...publishedRecord, approved: false };
+    await renderCharizard({ [`${CHARIZARD_DECK}::en`]: draft }, "en");
     expect(screen.queryByTestId("pilot-guide")).toBeNull();
   });
 });

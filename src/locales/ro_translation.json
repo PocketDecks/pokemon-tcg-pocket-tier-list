@@ -436,6 +436,7 @@
     "reviewed": "Revizuit {{date}}",
     "window": "Perioadă {{window}}",
     "data": "Date {{data}}",
-    "swap": "Schimb"
+    "swap": "Schimb",
+    "scenarioLabel": "Scenariu ipotetic."
   }
 }

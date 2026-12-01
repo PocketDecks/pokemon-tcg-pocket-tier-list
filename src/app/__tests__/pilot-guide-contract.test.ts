@@ -146,6 +146,7 @@ describe("pilot guide legality from real source list", () => {
       ...record({ gamePlan: [], substitutions: [], matchupNotes: [] }),
       article: {
         title: "Mega Charizard Y ex, Entei and the two Charizards",
+        citations: ["Pinned gameplay export v5.5.2", "Captured 20-day snapshot"],
         blocks: [
           { kind: "h2", text: "The list" },
           {
@@ -174,6 +175,7 @@ describe("pilot guide legality from real source list", () => {
       ...record({ gamePlan: [], substitutions: [], matchupNotes: [] }),
       article: {
         title: "Unsafe internal link",
+        citations: ["Pinned gameplay export v5.5.2"],
         blocks: [{ kind: "p", segments: [{ text: "Bad link", href: "/card/b1a-014" }] }],
       },
     };
@@ -185,6 +187,7 @@ describe("pilot guide legality from real source list", () => {
       ...record({ gamePlan: [], substitutions: [], matchupNotes: [] }),
       article: {
         title: "Insecure external link",
+        citations: ["Pinned gameplay export v5.5.2"],
         blocks: [{ kind: "p", segments: [{ text: "Bad link", href: "http://pocket.limitlesstcg.com/cards/B1a/14", external: true }] }],
       },
     };
@@ -194,9 +197,60 @@ describe("pilot guide legality from real source list", () => {
   it("rejects an article body without blocks", () => {
     const articleRecord: PilotGuideRecord = {
       ...record({ gamePlan: [], substitutions: [], matchupNotes: [] }),
-      article: { title: "Empty body", blocks: [] },
+      article: { title: "Empty body", citations: ["Pinned gameplay export v5.5.2"], blocks: [] },
     };
     expect(isPublished(articleRecord)).toBe(false);
+  });
+
+  it("publishes a cited article with empty legacy sections unchanged", () => {
+    const articleRecord: PilotGuideRecord = {
+      ...record({ gamePlan: [], substitutions: [], matchupNotes: [] }),
+      article: {
+        title: "Cited control",
+        citations: ["Pinned gameplay export v5.5.2"],
+        blocks: [{ kind: "p", segments: [{ text: "A single cited paragraph." }] }],
+      },
+    };
+    expect(validGuideRecord(articleRecord)).toBe(true);
+    expect(isPublished(articleRecord)).toBe(true);
+  });
+
+  it("refuses publication when an article has no citation metadata", () => {
+    const uncited: PilotGuideRecord = {
+      ...record({ gamePlan: [], substitutions: [], matchupNotes: [] }),
+      article: {
+        title: "Uncited control",
+        blocks: [{ kind: "p", segments: [{ text: "A single approved paragraph." }] }],
+      },
+    };
+    expect(validGuideRecord(uncited)).toBe(false);
+    expect(isPublished(uncited)).toBe(false);
+  });
+
+  it("refuses publication when an article's citations array is empty", () => {
+    const emptyCitations: PilotGuideRecord = {
+      ...record({ gamePlan: [], substitutions: [], matchupNotes: [] }),
+      article: {
+        title: "Empty citations",
+        citations: [],
+        blocks: [{ kind: "p", segments: [{ text: "A single approved paragraph." }] }],
+      },
+    };
+    expect(validGuideRecord(emptyCitations)).toBe(false);
+    expect(isPublished(emptyCitations)).toBe(false);
+  });
+
+  it("refuses publication when a citation entry is blank", () => {
+    const blankCitation: PilotGuideRecord = {
+      ...record({ gamePlan: [], substitutions: [], matchupNotes: [] }),
+      article: {
+        title: "Blank citation",
+        citations: ["Pinned gameplay export v5.5.2", "   "],
+        blocks: [{ kind: "p", segments: [{ text: "A single approved paragraph." }] }],
+      },
+    };
+    expect(validGuideRecord(blankCitation)).toBe(false);
+    expect(isPublished(blankCitation)).toBe(false);
   });
 
   it("accepts a substitution that keeps at least one Basic Pokémon", () => {

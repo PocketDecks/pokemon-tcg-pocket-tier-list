@@ -434,6 +434,7 @@
     "reviewed": "審核日期 {{date}}",
     "window": "統計窗口 {{window}}",
     "data": "資料 {{data}}",
-    "swap": "替換"
+    "swap": "替換",
+    "scenarioLabel": "假設情境。"
   }
 }

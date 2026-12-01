@@ -435,6 +435,7 @@
     "reviewed": "Überprüft {{date}}",
     "window": "Zeitraum {{window}}",
     "data": "Daten {{data}}",
-    "swap": "Tausch"
+    "swap": "Tausch",
+    "scenarioLabel": "Hypothetisches Szenario."
   }
 }

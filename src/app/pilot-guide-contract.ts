@@ -49,6 +49,8 @@ export type PilotGuideBlock =
 
 export interface PilotGuideArticle {
   readonly title: string;
+  /** What backs the article's claims; an article without citations never publishes. */
+  readonly citations: readonly string[];
   readonly blocks: readonly PilotGuideBlock[];
 }
 
@@ -160,6 +162,9 @@ const validArticleBlock = (block: PilotGuideBlock): boolean => {
 const validArticle = (article: PilotGuideArticle): boolean =>
   typeof article.title === "string" &&
   article.title.trim().length > 0 &&
+  Array.isArray(article.citations) &&
+  article.citations.length > 0 &&
+  article.citations.every((citation) => typeof citation === "string" && citation.trim().length > 0) &&
   article.blocks.length > 0 &&
   article.blocks.every(validArticleBlock);
 

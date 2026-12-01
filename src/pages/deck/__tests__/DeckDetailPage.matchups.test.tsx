@@ -177,6 +177,7 @@ describe("DeckDetailPage matchups", () => {
     );
     expect(visibleCounts.length).toBeGreaterThanOrEqual(2);
     for (const count of visibleCounts) {
+      expect(count as HTMLElement).toBeVisible();
       expect(isInaccessible(count as HTMLElement)).toBe(true);
     }
     const numericLabels = [...document.querySelectorAll("[aria-label]")].filter((node) =>

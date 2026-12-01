@@ -434,6 +434,7 @@
     "reviewed": "검토일 {{date}}",
     "window": "기간 {{window}}",
     "data": "데이터 {{data}}",
-    "swap": "교체"
+    "swap": "교체",
+    "scenarioLabel": "가상 시나리오."
   }
 }

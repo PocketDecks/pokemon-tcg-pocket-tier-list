@@ -434,6 +434,7 @@
     "reviewed": "レビュー済み {{date}}",
     "window": "集計期間 {{window}}",
     "data": "データ {{data}}",
-    "swap": "入れ替え"
+    "swap": "入れ替え",
+    "scenarioLabel": "仮説シナリオ。"
   }
 }

@@ -1,5 +1,11 @@
 {
   "title": "Mega Charizard Y ex, Entei and the two Charizards: knowing which one attacks",
+  "citations": [
+    "Card gameplay text and HP for Mega Charizard Y ex (b1a-014), Charizard (c1-018), Entei ex (a4a-010), Charmander (a1-033 and b2b-007), Charmeleon (b2b-008), Oricorio (a3-066), Greninja (a1-089), Mega Mewtwo X ex (c1-056), Mega Lucario ex (b3-081), Pokémon Center Lady (a2b-070), Flame Patch (b1-217), Serena's Choice (c1-127), Blue's Provocation (c1-126) and Wally (b4-153): the pinned gameplay export, v5.5.2.",
+    "Captured 20-day tournament snapshot, best-decks data version bed50f687105a416.",
+    "Official deck-building guide on pokemon.com: Mega Charizard Y ex (Crimson Blaze), Entei ex and Charmeleon.",
+    "Author play notes: the owner's ladder playtesting over the first thirty days of the Pokémon era, as reviewed on 2026-12-01."
+  ],
   "blocks": [
     {
       "kind": "h2",
@@ -257,6 +263,10 @@
       "text": "The Energy engine"
     },
     {
+      "kind": "h3",
+      "text": "The three sources"
+    },
+    {
       "kind": "p",
       "segments": [
         {
@@ -265,12 +275,28 @@
       ]
     },
     {
-      "kind": "p",
-      "segments": [
-        {
-          "text": "- The Zone produces one Energy per turn, and attaching its Fire from the Bench or the Active Spot triggers Flame Aura for 30. - Ignition is the one beginners keep getting wrong: it happens once, at the moment you play Charmeleon from your hand to evolve a Pokémon, and a Charmeleon that is already on the table will never fire it again. When it does fire, the Fire it grabs can go to any Fire in your Active Spot, Entei included. - Flame Patch is an Item (both copies can go in one turn, unless something locks Items, which Chingling decks try to do): Fire from the discard pile onto your Active Fire. It does not trigger Flame Aura, which reacts only to Energy Zone attachments. It needs Fire already in the pile, left by a fainted or retreated Pokémon."
-        }
+      "kind": "ul",
+      "items": [
+        [
+          {
+            "text": "The Zone produces one Energy per turn, and attaching its Fire to Charizard triggers Flame Aura for 30, whether that Charizard is Active or Benched."
+          }
+        ],
+        [
+          {
+            "text": "Ignition is the one beginners keep getting wrong: it happens once, at the moment you play Charmeleon from your hand to evolve a Pokémon, and a Charmeleon that is already on the table will never fire it again. When it does fire, the Fire it grabs can go to any Fire in your Active Spot, Entei included."
+          }
+        ],
+        [
+          {
+            "text": "Flame Patch is an Item (both copies can go in one turn, unless something locks Items, which Chingling decks try to do): Fire from the discard pile onto your Active Fire. It does not trigger Flame Aura, which reacts only to Energy Zone attachments. It needs Fire already in the pile, left by a fainted or retreated Pokémon."
+          }
+        ]
       ]
+    },
+    {
+      "kind": "h3",
+      "text": "The recovery loop"
     },
     {
       "kind": "p",
@@ -293,12 +319,20 @@
       ]
     },
     {
+      "kind": "h3",
+      "text": "Supporter priority"
+    },
+    {
       "kind": "p",
       "segments": [
         {
-          "text": "Supporter priority from my games: Professor's Research almost always goes down, Copycat risk or not. Serena's Choice mostly tutors Charmeleon; the second Flame Patch earns its slot when you expect the Active, Energy attached, to be knocked out; and when the hand is unusable, Research is the cycle. There were games where the draws refused to give up a Charmander tutor, and Serena over Research was the fix: guaranteeing a Charmander for the Bench mattered more than raw cards. Bench a Charmander by turn three or the game turns grim fast, and you end up in awkward, close-to-conceded positions."
+          "text": "Supporter priority from my games: Professor's Research almost always goes down, Copycat risk or not. Serena's Choice mostly looks for Charmeleon, with one limit worth knowing: it shows the top three cards of your deck and puts one of them into your hand, so the Charmeleon has to be sitting in that three. It is a better look at the top of the deck, never a guarantee. The second Flame Patch earns its slot when you expect the Active, Energy attached, to be knocked out; and when the hand is unusable, Research is the cycle. There were games where the draws refused to give up a Charmander tutor, and Serena over Research was the fix that found one: guaranteeing a Charmander for the Bench mattered more than raw cards. Bench a Charmander by turn three or the game turns grim fast, and you end up in awkward, close-to-conceded positions."
         }
       ]
+    },
+    {
+      "kind": "h3",
+      "text": "Which Charmander?"
     },
     {
       "kind": "p",
@@ -333,18 +367,31 @@
       "text": "When regular Charizard takes over"
     },
     {
+      "kind": "h3",
+      "text": "Against Oricorio"
+    },
+    {
       "kind": "p",
       "segments": [
-        {
-          "text": "Three situations call it out. Oricorio: "
-        },
         {
           "text": "Safeguard",
           "external": true,
           "href": "https://pocket.limitlesstcg.com/cards/A3/66"
         },
         {
-          "text": " prevents all damage from your opponent's Pokémon ex attacks, blanking Entei and the Mega, while Charizard is not an ex. Blue's Provocation reads \"You can use this card only if you have Venusaur, Charizard, Blastoise, or Pidgeot in play\", and the condition wants a card actually named Charizard: a Mega Charizard Y ex on your side does not count. And the cheaper kill: 90 for one point, no recoil, no three-point risk."
+          "text": " prevents all damage from your opponent's Pokémon ex attacks, blanking Entei and the Mega, while Charizard is not an ex."
+        }
+      ]
+    },
+    {
+      "kind": "h3",
+      "text": "Blue's Provocation: the drag game"
+    },
+    {
+      "kind": "p",
+      "segments": [
+        {
+          "text": "Blue's Provocation reads \"You can use this card only if you have Venusaur, Charizard, Blastoise, or Pidgeot in play\", and the condition wants a card actually named Charizard: a Mega Charizard Y ex on your side does not count. The cheaper kill lives here too: 90 for one point, no recoil, no three-point risk."
         }
       ]
     },
@@ -352,7 +399,7 @@
       "kind": "scenario",
       "segments": [
         {
-          "text": "Oricorio Active at 70 HP; your Charmeleon has been in play for two turns, holding one Fire from each of the last two Zone attaches. Evolve into Charizard, attach this turn's Zone Fire as the third, and swing: 90 into a 70 HP Oricorio, one point. Entei and the Mega both bounce off Safeguard here; the non-ex Charizard is the answer, and it does not need the Aura ping to close this out."
+          "text": "Oricorio Active at 70 HP; your Charmeleon has been in play for two turns, holding one Fire from each of the last two Zone attaches. Evolve into Charizard, then attach this turn's Zone Fire as the third: Flame Aura pings Oricorio for 30 first, and Fire Wing's 90 lands after. One point. Entei and the Mega both bounce off Safeguard here; the non-ex Charizard is the answer, and it does not need the Aura's help to make this knockout work."
         }
       ]
     },
@@ -380,7 +427,7 @@
       "kind": "p",
       "segments": [
         {
-          "text": "In practice the Mega comes out late and on purpose: it is the answer to the high-HP walls the rest of the list cannot break, such as Mega Mewtwo X ex at 180 or Mega Lucario ex at 190, and only once you have had time to scale. Check the return too: Crimson Dive's recoil leaves the Mega at 170, inside range of most ex attackers, and it gives up three points."
+          "text": "In practice the Mega comes out late and on purpose: it is the answer to the high-HP walls the rest of the list cannot break, such as Mega Mewtwo X ex at 180 or Mega Lucario ex at 190, and only once you have had time to scale. Check the target and the return: the Mega's 250 does not knock out everything, since exact HP, prevention and modifiers decide, and Crimson Dive's recoil leaves the Mega at 170, inside range of most ex attackers, for its three points."
         }
       ]
     },
@@ -396,19 +443,7 @@
       "kind": "scenario",
       "segments": [
         {
-          "text": "The opposing Mega Lucario ex (190 HP) is the threat. Your Entei fainted last turn holding two Fire; Charmeleon has been in play since the turn before, carrying one Fire attached last turn; both Flame Patches are in hand. Evolve into Mega Charizard Y ex, the Fire carries, both Flame Patches add two more, and this turn's Zone Fire makes it four Energy: Crimson Dive's three Fire and one Colourless, 250 damage. A Mega ex gives up three points, so the 190 HP Lucario ends the game right there. If the discard holds only one Fire, a single Flame Patch plus last turn's Ignition covers the fourth Energy instead; without one of those, Crimson Dive is not happening this turn."
-        }
-      ]
-    },
-    {
-      "kind": "h2",
-      "text": "Counterplay"
-    },
-    {
-      "kind": "p",
-      "segments": [
-        {
-          "text": "Fast decks that kill Charmeleon lines stall everything: an unevolved Charmeleon is a one-point, 80 HP target, and each such turn does nothing. Entei trades cost two points, a fainted Mega three. Oricorio decks force the non-ex Charizard to stay healthy. The Mega's 250 does not knock out everything; exact HP, prevention and modifiers decide."
+          "text": "The opposing Mega Lucario ex (190 HP) is the threat. Your Entei fainted last turn holding two Fire; Charmeleon has been in play since the turn before, carrying one Fire attached last turn; both Flame Patches are in hand. Evolve into Mega Charizard Y ex, the Fire carries, both Flame Patches add two more, and this turn's Zone Fire makes it four Energy: Crimson Dive's three Fire and one Colourless, 250 damage. A Mega ex gives up three points, so the 190 HP Lucario ends the game right there. A distinct fallback needs two Fire already attached: with Charmeleon holding two Fire instead of one, a single Flame Patch plus this turn's Zone Fire still covers the four. Without one of those funding lines, Crimson Dive is not happening this turn."
         }
       ]
     },
@@ -453,6 +488,18 @@
       "segments": [
         {
           "text": "No Mega means no deck in this shape; there is no role-preserving substitute, only a different Fire build around Crimson Blaze Charizard's Inferno Onrush (a different card, b1a-013). Without the second Entei, the draw engine halves and pressure shifts to the Charizard line."
+        }
+      ]
+    },
+    {
+      "kind": "h2",
+      "text": "About this write-up"
+    },
+    {
+      "kind": "p",
+      "segments": [
+        {
+          "text": "This review comes from both the observed tournament data and my anecdotal experience playing the game. I enjoy theory crafting and I enjoy playing this game, and I can still be wrong. Please treat my write-ups from a critical distance, not as absolute truth. Ladder and tournament experiences can differ. This write-up targets the ladder audience: it does not tackle every single matchup or how to play it in a tournament setting. That would take more time, and I would never be satisfied feeling it was not compelling enough, only for the deck to phase out of the meta on the next set, so I am leaving that for now."
         }
       ]
     }

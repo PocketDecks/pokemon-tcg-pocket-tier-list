@@ -3,6 +3,7 @@
  * keep the three-section layout. */
 
 import { ReactNode } from "react";
+import styled from "styled-components";
 import { useTranslation } from "react-i18next";
 import { CARDS_BY_ID } from "../../app/cards-api";
 import { friendlyName } from "../../app/deck-friendly-name";
@@ -13,6 +14,56 @@ import type { PilotGuideArticle, PilotGuideSegment } from "../../app/pilot-guide
 interface Props {
   deckId: string;
 }
+
+// Scoped article typography: the surrounding SeoContent styles paragraphs and
+// list items but not tables, which left table cells at the 10px root default.
+const ArticleBody = styled.div`
+  p,
+  li,
+  td,
+  th {
+    font-size: 1.6rem;
+    line-height: 1.7;
+    color: var(--white-82);
+  }
+
+  h3 {
+    font-size: 2rem;
+    font-weight: 500;
+    margin-top: 1.6rem;
+  }
+
+  h4 {
+    font-size: 1.8rem;
+    font-weight: 500;
+    margin-top: 1.2rem;
+  }
+
+  ul {
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+    padding-left: 2.4rem;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-block: 0.8rem;
+  }
+
+  th,
+  td {
+    padding: 0.5rem 0.8rem;
+    text-align: left;
+    vertical-align: top;
+  }
+
+  a {
+    color: var(--link);
+    text-decoration: underline;
+  }
+`;
 
 const cardName = (id: string): string => CARDS_BY_ID.get(id)?.name ?? id;
 
@@ -38,8 +89,10 @@ const Segments = ({ segments }: { segments: readonly PilotGuideSegment[] }): Rea
   </>
 );
 
-const ArticleBody = ({ article }: { article: PilotGuideArticle }): ReactNode => (
-  <div data-testid="pilot-guide-article">
+const ArticleBlocks = ({ article }: { article: PilotGuideArticle }): ReactNode => {
+  const { t } = useTranslation();
+  return (
+    <>
     {article.blocks.map((block, index) => {
       switch (block.kind) {
         case "h2":
@@ -55,7 +108,7 @@ const ArticleBody = ({ article }: { article: PilotGuideArticle }): ReactNode => 
         case "scenario":
           return (
             <p key={index}>
-              <strong>Hypothetical scenario.</strong> <Segments segments={block.segments} />
+              <strong>{t("pilotGuide.scenarioLabel")}</strong> <Segments segments={block.segments} />
             </p>
           );
         case "ul":
@@ -95,8 +148,9 @@ const ArticleBody = ({ article }: { article: PilotGuideArticle }): ReactNode => 
           );
       }
     })}
-  </div>
-);
+    </>
+  );
+};
 
 const PilotGuideSection = ({ deckId }: Props) => {
   const { i18n, t } = useTranslation();
@@ -116,7 +170,9 @@ const PilotGuideSection = ({ deckId }: Props) => {
         {t("pilotGuide.reviewed", { date: guide.reviewedAt })} | {t("pilotGuide.window", { window: guide.window })} | {t("pilotGuide.data", { data: guide.dataVersion })}
       </p>
       {guide.article ? (
-        <ArticleBody article={guide.article} />
+        <ArticleBody data-testid="pilot-guide-article">
+          <ArticleBlocks article={guide.article} />
+        </ArticleBody>
       ) : (
         <>
           <ul data-testid="pilot-guide-gameplan">

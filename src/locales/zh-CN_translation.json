@@ -434,6 +434,7 @@
     "reviewed": "审核日期 {{date}}",
     "window": "统计窗口 {{window}}",
     "data": "数据 {{data}}",
-    "swap": "替换"
+    "swap": "替换",
+    "scenarioLabel": "假设场景。"
   }
 }

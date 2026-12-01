@@ -435,6 +435,7 @@
     "reviewed": "Reviewed {{date}}",
     "window": "Window {{window}}",
     "data": "Data {{data}}",
-    "swap": "Swap"
+    "swap": "Swap",
+    "scenarioLabel": "Hypothetical scenario."
   }
 }

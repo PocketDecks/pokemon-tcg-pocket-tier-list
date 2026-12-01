@@ -176,6 +176,55 @@ describe("published Mega Charizard Y article record", () => {
     expect(screen.queryByTestId("pilot-guide")).toBeNull();
   });
 
+  it("carries the final owner text that the older version lacked", async () => {
+    await renderCharizard({ [`${CHARIZARD_DECK}::en`]: publishedRecord }, "en");
+    const body = screen.getByTestId("pilot-guide-article");
+    // subsection headings dropped by the older conversion
+    for (const heading of ["The three sources", "The recovery loop", "Supporter priority", "Which Charmander?", "Against Oricorio", "Blue's Provocation: the drag game"]) {
+      expect(screen.getByRole("heading", { level: 4, name: heading })).toBeTruthy();
+    }
+    // the three Energy-source bullets as a real list, not a collapsed paragraph
+    const bullets = body.querySelectorAll("ul li");
+    expect(bullets.length).toBe(3);
+    // scoped readable table typography: the cell must not sit at the bare root
+    // default (10px on the built page, where the earlier defect measured 10px/12px)
+    const cell = body.querySelector("td");
+    expect(cell).toBeTruthy();
+    const cellFont = getComputedStyle(cell!).fontSize;
+    const rootFont = getComputedStyle(document.documentElement).fontSize;
+    expect(Number.parseFloat(cellFont)).toBeGreaterThan(Number.parseFloat(rootFont));
+    // Flame Aura recipient wording from the final owner file
+    expect(body.textContent).toContain("whether that Charizard is Active or Benched");
+    // Serena's top-three qualification
+    expect(body.textContent).toContain("shows the top three cards of your deck");
+    expect(body.textContent).toContain("It is a better look at the top of the deck, never a guarantee");
+    // the separately funded one-Patch fallback, two-Patch line intact
+    expect(body.textContent).toContain("A distinct fallback needs two Fire already attached");
+    expect(body.textContent).toContain("both Flame Patches pull them onto the Mega on the commit turn");
+    // author note restored
+    expect(screen.getByRole("heading", { level: 3, name: "About this write-up" })).toBeTruthy();
+    expect(body.textContent).toContain("targets the ladder audience");
+  });
+
+  it("renders a Japanese article's scenario prefix through i18n", async () => {
+    const jaArticle = {
+      ...publishedRecord,
+      locale: "ja" as const,
+      article: { ...publishedRecord.article!, citations: ["Pinned gameplay export v5.5.2"] },
+    };
+    await renderCharizard({ [`${CHARIZARD_DECK}::ja`]: jaArticle }, "ja");
+    expect(screen.getByTestId("pilot-guide")).toBeTruthy();
+    const label = screen.getByTestId("pilot-guide-article").querySelector("p strong");
+    expect(label?.textContent).toBe("仮説シナリオ。");
+    expect(label?.textContent).not.toBe("Hypothetical scenario.");
+  });
+
+  it("hides an article record without citation metadata from the renderer", async () => {
+    const uncited = { ...publishedRecord, article: { ...publishedRecord.article!, citations: [] } };
+    await renderCharizard({ [`${CHARIZARD_DECK}::en`]: uncited }, "en");
+    expect(screen.queryByTestId("pilot-guide")).toBeNull();
+  });
+
   it("keeps an unapproved copy hidden", async () => {
     const draft = { ...publishedRecord, approved: false };
     await renderCharizard({ [`${CHARIZARD_DECK}::en`]: draft }, "en");

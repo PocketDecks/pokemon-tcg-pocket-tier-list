@@ -435,6 +435,7 @@
     "reviewed": "Révisé {{date}}",
     "window": "Période {{window}}",
     "data": "Données {{data}}",
-    "swap": "Échange"
+    "swap": "Échange",
+    "scenarioLabel": "Scénario hypothétique."
   }
 }

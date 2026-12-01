@@ -133,7 +133,8 @@
     "swapOwned": "carta adicionada na sua coleção",
     "swapMissing": "carta adicionada ausente ×{{count}}",
     "missingOtherMarks_one": "{{count}} outra marcação em cartas fora desta lista",
-    "missingOtherMarks_other": "{{count}} outras marcações em cartas fora desta lista"
+    "missingOtherMarks_other": "{{count}} outras marcações em cartas fora desta lista",
+    "costCaveat": "Valores do catálogo; os custos podem mudar entre coleções."
   },
   "energyDropdown": {
     "all": "Todos os Tipos de Energia",

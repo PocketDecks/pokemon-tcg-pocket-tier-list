@@ -24,6 +24,7 @@ interface Props {
 }
 
 const STORAGE_KEY = "pd-missing-v1";
+const HISTORY_KEY = "pd-missing-history-v1";
 
 const loadMissing = (): string[] => {
   try {
@@ -36,20 +37,35 @@ const loadMissing = (): string[] => {
   }
 };
 
+const loadHistory = (): string[][] => {
+  try {
+    const raw = window.localStorage.getItem(HISTORY_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) && parsed.every((batch) => Array.isArray(batch) && batch.every((id) => typeof id === "string"))
+      ? parsed
+      : [];
+  } catch {
+    return [];
+  }
+};
+
 const MissingContextProvider = ({ children }: Props) => {
   const [missing, setMissing] = useState<string[]>(loadMissing);
   // Each entry is one remove action (e.g. ["a1-001", "a1-001"] when both
-  // copies of a card were cut). Undo pops the most recent batch. Undo history
-  // stays in memory: a reload restarts it from an empty stack.
-  const [history, setHistory] = useState<string[][]>([]);
+  // copies of a card were cut). Undo pops the most recent batch. The history
+  // persists with the marks so the recovery action survives a reload,
+  // including the screen where no buildable variants remain.
+  const [history, setHistory] = useState<string[][]>(loadHistory);
 
   useEffect(() => {
     try {
       window.localStorage.setItem(STORAGE_KEY, JSON.stringify(missing));
+      window.localStorage.setItem(HISTORY_KEY, JSON.stringify(history));
     } catch {
       // storage may be unavailable (private mode); marks stay for the session
     }
-  }, [missing]);
+  }, [missing, history]);
 
   const addMissing = useCallback((ids: string[]) => {
     if (ids.length === 0) return;

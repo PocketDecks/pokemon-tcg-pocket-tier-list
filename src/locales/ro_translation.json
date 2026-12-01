@@ -133,7 +133,8 @@
     "swapOwned": "cartea adăugată e în colecția ta",
     "swapMissing": "cartea adăugată lipsește ×{{count}}",
     "missingOtherMarks_one": "încă {{count}} marcaj pe cărți din afara acestei liste",
-    "missingOtherMarks_other": "încă {{count}} marcaje pe cărți din afara acestei liste"
+    "missingOtherMarks_other": "încă {{count}} de marcaje pe cărți din afara acestei liste",
+    "costCaveat": "Cantități din catalog; costurile se pot schimba între seturi."
   },
   "energyDropdown": {
     "all": "Toate tipurile de energie",

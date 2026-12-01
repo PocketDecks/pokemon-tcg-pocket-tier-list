@@ -133,7 +133,8 @@
     "swapOwned": "新增卡牌在收藏中",
     "swapMissing": "新增卡牌缺少 ×{{count}}",
     "missingOtherMarks_one": "本列表之外的卡牌还有 {{count}} 个标记",
-    "missingOtherMarks_other": "本列表之外的卡牌还有 {{count}} 个标记"
+    "missingOtherMarks_other": "本列表之外的卡牌还有 {{count}} 个标记",
+    "costCaveat": "目录中的数值；费用可能随系列变化。"
   },
   "energyDropdown": {
     "all": "所有能量类型",

@@ -133,7 +133,8 @@
     "swapOwned": "added card in your collection",
     "swapMissing": "added card marked missing ×{{count}}",
     "missingOtherMarks_one": "{{count}} more mark on cards outside this list",
-    "missingOtherMarks_other": "{{count}} more marks on cards outside this list"
+    "missingOtherMarks_other": "{{count}} more marks on cards outside this list",
+    "costCaveat": "Catalogue amounts; costs can change between sets."
   },
   "energyDropdown": {
     "all": "All Energy Types",

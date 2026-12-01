@@ -133,7 +133,8 @@
     "swapOwned": "hinzugefügte Karte in deiner Sammlung",
     "swapMissing": "hinzugefügte Karte fehlt ×{{count}}",
     "missingOtherMarks_one": "{{count}} weitere Markierung auf Karten außerhalb dieser Liste",
-    "missingOtherMarks_other": "{{count}} weitere Markierungen auf Karten außerhalb dieser Liste"
+    "missingOtherMarks_other": "{{count}} weitere Markierungen auf Karten außerhalb dieser Liste",
+    "costCaveat": "Katalogbeträge; Kosten können zwischen Sätzen wechseln."
   },
   "energyDropdown": {
     "all": "Alle Energietypen",

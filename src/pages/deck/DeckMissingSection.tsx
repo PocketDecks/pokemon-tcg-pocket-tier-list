@@ -1,11 +1,17 @@
 /** Collection-aware section for the deck page: what the visitor marked
- * missing on this list, what that costs the deck, and which one-card swaps
- * stay affordable. Marks come from the existing workflow (the card grid);
- * this section never mutates the collection and sends nothing anywhere. */
+ * missing on this list, where the catalogue says those cards come from, and
+ * the recovery path back into the existing workflow. Marks come from the card
+ * grid; this section never mutates the collection and sends nothing anywhere. */
+import { useEffect, useState } from "react";
 import styled from "styled-components";
 import { useTranslation } from "react-i18next";
 import { CARDS_BY_ID } from "../../app/cards-api";
 import useMissing from "../../app/use-missing";
+import {
+  acquisitionText,
+  loadAcquisition,
+  type AcquisitionMap,
+} from "../../app/acquisition-api";
 
 interface Props {
   /** The ids on the currently rendered list, one entry per copy. */
@@ -31,30 +37,21 @@ const MissingRow = styled.li`
   align-items: baseline;
 `;
 
-const acquisition = (id: string): { pack: string | null; packPoints: number | null; tradeCost: number | null } => {
-  const card = CARDS_BY_ID.get(id);
-  if (!card) return { pack: null, packPoints: null, tradeCost: null };
-  const pack = (card as { pack?: string | null }).pack ?? null;
-  const packPoints = (card as { pack_points?: number | null }).pack_points ?? null;
-  const tradeCost = (card as { trade_cost?: number | null }).trade_cost ?? null;
-  return { pack, packPoints, tradeCost };
-};
-
-const acquisitionText = (id: string, t: (key: string, options?: Record<string, unknown>) => string): string => {
-  const { pack, packPoints, tradeCost } = acquisition(id);
-  if (pack) {
-    const points = packPoints !== null ? ` (${t("deckPage.packPoints")}: ${packPoints})` : "";
-    return `${t("deckPage.fromPack")}: ${pack}${points}`;
-  }
-  if (tradeCost !== null) {
-    return `${t("deckPage.viaTrade")}: ${tradeCost}`;
-  }
-  return t("deckPage.acquisitionUnknown");
-};
-
 const DeckMissingSection = ({ listCardIds }: Props) => {
   const { t } = useTranslation();
   const { missingCounts } = useMissing();
+  const [acquisition, setAcquisition] = useState<AcquisitionMap | null>(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    loadAcquisition().then((map) => {
+      if (!cancelled) setAcquisition(map);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
   const ids = Object.keys(missingCounts);
   if (ids.length === 0) return null;
 
@@ -62,6 +59,15 @@ const DeckMissingSection = ({ listCardIds }: Props) => {
   const here = ids.filter((id) => listIds.has(id));
   const elsewhere = ids.filter((id) => !listIds.has(id));
   if (here.length === 0 && elsewhere.length === 0) return null;
+
+  const map = acquisition ?? {};
+  const labels = {
+    fromPack: t("deckPage.fromPack"),
+    packPoints: t("deckPage.packPoints"),
+    viaTrade: t("deckPage.viaTrade"),
+    unknown: t("deckPage.acquisitionUnknown"),
+  };
+  const hasAmounts = here.some((id) => map[id]?.packPoints !== undefined || map[id]?.tradeCost !== undefined);
 
   return (
     <MissingSection data-testid="deck-missing-section">
@@ -72,13 +78,14 @@ const DeckMissingSection = ({ listCardIds }: Props) => {
             <span>
               {missingCounts[id]}× {CARDS_BY_ID.get(id)?.name ?? id}
             </span>
-            <span>{acquisitionText(id, t)}</span>
+            <span>{acquisitionText(id, map, labels)}</span>
           </MissingRow>
         ))}
         {elsewhere.length > 0 && (
           <li>{t("deckPage.missingOtherMarks", { count: elsewhere.length })}</li>
         )}
       </ul>
+      {hasAmounts && <p>{t("deckPage.costCaveat")}</p>}
       <p>{t("deckPage.missingHow")}</p>
     </MissingSection>
   );

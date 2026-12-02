@@ -29,6 +29,12 @@ const PERMITTED_CROSSINGS: Record<string, { specifier: string; reason: string }>
       "fixture and the code cannot drift. The generator is a script by " +
       "convention, not by dependency direction.",
   },
+  "src/__tests__/golden-byte-stability.test.ts": {
+    specifier: "../../scripts/generate-deck-name-golden",
+    reason:
+      "byte stability and committed-file equality are checked by calling the " +
+      "generator's build function the way the CLI serialises it.",
+  },
   "src/__tests__/generate-deck-name-golden-guard.test.ts": {
     specifier: "../../scripts/generate-deck-name-golden",
     reason:

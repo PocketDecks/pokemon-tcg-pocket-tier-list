@@ -95,7 +95,7 @@ const StatValue = styled.div`
 const StatLabel = styled.span`
   font-size: 1.2rem;
   font-weight: 500;
-  color: var(--white-60);
+  color: var(--text-muted);
 `;
 
 export interface DeckHeroStat {

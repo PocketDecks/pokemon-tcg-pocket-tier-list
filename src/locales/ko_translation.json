@@ -121,7 +121,26 @@
     "shareQrDownload": "QR 다운로드",
     "premiumGateTitle": "이 덱은 서포터 집계 기간에서만 볼 수 있습니다",
     "premiumGateBody": "30일과 전체 기간 보기에 포함되어 있으며, 이 보기들은 서포터에 속합니다.",
-    "premiumGateAction": "서포터가 되어 주세요!"
+    "premiumGateAction": "서포터가 되어 주세요!",
+    "missingHeading": "컬렉션에 없는 카드",
+    "missingOtherMarks": "이 목록 외의 카드에 표시 {{count}}건 더 있음",
+    "missingHow": "위 덱의 카드를 탭해 표시하세요. 실행 취소 버튼으로 마지막 작업을 되돌릴 수 있습니다.",
+    "fromPack": "팩",
+    "packPoints": "팩 포인트",
+    "viaTrade": "교환",
+    "acquisitionUnknown": "카탈로그에 입수 정보가 없습니다",
+    "swapSacrifice": "교체는 원래 카드보다 약해집니다. 추가한 카드가 컬렉션에 있을 때만 도움이 됩니다.",
+    "swapOwned": "추가 카드가 컬렉션에 있음",
+    "swapMissing": "추가 카드 부족 ×{{count}}",
+    "missingOtherMarks_one": "이 목록 외의 카드에 표시 {{count}}건 더 있음",
+    "missingOtherMarks_other": "이 목록 외의 카드에 표시 {{count}}건 더 있음",
+    "costCaveat": "카탈로그 수치입니다. 비용은 세트에 따라 달라질 수 있습니다.",
+    "sourceShop": "게임 내 상점",
+    "sourceMissions": "미션 보상",
+    "sourcePremiumMissions": "프리미엄 미션 보상",
+    "sourceWonderPick": "원더 픽",
+    "sourceCampaign": "캠페인",
+    "sourcePromo": "프로모 카드"
   },
   "energyDropdown": {
     "all": "모든 에너지 타입",
@@ -312,7 +331,7 @@
       "timeZone": "<0>시간대.</0> 브라우저는 자신의 시간대를 제공합니다. 지역 쿠키가 없을 때 사이트는 이를 기기에서 사용해 동의 규칙을 정합니다. 사이트는 이 정보를 어디로도 보내지 않습니다.",
       "gpc": "<0>Global Privacy Control.</0> 브라우저가 Global Privacy Control 신호를 보내면 이를 거부 요청으로 처리합니다. 이 경우 분석과 광고는 거부로 설정됩니다.",
       "language": "<0>언어.</0> 사이트는 브라우저의 언어 설정을 읽어 페이지 언어를 정합니다. 아무것도 저장하지 않습니다.",
-      "missing": "<0>없는 카드.</0> 없다고 표시한 카드는 페이지 메모리에만 보관됩니다. 저장되지 않으며, 페이지를 새로고침하면 지워집니다.",
+      "missing": "<0>없는 카드.</0> 없다고 표시한 카드는 이 기기의 브라우저 로컬 저장소에 저장되어 페이지를 새로고침해도 남아 있습니다. 어디로도 전송되지 않습니다. 덱 페이지의 되돌리기 버튼으로 최근 묶음을 되돌릴 수 있고, 브라우저에서 이 사이트의 데이터를 지우면 모두 지워집니다.",
       "analytics": "<0>분석.</0> Google Analytics는 방문을 구분하기 위해 자체 쿠키를 사용합니다. 동의 배너가 동의를 요청하는 지역에서는 분석에 동의한 후에만 이 쿠키가 설정됩니다.",
       "ads": "<0>광고.</0> 무료 이용자에게는 Google AdSense 광고가 표시됩니다. Google과 파트너는 사용자의 이 사이트 및 다른 사이트 방문 기록을 바탕으로 광고를 제공하기 위해 쿠키를 사용할 수 있습니다. 서포터에게는 광고가 표시되지 않습니다.",
       "optOut": "맞춤 광고는 <0>Google 광고 설정</0>에서 거부할 수 있습니다. 일부 광고 제공업체의 광고 쿠키는 <1>www.aboutads.info</1>에서 거부할 수 있습니다."
@@ -429,5 +448,12 @@
     "all": "전체",
     "noCards": "카드를 찾을 수 없습니다",
     "noDecks": "덱을 찾을 수 없습니다"
+  },
+  "pilotGuide": {
+    "reviewed": "검토일 {{date}}",
+    "window": "기간 {{window}}",
+    "data": "데이터 {{data}}",
+    "swap": "교체",
+    "scenarioLabel": "가상 시나리오."
   }
 }

@@ -1,0 +1,233 @@
+import { cleanup, render, screen } from "@testing-library/react";
+import { MemoryRouter } from "react-router";
+import { afterEach, beforeAll, describe, expect, it } from "vitest";
+import i18n from "../../../i18n";
+import { PilotGuideProvider, publishedGuideFor } from "../../../app/pilot-guide-store";
+import { publishedPilotGuides } from "../../../content/pilot-guides";
+import type { PilotGuideRecord } from "../../../app/pilot-guide-contract";
+import PilotGuideSection from "../PilotGuideSection";
+
+const hoopaCards = [
+  "2:b4-103", "1:a1-087", "2:c1-041", "2:a1-089", "1:b1-151", "2:pa-007",
+  "2:a2-150", "1:b1-223", "1:b1-225", "1:c1-127", "2:pa-005", "1:pa-002",
+  "1:b3-147", "1:c1-123",
+].map((entry) => {
+  const [count, id] = entry.split(":");
+  return { id, count: Number(count) };
+});
+
+const approved = (locale: "en" | "ja", text: string): PilotGuideRecord => ({
+  deckId: "hoopa-ex-b4-103&mega-absol-ex-b1-151",
+  locale,
+  approved: true,
+  reviewer: "project owner",
+  reviewedAt: "2026-11-30",
+  window: "20d",
+  dataVersion: "bed50f687105a416",
+  gamePlan: [{ text, source: "gameplay v5.5.2" }],
+  substitutions: [{
+    sourceCards: hoopaCards, addCardId: "b1-151", addCount: 1,
+    removeCardId: "b3-147", removeCount: 1, source: "official deck-building guide",
+  }],
+  matchupNotes: [{ text: "Observed rate for the selected window", source: "matchup-data.json" }],
+});
+
+const DECK = "hoopa-ex-b4-103&mega-absol-ex-b1-151";
+
+const renderWith = async (records: Record<string, PilotGuideRecord>, locale: string) => {
+  await i18n.changeLanguage(locale);
+  return render(
+    <PilotGuideProvider records={records}>
+      <PilotGuideSection deckId={DECK} />
+    </PilotGuideProvider>
+  );
+};
+
+const key = (locale: string) => `${DECK}::${locale}`;
+
+afterEach(() => cleanup());
+
+describe("pilot guide renderer approval gate", () => {
+  beforeAll(async () => {
+    if (!i18n.isInitialized) await i18n.init();
+    await i18n.loadNamespaces("translation");
+  });
+  it("renders an approved EN record with translated labels and card names", async () => {
+    await renderWith({ [key("en")]: approved("en", "English cited plan") }, "en");
+    const guide = screen.getByTestId("pilot-guide");
+    expect(guide).toHaveAttribute("data-locale", "en");
+    expect(guide).toHaveAttribute("data-deck", DECK);
+    expect(screen.getByTestId("pilot-guide-heading").textContent).toBe("Hoopa ex & Mega Absol ex");
+    const meta = screen.getByTestId("pilot-guide-meta").textContent ?? "";
+    expect(meta).toContain("Reviewed 2026-11-30");
+    expect(meta).toContain("Window 20d");
+    expect(meta).toContain("Data bed50f687105a416");
+    expect(screen.getByTestId("pilot-guide-gameplan").textContent).toContain("English cited plan");
+    expect(screen.getByTestId("pilot-guide-substitutions").textContent).toContain("+1 Mega Absol ex / -1 Field Blower");
+    expect(screen.getByTestId("pilot-guide-substitutions").textContent).not.toContain("b1-151");
+    expect(screen.getByTestId("pilot-guide-matchups").textContent).toContain("Observed rate");
+  });
+
+  it("renders an approved JA record with Japanese labels, plan and card names", async () => {
+    await renderWith({ [key("ja")]: approved("ja", "日本語の引用計画") }, "ja");
+    expect(screen.getByTestId("pilot-guide")).toHaveAttribute("data-locale", "ja");
+    expect(screen.getByTestId("pilot-guide-heading").textContent).toBe("Hoopa ex & Mega Absol ex");
+    const meta = screen.getByTestId("pilot-guide-meta").textContent ?? "";
+    expect(meta).toContain("レビュー済み 2026-11-30");
+    expect(meta).toContain("集計期間 20d");
+    expect(meta).toContain("データ bed50f687105a416");
+    expect(meta).not.toContain("Reviewed");
+    expect(meta).not.toContain("Window");
+    expect(screen.getByTestId("pilot-guide-gameplan").textContent).toContain("日本語の引用計画");
+    const subs = screen.getByTestId("pilot-guide-substitutions").textContent ?? "";
+    expect(subs).toContain("入れ替え: +1 Mega Absol ex / -1 Field Blower");
+    expect(subs).not.toContain("b1-151");
+  });
+
+  it("does not render an unsigned draft", async () => {
+    const draft = { ...approved("en", "Unsigned draft"), approved: false };
+    await renderWith({ [key("en")]: draft }, "en");
+    expect(screen.queryByTestId("pilot-guide")).toBeNull();
+  });
+
+  it("does not render an approved record for the wrong locale", async () => {
+    await renderWith({ [key("ja")]: approved("ja", "JA only") }, "en");
+    expect(screen.queryByTestId("pilot-guide")).toBeNull();
+  });
+
+  it("does not render a record whose locale disagrees with its registry key", async () => {
+    const mismatched = approved("ja", "Japanese plan");
+    await renderWith({ [key("en")]: mismatched }, "en");
+    expect(screen.queryByTestId("pilot-guide")).toBeNull();
+  });
+
+  it("does not render an approved record for a different deck", async () => {
+    const other = { ...approved("en", "Other deck"), deckId: "other-deck" };
+    await renderWith({ [key("en")]: other }, "en");
+    expect(screen.queryByTestId("pilot-guide")).toBeNull();
+  });
+
+  it("serves the approved production record from the published registry", () => {
+    const CHARIZARD_DECK = "mega-charizard-y-ex-b1a-014&charizard-c1-018";
+    const record = publishedGuideFor({}, CHARIZARD_DECK, "en");
+    expect(record).toBe(publishedPilotGuides[`${CHARIZARD_DECK}::en`]);
+    expect(record?.approved).toBe(true);
+    expect(record?.reviewer).toBe("drearyDusk");
+    expect(record?.article?.blocks.length).toBeGreaterThan(0);
+    expect(publishedGuideFor({}, CHARIZARD_DECK, "ja")).toBeNull();
+  });
+});
+
+describe("published Mega Charizard Y article record", () => {
+  const CHARIZARD_DECK = "mega-charizard-y-ex-b1a-014&charizard-c1-018";
+  const publishedRecord = publishedPilotGuides[`${CHARIZARD_DECK}::en`];
+
+  const renderCharizard = async (records: Record<string, PilotGuideRecord>, locale: string) => {
+    await i18n.changeLanguage(locale);
+    return render(
+      <MemoryRouter initialEntries={["/"]}>
+        <PilotGuideProvider records={records}>
+          <PilotGuideSection deckId={CHARIZARD_DECK} />
+        </PilotGuideProvider>
+      </MemoryRouter>
+    );
+  };
+
+  beforeAll(async () => {
+    if (!i18n.isInitialized) await i18n.init();
+    await i18n.loadNamespaces("translation");
+  });
+
+  it("renders the full article on the deck page", async () => {
+    await renderCharizard({ [`${CHARIZARD_DECK}::en`]: publishedRecord }, "en");
+    expect(
+      screen.getByRole("heading", {
+        level: 2,
+        name: "Mega Charizard Y ex, Entei and the two Charizards: knowing which one attacks",
+      })
+    ).toBeTruthy();
+    expect(screen.getByTestId("pilot-guide-article")).toBeTruthy();
+    expect(screen.getByTestId("pilot-guide-article-table")).toBeTruthy();
+    expect(screen.getAllByText("Hypothetical scenario.")).toHaveLength(4);
+    expect(screen.getByRole("table")).toBeTruthy();
+  });
+
+  it("keeps safe link shapes: internal deck route and https external references", async () => {
+    await renderCharizard({ [`${CHARIZARD_DECK}::en`]: publishedRecord }, "en");
+    const deckLink = screen.getByRole("link", { name: "Mega Charizard Y ex / Charizard" });
+    expect(deckLink.getAttribute("href")).toBe(`/deck/${CHARIZARD_DECK}/`);
+    const external = screen.getAllByRole("link", { name: "Entei ex" })[0];
+    expect(external.getAttribute("href")).toBe("https://pocket.limitlesstcg.com/cards/A4a/10");
+    expect(external.getAttribute("target")).toBe("_blank");
+    for (const anchor of screen.getAllByRole("link")) {
+      const href = anchor.getAttribute("href") ?? "";
+      expect(href.startsWith("https://") || href.startsWith("/deck/")).toBe(true);
+    }
+  });
+
+  it("stays hidden when the record points at a different deck", async () => {
+    const otherDeck = { ...publishedRecord, deckId: "other-deck" };
+    await renderCharizard({ [`${CHARIZARD_DECK}::en`]: otherDeck }, "en");
+    expect(screen.queryByTestId("pilot-guide")).toBeNull();
+  });
+
+  it("does not serve the published English record to the ja locale", async () => {
+    await renderCharizard({ [`${CHARIZARD_DECK}::en`]: publishedRecord }, "ja");
+    expect(screen.queryByTestId("pilot-guide")).toBeNull();
+  });
+
+  it("carries the final owner text that the older version lacked", async () => {
+    await renderCharizard({ [`${CHARIZARD_DECK}::en`]: publishedRecord }, "en");
+    const body = screen.getByTestId("pilot-guide-article");
+    // subsection headings dropped by the older conversion
+    for (const heading of ["The three sources", "The recovery loop", "Supporter priority", "Which Charmander?", "Against Oricorio", "Blue's Provocation: the drag game"]) {
+      expect(screen.getByRole("heading", { level: 4, name: heading })).toBeTruthy();
+    }
+    // the three Energy-source bullets as a real list, not a collapsed paragraph
+    const bullets = body.querySelectorAll("ul li");
+    expect(bullets.length).toBe(3);
+    // scoped readable table typography: the cell must not sit at the bare root
+    // default (10px on the built page, where the earlier defect measured 10px/12px)
+    const cell = body.querySelector("td");
+    expect(cell).toBeTruthy();
+    const cellFont = getComputedStyle(cell!).fontSize;
+    const rootFont = getComputedStyle(document.documentElement).fontSize;
+    expect(Number.parseFloat(cellFont)).toBeGreaterThan(Number.parseFloat(rootFont));
+    // Flame Aura recipient wording from the final owner file
+    expect(body.textContent).toContain("whether that Charizard is Active or Benched");
+    // Serena's top-three qualification
+    expect(body.textContent).toContain("shows the top three cards of your deck");
+    expect(body.textContent).toContain("It is a better look at the top of the deck, never a guarantee");
+    // the separately funded one-Patch fallback, two-Patch line intact
+    expect(body.textContent).toContain("A distinct fallback needs two Fire already attached");
+    expect(body.textContent).toContain("both Flame Patches pull them onto the Mega on the commit turn");
+    // author note restored
+    expect(screen.getByRole("heading", { level: 3, name: "About this write-up" })).toBeTruthy();
+    expect(body.textContent).toContain("targets the ladder audience");
+  });
+
+  it("renders a Japanese article's scenario prefix through i18n", async () => {
+    const jaArticle = {
+      ...publishedRecord,
+      locale: "ja" as const,
+      article: { ...publishedRecord.article!, citations: ["Pinned gameplay export v5.5.2"] },
+    };
+    await renderCharizard({ [`${CHARIZARD_DECK}::ja`]: jaArticle }, "ja");
+    expect(screen.getByTestId("pilot-guide")).toBeTruthy();
+    const label = screen.getByTestId("pilot-guide-article").querySelector("p strong");
+    expect(label?.textContent).toBe("仮説シナリオ。");
+    expect(label?.textContent).not.toBe("Hypothetical scenario.");
+  });
+
+  it("hides an article record without citation metadata from the renderer", async () => {
+    const uncited = { ...publishedRecord, article: { ...publishedRecord.article!, citations: [] } };
+    await renderCharizard({ [`${CHARIZARD_DECK}::en`]: uncited }, "en");
+    expect(screen.queryByTestId("pilot-guide")).toBeNull();
+  });
+
+  it("keeps an unapproved copy hidden", async () => {
+    const draft = { ...publishedRecord, approved: false };
+    await renderCharizard({ [`${CHARIZARD_DECK}::en`]: draft }, "en");
+    expect(screen.queryByTestId("pilot-guide")).toBeNull();
+  });
+});

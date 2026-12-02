@@ -121,7 +121,26 @@
     "shareQrDownload": "Descarcă QR",
     "premiumGateTitle": "Acest deck apare doar într-o perioadă pentru susținători",
     "premiumGateBody": "Figurează în vizualizările de 30 de zile și pentru toată perioada, rezervate susținătorilor.",
-    "premiumGateAction": "Devino susținător!"
+    "premiumGateAction": "Devino susținător!",
+    "missingHeading": "Lipsă din colecția ta",
+    "missingOtherMarks": "încă {{count}} marcaje pe cărți din afara acestei liste",
+    "missingHow": "Marchează cărțile lipsă atingându-le în deckul de mai sus; butonul Anulare restaurează ultimul lot.",
+    "fromPack": "din pachet",
+    "packPoints": "puncte de pachet",
+    "viaTrade": "prin schimb",
+    "acquisitionUnknown": "fără date de achiziție în catalog",
+    "swapSacrifice": "Fiecare schimb valorează mai puțin decât cartea înlocuită; ajută doar cât timp cartea adăugată e în colecția ta.",
+    "swapOwned": "cartea adăugată e în colecția ta",
+    "swapMissing": "cartea adăugată lipsește ×{{count}}",
+    "missingOtherMarks_one": "încă {{count}} marcaj pe cărți din afara acestei liste",
+    "missingOtherMarks_other": "încă {{count}} de marcaje pe cărți din afara acestei liste",
+    "costCaveat": "Cantități din catalog; costurile se pot schimba între seturi.",
+    "sourceShop": "din magazinul din joc",
+    "sourceMissions": "din misiuni",
+    "sourcePremiumMissions": "din misiuni premium",
+    "sourceWonderPick": "prin Wonder Pick",
+    "sourceCampaign": "dintr-o campanie",
+    "sourcePromo": "un card promoțional"
   },
   "energyDropdown": {
     "all": "Toate tipurile de energie",
@@ -314,7 +333,7 @@
       "timeZone": "<0>Fusul orar.</0> Browserul dumneavoastră transmite fusul orar, pe care site-ul îl folosește pe dispozitivul dumneavoastră pentru a alege regulile de consimțământ atunci când nu există un cookie de regiune. Site-ul nu îl trimite nicăieri.",
       "gpc": "<0>Global Privacy Control.</0> Dacă browserul dumneavoastră trimite un semnal Global Privacy Control, îl tratăm ca pe o opțiune de refuz. Analiza și publicitatea sunt atunci setate ca refuzate.",
       "language": "<0>Limba.</0> Site-ul citește setarea de limbă a browserului pentru a alege limba paginii. Nu stochează nimic.",
-      "missing": "<0>Cărți lipsă.</0> Cărțile pe care le marcați ca lipsă sunt păstrate doar în memoria paginii. Nu sunt salvate, iar reîncărcarea paginii le șterge.",
+      "missing": "<0>Cărți lipsă.</0> Cărțile pe care le marcați ca lipsă sunt salvate în stocarea locală a acestui browser pe acest dispozitiv și supraviețuiesc reîncărcării paginii. Nimic nu este trimis nicăieri. Butonul de anulare de pe pagina pachetului elimină ultimul lot, iar ștergerea datelor acestui site din browser le elimină pe toate.",
       "analytics": "<0>Analiză.</0> Google Analytics folosește propriile cookie-uri pentru a deosebi vizitele. Acolo unde bannerul de consimțământ cere consimțământ, aceste cookie-uri sunt plasate doar după ce acceptați analiza.",
       "ads": "<0>Publicitate.</0> Vizitatorii din planul gratuit văd reclame de la Google AdSense. Google și partenerii săi pot folosi cookie-uri pentru a afișa reclame în funcție de vizitele dumneavoastră pe acest site și pe altele. Susținătorii nu văd reclame.",
       "optOut": "Puteți refuza publicitatea personalizată din <0>Setările pentru anunțuri Google</0>. Puteți refuza și cookie-urile publicitare ale unor furnizori la <1>www.aboutads.info</1>."
@@ -431,5 +450,12 @@
     "all": "Toate",
     "noCards": "Nu s-au găsit cărți",
     "noDecks": "Nu s-au găsit pachete"
+  },
+  "pilotGuide": {
+    "reviewed": "Revizuit {{date}}",
+    "window": "Perioadă {{window}}",
+    "data": "Date {{data}}",
+    "swap": "Schimb",
+    "scenarioLabel": "Scenariu ipotetic."
   }
 }

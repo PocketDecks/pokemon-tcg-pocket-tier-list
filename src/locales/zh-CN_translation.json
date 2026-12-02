@@ -121,7 +121,26 @@
     "shareQrDownload": "下载二维码",
     "premiumGateTitle": "该卡组仅出现在支持者时间范围内",
     "premiumGateBody": "它列在 30 天和全部时间视图中，这些视图属于支持者功能。",
-    "premiumGateAction": "成为支持者！"
+    "premiumGateAction": "成为支持者！",
+    "missingHeading": "收藏中缺少",
+    "missingOtherMarks": "本列表之外的卡牌还有 {{count}} 个标记",
+    "missingHow": "点击上方卡组中的卡牌即可标记缺少；“撤销”按钮可恢复最近一批操作。",
+    "fromPack": "来自卡包",
+    "packPoints": "卡包点数",
+    "viaTrade": "通过交换",
+    "acquisitionUnknown": "目录中没有获取信息",
+    "swapSacrifice": "每次替换都弱于被替换的卡牌；只有当新增卡牌在你的收藏中时才有帮助。",
+    "swapOwned": "新增卡牌在收藏中",
+    "swapMissing": "新增卡牌缺少 ×{{count}}",
+    "missingOtherMarks_one": "本列表之外的卡牌还有 {{count}} 个标记",
+    "missingOtherMarks_other": "本列表之外的卡牌还有 {{count}} 个标记",
+    "costCaveat": "目录中的数值；费用可能随系列变化。",
+    "sourceShop": "游戏内商店",
+    "sourceMissions": "任务奖励",
+    "sourcePremiumMissions": "高级任务奖励",
+    "sourceWonderPick": "神奇选取",
+    "sourceCampaign": "活动",
+    "sourcePromo": "宣传卡"
   },
   "energyDropdown": {
     "all": "所有能量类型",
@@ -312,7 +331,7 @@
       "timeZone": "<0>时区。</0>您的浏览器会提供其时区。在没有地区 Cookie 时，本网站会在您的设备上使用该时区来选择同意规则。本网站不会将其发送到任何地方。",
       "gpc": "<0>全球隐私控制（GPC）。</0>如果您的浏览器发送了全球隐私控制信号，我们会将其视为拒绝。此时，分析和广告都会被设置为拒绝。",
       "language": "<0>语言。</0>本网站会读取您浏览器的语言设置，以选择页面语言。本网站不存储任何内容。",
-      "missing": "<0>缺失的卡牌。</0>您标记为缺失的卡牌仅保存在页面的内存中。它们不会被保存，重新加载页面后会被清除。",
+      "missing": "<0>缺失的卡牌。</0>您标记为缺失的卡牌会保存在此设备浏览器的本地存储中，重新加载页面后仍然保留。任何内容都不会被发送出去。卡牌页面上的撤销按钮会移除最近一批，在浏览器中清除本站点的数据则会全部移除。",
       "analytics": "<0>分析。</0>Google Analytics 使用其自有的 Cookie 来区分不同的访问。在同意横幅要求同意的地区，只有在您接受分析之后，才会设置这些 Cookie。",
       "ads": "<0>广告。</0>免费版访客会看到 Google AdSense 提供的广告。Google 及其合作伙伴可能会使用 Cookie，根据您在本网站和其他网站上的访问记录投放广告。支持者不会看到广告。",
       "optOut": "您可以在 <0>Google 广告设置</0>中选择退出个性化广告。您也可以在 <1>www.aboutads.info</1> 上选择退出部分广告服务商的广告 Cookie。"
@@ -429,5 +448,12 @@
     "all": "全部",
     "noCards": "未找到卡牌",
     "noDecks": "未找到牌组"
+  },
+  "pilotGuide": {
+    "reviewed": "审核日期 {{date}}",
+    "window": "统计窗口 {{window}}",
+    "data": "数据 {{data}}",
+    "swap": "替换",
+    "scenarioLabel": "假设场景。"
   }
 }

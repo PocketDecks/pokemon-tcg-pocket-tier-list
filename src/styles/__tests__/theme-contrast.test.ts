@@ -91,4 +91,30 @@ describe("theme contrast", () => {
       expect(contrast(ink, theme["badge-bg"])).toBeGreaterThanOrEqual(4.5);
     }
   });
+
+  it("light deck hero stat labels clear 4.5:1 on their panel and page backgrounds", () => {
+    const theme = themeTokens.light;
+    for (const background of [theme["surface-sunk"], theme.bg, theme.surface]) {
+      expect(contrast(theme["text-muted"], background)).toBeGreaterThanOrEqual(4.5);
+    }
+  });
+
+  it("light positive swap count clears 4.5:1 on its panel and page backgrounds", () => {
+    const theme = themeTokens.light;
+    for (const background of [theme["surface-sunk"], theme.bg, theme.surface]) {
+      expect(contrast(theme["status-up-text"], background)).toBeGreaterThanOrEqual(4.5);
+    }
+  });
+
+  it("light matchup text tokens clear 4.5:1 on the matchup panel", () => {
+    const theme = themeTokens.light;
+    for (const ink of [theme["f-text"], theme["s-text"]]) {
+      expect(contrast(ink, theme["surface-sunk"])).toBeGreaterThanOrEqual(4.5);
+    }
+  });
+
+  it.each(["dark", "light"] as ThemeName[])('%s positive swap text clears 4.5:1 on the badge background', (themeName) => {
+    const theme = themeTokens[themeName];
+    expect(contrast(theme["status-up-text"], theme["badge-bg"])).toBeGreaterThanOrEqual(4.5);
+  });
 });

@@ -280,7 +280,7 @@ const HubPage = () => {
     list.map((matchup) => (
       <Row key={matchup.name}>
         <span>{variantDisplayName(matchup.name, deckByName.get(matchup.name))}</span>
-        <span>{t("deckHub.winRate", { value: percent(matchup.winRate) })}</span>
+        <span>{t("deckHub.observedWinRate", { ns: "seo", value: percent(matchup.winRate) })}</span>
       </Row>
     ));
 
@@ -315,7 +315,7 @@ const HubPage = () => {
                 <VariantName>{variantDisplayName(entry.name, deck)}</VariantName>
                 <VariantMeta>
                   {[
-                    deck ? t("deckHub.winRate", { value: (deck.expectedWinRate * 100).toFixed(1) }) : null,
+                    deck ? t("deckHub.expectedWinRate", { ns: "seo", value: (deck.expectedWinRate * 100).toFixed(1) }) : null,
                     share === undefined ? null : t("deckHub.metaShare", { value: shareText(share) }),
                   ]
                     .filter(Boolean)

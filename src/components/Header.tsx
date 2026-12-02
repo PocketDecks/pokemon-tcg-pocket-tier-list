@@ -38,8 +38,10 @@ const Rail = styled.header`
     width: 100%;
     height: auto;
     flex-direction: row;
+    flex-wrap: wrap;
     justify-content: space-between;
     gap: 1rem;
+    row-gap: 0.8rem;
     padding: 0.8rem 1.2rem;
     margin-bottom: 1rem;
     background: var(--bg);

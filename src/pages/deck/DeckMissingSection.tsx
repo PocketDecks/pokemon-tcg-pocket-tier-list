@@ -66,7 +66,9 @@ const DeckMissingSection = ({ listCardIds }: Props) => {
   const listIds = new Set(listCardIds);
   const here = ids.filter((id) => listIds.has(id));
   const elsewhere = ids.filter((id) => !listIds.has(id));
-  if (here.length === 0 && elsewhere.length === 0) return null;
+  // the outside-list sentence counts marked copies, not distinct card ids
+  const elsewhereCopies = elsewhere.reduce((n, id) => n + (missingCounts[id] ?? 0), 0);
+  if (here.length === 0 && elsewhereCopies === 0) return null;
 
   const map = acquisition ?? {};
   const labels = {
@@ -74,6 +76,14 @@ const DeckMissingSection = ({ listCardIds }: Props) => {
     packPoints: t("deckPage.packPoints"),
     viaTrade: t("deckPage.viaTrade"),
     unknown: t("deckPage.acquisitionUnknown"),
+    sources: {
+      shop: t("deckPage.sourceShop"),
+      missions: t("deckPage.sourceMissions"),
+      premiumMissions: t("deckPage.sourcePremiumMissions"),
+      wonderPick: t("deckPage.sourceWonderPick"),
+      campaign: t("deckPage.sourceCampaign"),
+      promo: t("deckPage.sourcePromo"),
+    },
   };
   const hasAmounts = here.some((id) => map[id]?.packPoints !== undefined || map[id]?.tradeCost !== undefined);
 
@@ -89,8 +99,8 @@ const DeckMissingSection = ({ listCardIds }: Props) => {
             <span>{acquisitionText(id, map, labels)}</span>
           </MissingRow>
         ))}
-        {elsewhere.length > 0 && (
-          <li>{t("deckPage.missingOtherMarks", { count: elsewhere.length })}</li>
+        {elsewhereCopies > 0 && (
+          <li>{t("deckPage.missingOtherMarks", { count: elsewhereCopies })}</li>
         )}
       </ul>
       {hasAmounts && <p>{t("deckPage.costCaveat")}</p>}

@@ -134,7 +134,13 @@
     "swapMissing": "carta aggiunta mancante ×{{count}}",
     "missingOtherMarks_one": "{{count}} altro contrassegno su carte fuori da questa lista",
     "missingOtherMarks_other": "{{count}} altri contrassegni su carte fuori da questa lista",
-    "costCaveat": "Importi del catalogo; i costi possono cambiare tra le espansioni."
+    "costCaveat": "Importi del catalogo; i costi possono cambiare tra le espansioni.",
+    "sourceShop": "dal negozio di gioco",
+    "sourceMissions": "da missioni",
+    "sourcePremiumMissions": "da missioni premium",
+    "sourceWonderPick": "tramite Wonder Pick",
+    "sourceCampaign": "da una campagna",
+    "sourcePromo": "una carta promozionale"
   },
   "energyDropdown": {
     "all": "Tutti i Tipi di Energia",
@@ -326,7 +332,7 @@
       "timeZone": "<0>Fuso orario.</0> Il browser comunica il proprio fuso orario, che il sito usa sul tuo dispositivo per scegliere le regole di consenso quando non è presente un cookie di regione. Il sito non lo invia a nessuno.",
       "gpc": "<0>Global Privacy Control.</0> Se il browser invia un segnale Global Privacy Control, lo trattiamo come una richiesta di rifiuto. Analisi e pubblicità vengono quindi impostate come negate.",
       "language": "<0>Lingua.</0> Il sito legge l'impostazione della lingua del browser per scegliere la lingua della pagina. Non memorizza nulla.",
-      "missing": "<0>Carte mancanti.</0> Le carte che segni come mancanti sono conservate solo nella memoria della pagina. Non vengono salvate, e ricaricare la pagina le cancella.",
+      "missing": "<0>Carte mancanti.</0> Le carte che segni come mancanti vengono salvate nell'archiviazione locale di questo browser su questo dispositivo e sopravvivono al ricaricamento della pagina. Nulla viene inviato altrove. Il pulsante di annullamento nella pagina del mazzo rimuove l'ultimo lotto e cancellando i dati di questo sito nel browser le rimuovi tutte.",
       "analytics": "<0>Analisi.</0> Google Analytics usa cookie propri per distinguere le visite. Quando il banner del consenso chiede il consenso, questi cookie vengono impostati solo dopo che hai accettato l'analisi.",
       "ads": "<0>Pubblicità.</0> I visitatori del piano gratuito vedono annunci di Google AdSense. Google e i suoi partner possono usare cookie per mostrare annunci in base alle tue visite a questo sito e ad altri. I sostenitori non vedono annunci.",
       "optOut": "Puoi rifiutare la pubblicità personalizzata tramite le <0>Impostazioni annunci di Google</0>. Puoi anche rifiutare i cookie pubblicitari di alcuni fornitori su <1>www.aboutads.info</1>."

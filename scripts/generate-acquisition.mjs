@@ -6,7 +6,8 @@
 // acquisition amounts without importing the full catalogue into the bundle.
 // Run after a catalogue update; the committed subset is what the app reads.
 // With --check the projection is rebuilt in memory and compared against the
-// committed file without writing anything; drift exits 1 and reports it.
+// committed file without writing anything; a missing or stale output exits 1
+// and reports it. Normal generation (re)creates the output file.
 import fs from "node:fs";
 import { createRequire } from "node:module";
 
@@ -25,8 +26,15 @@ for (const card of collection) {
 
 const out = new URL("../src/content/acquisition.min.json", import.meta.url);
 const projected = JSON.stringify(subset);
-const committed = fs.readFileSync(out, "utf8");
 if (checkOnly) {
+  let committed;
+  try {
+    committed = fs.readFileSync(out, "utf8");
+  } catch {
+    console.error(`acquisition subset is missing: ${out.pathname}`);
+    console.error("run node scripts/generate-acquisition.mjs to generate it, then review the diff");
+    process.exit(1);
+  }
   if (projected !== committed) {
     const catalogued = JSON.parse(committed);
     let first = null;

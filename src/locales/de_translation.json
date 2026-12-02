@@ -134,7 +134,13 @@
     "swapMissing": "hinzugefügte Karte fehlt ×{{count}}",
     "missingOtherMarks_one": "{{count}} weitere Markierung auf Karten außerhalb dieser Liste",
     "missingOtherMarks_other": "{{count}} weitere Markierungen auf Karten außerhalb dieser Liste",
-    "costCaveat": "Katalogbeträge; Kosten können zwischen Sätzen wechseln."
+    "costCaveat": "Katalogbeträge; Kosten können zwischen Sätzen wechseln.",
+    "sourceShop": "über den Shop im Spiel",
+    "sourceMissions": "aus Missionen",
+    "sourcePremiumMissions": "aus Premium-Missionen",
+    "sourceWonderPick": "über Wonder Pick",
+    "sourceCampaign": "aus einer Kampagne",
+    "sourcePromo": "eine Promokarte"
   },
   "energyDropdown": {
     "all": "Alle Energietypen",
@@ -326,7 +332,7 @@
       "timeZone": "<0>Zeitzone.</0> Ihr Browser übermittelt seine Zeitzone, die die Website auf Ihrem Gerät nutzt, um Einwilligungsregeln auszuwählen, wenn kein Regions-Cookie vorhanden ist. Die Website sendet sie nicht an andere Stellen.",
       "gpc": "<0>Global Privacy Control.</0> Sendet Ihr Browser ein Global-Privacy-Control-Signal, behandeln wir es als Widerspruch. Analyse und Werbung werden dann auf verweigert gesetzt.",
       "language": "<0>Sprache.</0> Die Website liest die Spracheinstellung Ihres Browsers, um die Sprache der Seite festzulegen. Sie speichert nichts.",
-      "missing": "<0>Fehlende Karten.</0> Karten, die Sie als fehlend markieren, werden nur im Arbeitsspeicher der Seite gehalten. Sie werden nicht gespeichert, und ein Neuladen der Seite löscht sie.",
+      "missing": "<0>Fehlende Karten.</0> Karten, die Sie als fehlend markieren, werden im lokalen Speicher dieses Browsers auf diesem Gerät gespeichert und überleben ein Neuladen der Seite. Es wird nichts versendet. Die Schaltfläche zum Widerrufen auf der Kartenseite entfernt den letzten Schritt, und das Löschen der Daten dieser Website im Browser entfernt alle.",
       "analytics": "<0>Analyse.</0> Google Analytics verwendet eigene Cookies, um Besuche voneinander zu unterscheiden. Fragt das Einwilligungsbanner nach einer Einwilligung, werden diese Cookies erst gesetzt, nachdem Sie Analyse akzeptiert haben.",
       "ads": "<0>Werbung.</0> Besucher im kostenlosen Angebot sehen Anzeigen von Google AdSense. Google und seine Partner können Cookies verwenden, um Anzeigen auf Grundlage Ihrer Besuche auf dieser und anderen Websites auszuspielen. Unterstützer sehen keine Werbung.",
       "optOut": "Personalisierte Werbung können Sie unter <0>Google-Werbeeinstellungen</0> deaktivieren. Die Werbe-Cookies einiger Anbieter können Sie zusätzlich unter <1>www.aboutads.info</1> deaktivieren."

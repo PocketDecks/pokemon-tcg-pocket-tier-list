@@ -134,7 +134,13 @@
     "swapMissing": "carta añadida ausente ×{{count}}",
     "missingOtherMarks_one": "{{count}} marca más en cartas fuera de esta lista",
     "missingOtherMarks_other": "{{count}} marcas más en cartas fuera de esta lista",
-    "costCaveat": "Importes del catálogo; los costes pueden cambiar entre colecciones."
+    "costCaveat": "Importes del catálogo; los costes pueden cambiar entre colecciones.",
+    "sourceShop": "de la tienda del juego",
+    "sourceMissions": "de misiones",
+    "sourcePremiumMissions": "de misiones premium",
+    "sourceWonderPick": "por Wonder Pick",
+    "sourceCampaign": "de una campaña",
+    "sourcePromo": "una carta promocional"
   },
   "energyDropdown": {
     "all": "Todos los tipos de Energía",
@@ -326,7 +332,7 @@
       "timeZone": "<0>Zona horaria.</0> Su navegador comunica su zona horaria, y el sitio la usa en su dispositivo para elegir las reglas de consentimiento cuando no existe una cookie de región. El sitio no la envía a ningún lugar.",
       "gpc": "<0>Global Privacy Control.</0> Si su navegador envía una señal de Global Privacy Control, la tratamos como una negativa. El análisis y la publicidad quedan entonces como denegados.",
       "language": "<0>Idioma.</0> El sitio lee la configuración de idioma de su navegador para elegir el idioma de la página. No guarda nada.",
-      "missing": "<0>Cartas que faltan.</0> Las cartas que marca como que le faltan solo se guardan en la memoria de la página. No se guardan, y al recargar la página se borran.",
+      "missing": "<0>Cartas que faltan.</0> Las cartas que marca como que le faltan se guardan en el almacenamiento local de este navegador en este dispositivo y sobreviven a la recarga de la página. No se envía nada. El botón de deshacer de la página de mazo quita el último lote, y borrar los datos de este sitio en su navegador las quita todas.",
       "analytics": "<0>Análisis.</0> Google Analytics usa sus propias cookies para distinguir las visitas. Cuando el banner de consentimiento pide consentimiento, estas cookies solo se establecen después de que acepte el análisis.",
       "ads": "<0>Publicidad.</0> Los visitantes del nivel gratuito ven anuncios de Google AdSense. Google y sus socios pueden usar cookies para mostrar anuncios según sus visitas a este sitio y a otros. Los colaboradores no ven anuncios.",
       "optOut": "Puede desactivar la publicidad personalizada en <0>Configuración de anuncios de Google</0>. También puede desactivar las cookies publicitarias de algunos proveedores en <1>www.aboutads.info</1>."

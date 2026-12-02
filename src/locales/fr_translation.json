@@ -134,7 +134,13 @@
     "swapMissing": "carte ajoutée manquante ×{{count}}",
     "missingOtherMarks_one": "{{count}} autre marque sur des cartes hors de cette liste",
     "missingOtherMarks_other": "{{count}} autres marques sur des cartes hors de cette liste",
-    "costCaveat": "Montants du catalogue ; les coûts peuvent changer entre les extensions."
+    "costCaveat": "Montants du catalogue ; les coûts peuvent changer entre les extensions.",
+    "sourceShop": "de la boutique du jeu",
+    "sourceMissions": "de missions",
+    "sourcePremiumMissions": "de missions premium",
+    "sourceWonderPick": "par Wonder Pick",
+    "sourceCampaign": "d'une campagne",
+    "sourcePromo": "une carte promo"
   },
   "energyDropdown": {
     "all": "Tous les types d'énergie",
@@ -326,7 +332,7 @@
       "timeZone": "<0>Fuseau horaire.</0> Votre navigateur communique son fuseau horaire, que le site utilise sur votre appareil pour choisir les règles de consentement lorsqu'aucun cookie de région n'est présent. Le site ne l'envoie à aucun destinataire.",
       "gpc": "<0>Global Privacy Control.</0> Si votre navigateur envoie un signal Global Privacy Control, nous le traitons comme un refus. L'analyse et la publicité sont alors définies comme refusées.",
       "language": "<0>Langue.</0> Le site lit le paramètre de langue de votre navigateur pour choisir la langue de la page. Il ne stocke rien.",
-      "missing": "<0>Cartes manquantes.</0> Les cartes que vous marquez comme manquantes ne sont conservées que dans la mémoire de la page. Elles ne sont pas enregistrées, et le rechargement de la page les efface.",
+      "missing": "<0>Cartes manquantes.</0> Les cartes que vous marquez comme manquantes sont enregistrées dans le stockage local de ce navigateur sur cet appareil et survivent au rechargement de la page. Rien n'est envoyé ailleurs. Le bouton d'annulation de la page de deck supprime le dernier lot, et la suppression des données de ce site dans votre navigateur les supprime toutes.",
       "analytics": "<0>Analyse.</0> Google Analytics utilise ses propres cookies pour distinguer les visites. Lorsque la bannière de consentement demande un consentement, ces cookies ne sont déposés qu'après que vous avez accepté l'analyse.",
       "ads": "<0>Publicité.</0> Les visiteurs de l'offre gratuite voient des annonces de Google AdSense. Google et ses partenaires peuvent utiliser des cookies pour diffuser des annonces en fonction de vos visites sur ce site et sur d'autres. Les soutiens ne voient pas de publicité.",
       "optOut": "Vous pouvez refuser la publicité personnalisée dans les <0>Paramètres des annonces Google</0>. Vous pouvez aussi refuser les cookies publicitaires de certains prestataires sur <1>www.aboutads.info</1>."

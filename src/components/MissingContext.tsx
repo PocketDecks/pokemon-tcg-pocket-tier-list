@@ -59,11 +59,23 @@ const MissingContextProvider = ({ children }: Props) => {
   const [history, setHistory] = useState<string[][]>(loadHistory);
 
   useEffect(() => {
+    const previousMarks = window.localStorage.getItem(STORAGE_KEY);
+    const previousHistory = window.localStorage.getItem(HISTORY_KEY);
     try {
       window.localStorage.setItem(STORAGE_KEY, JSON.stringify(missing));
       window.localStorage.setItem(HISTORY_KEY, JSON.stringify(history));
     } catch {
-      // storage may be unavailable (private mode); marks stay for the session
+      // storage may be unavailable or full: the failed write must not leave a
+      // half-saved pair, so the previously saved state is restored whole; the
+      // most recent Undo batch then survives a reload intact
+      try {
+        if (previousMarks === null) window.localStorage.removeItem(STORAGE_KEY);
+        else window.localStorage.setItem(STORAGE_KEY, previousMarks);
+        if (previousHistory === null) window.localStorage.removeItem(HISTORY_KEY);
+        else window.localStorage.setItem(HISTORY_KEY, previousHistory);
+      } catch {
+        // storage unusable; marks stay for the session only
+      }
     }
   }, [missing, history]);
 
@@ -89,11 +101,11 @@ const MissingContextProvider = ({ children }: Props) => {
     }
     // Marks from a version before the history key existed (or with a corrupt
     // or inconsistent history) stay recoverable: the whole current batch is
-    // treated as one user removal, so the recovery action stays alive.
+    // treated as one user removal. No replacement batch is stored, so the
+    // exhausted history cannot leave an Undo that has nothing left to remove.
     if (missing.length === 0) return;
-    const batch = [...missing];
     setMissing([]);
-    setHistory([batch]);
+    setHistory([]);
   }, [history, missing]);
 
   const missingCounts = useMemo(() => {

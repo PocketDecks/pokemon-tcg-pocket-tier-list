@@ -94,13 +94,20 @@ describe("deck missing section (T06)", () => {
     expect(screen.getByTestId("deck-missing-section").textContent).toContain("no acquisition data in the catalogue");
   });
 
-  it("counts marks on cards outside this list separately", () => {
+  it("counts marked copies, not distinct ids, for cards outside this list (F35)", () => {
     renderSection([CHARMANDER], [CHARMANDER, "c1-018", "c1-018"]);
     const section = screen.getByTestId("deck-missing-section");
     expect(section.textContent).toContain("1× Charmander");
-    // the count is distinct cards outside this list; interpolation is filled
-    expect(section.textContent).toMatch(/1 more mark on cards outside this list/);
+    // one card with two marks counts as two marked copies
+    expect(section.textContent).toMatch(/2 more marks on cards outside this list/);
     expect(section.textContent).not.toContain("{{count}}");
+  });
+
+  it("sums marked copies across several outside-list cards (F35)", () => {
+    renderSection([CHARMANDER], [CHARMANDER, "c1-018", "c1-018", "b4-103", "b4-103"]);
+    const section = screen.getByTestId("deck-missing-section");
+    // two cards with two marks each: four marked copies outside this list
+    expect(section.textContent).toMatch(/4 more marks on cards outside this list/);
   });
 
   it("persists marks across a provider remount (reload)", async () => {
@@ -142,7 +149,7 @@ describe("deck missing section (T06)", () => {
     expect(window.localStorage.getItem("pd-missing-v1")).toBe("[]");
   });
 
-  it("recovers marks from a version without the history key through the user's undo", () => {
+  it("recovers marks from a version without the history key and clears the exhausted history", () => {
     // the preceding release stored marks only; a reload of that state must
     // still offer the recovery action, keeping the marks until it runs
     window.localStorage.setItem("pd-missing-v1", JSON.stringify([HOOPA, HOOPA, HOOPA]));
@@ -170,6 +177,27 @@ describe("deck missing section (T06)", () => {
     // the user's undo removed every persisted mark
     expect(screen.getByText("0")).toBeTruthy();
     expect(window.localStorage.getItem("pd-missing-v1")).toBe("[]");
+    // the exhausted history is cleared too: no batch is stored that leaves an
+    // enabled Undo with nothing left to remove (F33)
+    expect(window.localStorage.getItem("pd-missing-history-v1")).toBe("[]");
+  });
+
+  it("keeps the persisted state coherent when a save fails, and undo targets the most recent batch (F34)", async () => {
+    // first mark saves cleanly
+    renderSection([CHARMANDER], [CHARMANDER]);
+    await waitFor(() => expect(window.localStorage.getItem("pd-missing-history-v1")).toBe(JSON.stringify([[CHARMANDER]])));
+    cleanup();
+    // the history write fails while a second mark is added
+    const failingSetItem = vi.spyOn(window.Storage.prototype, "setItem").mockImplementation((key) => {
+      if (key === "pd-missing-history-v1") throw new Error("quota exceeded");
+      return undefined;
+    });
+    renderSection([CHARMANDER], [CHARMANDER, "b4-100"]);
+    await new Promise((r) => setTimeout(r, 50));
+    // the half-saved pair is reverted to the previous coherent state
+    expect(window.localStorage.getItem("pd-missing-v1")).toBe(JSON.stringify([CHARMANDER]));
+    expect(window.localStorage.getItem("pd-missing-history-v1")).toBe(JSON.stringify([[CHARMANDER]]));
+    failingSetItem.mockRestore();
   });
 
   it("recovers marks when the stored history is corrupt", () => {
@@ -276,6 +304,38 @@ describe("deck missing section (T06)", () => {
     });
     expect(screen.getByTestId("deck-missing-section").textContent).toContain("pack points: 500");
     expect(screen.getByTestId("deck-missing-section").textContent).toContain("via trade: 5000");
+  }, 30000);
+
+  it("translates generic acquisition sources instead of showing the catalogue value (F36)", async () => {
+    // pa-007 is recorded with the generic source "Shop" in the collection export
+    renderSection(["pa-007"], ["pa-007"]);
+    await act(async () => {
+      await loadAcquisition();
+    });
+    // English renders the translated generic category, not the raw value
+    expect(screen.getByTestId("deck-missing-section").textContent).toContain("from the in-game shop");
+    expect(screen.getByTestId("deck-missing-section").textContent).not.toContain("Shop");
+    // Japanese renders the supplied translation, not the English value
+    await act(async () => {
+      await i18n.changeLanguage("ja");
+    });
+    expect(screen.getByTestId("deck-missing-section").textContent).toContain("ショップ購入");
+    expect(screen.getByTestId("deck-missing-section").textContent).not.toContain("Shop");
+    // proper pack names still pass through unchanged
+    await act(async () => {
+      await i18n.changeLanguage("en");
+    });
+  }, 30000);
+
+  it("keeps proper pack names verbatim while translating generic ones (F36)", async () => {
+    renderSection([HOOPA], [HOOPA]);
+    await act(async () => {
+      await loadAcquisition();
+    });
+    await act(async () => {
+      await i18n.changeLanguage("ja");
+    });
+    expect(screen.getByTestId("deck-missing-section").textContent).toContain("パック: Ruler of the Skies");
   }, 30000);
 
   it("sends nothing anywhere: no transport call during render or collection updates", async () => {

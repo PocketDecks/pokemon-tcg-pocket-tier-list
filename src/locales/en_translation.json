@@ -134,7 +134,13 @@
     "swapMissing": "added card marked missing ×{{count}}",
     "missingOtherMarks_one": "{{count}} more mark on cards outside this list",
     "missingOtherMarks_other": "{{count}} more marks on cards outside this list",
-    "costCaveat": "Catalogue amounts; costs can change between sets."
+    "costCaveat": "Catalogue amounts; costs can change between sets.",
+    "sourceShop": "from the in-game shop",
+    "sourceMissions": "from missions",
+    "sourcePremiumMissions": "from premium missions",
+    "sourceWonderPick": "via Wonder Pick",
+    "sourceCampaign": "from a campaign",
+    "sourcePromo": "a promo card"
   },
   "energyDropdown": {
     "all": "All Energy Types",
@@ -326,7 +332,7 @@
       "timeZone": "<0>Time zone.</0> Your browser reports its time zone, which the site uses on your device to choose consent rules when no region cookie is present. The site does not send it anywhere.",
       "gpc": "<0>Global Privacy Control.</0> If your browser sends a Global Privacy Control signal, we treat it as an opt-out. Analytics and advertising are then set to denied.",
       "language": "<0>Language.</0> The site reads your browser's language setting to choose the language of the page. It stores nothing.",
-      "missing": "<0>Missing cards.</0> The cards you mark as missing are kept only in the page's memory. They are not saved, and reloading the page clears them.",
+      "missing": "<0>Missing cards.</0> The cards you mark as missing are saved in this browser's local storage on this device, so they survive a page reload. Nothing is sent anywhere. The Undo button on the deck page removes the most recent batch, and clearing this site's data in your browser removes them all.",
       "analytics": "<0>Analytics.</0> Google Analytics uses its own cookies to tell visits apart. Where the consent banner asks for consent, these cookies are set only after you accept analytics.",
       "ads": "<0>Advertising.</0> Free-tier visitors see ads from Google AdSense. Google and its partners may use cookies to serve ads based on your visits to this and other sites. Supporter members do not see ads.",
       "optOut": "You can opt out of personalised advertising at <0>Google Ads Settings</0>. You can also opt out of some vendors' advertising cookies at <1>www.aboutads.info</1>."

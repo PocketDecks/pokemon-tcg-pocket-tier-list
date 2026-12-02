@@ -134,7 +134,13 @@
     "swapMissing": "carta adicionada ausente ×{{count}}",
     "missingOtherMarks_one": "{{count}} outra marcação em cartas fora desta lista",
     "missingOtherMarks_other": "{{count}} outras marcações em cartas fora desta lista",
-    "costCaveat": "Valores do catálogo; os custos podem mudar entre coleções."
+    "costCaveat": "Valores do catálogo; os custos podem mudar entre coleções.",
+    "sourceShop": "da loja do jogo",
+    "sourceMissions": "de missões",
+    "sourcePremiumMissions": "de missões premium",
+    "sourceWonderPick": "por Wonder Pick",
+    "sourceCampaign": "de uma campanha",
+    "sourcePromo": "um cartão promocional"
   },
   "energyDropdown": {
     "all": "Todos os Tipos de Energia",
@@ -326,7 +332,7 @@
       "timeZone": "<0>Fuso horário.</0> O seu navegador indica o seu fuso horário, que o site usa no seu dispositivo para escolher as regras de consentimento quando não existe um cookie de região. O site não o envia para lado nenhum.",
       "gpc": "<0>Global Privacy Control.</0> Se o seu navegador enviar um sinal Global Privacy Control, tratamo-lo como uma recusa. A análise e a publicidade ficam então definidas como recusadas.",
       "language": "<0>Idioma.</0> O site lê a definição de idioma do seu navegador para escolher o idioma da página. Não armazena nada.",
-      "missing": "<0>Cartas em falta.</0> As cartas que marca como em falta são guardadas apenas na memória da página. Não são guardadas, e recarregar a página apaga-as.",
+      "missing": "<0>Cartas em falta.</0> As cartas que marca como em falta são guardadas no armazenamento local deste navegador neste dispositivo e sobrevivem a recarregar a página. Nada é enviado. O botão de desfazer na página do baralho remove o último lote, e limpar os dados deste site no navegador remove todas.",
       "analytics": "<0>Análise.</0> O Google Analytics usa os seus próprios cookies para distinguir as visitas. Quando o banner de consentimento pede consentimento, estes cookies só são definidos depois de aceitar a análise.",
       "ads": "<0>Publicidade.</0> Os visitantes do plano gratuito veem anúncios do Google AdSense. O Google e os seus parceiros podem usar cookies para apresentar anúncios com base nas suas visitas a este e a outros sites. Os apoiantes não veem anúncios.",
       "optOut": "Pode recusar a publicidade personalizada nas <0>Definições de anúncios do Google</0>. Pode também recusar os cookies publicitários de alguns fornecedores em <1>www.aboutads.info</1>."

@@ -36,10 +36,23 @@ jobs:
           git fetch origin main
           git checkout -B "$BRANCH" origin/main
 
+      - name: Check the committed golden
+        # Strict: the naming implementation must match its committed
+        # characterisation golden before any scrape runs, so a broken naming
+        # change stops the job before it can regenerate anything.
+        working-directory: analysis
+        run: yarn vitest run src/__tests__/deck-name-golden.test.ts
+
       - name: Sync pairings
         run: |
           cd analysis
           yarn sync-pairings
+
+      - name: Regenerate the listing golden
+        # Paired regeneration: the golden must be rebuilt from the freshly
+        # scraped listings, then the full checks run against both files.
+        working-directory: analysis
+        run: yarn golden:generate
 
       - name: Check the analysis changes
         id: typecheck
@@ -63,6 +76,10 @@ jobs:
             echo "limitless-decks.json missing after scrape; store path moved or scraper failed."
             exit 1
           fi
+          if [ ! -f analysis/src/__fixtures__/deck-name-golden.json ]; then
+            echo "deck-name-golden.json missing after regeneration; fixture path moved or generation failed."
+            exit 1
+          fi
 
           if [ -z "$(git status --porcelain analysis/src/data/limitless-decks.json)" ]; then
             echo "No listing changes today."
@@ -72,7 +89,7 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
 
-          git add analysis/src/data/limitless-decks.json
+          git add analysis/src/data/limitless-decks.json analysis/src/__fixtures__/deck-name-golden.json
           git commit -m "chore(data): sync deck listings from Limitless"
           # Fetch so --force-with-lease checks the real remote.
           git fetch origin "$BRANCH" || true

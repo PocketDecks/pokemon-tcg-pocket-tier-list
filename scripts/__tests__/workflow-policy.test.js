@@ -84,7 +84,7 @@ const runPairingsPullRequestStep = (step, openPr, outcomes = {}) =>
   runWorkflowCommand({
     command: step.run,
     commandShims: {
-      git: `if [ "$1" = status ]; then printf '%s\\n' ' M analysis/src/data/limitless-decks.json'; fi`,
+      git: `if [ "$1" = status ]; then printf '%s\\n' ' M analysis/src/data/limitless-decks.json' ' M analysis/src/__fixtures__/deck-name-golden.json'; fi`,
       gh: `printf '%s\\n' "$*" >> "$GH_LOG"\nif [ "$1" = pr ] && [ "$2" = list ]; then printf '%s\\n' "$MOCK_PRS"; fi`,
     },
     env: {
@@ -490,8 +490,6 @@ test("pairings syncs share one non-cancelling concurrency group", () => {
 
 test("pairings workflow tests its changes and preserves failed checks", () => {
   const steps = loadYaml(".github", "workflows", "sync-pairings.yml").jobs.sync.steps;
-  const runBodies = steps.map((step) => String(step.run ?? "")).join("\n");
-  assert.doesNotMatch(runBodies, /golden:generate|generate-deck-name-golden\.ts/);
   const typecheckIndex = steps.findIndex((step) => step.id === "typecheck");
   const testsIndex = steps.findIndex((step) => step.id === "tests");
   const pullRequestIndex = steps.findIndex((step) => step.run?.includes("gh pr create"));
@@ -509,7 +507,9 @@ test("pairings workflow tests its changes and preserves failed checks", () => {
     .split("\n")
     .map((line) => line.trim())
     .filter((line) => line.startsWith("git add "));
-  assert.deepStrictEqual(stagedPaths, ["git add analysis/src/data/limitless-decks.json"]);
+  assert.deepStrictEqual(stagedPaths, [
+    "git add analysis/src/data/limitless-decks.json analysis/src/__fixtures__/deck-name-golden.json",
+  ]);
   assert.strictEqual(pullRequest.env.TYPECHECK, "${{ steps.typecheck.outcome }}");
   assert.strictEqual(pullRequest.env.TESTS, "${{ steps.tests.outcome }}");
   assert.ok(pullRequest.run.includes('gh pr ready "$PR_NUMBER"'));
@@ -583,6 +583,127 @@ test("pairings failures draft new PRs and undo ready automated PRs", () => {
   assert.match(failedReadyPr.ghLog, /pr ready --undo 44/);
   assert.doesNotMatch(failedReadyPr.ghLog, /pr create/);
 });
+
+const syncSteps = loadYaml(".github", "workflows", "sync-pairings.yml").jobs.sync.steps;
+const syncStepIndex = (predicate, label) => {
+  const index = syncSteps.findIndex(predicate);
+  assert.ok(index >= 0, label);
+  return index;
+};
+const baselineGoldenIndex = syncStepIndex(
+  (step) => step.run?.includes("deck-name-golden.test.ts"),
+  "baseline golden check step"
+);
+const scrapeIndex = syncStepIndex((step) => step.run?.includes("yarn sync-pairings"), "scrape step");
+const regenerateIndex = syncStepIndex((step) => step.run?.includes("yarn golden:generate"), "regenerate step");
+const pullRequestStepIndex = syncStepIndex(
+  (step) => step.run?.includes("gh pr create"),
+  "pull request step"
+);
+
+test("pairings runs a strict baseline golden check before the scrape", () => {
+  const baseline = syncSteps[baselineGoldenIndex];
+  assert.ok(baselineGoldenIndex < scrapeIndex);
+  assert.strictEqual(baseline["working-directory"], "analysis");
+  assert.ok(baseline.run.includes("yarn vitest run"));
+  // Strict: a failed baseline check must fail the job before the scrape runs,
+  // so nothing is regenerated from an implementation that no longer matches
+  // its committed characterisation golden.
+  assert.strictEqual(baseline["continue-on-error"], undefined);
+  assert.strictEqual(baseline.if, undefined);
+  assert.doesNotMatch(baseline.run, /golden:generate/);
+});
+
+test("the paired golden regenerates after the scrape and before the full checks", () => {
+  assert.ok(regenerateIndex > scrapeIndex);
+  assert.ok(regenerateIndex < pullRequestStepIndex);
+  const regenerate = syncSteps[regenerateIndex];
+  assert.strictEqual(regenerate["working-directory"], "analysis");
+  const typecheckIndex = syncSteps.findIndex((step) => step.id === "typecheck");
+  const testsIndex = syncSteps.findIndex((step) => step.id === "tests");
+  assert.ok(regenerateIndex < typecheckIndex);
+  assert.ok(regenerateIndex < testsIndex);
+  assert.ok(testsIndex < pullRequestStepIndex);
+  const stagedLine = syncSteps[pullRequestStepIndex].run
+    .split("\n")
+    .map((line) => line.trim())
+    .find((line) => line.startsWith("git add "));
+  assert.ok(stagedLine.includes("analysis/src/data/limitless-decks.json"));
+  assert.ok(stagedLine.includes("analysis/src/__fixtures__/deck-name-golden.json"));
+});
+
+// Chains the baseline, scrape and regenerate steps the way the job executes
+// them, so a failure in an early step provably stops the later steps.
+// Each step starts from the repository root, so every segment restarts there
+// before applying the step's own working-directory or internal cd.
+const asChainSegment = (step) => {
+  const body = step.run.trim().replace(/\n\s*/g, " && ");
+  return step["working-directory"] === "analysis" ? `cd "$ROOT_DIR/analysis" && ${body}` : `cd "$ROOT_DIR" && ${body}`;
+};
+
+const runGoldenChain = ({ baselineFail = false, scrapeFail = false } = {}) =>
+  runWorkflowCommand({
+    command: [
+      asChainSegment(syncSteps[baselineGoldenIndex]),
+      asChainSegment(syncSteps[scrapeIndex]),
+      asChainSegment(syncSteps[regenerateIndex]),
+    ].join(" && "),
+    commandShims: {
+      yarn: `printf '%s\\n' "yarn $*" >> "$GH_LOG"
+if [ "$1" = vitest ] && [ "$BASELINE_FAIL" = true ]; then exit 19; fi
+if [ "$1" = sync-pairings ] && [ "$SCRAPE_FAIL" = true ]; then exit 7; fi`,
+    },
+    env: {
+      ROOT_DIR: root,
+      BASELINE_FAIL: baselineFail ? "true" : "false",
+      SCRAPE_FAIL: scrapeFail ? "true" : "false",
+    },
+  });
+
+test("a broken naming implementation stops before the scrape and regeneration", () => {
+  const result = runGoldenChain({ baselineFail: true });
+  assert.notStrictEqual(result.status, 0);
+  assert.match(result.ghLog, /yarn vitest run .*deck-name-golden\.test\.ts/);
+  assert.doesNotMatch(result.ghLog, /yarn sync-pairings/);
+  assert.doesNotMatch(result.ghLog, /yarn golden:generate/);
+});
+
+test("a scrape failure stops the job before the golden regenerates", () => {
+  const result = runGoldenChain({ scrapeFail: true });
+  assert.notStrictEqual(result.status, 0);
+  assert.match(result.ghLog, /yarn sync-pairings/);
+  assert.doesNotMatch(result.ghLog, /yarn golden:generate/);
+});
+
+test("a passing baseline and scrape run the paired regeneration", () => {
+  const result = runGoldenChain();
+  assert.strictEqual(result.status, 0, result.stderr);
+  assert.match(result.ghLog, /yarn sync-pairings/);
+  assert.match(result.ghLog, /yarn golden:generate/);
+});
+
+test("unchanged listings open no pull request and stage nothing", () => {
+  const unchanged = runWorkflowCommand({
+    command: syncSteps[pullRequestStepIndex].run,
+    commandShims: {
+      git: `if [ "$1" = status ]; then printf '%s\\n' ''; fi`,
+      gh: `printf '%s\\n' "$*" >> "$GH_LOG"
+if [ "$1" = pr ] && [ "$2" = list ]; then printf '%s\\n' "$MOCK_PRS"; fi`,
+    },
+    env: {
+      BRANCH: "automated/pairings-2026-11-22",
+      TYPECHECK: "success",
+      TESTS: "success",
+      MOCK_PRS: "[]",
+      GITHUB_SERVER_URL: "https://github.com",
+      GITHUB_REPOSITORY: "PocketDecks/pokemon-tcg-pocket-tier-list",
+      GITHUB_RUN_ID: "1",
+    },
+  });
+  assert.strictEqual(unchanged.status, 0, unchanged.stderr);
+  assert.doesNotMatch(unchanged.ghLog, /pr create/);
+  assert.doesNotMatch(unchanged.ghLog, /git add/);
+});
 const jqBinary = spawnSync("sh", ["-c", "command -v jq"], { encoding: "utf8" }).stdout.trim();
 
 const evaluateCondition = (condition, context) => {
@@ -602,7 +723,7 @@ const runSyncDispatchProbe = (step, { workflowFail = false } = {}) =>
   runWorkflowCommand({
     command: step.run,
     commandShims: {
-      git: `printf '%s\\n' "git $*" >> "$GH_LOG"\nif [ "$1" = status ]; then printf '%s\\n' ' M analysis/src/data/limitless-decks.json'; fi`,
+      git: `printf '%s\\n' "git $*" >> "$GH_LOG"\nif [ "$1" = status ]; then printf '%s\\n' ' M analysis/src/data/limitless-decks.json' ' M analysis/src/__fixtures__/deck-name-golden.json'; fi`,
       gh: `printf '%s\\n' "gh $*" >> "$GH_LOG"\nif [ "$1" = pr ] && [ "$2" = list ]; then printf '%s\\n' "$MOCK_PRS"; fi\nif [ "$1" = workflow ] && [ "$2" = run ] && [ "$WORKFLOW_FAIL" = true ]; then printf '%s\\n' 'simulated dispatch failure' >&2; exit 42; fi`,
       jq: `printf '%s\\n' "jq $*" >> "$GH_LOG"\nexec "$JQ_BIN" "$@"`,
       sleep: `printf '%s\\n' "sleep $*" >> "$GH_LOG"`,

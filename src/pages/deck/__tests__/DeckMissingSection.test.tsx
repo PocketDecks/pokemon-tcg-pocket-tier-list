@@ -10,7 +10,6 @@ import MissingContextProvider, { MissingContext } from "../../../components/Miss
 import DeckMissingSection from "../DeckMissingSection";
 import SwapCollectionTag, { addedCardAffordable } from "../SwapCollectionTag";
 import { resetAcquisitionCache, loadAcquisition } from "../../../app/acquisition-api";
-import fs from "node:fs";
 import i18n from "../../../i18n";
 
 const CHARMANDER = "a1-033";
@@ -67,12 +66,6 @@ describe("deck missing section (T06)", () => {
     vi.restoreAllMocks();
   });
 
-  it("dbg: loads the subset in this worker", async () => {
-    const map = await loadAcquisition();
-    fs.writeFileSync("/tmp/acq-dbg2.txt", JSON.stringify({ entries: Object.keys(map).length, hoopa: map["b4-103"] ?? null }));
-    expect(Object.keys(map).length).toBeGreaterThan(0);
-  });
-
   it("stays hidden for an empty collection", () => {
     renderSection([CHARMANDER]);
     expect(screen.queryByTestId("deck-missing-section")).toBeNull();
@@ -80,16 +73,19 @@ describe("deck missing section (T06)", () => {
 
   it("shows missing marks with quantities and the verified fixture amounts", async () => {
     // pinned fixture from the collection export: b4-103 pack "Ruler of the
-    // Skies", pack_points 500, trade_cost 5000
+    // Skies", pack_points 500, trade_cost 5000; each amount sits beside its
+    // own translated label and the card identity
     renderSection([HOOPA], [HOOPA]);
     const section = screen.getByTestId("deck-missing-section");
     // the lazy subset resolves outside act in production too; flush it here
     await act(async () => {
       await loadAcquisition();
     });
-    expect(section.textContent).toContain("Ruler of the Skies");
-    expect(section.textContent).toContain("500");
-    expect(section.textContent).toContain("5000");
+    const text = section.textContent ?? "";
+    expect(text).toContain("1× Hoopa ex");
+    expect(text).toContain("Ruler of the Skies");
+    expect(text).toContain(`${i18n.t("deckPage.packPoints")}: 500`);
+    expect(text).toContain(`${i18n.t("deckPage.viaTrade")}: 5000`);
   }, 30000);
 
   it("labels unknown acquisition data honestly instead of inventing amounts", async () => {
@@ -146,6 +142,94 @@ describe("deck missing section (T06)", () => {
     expect(window.localStorage.getItem("pd-missing-v1")).toBe("[]");
   });
 
+  it("recovers marks from a version without the history key through the user's undo", () => {
+    // the preceding release stored marks only; a reload of that state must
+    // still offer the recovery action, keeping the marks until it runs
+    window.localStorage.setItem("pd-missing-v1", JSON.stringify([HOOPA, HOOPA, HOOPA]));
+    let observedCanUndo = false;
+    let undoRan = false;
+    const Probe = () => {
+      const { canUndo, missingCounts, undoMissing } = useContext(MissingContext);
+      const fired = useRef(false);
+      useEffect(() => {
+        if (fired.current || !canUndo) return;
+        fired.current = true;
+        observedCanUndo = true;
+        undoRan = true;
+        undoMissing();
+      }, [canUndo, undoMissing]);
+      return <span>{Object.keys(missingCounts).length}</span>;
+    };
+    render(
+      <MissingContextProvider>
+        <Probe />
+      </MissingContextProvider>
+    );
+    expect(observedCanUndo).toBe(true);
+    expect(undoRan).toBe(true);
+    // the user's undo removed every persisted mark
+    expect(screen.getByText("0")).toBeTruthy();
+    expect(window.localStorage.getItem("pd-missing-v1")).toBe("[]");
+  });
+
+  it("recovers marks when the stored history is corrupt", () => {
+    window.localStorage.setItem("pd-missing-v1", JSON.stringify([CHARMANDER]));
+    window.localStorage.setItem("pd-missing-history-v1", "not-json");
+    let observedCanUndo = false;
+    let undoRan = false;
+    const Probe = () => {
+      const { canUndo, missingCounts, undoMissing } = useContext(MissingContext);
+      const fired = useRef(false);
+      useEffect(() => {
+        if (fired.current || !canUndo) return;
+        fired.current = true;
+        observedCanUndo = true;
+        undoRan = true;
+        undoMissing();
+      }, [canUndo, undoMissing]);
+      return <span>{Object.keys(missingCounts).length}</span>;
+    };
+    render(
+      <MissingContextProvider>
+        <Probe />
+      </MissingContextProvider>
+    );
+    expect(observedCanUndo).toBe(true);
+    expect(undoRan).toBe(true);
+    expect(screen.getByText("0")).toBeTruthy();
+    expect(window.localStorage.getItem("pd-missing-v1")).toBe("[]");
+  });
+
+  it("recovers marks when the stored history is inconsistent with them", async () => {
+    // the persisted batch names a card the marks never held: the user's undo
+    // clears that dead batch, keeps the marks, and a second undo removes them
+    window.localStorage.setItem("pd-missing-v1", JSON.stringify([CHARMANDER, CHARMANDER]));
+    window.localStorage.setItem("pd-missing-history-v1", JSON.stringify([["zz-999"]]));
+    const Probe = () => {
+      const { canUndo, undoMissing } = useContext(MissingContext);
+      const fired = useRef(false);
+      useEffect(() => {
+        if (fired.current || !canUndo) return;
+        fired.current = true;
+        undoMissing();
+      }, [canUndo, undoMissing]);
+      return <button type="button" onClick={undoMissing}>undo</button>;
+    };
+    render(
+      <MissingContextProvider>
+        <Probe />
+      </MissingContextProvider>
+    );
+    // the dead batch is spent and the marks stay untouched until the action
+    await waitFor(() => expect(window.localStorage.getItem("pd-missing-history-v1")).toBe("[]"));
+    expect(window.localStorage.getItem("pd-missing-v1")).toBe(JSON.stringify([CHARMANDER, CHARMANDER]));
+    // a further user action still recovers the marks
+    await act(async () => {
+      screen.getByText("undo").click();
+    });
+    expect(window.localStorage.getItem("pd-missing-v1")).toBe("[]");
+  });
+
   it("recovers from corrupt stored marks instead of crashing", () => {
     window.localStorage.setItem("pd-missing-v1", "not-json");
     renderSection([CHARMANDER]);
@@ -176,6 +260,24 @@ describe("deck missing section (T06)", () => {
     expect(screen.getByTestId("deck-missing-section").textContent).toContain("costs can change between sets");
   }, 30000);
 
+  it("renders the trade amount under the reader's own trade label (F30)", async () => {
+    renderSection([HOOPA], [HOOPA]);
+    await act(async () => {
+      await loadAcquisition();
+    });
+    // Japanese must use the supplied translation, not the hard-coded label
+    await act(async () => {
+      await i18n.changeLanguage("ja");
+    });
+    expect(screen.getByTestId("deck-missing-section").textContent).toContain("パックポイント: 500");
+    expect(screen.getByTestId("deck-missing-section").textContent).toContain("トレード: 5000");
+    await act(async () => {
+      await i18n.changeLanguage("en");
+    });
+    expect(screen.getByTestId("deck-missing-section").textContent).toContain("pack points: 500");
+    expect(screen.getByTestId("deck-missing-section").textContent).toContain("via trade: 5000");
+  }, 30000);
+
   it("sends nothing anywhere: no transport call during render or collection updates", async () => {
     const transportCalls: string[] = [];
     vi.spyOn(window, "fetch").mockImplementation((input) => {
@@ -183,12 +285,25 @@ describe("deck missing section (T06)", () => {
       throw new Error("transport must not be used");
     });
     const send = "sendBeacon" in navigator ? vi.spyOn(navigator, "sendBeacon").mockImplementation(() => true) : null;
+    const assertNoTransportDom = (section: HTMLElement) => {
+      // the section must contain no transport-capable DOM: no scripts, no
+      // pixel images, no frames and no tracking-shaped attributes
+      expect(section.querySelectorAll("script")).toHaveLength(0);
+      expect(section.querySelectorAll("img")).toHaveLength(0);
+      expect(section.querySelectorAll("iframe")).toHaveLength(0);
+      for (const el of section.querySelectorAll("*")) {
+        const attrs = [...el.attributes].map((a) => a.name);
+        expect(attrs.some((n) => /pixel|analytics|beacon|track/i.test(n))).toBe(false);
+      }
+    };
     const first = renderSection([CHARMANDER], [CHARMANDER]);
     await waitFor(() => expect(first.getByTestId("deck-missing-section")).toBeTruthy());
+    assertNoTransportDom(first.getByTestId("deck-missing-section"));
     // an update through the same provider must stay inside the app too
     first.unmount();
     const second = renderSection([CHARMANDER], [CHARMANDER_ALT]);
     await waitFor(() => expect(second.getByTestId("deck-missing-section")).toBeTruthy());
+    assertNoTransportDom(second.getByTestId("deck-missing-section"));
     expect(transportCalls).toHaveLength(0);
     if (send) expect(send).not.toHaveBeenCalled();
   }, 30000);

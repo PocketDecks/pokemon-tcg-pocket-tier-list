@@ -5,9 +5,12 @@
 // trade_cost are kept, so the deck page's collection section can show real
 // acquisition amounts without importing the full catalogue into the bundle.
 // Run after a catalogue update; the committed subset is what the app reads.
+// With --check the projection is rebuilt in memory and compared against the
+// committed file without writing anything; drift exits 1 and reports it.
 import fs from "node:fs";
 import { createRequire } from "node:module";
 
+const checkOnly = process.argv.includes("--check");
 const require = createRequire(import.meta.url);
 const collection = require("pokemon-tcg-pocket-cards/collection");
 
@@ -21,5 +24,24 @@ for (const card of collection) {
 }
 
 const out = new URL("../src/content/acquisition.min.json", import.meta.url);
-fs.writeFileSync(out, JSON.stringify(subset));
-console.log(`acquisition subset: ${Object.keys(subset).length} entries -> ${out.pathname}`);
+const projected = JSON.stringify(subset);
+const committed = fs.readFileSync(out, "utf8");
+if (checkOnly) {
+  if (projected !== committed) {
+    const catalogued = JSON.parse(committed);
+    let first = null;
+    for (const id of Object.keys(subset)) {
+      if (JSON.stringify(subset[id]) !== JSON.stringify(catalogued[id])) {
+        first = { id, committed: catalogued[id] ?? null, projected: subset[id] };
+        break;
+      }
+    }
+    console.error(`acquisition subset is stale: first differing record ${JSON.stringify(first)}`);
+    console.error("run node scripts/generate-acquisition.mjs to regenerate, then review the diff");
+    process.exit(1);
+  }
+  console.log(`acquisition subset: fresh (${Object.keys(subset).length} entries)`);
+} else {
+  fs.writeFileSync(out, projected);
+  console.log(`acquisition subset: ${Object.keys(subset).length} entries -> ${out.pathname}`);
+}

@@ -42,15 +42,23 @@ const DeckMissingSection = ({ listCardIds }: Props) => {
   const { missingCounts } = useMissing();
   const [acquisition, setAcquisition] = useState<AcquisitionMap | null>(null);
 
+  // The subset loads only once marks exist, so an unmarked deck makes no
+  // acquisition request at all; unmount and load errors leave the amounts out.
+  const hasMarks = Object.keys(missingCounts).length > 0;
   useEffect(() => {
+    if (!hasMarks) return;
     let cancelled = false;
-    loadAcquisition().then((map) => {
-      if (!cancelled) setAcquisition(map);
-    });
+    loadAcquisition()
+      .then((map) => {
+        if (!cancelled) setAcquisition(map);
+      })
+      .catch(() => {
+        /* loadAcquisition already reports and resolves to an empty map */
+      });
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [hasMarks]);
 
   const ids = Object.keys(missingCounts);
   if (ids.length === 0) return null;

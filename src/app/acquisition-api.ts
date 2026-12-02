@@ -63,7 +63,7 @@ export const acquisitionText = (
   if (!entry) return labels.unknown;
   const amounts: string[] = [];
   if (entry.packPoints !== undefined) amounts.push(`${labels.packPoints}: ${entry.packPoints}`);
-  if (entry.tradeCost !== undefined) amounts.push(`trade: ${entry.tradeCost}`);
+  if (entry.tradeCost !== undefined) amounts.push(`${labels.viaTrade}: ${entry.tradeCost}`);
   if (entry.pack && amounts.length > 0) return `${labels.fromPack}: ${entry.pack} (${amounts.join(", ")})`;
   if (entry.pack) return `${labels.fromPack}: ${entry.pack}`;
   if (amounts.length > 0) return amounts.join(", ");

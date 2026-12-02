@@ -74,18 +74,27 @@ const MissingContextProvider = ({ children }: Props) => {
   }, []);
 
   const undoMissing = useCallback(() => {
-    if (history.length === 0) return;
-    const lastBatch = history[history.length - 1];
-    setMissing((prev) => {
-      const next = [...prev];
-      for (const id of lastBatch) {
-        const index = next.lastIndexOf(id);
-        if (index !== -1) next.splice(index, 1);
-      }
-      return next;
-    });
-    setHistory((prev) => prev.slice(0, -1));
-  }, [history]);
+    if (history.length > 0) {
+      const lastBatch = history[history.length - 1];
+      setMissing((prev) => {
+        const next = [...prev];
+        for (const id of lastBatch) {
+          const index = next.lastIndexOf(id);
+          if (index !== -1) next.splice(index, 1);
+        }
+        return next;
+      });
+      setHistory((prev) => prev.slice(0, -1));
+      return;
+    }
+    // Marks from a version before the history key existed (or with a corrupt
+    // or inconsistent history) stay recoverable: the whole current batch is
+    // treated as one user removal, so the recovery action stays alive.
+    if (missing.length === 0) return;
+    const batch = [...missing];
+    setMissing([]);
+    setHistory([batch]);
+  }, [history, missing]);
 
   const missingCounts = useMemo(() => {
     const counts: Record<string, number> = {};
@@ -101,7 +110,7 @@ const MissingContextProvider = ({ children }: Props) => {
       missing,
       missingCounts,
       addMissing,
-      canUndo: history.length > 0,
+      canUndo: history.length > 0 || missing.length > 0,
       undoMissing,
       lastRemovedId,
     }),

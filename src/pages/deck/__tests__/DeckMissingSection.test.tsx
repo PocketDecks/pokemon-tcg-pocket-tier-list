@@ -187,17 +187,81 @@ describe("deck missing section (T06)", () => {
     renderSection([CHARMANDER], [CHARMANDER]);
     await waitFor(() => expect(window.localStorage.getItem("pd-missing-history-v1")).toBe(JSON.stringify([[CHARMANDER]])));
     cleanup();
-    // the history write fails while a second mark is added
-    const failingSetItem = vi.spyOn(window.Storage.prototype, "setItem").mockImplementation((key) => {
+    // forward every successful write to real storage; fail only the history
+    // write, exactly like a browser quota failure on that one entry
+    const originalSetItem = window.Storage.prototype.setItem;
+    const writes: Array<[string, string]> = [];
+    const failingSetItem = vi.spyOn(window.Storage.prototype, "setItem").mockImplementation(function (this: Storage, key: string, value: string) {
       if (key === "pd-missing-history-v1") throw new Error("quota exceeded");
-      return undefined;
+      writes.push([key, value]);
+      return originalSetItem.call(this, key, value);
     });
-    renderSection([CHARMANDER], [CHARMANDER, "b4-100"]);
-    await new Promise((r) => setTimeout(r, 50));
-    // the half-saved pair is reverted to the previous coherent state
+    // a real reload would restore the persisted mark and the new press only
+    // adds the second card, so the new session starts from the stored pair
+    renderSection([CHARMANDER], ["b4-100"]);
+    // the marks mutation reached real storage before the history write failed
+    expect(writes.some(([k, v]) => k === "pd-missing-v1" && v === JSON.stringify([CHARMANDER, "b4-100"]))).toBe(true);
+    // the failed save was reverted to the previous coherent pair
+    expect(writes.some(([k, v]) => k === "pd-missing-v1" && v === JSON.stringify([CHARMANDER]))).toBe(true);
     expect(window.localStorage.getItem("pd-missing-v1")).toBe(JSON.stringify([CHARMANDER]));
     expect(window.localStorage.getItem("pd-missing-history-v1")).toBe(JSON.stringify([[CHARMANDER]]));
     failingSetItem.mockRestore();
+    // remount (the reload) and exercise Undo on the coherent persisted state
+    let undoRan = false;
+    const Probe = () => {
+      const { canUndo, missingCounts, undoMissing } = useContext(MissingContext);
+      const fired = useRef(false);
+      useEffect(() => {
+        if (fired.current || !canUndo) return;
+        fired.current = true;
+        undoRan = true;
+        undoMissing();
+      }, [canUndo, undoMissing]);
+      return <span>{Object.keys(missingCounts).length}</span>;
+    };
+    render(
+      <MissingContextProvider>
+        <Probe />
+      </MissingContextProvider>
+    );
+    expect(undoRan).toBe(true);
+    // the newest persisted batch was removed
+    expect(screen.getByText("0")).toBeTruthy();
+    expect(window.localStorage.getItem("pd-missing-v1")).toBe("[]");
+  });
+
+  it("keeps the section and its actions usable when the storage getter is denied (F40)", () => {
+    // a denied localStorage getter throws on property access itself; the
+    // provider must degrade to session-only persistence instead of unmounting
+    const descriptor = Object.getOwnPropertyDescriptor(window, "localStorage");
+    if (!descriptor) throw new Error("localStorage descriptor unavailable in this environment");
+    Object.defineProperty(window, "localStorage", { configurable: true, get() { throw new Error("SecurityError: storage denied"); } });
+    try {
+      renderSection([CHARMANDER], [CHARMANDER, CHARMANDER]);
+      // the hydrated client survives: the in-memory collection renders
+      expect(screen.getByTestId("deck-missing-section").textContent).toContain("2× Charmander");
+      // a further user action still works within the session
+      renderSection([CHARMANDER], [CHARMANDER, CHARMANDER, "c1-018"]);
+      expect(screen.getAllByTestId("deck-missing-section")[0].textContent).toContain("2× Charmander");
+    } finally {
+      Object.defineProperty(window, "localStorage", descriptor);
+    }
+  });
+
+  it("keeps the collection usable when reading the storage keys is denied (F40)", () => {
+    // some browsers deny individual keys rather than the whole getter
+    const originalGetItem = window.Storage.prototype.getItem;
+    const denied = vi.spyOn(window.Storage.prototype, "getItem").mockImplementation(function (this: Storage, key: string) {
+      if (key === "pd-missing-v1" || key === "pd-missing-history-v1") throw new Error("SecurityError: key denied");
+      return originalGetItem.call(this, key);
+    });
+    try {
+      renderSection([CHARMANDER], [CHARMANDER, CHARMANDER]);
+      expect(screen.getByTestId("deck-missing-section").textContent).toContain("2× Charmander");
+      expect(denied).toHaveBeenCalled();
+    } finally {
+      denied.mockRestore();
+    }
   });
 
   it("recovers marks when the stored history is corrupt", () => {

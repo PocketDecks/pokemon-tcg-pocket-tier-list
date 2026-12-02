@@ -59,8 +59,17 @@ const MissingContextProvider = ({ children }: Props) => {
   const [history, setHistory] = useState<string[][]>(loadHistory);
 
   useEffect(() => {
-    const previousMarks = window.localStorage.getItem(STORAGE_KEY);
-    const previousHistory = window.localStorage.getItem(HISTORY_KEY);
+    // storage access itself may be denied: the reads happen inside their own
+    // guard so a SecurityError on the getter or a read degrades to
+    // session-only persistence instead of unmounting the hydrated client
+    let previousMarks: string | null;
+    let previousHistory: string | null;
+    try {
+      previousMarks = window.localStorage.getItem(STORAGE_KEY);
+      previousHistory = window.localStorage.getItem(HISTORY_KEY);
+    } catch {
+      return;
+    }
     try {
       window.localStorage.setItem(STORAGE_KEY, JSON.stringify(missing));
       window.localStorage.setItem(HISTORY_KEY, JSON.stringify(history));

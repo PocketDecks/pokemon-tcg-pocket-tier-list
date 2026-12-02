@@ -606,9 +606,6 @@ test("pairings runs a strict baseline golden check before the scrape", () => {
   assert.ok(baselineGoldenIndex < scrapeIndex);
   assert.strictEqual(baseline["working-directory"], "analysis");
   assert.ok(baseline.run.includes("yarn vitest run"));
-  // Strict: a failed baseline check must fail the job before the scrape runs,
-  // so nothing is regenerated from an implementation that no longer matches
-  // its committed characterisation golden.
   assert.strictEqual(baseline["continue-on-error"], undefined);
   assert.strictEqual(baseline.if, undefined);
   assert.doesNotMatch(baseline.run, /golden:generate/);
@@ -632,10 +629,6 @@ test("the paired golden regenerates after the scrape and before the full checks"
   assert.ok(stagedLine.includes("analysis/src/__fixtures__/deck-name-golden.json"));
 });
 
-// Chains the baseline, scrape and regenerate steps the way the job executes
-// them, so a failure in an early step provably stops the later steps.
-// Each step starts from the repository root, so every segment restarts there
-// before applying the step's own working-directory or internal cd.
 const asChainSegment = (step) => {
   const body = step.run.trim().replace(/\n\s*/g, " && ");
   return step["working-directory"] === "analysis" ? `cd "$ROOT_DIR/analysis" && ${body}` : `cd "$ROOT_DIR" && ${body}`;

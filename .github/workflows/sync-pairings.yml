@@ -37,9 +37,6 @@ jobs:
           git checkout -B "$BRANCH" origin/main
 
       - name: Check the committed golden
-        # Strict: the naming implementation must match its committed
-        # characterisation golden before any scrape runs, so a broken naming
-        # change stops the job before it can regenerate anything.
         working-directory: analysis
         run: yarn vitest run src/__tests__/deck-name-golden.test.ts
 
@@ -49,8 +46,6 @@ jobs:
           yarn sync-pairings
 
       - name: Regenerate the listing golden
-        # Paired regeneration: the golden must be rebuilt from the freshly
-        # scraped listings, then the full checks run against both files.
         working-directory: analysis
         run: yarn golden:generate
 

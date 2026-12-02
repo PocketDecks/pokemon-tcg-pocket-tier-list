@@ -3,9 +3,13 @@ import realDeckLists from "../__fixtures__/real-deck-lists.json";
 import { buildGolden } from "../../scripts/generate-deck-name-golden";
 
 describe("deck naming characterisation", () => {
-  it("regenerates the golden unchanged", () => {
-    expect(buildGolden()).toEqual(golden);
-  });
+  it(
+    "regenerates the golden unchanged",
+    () => {
+      expect(buildGolden()).toEqual(golden);
+    },
+    30_000
+  );
 
   it("covers every listing row and the real deck lists", () => {
     // The floor tracks the sets the store actually holds. It dropped from

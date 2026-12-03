@@ -1,0 +1,1105 @@
+{
+  "source": "src/content/mega-charizard-y-guide.json",
+  "generator": "audited occurrence-to-destination inventory; text is preserved verbatim per occurrence",
+  "resolutions": [
+    {
+      "location": "title",
+      "text": "Mega Charizard Y ex",
+      "href": "https://pocket.limitlesstcg.com/cards/B1a/14",
+      "external": true,
+      "resolvesTo": "b1a-014"
+    },
+    {
+      "location": "title",
+      "text": "Entei",
+      "href": "https://pocket.limitlesstcg.com/cards/A4a/10",
+      "external": true,
+      "resolvesTo": "a4a-010"
+    },
+    {
+      "location": "block[2].table.r0c1",
+      "text": "Charmander",
+      "href": "https://pocket.limitlesstcg.com/cards/B2b/7",
+      "external": true,
+      "resolvesTo": "catalogue id from the Limitless href"
+    },
+    {
+      "location": "block[2].table.r1c1",
+      "text": "Charmeleon",
+      "href": "https://pocket.limitlesstcg.com/cards/B2b/8",
+      "external": true,
+      "resolvesTo": "catalogue id from the Limitless href"
+    },
+    {
+      "location": "block[2].table.r2c1",
+      "text": "Charizard",
+      "href": "https://pocket.limitlesstcg.com/cards/C1/18",
+      "external": true,
+      "resolvesTo": "catalogue id from the Limitless href"
+    },
+    {
+      "location": "block[2].table.r3c1",
+      "text": "Mega Charizard Y ex",
+      "href": "https://pocket.limitlesstcg.com/cards/B1a/14",
+      "external": true,
+      "resolvesTo": "catalogue id from the Limitless href"
+    },
+    {
+      "location": "block[2].table.r4c1",
+      "text": "Entei ex",
+      "href": "https://pocket.limitlesstcg.com/cards/A4a/10",
+      "external": true,
+      "resolvesTo": "catalogue id from the Limitless href"
+    },
+    {
+      "location": "block[2].table.r5c1",
+      "text": "Professor's Research",
+      "href": "https://pocket.limitlesstcg.com/cards/P-A/7",
+      "external": true,
+      "resolvesTo": "catalogue id from the Limitless href"
+    },
+    {
+      "location": "block[2].table.r6c1",
+      "text": "Serena's Choice",
+      "href": "https://pocket.limitlesstcg.com/cards/C1/127",
+      "external": true,
+      "resolvesTo": "catalogue id from the Limitless href"
+    },
+    {
+      "location": "block[2].table.r7c1",
+      "text": "Blue's Provocation",
+      "href": "https://pocket.limitlesstcg.com/cards/C1/126",
+      "external": true,
+      "resolvesTo": "catalogue id from the Limitless href"
+    },
+    {
+      "location": "block[2].table.r8c1",
+      "text": "Pokémon Center Lady",
+      "href": "https://pocket.limitlesstcg.com/cards/A2b/70",
+      "external": true,
+      "resolvesTo": "catalogue id from the Limitless href"
+    },
+    {
+      "location": "block[2].table.r9c1",
+      "text": "Poké Ball",
+      "href": "https://pocket.limitlesstcg.com/cards/P-A/5",
+      "external": true,
+      "resolvesTo": "catalogue id from the Limitless href"
+    },
+    {
+      "location": "block[2].table.r10c1",
+      "text": "Flame Patch",
+      "href": "https://pocket.limitlesstcg.com/cards/B1/217",
+      "external": true,
+      "resolvesTo": "catalogue id from the Limitless href"
+    },
+    {
+      "location": "block[4].p",
+      "text": "Entei ex",
+      "href": "https://pocket.limitlesstcg.com/cards/A4a/10",
+      "external": true,
+      "resolvesTo": "a4a-010"
+    },
+    {
+      "location": "block[4].p",
+      "text": "Legendary Pulse",
+      "href": "https://pocket.limitlesstcg.com/cards/A4a/10",
+      "external": true,
+      "resolvesTo": "a4a-010"
+    },
+    {
+      "location": "block[4].p",
+      "text": "Blazing Beatdown",
+      "href": "https://pocket.limitlesstcg.com/cards/A4a/10",
+      "external": true,
+      "resolvesTo": "a4a-010"
+    },
+    {
+      "location": "block[4].p",
+      "text": "Entei",
+      "href": "https://pocket.limitlesstcg.com/cards/A4a/10",
+      "external": true,
+      "resolvesTo": "a4a-010"
+    },
+    {
+      "location": "block[5].p",
+      "text": "Mega Charizard Y ex",
+      "href": "https://pocket.limitlesstcg.com/cards/B1a/14",
+      "external": true,
+      "resolvesTo": "b1a-014"
+    },
+    {
+      "location": "block[5].p",
+      "text": "Crimson Blaze",
+      "href": "/expansion-list/b1a/",
+      "external": false,
+      "resolvesTo": "expansion b1a"
+    },
+    {
+      "location": "block[5].p",
+      "text": "Crimson Dive",
+      "href": "https://pocket.limitlesstcg.com/cards/B1a/14",
+      "external": true,
+      "resolvesTo": "b1a-014"
+    },
+    {
+      "location": "block[6].p",
+      "text": "Charizard",
+      "href": "https://pocket.limitlesstcg.com/cards/C1/18",
+      "external": true,
+      "resolvesTo": "c1-018"
+    },
+    {
+      "location": "block[6].p",
+      "text": "Fire Wing",
+      "href": "https://pocket.limitlesstcg.com/cards/C1/18",
+      "external": true,
+      "resolvesTo": "c1-018"
+    },
+    {
+      "location": "block[6].p",
+      "text": "Flame Aura",
+      "href": "https://pocket.limitlesstcg.com/cards/C1/18",
+      "external": true,
+      "resolvesTo": "c1-018"
+    },
+    {
+      "location": "block[10].ul[0]",
+      "text": "Charizard",
+      "href": "https://pocket.limitlesstcg.com/cards/C1/18",
+      "external": true,
+      "resolvesTo": "c1-018"
+    },
+    {
+      "location": "block[10].ul[0]",
+      "text": "Flame Aura",
+      "href": "https://pocket.limitlesstcg.com/cards/C1/18",
+      "external": true,
+      "resolvesTo": "c1-018"
+    },
+    {
+      "location": "block[10].ul[0]",
+      "text": "Charizard",
+      "href": "https://pocket.limitlesstcg.com/cards/C1/18",
+      "external": true,
+      "resolvesTo": "c1-018"
+    },
+    {
+      "location": "block[10].ul[1]",
+      "text": "Ignition",
+      "href": "https://pocket.limitlesstcg.com/cards/B2b/8",
+      "external": true,
+      "resolvesTo": "b2b-008"
+    },
+    {
+      "location": "block[10].ul[1]",
+      "text": "Charmeleon",
+      "href": "https://pocket.limitlesstcg.com/cards/B2b/8",
+      "external": true,
+      "resolvesTo": "b2b-008"
+    },
+    {
+      "location": "block[10].ul[1]",
+      "text": "Charmeleon",
+      "href": "https://pocket.limitlesstcg.com/cards/B2b/8",
+      "external": true,
+      "resolvesTo": "b2b-008"
+    },
+    {
+      "location": "block[10].ul[1]",
+      "text": "Entei",
+      "href": "https://pocket.limitlesstcg.com/cards/A4a/10",
+      "external": true,
+      "resolvesTo": "a4a-010"
+    },
+    {
+      "location": "block[10].ul[2]",
+      "text": "Flame Aura",
+      "href": "https://pocket.limitlesstcg.com/cards/C1/18",
+      "external": true,
+      "resolvesTo": "c1-018"
+    },
+    {
+      "location": "block[12].p",
+      "text": "Entei",
+      "href": "https://pocket.limitlesstcg.com/cards/A4a/10",
+      "external": true,
+      "resolvesTo": "a4a-010"
+    },
+    {
+      "location": "block[12].p",
+      "text": "Blazing Beatdown",
+      "href": "https://pocket.limitlesstcg.com/cards/A4a/10",
+      "external": true,
+      "resolvesTo": "a4a-010"
+    },
+    {
+      "location": "block[12].p",
+      "text": "Legendary Pulse",
+      "href": "https://pocket.limitlesstcg.com/cards/A4a/10",
+      "external": true,
+      "resolvesTo": "a4a-010"
+    },
+    {
+      "location": "block[12].p",
+      "text": "Entei",
+      "href": "https://pocket.limitlesstcg.com/cards/A4a/10",
+      "external": true,
+      "resolvesTo": "a4a-010"
+    },
+    {
+      "location": "block[12].p",
+      "text": "Flame Patches",
+      "href": "https://pocket.limitlesstcg.com/cards/B1/217",
+      "external": true,
+      "resolvesTo": "b1-217"
+    },
+    {
+      "location": "block[12].p",
+      "text": "Mega Charizard Y ex",
+      "href": "https://pocket.limitlesstcg.com/cards/B1a/14",
+      "external": true,
+      "resolvesTo": "b1a-014"
+    },
+    {
+      "location": "block[12].p",
+      "text": "Entei",
+      "href": "https://pocket.limitlesstcg.com/cards/A4a/10",
+      "external": true,
+      "resolvesTo": "a4a-010"
+    },
+    {
+      "location": "block[12].p",
+      "text": "Charmeleon",
+      "href": "https://pocket.limitlesstcg.com/cards/B2b/8",
+      "external": true,
+      "resolvesTo": "b2b-008"
+    },
+    {
+      "location": "block[12].p",
+      "text": "Ignition",
+      "href": "https://pocket.limitlesstcg.com/cards/B2b/8",
+      "external": true,
+      "resolvesTo": "b2b-008"
+    },
+    {
+      "location": "block[12].p",
+      "text": "Flame Patches",
+      "href": "https://pocket.limitlesstcg.com/cards/B1/217",
+      "external": true,
+      "resolvesTo": "b1-217"
+    },
+    {
+      "location": "block[12].p",
+      "text": "Entei",
+      "href": "https://pocket.limitlesstcg.com/cards/A4a/10",
+      "external": true,
+      "resolvesTo": "a4a-010"
+    },
+    {
+      "location": "block[12].p",
+      "text": "Blazing Beatdown",
+      "href": "https://pocket.limitlesstcg.com/cards/A4a/10",
+      "external": true,
+      "resolvesTo": "a4a-010"
+    },
+    {
+      "location": "block[12].p",
+      "text": "Entei",
+      "href": "https://pocket.limitlesstcg.com/cards/A4a/10",
+      "external": true,
+      "resolvesTo": "a4a-010"
+    },
+    {
+      "location": "block[14].p",
+      "text": "Entei",
+      "href": "https://pocket.limitlesstcg.com/cards/A4a/10",
+      "external": true,
+      "resolvesTo": "a4a-010"
+    },
+    {
+      "location": "block[14].p",
+      "text": "Poké Ball",
+      "href": "https://pocket.limitlesstcg.com/cards/P-A/5",
+      "external": true,
+      "resolvesTo": "pa-005"
+    },
+    {
+      "location": "block[14].p",
+      "text": "Entei",
+      "href": "https://pocket.limitlesstcg.com/cards/A4a/10",
+      "external": true,
+      "resolvesTo": "a4a-010"
+    },
+    {
+      "location": "block[14].p",
+      "text": "Oricorio",
+      "href": "https://pocket.limitlesstcg.com/cards/A3/66",
+      "external": true,
+      "resolvesTo": "a3-066"
+    },
+    {
+      "location": "block[14].p",
+      "text": "Safeguard",
+      "href": "https://pocket.limitlesstcg.com/cards/A3/66",
+      "external": true,
+      "resolvesTo": "a3-066"
+    },
+    {
+      "location": "block[14].p",
+      "text": "Legendary Pulse",
+      "href": "https://pocket.limitlesstcg.com/cards/A4a/10",
+      "external": true,
+      "resolvesTo": "a4a-010"
+    },
+    {
+      "location": "block[14].p",
+      "text": "Charmeleon",
+      "href": "https://pocket.limitlesstcg.com/cards/B2b/8",
+      "external": true,
+      "resolvesTo": "b2b-008"
+    },
+    {
+      "location": "block[14].p",
+      "text": "Charizard",
+      "href": "https://pocket.limitlesstcg.com/cards/C1/18",
+      "external": true,
+      "resolvesTo": "c1-018"
+    },
+    {
+      "location": "block[14].p",
+      "text": "Entei",
+      "href": "https://pocket.limitlesstcg.com/cards/A4a/10",
+      "external": true,
+      "resolvesTo": "a4a-010"
+    },
+    {
+      "location": "block[14].p",
+      "text": "the Dual Fusion line",
+      "href": "/expansion-list/c1/",
+      "external": false,
+      "resolvesTo": "expansion c1"
+    },
+    {
+      "location": "block[16].p",
+      "text": "Professor's Research",
+      "href": "https://pocket.limitlesstcg.com/cards/P-A/7",
+      "external": true,
+      "resolvesTo": "pa-007"
+    },
+    {
+      "location": "block[16].p",
+      "text": "Serena's Choice",
+      "href": "https://pocket.limitlesstcg.com/cards/C1/127",
+      "external": true,
+      "resolvesTo": "c1-127"
+    },
+    {
+      "location": "block[16].p",
+      "text": "Charmeleon",
+      "href": "https://pocket.limitlesstcg.com/cards/B2b/8",
+      "external": true,
+      "resolvesTo": "b2b-008"
+    },
+    {
+      "location": "block[16].p",
+      "text": "Charmeleon",
+      "href": "https://pocket.limitlesstcg.com/cards/B2b/8",
+      "external": true,
+      "resolvesTo": "b2b-008"
+    },
+    {
+      "location": "block[18].p",
+      "text": "the 60 HP Ember one",
+      "href": "https://pocket.limitlesstcg.com/cards/A1/33",
+      "external": true,
+      "resolvesTo": "a1-033"
+    },
+    {
+      "location": "block[18].p",
+      "text": "the 70 HP Flame Tail one",
+      "href": "https://pocket.limitlesstcg.com/cards/B2b/7",
+      "external": true,
+      "resolvesTo": "b2b-007"
+    },
+    {
+      "location": "block[18].p",
+      "text": "the 60 HP one",
+      "href": "https://pocket.limitlesstcg.com/cards/A1/33",
+      "external": true,
+      "resolvesTo": "a1-033"
+    },
+    {
+      "location": "block[19].h2",
+      "text": "Entei",
+      "href": "https://pocket.limitlesstcg.com/cards/A4a/10",
+      "external": true,
+      "resolvesTo": "a4a-010"
+    },
+    {
+      "location": "block[20].p",
+      "text": "Entei",
+      "href": "https://pocket.limitlesstcg.com/cards/A4a/10",
+      "external": true,
+      "resolvesTo": "a4a-010"
+    },
+    {
+      "location": "block[21].scenario",
+      "text": "Entei",
+      "href": "https://pocket.limitlesstcg.com/cards/A4a/10",
+      "external": true,
+      "resolvesTo": "a4a-010"
+    },
+    {
+      "location": "block[21].scenario",
+      "text": "Entei",
+      "href": "https://pocket.limitlesstcg.com/cards/A4a/10",
+      "external": true,
+      "resolvesTo": "a4a-010"
+    },
+    {
+      "location": "block[21].scenario",
+      "text": "Charmeleon",
+      "href": "https://pocket.limitlesstcg.com/cards/B2b/8",
+      "external": true,
+      "resolvesTo": "b2b-008"
+    },
+    {
+      "location": "block[21].scenario",
+      "text": "Serena's Choice",
+      "href": "https://pocket.limitlesstcg.com/cards/C1/127",
+      "external": true,
+      "resolvesTo": "c1-127"
+    },
+    {
+      "location": "block[21].scenario",
+      "text": "Charmeleon",
+      "href": "https://pocket.limitlesstcg.com/cards/B2b/8",
+      "external": true,
+      "resolvesTo": "b2b-008"
+    },
+    {
+      "location": "block[21].scenario",
+      "text": "Ignition",
+      "href": "https://pocket.limitlesstcg.com/cards/B2b/8",
+      "external": true,
+      "resolvesTo": "b2b-008"
+    },
+    {
+      "location": "block[21].scenario",
+      "text": "Entei",
+      "href": "https://pocket.limitlesstcg.com/cards/A4a/10",
+      "external": true,
+      "resolvesTo": "a4a-010"
+    },
+    {
+      "location": "block[21].scenario",
+      "text": "Blazing Beatdown",
+      "href": "https://pocket.limitlesstcg.com/cards/A4a/10",
+      "external": true,
+      "resolvesTo": "a4a-010"
+    },
+    {
+      "location": "block[21].scenario",
+      "text": "the Mega",
+      "href": "https://pocket.limitlesstcg.com/cards/B1a/14",
+      "external": true,
+      "resolvesTo": "b1a-014"
+    },
+    {
+      "location": "block[21].scenario",
+      "text": "the Mega",
+      "href": "https://pocket.limitlesstcg.com/cards/B1a/14",
+      "external": true,
+      "resolvesTo": "b1a-014"
+    },
+    {
+      "location": "block[22].h2",
+      "text": "Charizard",
+      "href": "https://pocket.limitlesstcg.com/cards/C1/18",
+      "external": true,
+      "resolvesTo": "c1-018"
+    },
+    {
+      "location": "block[23].h3",
+      "text": "Oricorio",
+      "href": "https://pocket.limitlesstcg.com/cards/A3/66",
+      "external": true,
+      "resolvesTo": "a3-066"
+    },
+    {
+      "location": "block[24].p",
+      "text": "Safeguard",
+      "href": "https://pocket.limitlesstcg.com/cards/A3/66",
+      "external": true,
+      "resolvesTo": "catalogue id from the Limitless href"
+    },
+    {
+      "location": "block[24].p",
+      "text": "Entei",
+      "href": "https://pocket.limitlesstcg.com/cards/A4a/10",
+      "external": true,
+      "resolvesTo": "a4a-010"
+    },
+    {
+      "location": "block[24].p",
+      "text": "the Mega",
+      "href": "https://pocket.limitlesstcg.com/cards/B1a/14",
+      "external": true,
+      "resolvesTo": "b1a-014"
+    },
+    {
+      "location": "block[24].p",
+      "text": "Charizard",
+      "href": "https://pocket.limitlesstcg.com/cards/C1/18",
+      "external": true,
+      "resolvesTo": "c1-018"
+    },
+    {
+      "location": "block[25].h3",
+      "text": "Blue's Provocation",
+      "href": "https://pocket.limitlesstcg.com/cards/C1/126",
+      "external": true,
+      "resolvesTo": "c1-126"
+    },
+    {
+      "location": "block[26].p",
+      "text": "Blue's Provocation",
+      "href": "https://pocket.limitlesstcg.com/cards/C1/126",
+      "external": true,
+      "resolvesTo": "c1-126"
+    },
+    {
+      "location": "block[26].p",
+      "text": "Mega Charizard Y ex",
+      "href": "https://pocket.limitlesstcg.com/cards/B1a/14",
+      "external": true,
+      "resolvesTo": "b1a-014"
+    },
+    {
+      "location": "block[27].scenario",
+      "text": "Oricorio",
+      "href": "https://pocket.limitlesstcg.com/cards/A3/66",
+      "external": true,
+      "resolvesTo": "a3-066"
+    },
+    {
+      "location": "block[27].scenario",
+      "text": "Charmeleon",
+      "href": "https://pocket.limitlesstcg.com/cards/B2b/8",
+      "external": true,
+      "resolvesTo": "b2b-008"
+    },
+    {
+      "location": "block[27].scenario",
+      "text": "Charizard",
+      "href": "https://pocket.limitlesstcg.com/cards/C1/18",
+      "external": true,
+      "resolvesTo": "c1-018"
+    },
+    {
+      "location": "block[27].scenario",
+      "text": "Flame Aura",
+      "href": "https://pocket.limitlesstcg.com/cards/C1/18",
+      "external": true,
+      "resolvesTo": "c1-018"
+    },
+    {
+      "location": "block[27].scenario",
+      "text": "Oricorio",
+      "href": "https://pocket.limitlesstcg.com/cards/A3/66",
+      "external": true,
+      "resolvesTo": "a3-066"
+    },
+    {
+      "location": "block[27].scenario",
+      "text": "Fire Wing",
+      "href": "https://pocket.limitlesstcg.com/cards/C1/18",
+      "external": true,
+      "resolvesTo": "c1-018"
+    },
+    {
+      "location": "block[27].scenario",
+      "text": "Entei",
+      "href": "https://pocket.limitlesstcg.com/cards/A4a/10",
+      "external": true,
+      "resolvesTo": "a4a-010"
+    },
+    {
+      "location": "block[27].scenario",
+      "text": "the Mega",
+      "href": "https://pocket.limitlesstcg.com/cards/B1a/14",
+      "external": true,
+      "resolvesTo": "b1a-014"
+    },
+    {
+      "location": "block[27].scenario",
+      "text": "Safeguard",
+      "href": "https://pocket.limitlesstcg.com/cards/A3/66",
+      "external": true,
+      "resolvesTo": "a3-066"
+    },
+    {
+      "location": "block[27].scenario",
+      "text": "Charizard",
+      "href": "https://pocket.limitlesstcg.com/cards/C1/18",
+      "external": true,
+      "resolvesTo": "c1-018"
+    },
+    {
+      "location": "block[27].scenario",
+      "text": "the Aura",
+      "href": "https://pocket.limitlesstcg.com/cards/C1/18",
+      "external": true,
+      "resolvesTo": "c1-018"
+    },
+    {
+      "location": "block[28].scenario",
+      "text": "Charizard",
+      "href": "https://pocket.limitlesstcg.com/cards/C1/18",
+      "external": true,
+      "resolvesTo": "c1-018"
+    },
+    {
+      "location": "block[28].scenario",
+      "text": "Blue's Provocation",
+      "href": "https://pocket.limitlesstcg.com/cards/C1/126",
+      "external": true,
+      "resolvesTo": "c1-126"
+    },
+    {
+      "location": "block[28].scenario",
+      "text": "the Aura",
+      "href": "https://pocket.limitlesstcg.com/cards/C1/18",
+      "external": true,
+      "resolvesTo": "c1-018"
+    },
+    {
+      "location": "block[28].scenario",
+      "text": "Fire Wing",
+      "href": "https://pocket.limitlesstcg.com/cards/C1/18",
+      "external": true,
+      "resolvesTo": "c1-018"
+    },
+    {
+      "location": "block[28].scenario",
+      "text": "Fire Wing",
+      "href": "https://pocket.limitlesstcg.com/cards/C1/18",
+      "external": true,
+      "resolvesTo": "c1-018"
+    },
+    {
+      "location": "block[29].p",
+      "text": "the opposing Mega",
+      "href": "https://pocket.limitlesstcg.com/cards/B1a/14",
+      "external": true,
+      "resolvesTo": "b1a-014"
+    },
+    {
+      "location": "block[29].p",
+      "text": "Crimson Dive",
+      "href": "https://pocket.limitlesstcg.com/cards/B1a/14",
+      "external": true,
+      "resolvesTo": "b1a-014"
+    },
+    {
+      "location": "block[30].h2",
+      "text": "the Mega",
+      "href": "https://pocket.limitlesstcg.com/cards/B1a/14",
+      "external": true,
+      "resolvesTo": "b1a-014"
+    },
+    {
+      "location": "block[31].p",
+      "text": "the Mega",
+      "href": "https://pocket.limitlesstcg.com/cards/B1a/14",
+      "external": true,
+      "resolvesTo": "b1a-014"
+    },
+    {
+      "location": "block[31].p",
+      "text": "Mega Mewtwo X ex",
+      "href": "https://pocket.limitlesstcg.com/cards/C1/56",
+      "external": true,
+      "resolvesTo": "c1-056"
+    },
+    {
+      "location": "block[31].p",
+      "text": "Mega Lucario ex",
+      "href": "https://pocket.limitlesstcg.com/cards/B3/81",
+      "external": true,
+      "resolvesTo": "b3-081"
+    },
+    {
+      "location": "block[31].p",
+      "text": "the Mega's",
+      "href": "https://pocket.limitlesstcg.com/cards/B1a/14",
+      "external": true,
+      "resolvesTo": "b1a-014"
+    },
+    {
+      "location": "block[31].p",
+      "text": "Crimson Dive",
+      "href": "https://pocket.limitlesstcg.com/cards/B1a/14",
+      "external": true,
+      "resolvesTo": "b1a-014"
+    },
+    {
+      "location": "block[31].p",
+      "text": "the Mega",
+      "href": "https://pocket.limitlesstcg.com/cards/B1a/14",
+      "external": true,
+      "resolvesTo": "b1a-014"
+    },
+    {
+      "location": "block[32].p",
+      "text": "Charmeleon",
+      "href": "https://pocket.limitlesstcg.com/cards/B2b/8",
+      "external": true,
+      "resolvesTo": "b2b-008"
+    },
+    {
+      "location": "block[32].p",
+      "text": "Entei",
+      "href": "https://pocket.limitlesstcg.com/cards/A4a/10",
+      "external": true,
+      "resolvesTo": "a4a-010"
+    },
+    {
+      "location": "block[32].p",
+      "text": "Flame Patches",
+      "href": "https://pocket.limitlesstcg.com/cards/B1/217",
+      "external": true,
+      "resolvesTo": "b1-217"
+    },
+    {
+      "location": "block[32].p",
+      "text": "the Mega",
+      "href": "https://pocket.limitlesstcg.com/cards/B1a/14",
+      "external": true,
+      "resolvesTo": "b1a-014"
+    },
+    {
+      "location": "block[32].p",
+      "text": "Charmeleon",
+      "href": "https://pocket.limitlesstcg.com/cards/B2b/8",
+      "external": true,
+      "resolvesTo": "b2b-008"
+    },
+    {
+      "location": "block[32].p",
+      "text": "Ignition",
+      "href": "https://pocket.limitlesstcg.com/cards/B2b/8",
+      "external": true,
+      "resolvesTo": "b2b-008"
+    },
+    {
+      "location": "block[32].p",
+      "text": "Entei",
+      "href": "https://pocket.limitlesstcg.com/cards/A4a/10",
+      "external": true,
+      "resolvesTo": "a4a-010"
+    },
+    {
+      "location": "block[32].p",
+      "text": "the Mega",
+      "href": "https://pocket.limitlesstcg.com/cards/B1a/14",
+      "external": true,
+      "resolvesTo": "b1a-014"
+    },
+    {
+      "location": "block[33].scenario",
+      "text": "Mega Lucario ex",
+      "href": "https://pocket.limitlesstcg.com/cards/B3/81",
+      "external": true,
+      "resolvesTo": "b3-081"
+    },
+    {
+      "location": "block[33].scenario",
+      "text": "Entei",
+      "href": "https://pocket.limitlesstcg.com/cards/A4a/10",
+      "external": true,
+      "resolvesTo": "a4a-010"
+    },
+    {
+      "location": "block[33].scenario",
+      "text": "Charmeleon",
+      "href": "https://pocket.limitlesstcg.com/cards/B2b/8",
+      "external": true,
+      "resolvesTo": "b2b-008"
+    },
+    {
+      "location": "block[33].scenario",
+      "text": "Flame Patches",
+      "href": "https://pocket.limitlesstcg.com/cards/B1/217",
+      "external": true,
+      "resolvesTo": "b1-217"
+    },
+    {
+      "location": "block[33].scenario",
+      "text": "Mega Charizard Y ex",
+      "href": "https://pocket.limitlesstcg.com/cards/B1a/14",
+      "external": true,
+      "resolvesTo": "b1a-014"
+    },
+    {
+      "location": "block[33].scenario",
+      "text": "Flame Patches",
+      "href": "https://pocket.limitlesstcg.com/cards/B1/217",
+      "external": true,
+      "resolvesTo": "b1-217"
+    },
+    {
+      "location": "block[33].scenario",
+      "text": "Crimson Dive",
+      "href": "https://pocket.limitlesstcg.com/cards/B1a/14",
+      "external": true,
+      "resolvesTo": "b1a-014"
+    },
+    {
+      "location": "block[33].scenario",
+      "text": "Charmeleon",
+      "href": "https://pocket.limitlesstcg.com/cards/B2b/8",
+      "external": true,
+      "resolvesTo": "b2b-008"
+    },
+    {
+      "location": "block[33].scenario",
+      "text": "Crimson Dive",
+      "href": "https://pocket.limitlesstcg.com/cards/B1a/14",
+      "external": true,
+      "resolvesTo": "b1a-014"
+    },
+    {
+      "location": "block[35].p",
+      "text": "Flame Aura",
+      "href": "https://pocket.limitlesstcg.com/cards/C1/18",
+      "external": true,
+      "resolvesTo": "c1-018"
+    },
+    {
+      "location": "block[35].p",
+      "text": "Ignition",
+      "href": "https://pocket.limitlesstcg.com/cards/B2b/8",
+      "external": true,
+      "resolvesTo": "b2b-008"
+    },
+    {
+      "location": "block[35].p",
+      "text": "Charmeleon",
+      "href": "https://pocket.limitlesstcg.com/cards/B2b/8",
+      "external": true,
+      "resolvesTo": "b2b-008"
+    },
+    {
+      "location": "block[35].p",
+      "text": "Blue's Provocation",
+      "href": "https://pocket.limitlesstcg.com/cards/C1/126",
+      "external": true,
+      "resolvesTo": "c1-126"
+    },
+    {
+      "location": "block[35].p",
+      "text": "the Mega",
+      "href": "https://pocket.limitlesstcg.com/cards/B1a/14",
+      "external": true,
+      "resolvesTo": "b1a-014"
+    },
+    {
+      "location": "block[35].p",
+      "text": "Wally",
+      "href": "https://pocket.limitlesstcg.com/cards/B4/153",
+      "external": true,
+      "resolvesTo": "b4-153"
+    },
+    {
+      "location": "block[35].p",
+      "text": "Pokémon Center Lady",
+      "href": "https://pocket.limitlesstcg.com/cards/A2b/70",
+      "external": true,
+      "resolvesTo": "a2b-070"
+    },
+    {
+      "location": "block[35].p",
+      "text": "Serena's Choice",
+      "href": "https://pocket.limitlesstcg.com/cards/C1/127",
+      "external": true,
+      "resolvesTo": "c1-127"
+    },
+    {
+      "location": "block[35].p",
+      "text": "Blue's Provocation",
+      "href": "https://pocket.limitlesstcg.com/cards/C1/126",
+      "external": true,
+      "resolvesTo": "c1-126"
+    },
+    {
+      "location": "block[36].h2",
+      "text": "Wally",
+      "href": "https://pocket.limitlesstcg.com/cards/B4/153",
+      "external": true,
+      "resolvesTo": "b4-153"
+    },
+    {
+      "location": "block[37].p",
+      "text": "Wally",
+      "href": "https://pocket.limitlesstcg.com/cards/B4/153",
+      "external": true,
+      "resolvesTo": "b4-153"
+    },
+    {
+      "location": "block[37].p",
+      "text": "Wally",
+      "href": "https://pocket.limitlesstcg.com/cards/B4/153",
+      "external": true,
+      "resolvesTo": "b4-153"
+    },
+    {
+      "location": "block[38].p",
+      "text": "Wally",
+      "href": "https://pocket.limitlesstcg.com/cards/B4/153",
+      "external": true,
+      "resolvesTo": "b4-153"
+    },
+    {
+      "location": "block[38].p",
+      "text": "Flame Aura",
+      "href": "https://pocket.limitlesstcg.com/cards/C1/18",
+      "external": true,
+      "resolvesTo": "c1-018"
+    },
+    {
+      "location": "block[38].p",
+      "text": "Wally",
+      "href": "https://pocket.limitlesstcg.com/cards/B4/153",
+      "external": true,
+      "resolvesTo": "b4-153"
+    },
+    {
+      "location": "block[38].p",
+      "text": "the Dual Fusion Charizard",
+      "href": "https://pocket.limitlesstcg.com/cards/C1/18",
+      "external": true,
+      "resolvesTo": "c1-018"
+    },
+    {
+      "location": "block[38].p",
+      "text": "Flame Patches",
+      "href": "https://pocket.limitlesstcg.com/cards/B1/217",
+      "external": true,
+      "resolvesTo": "b1-217"
+    },
+    {
+      "location": "block[38].p",
+      "text": "Pokémon Center Lady",
+      "href": "https://pocket.limitlesstcg.com/cards/A2b/70",
+      "external": true,
+      "resolvesTo": "a2b-070"
+    },
+    {
+      "location": "block[38].p",
+      "text": "Wally",
+      "href": "https://pocket.limitlesstcg.com/cards/B4/153",
+      "external": true,
+      "resolvesTo": "b4-153"
+    },
+    {
+      "location": "block[38].p",
+      "text": "Pokémon Center Lady",
+      "href": "https://pocket.limitlesstcg.com/cards/A2b/70",
+      "external": true,
+      "resolvesTo": "a2b-070"
+    },
+    {
+      "location": "block[38].p",
+      "text": "Serena's Choice",
+      "href": "https://pocket.limitlesstcg.com/cards/C1/127",
+      "external": true,
+      "resolvesTo": "c1-127"
+    },
+    {
+      "location": "block[38].p",
+      "text": "Blue's Provocation",
+      "href": "https://pocket.limitlesstcg.com/cards/C1/126",
+      "external": true,
+      "resolvesTo": "c1-126"
+    },
+    {
+      "location": "block[40].p",
+      "text": "No Mega",
+      "href": "https://pocket.limitlesstcg.com/cards/B1a/14",
+      "external": true,
+      "resolvesTo": "b1a-014"
+    },
+    {
+      "location": "block[40].p",
+      "text": "Crimson Blaze Charizard",
+      "href": "https://pocket.limitlesstcg.com/cards/B1a/13",
+      "external": true,
+      "resolvesTo": "b1a-013"
+    },
+    {
+      "location": "block[40].p",
+      "text": "Inferno Onrush",
+      "href": "https://pocket.limitlesstcg.com/cards/B1a/13",
+      "external": true,
+      "resolvesTo": "b1a-013"
+    },
+    {
+      "location": "block[40].p",
+      "text": "Entei",
+      "href": "https://pocket.limitlesstcg.com/cards/A4a/10",
+      "external": true,
+      "resolvesTo": "a4a-010"
+    },
+    {
+      "location": "block[40].p",
+      "text": "Charizard",
+      "href": "https://pocket.limitlesstcg.com/cards/C1/18",
+      "external": true,
+      "resolvesTo": "c1-018"
+    }
+  ],
+  "unresolved": [
+    {
+      "mention": "title: \"the two Charizards\"",
+      "reason": "could mean the two copies of c1-018 or the separate b1a-013; the article never names them"
+    },
+    {
+      "mention": "heading \"Which Charmander?\"",
+      "reason": "deliberately about both a1-033 and b2b-007 printings"
+    },
+    {
+      "mention": "bare \"Charmander\" mentions",
+      "reason": "the guide runs two printings; no occurrence names one"
+    },
+    {
+      "mention": "Copycat",
+      "reason": "three catalogue printings (b1-225, b4b-225, b4b-391); no printing named"
+    },
+    {
+      "mention": "Chingling decks",
+      "reason": "deck-archetype mention across three printings; no printing named"
+    },
+    {
+      "mention": "Rainbow Cave",
+      "reason": "three catalogue printings (b4-155, b4b-233, b4b-399); no printing named"
+    },
+    {
+      "mention": "Mega Greninja",
+      "reason": "no such card in the catalogue"
+    },
+    {
+      "mention": "\"a 120 HP Greninja\"",
+      "reason": "four catalogue printings share 120 HP (a1-089, a4b-114, a4b-115, pa-019)"
+    },
+    {
+      "mention": "Darkrai-style end-of-turn damage",
+      "reason": "a style reference, not a card mention; six printings exist"
+    },
+    {
+      "mention": "quoted rules text",
+      "reason": "the Blue's Provocation and Wally quotes are preserved verbatim and never annotated"
+    }
+  ]
+}

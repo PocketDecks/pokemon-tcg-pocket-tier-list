@@ -159,12 +159,21 @@ describe("published Mega Charizard Y article record", () => {
     await renderCharizard({ [`${CHARIZARD_DECK}::en`]: publishedRecord }, "en");
     const deckLink = screen.getByRole("link", { name: "Mega Charizard Y ex / Charizard" });
     expect(deckLink.getAttribute("href")).toBe(`/deck/${CHARIZARD_DECK}/`);
-    const external = screen.getAllByRole("link", { name: "Entei ex" })[0];
+    const table = screen.getByTestId("pilot-guide-article-table");
+    const enteiRow = [...table.querySelectorAll("tbody tr")].find((row) => row.textContent?.includes("(a4a-010)"))!;
+    const external = enteiRow.querySelector("a")!;
     expect(external.getAttribute("href")).toBe("https://pocket.limitlesstcg.com/cards/A4a/10");
     expect(external.getAttribute("target")).toBe("_blank");
+    // set mentions route to the existing expansion pages
+    const expansionLink = screen
+      .getAllByRole("link")
+      .find((anchor) => anchor.getAttribute("href") === "/expansion-list/b1a/");
+    expect(expansionLink?.textContent).toContain("Crimson Blaze");
     for (const anchor of screen.getAllByRole("link")) {
       const href = anchor.getAttribute("href") ?? "";
-      expect(href.startsWith("https://") || href.startsWith("/deck/")).toBe(true);
+      expect(
+        href.startsWith("https://") || href.startsWith("/deck/") || href.startsWith("/expansion-list/")
+      ).toBe(true);
     }
   });
 
@@ -250,21 +259,32 @@ describe("card reference eye previews", () => {
     );
   };
 
+  const tableAnchor = (marker: string): HTMLAnchorElement => {
+    const table = screen.getByTestId("pilot-guide-article-table");
+    const row = [...table.querySelectorAll("tbody tr")].find((entry) =>
+      entry.textContent?.includes(marker)
+    )!;
+    return row.querySelector("a")!;
+  };
+
   beforeAll(async () => {
     if (!i18n.isInitialized) await i18n.init();
     await i18n.loadNamespaces("translation");
   });
 
-  it("renders one quiet eye after each of the 12 card references, and none elsewhere", async () => {
+  it("renders one quiet eye per body card reference and plain links in the title and headings", async () => {
     await renderCharizard({ [`${CHARIZARD_DECK}::en`]: publishedRecord }, "en");
-    const toggles = screen.getAllByTestId("card-preview-toggle");
-    expect(toggles).toHaveLength(12);
+    // all 149 audited card references render as links; the 141 body ones get
+    // eyes while the two title and six heading links stay plain
     const cardAnchors = screen
       .getAllByRole("link")
       .filter((anchor) => (anchor.getAttribute("href") ?? "").startsWith("https://pocket.limitlesstcg.com/cards/"));
-    expect(cardAnchors).toHaveLength(12);
+    expect(cardAnchors).toHaveLength(149);
+    const toggles = screen.getAllByTestId("card-preview-toggle");
+    expect(toggles).toHaveLength(141);
     for (const anchor of cardAnchors) {
-      expect(anchor.nextElementSibling?.getAttribute("data-testid")).toBe("card-preview-toggle");
+      const hasEye = anchor.nextElementSibling?.getAttribute("data-testid") === "card-preview-toggle";
+      expect(hasEye, anchor.getAttribute("href")!).toBe(!anchor.closest("h2, h3, h4"));
     }
     for (const toggle of toggles) {
       const button = toggle.querySelector('[data-testid="card-preview-eye"]');
@@ -272,13 +292,17 @@ describe("card reference eye previews", () => {
       expect(button?.getAttribute("aria-expanded")).toBe("false");
       expect(toggle.textContent?.trim()).toBe("");
     }
-    expect(screen.getByRole("link", { name: "Entei ex" }).nextElementSibling).toBe(toggles[4]);
+    // headings keep their links but carry no eyes, so their accessible names stay text
+    const heading = screen.getByRole("heading", { level: 3, name: "When Entei stays in front" });
+    const headingLink = heading.querySelector("a");
+    expect(headingLink?.getAttribute("href")).toBe("https://pocket.limitlesstcg.com/cards/A4a/10");
+    expect(headingLink?.nextElementSibling).toBeNull();
   });
 
   it("opens the exact card image for the pressed eye and closes it from the same eye", async () => {
     const user = userEvent.setup();
     await renderCharizard({ [`${CHARIZARD_DECK}::en`]: publishedRecord }, "en");
-    const enteiAnchor = screen.getByRole("link", { name: "Entei ex" });
+    const enteiAnchor = tableAnchor("(a4a-010)");
     const enteiEye = (enteiAnchor.nextElementSibling as HTMLElement).querySelector("[data-testid='card-preview-eye']")!;
     await user.click(enteiEye);
     const image = screen.getByTestId("card-preview-image");
@@ -292,7 +316,7 @@ describe("card reference eye previews", () => {
   it("keeps the paragraph's DOM child structure unchanged when the panel opens; row movement is browser-measured", async () => {
     const user = userEvent.setup();
     await renderCharizard({ [`${CHARIZARD_DECK}::en`]: publishedRecord }, "en");
-    const enteiAnchor = screen.getByRole("link", { name: "Entei ex" });
+    const enteiAnchor = tableAnchor("(a4a-010)");
     const paragraph = enteiAnchor.parentElement!;
     const rowBefore = [...paragraph.childNodes].map((node) => node.nodeName);
     const eye = (enteiAnchor.nextElementSibling as HTMLElement).querySelector("[data-testid='card-preview-eye']")!;
@@ -306,7 +330,7 @@ describe("card reference eye previews", () => {
 
   it("opens on card-link hover and dismisses a hover preview with Escape without moving focus", async () => {
     await renderCharizard({ [`${CHARIZARD_DECK}::en`]: publishedRecord }, "en");
-    const enteiAnchor = screen.getByRole("link", { name: "Entei ex" });
+    const enteiAnchor = tableAnchor("(a4a-010)");
     fireEvent.mouseEnter(enteiAnchor);
     expect(screen.getByTestId("card-preview-image").getAttribute("src")).toBe(
       cardImageFromHref(enteiAnchor.getAttribute("href")!)
@@ -323,8 +347,8 @@ describe("card reference eye previews", () => {
   it("keeps previews independent and shows each card's own image", async () => {
     const user = userEvent.setup();
     await renderCharizard({ [`${CHARIZARD_DECK}::en`]: publishedRecord }, "en");
-    const enteiAnchor = screen.getByRole("link", { name: "Entei ex" });
-    const charmanderAnchor = screen.getByRole("link", { name: "Charmander" });
+    const enteiAnchor = tableAnchor("(a4a-010)");
+    const charmanderAnchor = tableAnchor("(b2b-007)");
     const eyeFor = (anchor: HTMLElement) =>
       (anchor.nextElementSibling as HTMLElement).querySelector("[data-testid='card-preview-eye']")!;
     await user.click(eyeFor(enteiAnchor));

@@ -98,6 +98,30 @@ const Segments = ({ segments }: { segments: readonly PilotGuideSegment[] }): Rea
   </>
 );
 
+/** Heading segments stay plain links: preview eyes inside headings would put
+ * buttons into the heading's accessible name and break it. */
+const PlainSegmentView = ({ segment }: { segment: PilotGuideSegment }): ReactNode => {
+  if (segment.href && segment.external) {
+    return (
+      <a href={segment.href} target="_blank" rel="noopener noreferrer">
+        {segment.text}
+      </a>
+    );
+  }
+  if (segment.href) {
+    return <LocaleLink to={segment.href}>{segment.text}</LocaleLink>;
+  }
+  return <>{segment.text}</>;
+};
+
+const PlainSegments = ({ segments }: { segments: readonly PilotGuideSegment[] }): ReactNode => (
+  <>
+    {segments.map((segment, index) => (
+      <PlainSegmentView key={index} segment={segment} />
+    ))}
+  </>
+);
+
 const ArticleBlocks = ({ article }: { article: PilotGuideArticle }): ReactNode => {
   const { t } = useTranslation();
   return (
@@ -105,9 +129,9 @@ const ArticleBlocks = ({ article }: { article: PilotGuideArticle }): ReactNode =
     {article.blocks.map((block, index) => {
       switch (block.kind) {
         case "h2":
-          return <h3 key={index}>{block.text}</h3>;
+          return <h3 key={index}>{block.segments ? <PlainSegments segments={block.segments} /> : block.text}</h3>;
         case "h3":
-          return <h4 key={index}>{block.text}</h4>;
+          return <h4 key={index}>{block.segments ? <PlainSegments segments={block.segments} /> : block.text}</h4>;
         case "p":
           return (
             <p key={index}>
@@ -171,7 +195,13 @@ const PilotGuideSection = ({ deckId }: Props) => {
   return (
     <section data-testid="pilot-guide" data-deck={guide.deckId} data-locale={guide.locale}>
       {guide.article ? (
-        <h2 data-testid="pilot-guide-heading">{guide.article.title}</h2>
+        <h2 data-testid="pilot-guide-heading">
+          {guide.article.titleSegments ? (
+            <PlainSegments segments={guide.article.titleSegments} />
+          ) : (
+            guide.article.title
+          )}
+        </h2>
       ) : (
         <h2 data-testid="pilot-guide-heading">{friendlyName(guide.deckId)}</h2>
       )}

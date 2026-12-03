@@ -9,7 +9,12 @@
   "blocks": [
     {
       "kind": "h2",
-      "text": "The list"
+      "text": "The list",
+      "segments": [
+        {
+          "text": "The list"
+        }
+      ]
     },
     {
       "kind": "p",
@@ -232,13 +237,10 @@
     },
     {
       "kind": "h2",
-      "text": "The three attackers"
-    },
-    {
-      "kind": "p",
+      "text": "The three attackers",
       "segments": [
         {
-          "text": "Entei ex is the workhorse: a Basic, 140 HP, two points when it faints, and a draw engine, since Legendary Pulse nets a card every turn it spends Active. Blazing Beatdown costs two Fire for 60, 120 with two extra Fire attached. Two copies matter here: with a single Entei, finding it and coming back from a bad trade both get less reliable."
+          "text": "The three attackers"
         }
       ]
     },
@@ -246,7 +248,36 @@
       "kind": "p",
       "segments": [
         {
-          "text": "Mega Charizard Y ex (the Crimson Blaze printing): Stage 2, 220 HP, Crimson Dive at three Fire and one Colourless for 250, 50 recoil, three points when it faints."
+          "text": "Entei ex",
+          "href": "https://pocket.limitlesstcg.com/cards/A4a/10",
+          "external": true
+        },
+        {
+          "text": " is the workhorse: a Basic, 140 HP, two points when it faints, and a draw engine, since "
+        },
+        {
+          "text": "Legendary Pulse",
+          "href": "https://pocket.limitlesstcg.com/cards/A4a/10",
+          "external": true
+        },
+        {
+          "text": " nets a card every turn it spends Active. "
+        },
+        {
+          "text": "Blazing Beatdown",
+          "href": "https://pocket.limitlesstcg.com/cards/A4a/10",
+          "external": true
+        },
+        {
+          "text": " costs two Fire for 60, 120 with two extra Fire attached. Two copies matter here: with a single "
+        },
+        {
+          "text": "Entei",
+          "href": "https://pocket.limitlesstcg.com/cards/A4a/10",
+          "external": true
+        },
+        {
+          "text": ", finding it and coming back from a bad trade both get less reliable."
         }
       ]
     },
@@ -254,17 +285,80 @@
       "kind": "p",
       "segments": [
         {
-          "text": "The Dual Fusion Charizard: 150 HP, one point, Fire Wing at two Fire and one Colourless for 90, and the part that decides games, Flame Aura, which pings the opponent's Active Pokémon for 30 whenever you attach Fire from the Energy Zone to it."
+          "text": "Mega Charizard Y ex",
+          "href": "https://pocket.limitlesstcg.com/cards/B1a/14",
+          "external": true
+        },
+        {
+          "text": " (the "
+        },
+        {
+          "text": "Crimson Blaze",
+          "href": "/expansion-list/b1a/",
+          "external": false
+        },
+        {
+          "text": " printing): Stage 2, 220 HP, "
+        },
+        {
+          "text": "Crimson Dive",
+          "href": "https://pocket.limitlesstcg.com/cards/B1a/14",
+          "external": true
+        },
+        {
+          "text": " at three Fire and one Colourless for 250, 50 recoil, three points when it faints."
+        }
+      ]
+    },
+    {
+      "kind": "p",
+      "segments": [
+        {
+          "text": "The Dual Fusion "
+        },
+        {
+          "text": "Charizard",
+          "href": "https://pocket.limitlesstcg.com/cards/C1/18",
+          "external": true
+        },
+        {
+          "text": ": 150 HP, one point, "
+        },
+        {
+          "text": "Fire Wing",
+          "href": "https://pocket.limitlesstcg.com/cards/C1/18",
+          "external": true
+        },
+        {
+          "text": " at two Fire and one Colourless for 90, and the part that decides games, "
+        },
+        {
+          "text": "Flame Aura",
+          "href": "https://pocket.limitlesstcg.com/cards/C1/18",
+          "external": true
+        },
+        {
+          "text": ", which pings the opponent's Active Pokémon for 30 whenever you attach Fire from the Energy Zone to it."
         }
       ]
     },
     {
       "kind": "h2",
-      "text": "The Energy engine"
+      "text": "The Energy engine",
+      "segments": [
+        {
+          "text": "The Energy engine"
+        }
+      ]
     },
     {
       "kind": "h3",
-      "text": "The three sources"
+      "text": "The three sources",
+      "segments": [
+        {
+          "text": "The three sources"
+        }
+      ]
     },
     {
       "kind": "p",
@@ -279,78 +373,417 @@
       "items": [
         [
           {
-            "text": "The Zone produces one Energy per turn, and attaching its Fire to Charizard triggers Flame Aura for 30, whether that Charizard is Active or Benched."
+            "text": "The Zone produces one Energy per turn, and attaching its Fire to "
+          },
+          {
+            "text": "Charizard",
+            "href": "https://pocket.limitlesstcg.com/cards/C1/18",
+            "external": true
+          },
+          {
+            "text": " triggers "
+          },
+          {
+            "text": "Flame Aura",
+            "href": "https://pocket.limitlesstcg.com/cards/C1/18",
+            "external": true
+          },
+          {
+            "text": " for 30, whether that "
+          },
+          {
+            "text": "Charizard",
+            "href": "https://pocket.limitlesstcg.com/cards/C1/18",
+            "external": true
+          },
+          {
+            "text": " is Active or Benched."
           }
         ],
         [
           {
-            "text": "Ignition is the one beginners keep getting wrong: it happens once, at the moment you play Charmeleon from your hand to evolve a Pokémon, and a Charmeleon that is already on the table will never fire it again. When it does fire, the Fire it grabs can go to any Fire in your Active Spot, Entei included."
+            "text": "Ignition",
+            "href": "https://pocket.limitlesstcg.com/cards/B2b/8",
+            "external": true
+          },
+          {
+            "text": " is the one beginners keep getting wrong: it happens once, at the moment you play "
+          },
+          {
+            "text": "Charmeleon",
+            "href": "https://pocket.limitlesstcg.com/cards/B2b/8",
+            "external": true
+          },
+          {
+            "text": " from your hand to evolve a Pokémon, and a "
+          },
+          {
+            "text": "Charmeleon",
+            "href": "https://pocket.limitlesstcg.com/cards/B2b/8",
+            "external": true
+          },
+          {
+            "text": " that is already on the table will never fire it again. When it does fire, the Fire it grabs can go to any Fire in your Active Spot, "
+          },
+          {
+            "text": "Entei",
+            "href": "https://pocket.limitlesstcg.com/cards/A4a/10",
+            "external": true
+          },
+          {
+            "text": " included."
           }
         ],
         [
           {
-            "text": "Flame Patch is an Item (both copies can go in one turn, unless something locks Items, which Chingling decks try to do): Fire from the discard pile onto your Active Fire. It does not trigger Flame Aura, which reacts only to Energy Zone attachments. It needs Fire already in the pile, left by a fainted or retreated Pokémon."
+            "text": "Flame Patch is an Item (both copies can go in one turn, unless something locks Items, which Chingling decks try to do): Fire from the discard pile onto your Active Fire. It does not trigger "
+          },
+          {
+            "text": "Flame Aura",
+            "href": "https://pocket.limitlesstcg.com/cards/C1/18",
+            "external": true
+          },
+          {
+            "text": ", which reacts only to Energy Zone attachments. It needs Fire already in the pile, left by a fainted or retreated Pokémon."
           }
         ]
       ]
     },
     {
       "kind": "h3",
-      "text": "The recovery loop"
+      "text": "The recovery loop",
+      "segments": [
+        {
+          "text": "The recovery loop"
+        }
+      ]
     },
     {
       "kind": "p",
       "segments": [
         {
-          "text": "The loop starts with Entei working early: chip with Blazing Beatdown, draw every turn with Legendary Pulse, and let that early damage set up the payoff. The payoff is either the second Entei swinging for 120 once the Flame Patches refill it, or Mega Charizard Y ex closing out a tall Mega. The funding detail behind both: an Entei faints with two Energy attached, so the discard holds them; one Charmander into Charmeleon, whose Ignition grabs a Fire, plus both Flame Patches and that turn's normal Zone attach puts four Fire on the next Entei, and Blazing Beatdown's 120 is live again. Nothing in that chain wastes the fallen Entei's Energy, which is why two copies of each exist."
+          "text": "The loop starts with "
+        },
+        {
+          "text": "Entei",
+          "href": "https://pocket.limitlesstcg.com/cards/A4a/10",
+          "external": true
+        },
+        {
+          "text": " working early: chip with "
+        },
+        {
+          "text": "Blazing Beatdown",
+          "href": "https://pocket.limitlesstcg.com/cards/A4a/10",
+          "external": true
+        },
+        {
+          "text": ", draw every turn with "
+        },
+        {
+          "text": "Legendary Pulse",
+          "href": "https://pocket.limitlesstcg.com/cards/A4a/10",
+          "external": true
+        },
+        {
+          "text": ", and let that early damage set up the payoff. The payoff is either the second "
+        },
+        {
+          "text": "Entei",
+          "href": "https://pocket.limitlesstcg.com/cards/A4a/10",
+          "external": true
+        },
+        {
+          "text": " swinging for 120 once the "
+        },
+        {
+          "text": "Flame Patches",
+          "href": "https://pocket.limitlesstcg.com/cards/B1/217",
+          "external": true
+        },
+        {
+          "text": " refill it, or "
+        },
+        {
+          "text": "Mega Charizard Y ex",
+          "href": "https://pocket.limitlesstcg.com/cards/B1a/14",
+          "external": true
+        },
+        {
+          "text": " closing out a tall Mega. The funding detail behind both: an "
+        },
+        {
+          "text": "Entei",
+          "href": "https://pocket.limitlesstcg.com/cards/A4a/10",
+          "external": true
+        },
+        {
+          "text": " faints with two Energy attached, so the discard holds them; one Charmander into "
+        },
+        {
+          "text": "Charmeleon",
+          "href": "https://pocket.limitlesstcg.com/cards/B2b/8",
+          "external": true
+        },
+        {
+          "text": ", whose "
+        },
+        {
+          "text": "Ignition",
+          "href": "https://pocket.limitlesstcg.com/cards/B2b/8",
+          "external": true
+        },
+        {
+          "text": " grabs a Fire, plus both "
+        },
+        {
+          "text": "Flame Patches",
+          "href": "https://pocket.limitlesstcg.com/cards/B1/217",
+          "external": true
+        },
+        {
+          "text": " and that turn's normal Zone attach puts four Fire on the next "
+        },
+        {
+          "text": "Entei",
+          "href": "https://pocket.limitlesstcg.com/cards/A4a/10",
+          "external": true
+        },
+        {
+          "text": ", and "
+        },
+        {
+          "text": "Blazing Beatdown",
+          "href": "https://pocket.limitlesstcg.com/cards/A4a/10",
+          "external": true
+        },
+        {
+          "text": "'s 120 is live again. Nothing in that chain wastes the fallen "
+        },
+        {
+          "text": "Entei",
+          "href": "https://pocket.limitlesstcg.com/cards/A4a/10",
+          "external": true
+        },
+        {
+          "text": "'s Energy, which is why two copies of each exist."
         }
       ]
     },
     {
       "kind": "h2",
-      "text": "The opening plan"
+      "text": "The opening plan",
+      "segments": [
+        {
+          "text": "The opening plan"
+        }
+      ]
     },
     {
       "kind": "p",
       "segments": [
         {
-          "text": "Going first, your first turn produces no Energy, so it is a pure setup turn: Bench Charmander and Entei, search with Poké Ball. Going second, the Zone produces on your very first turn, so your Energy development starts a turn earlier. Either way, you almost always want Entei in the Active Spot, and that stays true even into a wall such as Oricorio: Safeguard stops its damage, but Legendary Pulse keeps drawing you into the Charmeleon and Charizard you need, so the seat stays Entei's until the Dual Fusion line is ready to take over."
+          "text": "Going first, your first turn produces no Energy, so it is a pure setup turn: Bench Charmander and "
+        },
+        {
+          "text": "Entei",
+          "href": "https://pocket.limitlesstcg.com/cards/A4a/10",
+          "external": true
+        },
+        {
+          "text": ", search with "
+        },
+        {
+          "text": "Poké Ball",
+          "href": "https://pocket.limitlesstcg.com/cards/P-A/5",
+          "external": true
+        },
+        {
+          "text": ". Going second, the Zone produces on your very first turn, so your Energy development starts a turn earlier. Either way, you almost always want "
+        },
+        {
+          "text": "Entei",
+          "href": "https://pocket.limitlesstcg.com/cards/A4a/10",
+          "external": true
+        },
+        {
+          "text": " in the Active Spot, and that stays true even into a wall such as "
+        },
+        {
+          "text": "Oricorio",
+          "href": "https://pocket.limitlesstcg.com/cards/A3/66",
+          "external": true
+        },
+        {
+          "text": ": "
+        },
+        {
+          "text": "Safeguard",
+          "href": "https://pocket.limitlesstcg.com/cards/A3/66",
+          "external": true
+        },
+        {
+          "text": " stops its damage, but "
+        },
+        {
+          "text": "Legendary Pulse",
+          "href": "https://pocket.limitlesstcg.com/cards/A4a/10",
+          "external": true
+        },
+        {
+          "text": " keeps drawing you into the "
+        },
+        {
+          "text": "Charmeleon",
+          "href": "https://pocket.limitlesstcg.com/cards/B2b/8",
+          "external": true
+        },
+        {
+          "text": " and "
+        },
+        {
+          "text": "Charizard",
+          "href": "https://pocket.limitlesstcg.com/cards/C1/18",
+          "external": true
+        },
+        {
+          "text": " you need, so the seat stays "
+        },
+        {
+          "text": "Entei",
+          "href": "https://pocket.limitlesstcg.com/cards/A4a/10",
+          "external": true
+        },
+        {
+          "text": "'s until "
+        },
+        {
+          "text": "the Dual Fusion line",
+          "href": "/expansion-list/c1/",
+          "external": false
+        },
+        {
+          "text": " is ready to take over."
         }
       ]
     },
     {
       "kind": "h3",
-      "text": "Supporter priority"
+      "text": "Supporter priority",
+      "segments": [
+        {
+          "text": "Supporter priority"
+        }
+      ]
     },
     {
       "kind": "p",
       "segments": [
         {
-          "text": "Supporter priority from my games: Professor's Research almost always goes down, Copycat risk or not. Serena's Choice mostly looks for Charmeleon, with one limit worth knowing: it shows the top three cards of your deck and puts one of them into your hand, so the Charmeleon has to be sitting in that three. It is a better look at the top of the deck, never a guarantee. The second Flame Patch earns its slot when you expect the Active, Energy attached, to be knocked out; and when the hand is unusable, Research is the cycle. There were games where the draws refused to give up a Charmander tutor, and Serena over Research was the fix that found one: guaranteeing a Charmander for the Bench mattered more than raw cards. Bench a Charmander by turn three or the game turns grim fast, and you end up in awkward, close-to-conceded positions."
+          "text": "Supporter priority from my games: "
+        },
+        {
+          "text": "Professor's Research",
+          "href": "https://pocket.limitlesstcg.com/cards/P-A/7",
+          "external": true
+        },
+        {
+          "text": " almost always goes down, Copycat risk or not. "
+        },
+        {
+          "text": "Serena's Choice",
+          "href": "https://pocket.limitlesstcg.com/cards/C1/127",
+          "external": true
+        },
+        {
+          "text": " mostly looks for "
+        },
+        {
+          "text": "Charmeleon",
+          "href": "https://pocket.limitlesstcg.com/cards/B2b/8",
+          "external": true
+        },
+        {
+          "text": ", with one limit worth knowing: it shows the top three cards of your deck and puts one of them into your hand, so the "
+        },
+        {
+          "text": "Charmeleon",
+          "href": "https://pocket.limitlesstcg.com/cards/B2b/8",
+          "external": true
+        },
+        {
+          "text": " has to be sitting in that three. It is a better look at the top of the deck, never a guarantee. The second Flame Patch earns its slot when you expect the Active, Energy attached, to be knocked out; and when the hand is unusable, Research is the cycle. There were games where the draws refused to give up a Charmander tutor, and Serena over Research was the fix that found one: guaranteeing a Charmander for the Bench mattered more than raw cards. Bench a Charmander by turn three or the game turns grim fast, and you end up in awkward, close-to-conceded positions."
         }
       ]
     },
     {
       "kind": "h3",
-      "text": "Which Charmander?"
+      "text": "Which Charmander?",
+      "segments": [
+        {
+          "text": "Which Charmander?"
+        }
+      ]
     },
     {
       "kind": "p",
       "segments": [
         {
-          "text": "One choice I never settled: the two Charmander printings. I have run one of each all season, thirty days now, and still cannot call a winner. My suspicion is that the 60 HP Ember one (a1-033) edges the sleep matchups while the 70 HP Flame Tail one (b2b-007) is better into the Water-weakness pairs with Mega Greninja. The captured data cannot settle it: eleven variants run the 60 HP one and they average lower overall, but with no variant running one of each the way I do, and no per-matchup results in the records, that comparison stays a snapshot artefact."
+          "text": "One choice I never settled: the two Charmander printings. I have run one of each all season, thirty days now, and still cannot call a winner. My suspicion is that "
+        },
+        {
+          "text": "the 60 HP Ember one",
+          "href": "https://pocket.limitlesstcg.com/cards/A1/33",
+          "external": true
+        },
+        {
+          "text": " (a1-033) edges the sleep matchups while "
+        },
+        {
+          "text": "the 70 HP Flame Tail one",
+          "href": "https://pocket.limitlesstcg.com/cards/B2b/7",
+          "external": true
+        },
+        {
+          "text": " (b2b-007) is better into the Water-weakness pairs with Mega Greninja. The captured data cannot settle it: eleven variants run "
+        },
+        {
+          "text": "the 60 HP one",
+          "href": "https://pocket.limitlesstcg.com/cards/A1/33",
+          "external": true
+        },
+        {
+          "text": " and they average lower overall, but with no variant running one of each the way I do, and no per-matchup results in the records, that comparison stays a snapshot artefact."
         }
       ]
     },
     {
       "kind": "h2",
-      "text": "When Entei stays in front"
+      "text": "When Entei stays in front",
+      "segments": [
+        {
+          "text": "When "
+        },
+        {
+          "text": "Entei",
+          "href": "https://pocket.limitlesstcg.com/cards/A4a/10",
+          "external": true
+        },
+        {
+          "text": " stays in front"
+        }
+      ]
     },
     {
       "kind": "p",
       "segments": [
         {
-          "text": "Entei keeps the seat while the evolution line is one turn short of ready and the target dies to 120."
+          "text": "Entei",
+          "href": "https://pocket.limitlesstcg.com/cards/A4a/10",
+          "external": true
+        },
+        {
+          "text": " keeps the seat while the evolution line is one turn short of ready and the target dies to 120."
         }
       ]
     },
@@ -358,17 +791,120 @@
       "kind": "scenario",
       "segments": [
         {
-          "text": "Going second, turn four: Entei Active with two Fire from turns two and three; your first Entei fainted last turn, so the discard holds two Fire; Charmander Benched since turn two; Charmeleon, both Flame Patch and Serena's Choice in hand; opponent's Active is a 120 HP Greninja. Play Charmeleon onto Charmander and Ignition lands a Zone Fire on Entei; Flame Patch pulls a second from the discard. Blazing Beatdown: 60 plus 60, exactly Greninja's 120. One point, and the pile went back to work. Attacking before patching is worse: 60 leaves Greninja standing while the opponent stalls or bounces. Hoarding both Flame Patch for the Mega sounds tidy, but the Mega is not on the table yet, and the tempo given up costs more than the Energy kept."
+          "text": "Going second, turn four: "
+        },
+        {
+          "text": "Entei",
+          "href": "https://pocket.limitlesstcg.com/cards/A4a/10",
+          "external": true
+        },
+        {
+          "text": " Active with two Fire from turns two and three; your first "
+        },
+        {
+          "text": "Entei",
+          "href": "https://pocket.limitlesstcg.com/cards/A4a/10",
+          "external": true
+        },
+        {
+          "text": " fainted last turn, so the discard holds two Fire; Charmander Benched since turn two; "
+        },
+        {
+          "text": "Charmeleon",
+          "href": "https://pocket.limitlesstcg.com/cards/B2b/8",
+          "external": true
+        },
+        {
+          "text": ", both Flame Patch and "
+        },
+        {
+          "text": "Serena's Choice",
+          "href": "https://pocket.limitlesstcg.com/cards/C1/127",
+          "external": true
+        },
+        {
+          "text": " in hand; opponent's Active is a 120 HP Greninja. Play "
+        },
+        {
+          "text": "Charmeleon",
+          "href": "https://pocket.limitlesstcg.com/cards/B2b/8",
+          "external": true
+        },
+        {
+          "text": " onto Charmander and "
+        },
+        {
+          "text": "Ignition",
+          "href": "https://pocket.limitlesstcg.com/cards/B2b/8",
+          "external": true
+        },
+        {
+          "text": " lands a Zone Fire on "
+        },
+        {
+          "text": "Entei",
+          "href": "https://pocket.limitlesstcg.com/cards/A4a/10",
+          "external": true
+        },
+        {
+          "text": "; Flame Patch pulls a second from the discard. "
+        },
+        {
+          "text": "Blazing Beatdown",
+          "href": "https://pocket.limitlesstcg.com/cards/A4a/10",
+          "external": true
+        },
+        {
+          "text": ": 60 plus 60, exactly Greninja's 120. One point, and the pile went back to work. Attacking before patching is worse: 60 leaves Greninja standing while the opponent stalls or bounces. Hoarding both Flame Patch for "
+        },
+        {
+          "text": "the Mega",
+          "href": "https://pocket.limitlesstcg.com/cards/B1a/14",
+          "external": true
+        },
+        {
+          "text": " sounds tidy, but "
+        },
+        {
+          "text": "the Mega",
+          "href": "https://pocket.limitlesstcg.com/cards/B1a/14",
+          "external": true
+        },
+        {
+          "text": " is not on the table yet, and the tempo given up costs more than the Energy kept."
         }
       ]
     },
     {
       "kind": "h2",
-      "text": "When regular Charizard takes over"
+      "text": "When regular Charizard takes over",
+      "segments": [
+        {
+          "text": "When regular "
+        },
+        {
+          "text": "Charizard",
+          "href": "https://pocket.limitlesstcg.com/cards/C1/18",
+          "external": true
+        },
+        {
+          "text": " takes over"
+        }
+      ]
     },
     {
       "kind": "h3",
-      "text": "Against Oricorio"
+      "text": "Against Oricorio",
+      "segments": [
+        {
+          "text": "Against "
+        },
+        {
+          "text": "Oricorio",
+          "href": "https://pocket.limitlesstcg.com/cards/A3/66",
+          "external": true
+        }
+      ]
     },
     {
       "kind": "p",
@@ -379,19 +915,66 @@
           "href": "https://pocket.limitlesstcg.com/cards/A3/66"
         },
         {
-          "text": " prevents all damage from your opponent's Pokémon ex attacks, blanking Entei and the Mega, while Charizard is not an ex."
+          "text": " prevents all damage from your opponent's Pokémon ex attacks, blanking "
+        },
+        {
+          "text": "Entei",
+          "href": "https://pocket.limitlesstcg.com/cards/A4a/10",
+          "external": true
+        },
+        {
+          "text": " and "
+        },
+        {
+          "text": "the Mega",
+          "href": "https://pocket.limitlesstcg.com/cards/B1a/14",
+          "external": true
+        },
+        {
+          "text": ", while "
+        },
+        {
+          "text": "Charizard",
+          "href": "https://pocket.limitlesstcg.com/cards/C1/18",
+          "external": true
+        },
+        {
+          "text": " is not an ex."
         }
       ]
     },
     {
       "kind": "h3",
-      "text": "Blue's Provocation: the drag game"
+      "text": "Blue's Provocation: the drag game",
+      "segments": [
+        {
+          "text": "Blue's Provocation",
+          "href": "https://pocket.limitlesstcg.com/cards/C1/126",
+          "external": true
+        },
+        {
+          "text": ": the drag game"
+        }
+      ]
     },
     {
       "kind": "p",
       "segments": [
         {
-          "text": "Blue's Provocation reads \"You can use this card only if you have Venusaur, Charizard, Blastoise, or Pidgeot in play\", and the condition wants a card actually named Charizard: a Mega Charizard Y ex on your side does not count. The cheaper kill lives here too: 90 for one point, no recoil, no three-point risk."
+          "text": "Blue's Provocation",
+          "href": "https://pocket.limitlesstcg.com/cards/C1/126",
+          "external": true
+        },
+        {
+          "text": " reads \"You can use this card only if you have Venusaur, Charizard, Blastoise, or Pidgeot in play\", and the condition wants a card actually named Charizard: a "
+        },
+        {
+          "text": "Mega Charizard Y ex",
+          "href": "https://pocket.limitlesstcg.com/cards/B1a/14",
+          "external": true
+        },
+        {
+          "text": " on your side does not count. The cheaper kill lives here too: 90 for one point, no recoil, no three-point risk."
         }
       ]
     },
@@ -399,7 +982,92 @@
       "kind": "scenario",
       "segments": [
         {
-          "text": "Oricorio Active at 70 HP; your Charmeleon has been in play for two turns, holding one Fire from each of the last two Zone attaches. Evolve into Charizard, then attach this turn's Zone Fire as the third: Flame Aura pings Oricorio for 30 first, and Fire Wing's 90 lands after. One point. Entei and the Mega both bounce off Safeguard here; the non-ex Charizard is the answer, and it does not need the Aura's help to make this knockout work."
+          "text": "Oricorio",
+          "href": "https://pocket.limitlesstcg.com/cards/A3/66",
+          "external": true
+        },
+        {
+          "text": " Active at 70 HP; your "
+        },
+        {
+          "text": "Charmeleon",
+          "href": "https://pocket.limitlesstcg.com/cards/B2b/8",
+          "external": true
+        },
+        {
+          "text": " has been in play for two turns, holding one Fire from each of the last two Zone attaches. Evolve into "
+        },
+        {
+          "text": "Charizard",
+          "href": "https://pocket.limitlesstcg.com/cards/C1/18",
+          "external": true
+        },
+        {
+          "text": ", then attach this turn's Zone Fire as the third: "
+        },
+        {
+          "text": "Flame Aura",
+          "href": "https://pocket.limitlesstcg.com/cards/C1/18",
+          "external": true
+        },
+        {
+          "text": " pings "
+        },
+        {
+          "text": "Oricorio",
+          "href": "https://pocket.limitlesstcg.com/cards/A3/66",
+          "external": true
+        },
+        {
+          "text": " for 30 first, and "
+        },
+        {
+          "text": "Fire Wing",
+          "href": "https://pocket.limitlesstcg.com/cards/C1/18",
+          "external": true
+        },
+        {
+          "text": "'s 90 lands after. One point. "
+        },
+        {
+          "text": "Entei",
+          "href": "https://pocket.limitlesstcg.com/cards/A4a/10",
+          "external": true
+        },
+        {
+          "text": " and "
+        },
+        {
+          "text": "the Mega",
+          "href": "https://pocket.limitlesstcg.com/cards/B1a/14",
+          "external": true
+        },
+        {
+          "text": " both bounce off "
+        },
+        {
+          "text": "Safeguard",
+          "href": "https://pocket.limitlesstcg.com/cards/A3/66",
+          "external": true
+        },
+        {
+          "text": " here; the non-ex "
+        },
+        {
+          "text": "Charizard",
+          "href": "https://pocket.limitlesstcg.com/cards/C1/18",
+          "external": true
+        },
+        {
+          "text": " is the answer, and it does not need "
+        },
+        {
+          "text": "the Aura",
+          "href": "https://pocket.limitlesstcg.com/cards/C1/18",
+          "external": true
+        },
+        {
+          "text": "'s help to make this knockout work."
         }
       ]
     },
@@ -407,7 +1075,47 @@
       "kind": "scenario",
       "segments": [
         {
-          "text": "A hurt Pokémon sits on their Bench at 120 HP or less, while the wall up front is not going anywhere yet, and your Charizard holds two Fire from earlier turns. Blue's Provocation drags the hurt one Active; attach this turn's Zone Fire, the Aura pings it for 30, and Fire Wing's 90 lands on top: 120 total, which finishes something Fire Wing alone would not."
+          "text": "A hurt Pokémon sits on their Bench at 120 HP or less, while the wall up front is not going anywhere yet, and your "
+        },
+        {
+          "text": "Charizard",
+          "href": "https://pocket.limitlesstcg.com/cards/C1/18",
+          "external": true
+        },
+        {
+          "text": " holds two Fire from earlier turns. "
+        },
+        {
+          "text": "Blue's Provocation",
+          "href": "https://pocket.limitlesstcg.com/cards/C1/126",
+          "external": true
+        },
+        {
+          "text": " drags the hurt one Active; attach this turn's Zone Fire, "
+        },
+        {
+          "text": "the Aura",
+          "href": "https://pocket.limitlesstcg.com/cards/C1/18",
+          "external": true
+        },
+        {
+          "text": " pings it for 30, and "
+        },
+        {
+          "text": "Fire Wing",
+          "href": "https://pocket.limitlesstcg.com/cards/C1/18",
+          "external": true
+        },
+        {
+          "text": "'s 90 lands on top: 120 total, which finishes something "
+        },
+        {
+          "text": "Fire Wing",
+          "href": "https://pocket.limitlesstcg.com/cards/C1/18",
+          "external": true
+        },
+        {
+          "text": " alone would not."
         }
       ]
     },
@@ -415,19 +1123,37 @@
       "kind": "p",
       "segments": [
         {
-          "text": "Against bigger threats, Blue's plays a tempo game. Drag a clunky, high-retreat threat into the Active Spot and it is stuck there in practice: it has to pay its full retreat cost or swing with whatever it has, and every turn it sits is a turn closer to OHKO range on an ex, especially once you have given up a point early. The second Blue's is worth saving for the main threat: dragging the opposing Mega into Crimson Dive range is what closes the game, so do not spend both copies on small trades."
+          "text": "Against bigger threats, Blue's plays a tempo game. Drag a clunky, high-retreat threat into the Active Spot and it is stuck there in practice: it has to pay its full retreat cost or swing with whatever it has, and every turn it sits is a turn closer to OHKO range on an ex, especially once you have given up a point early. The second Blue's is worth saving for the main threat: dragging "
+        },
+        {
+          "text": "the opposing Mega",
+          "href": "https://pocket.limitlesstcg.com/cards/B1a/14",
+          "external": true
+        },
+        {
+          "text": " into "
+        },
+        {
+          "text": "Crimson Dive",
+          "href": "https://pocket.limitlesstcg.com/cards/B1a/14",
+          "external": true
+        },
+        {
+          "text": " range is what closes the game, so do not spend both copies on small trades."
         }
       ]
     },
     {
       "kind": "h2",
-      "text": "When to commit the Mega"
-    },
-    {
-      "kind": "p",
+      "text": "When to commit the Mega",
       "segments": [
         {
-          "text": "In practice the Mega comes out late and on purpose: it is the answer to the high-HP walls the rest of the list cannot break, such as Mega Mewtwo X ex at 180 or Mega Lucario ex at 190, and only once you have had time to scale. Check the target and the return: the Mega's 250 does not knock out everything, since exact HP, prevention and modifiers decide, and Crimson Dive's recoil leaves the Mega at 170, inside range of most ex attackers, for its three points."
+          "text": "When to commit "
+        },
+        {
+          "text": "the Mega",
+          "href": "https://pocket.limitlesstcg.com/cards/B1a/14",
+          "external": true
         }
       ]
     },
@@ -435,7 +1161,124 @@
       "kind": "p",
       "segments": [
         {
-          "text": "A Charmeleon that shows up already holding three Fire would be lovely, but do not build the plan around it. The realistic funding line runs through a sacrificed Entei: it faints holding two Fire, the discard holds them, and both Flame Patches pull them onto the Mega on the commit turn. The other workable shape is one Flame Patch plus a Charmeleon Ignition fired the turn before, on top of at least one Fire already attached. Either way an Entei has usually paid for the Mega."
+          "text": "In practice "
+        },
+        {
+          "text": "the Mega",
+          "href": "https://pocket.limitlesstcg.com/cards/B1a/14",
+          "external": true
+        },
+        {
+          "text": " comes out late and on purpose: it is the answer to the high-HP walls the rest of the list cannot break, such as "
+        },
+        {
+          "text": "Mega Mewtwo X ex",
+          "href": "https://pocket.limitlesstcg.com/cards/C1/56",
+          "external": true
+        },
+        {
+          "text": " at 180 or "
+        },
+        {
+          "text": "Mega Lucario ex",
+          "href": "https://pocket.limitlesstcg.com/cards/B3/81",
+          "external": true
+        },
+        {
+          "text": " at 190, and only once you have had time to scale. Check the target and the return: "
+        },
+        {
+          "text": "the Mega's",
+          "href": "https://pocket.limitlesstcg.com/cards/B1a/14",
+          "external": true
+        },
+        {
+          "text": " 250 does not knock out everything, since exact HP, prevention and modifiers decide, and "
+        },
+        {
+          "text": "Crimson Dive",
+          "href": "https://pocket.limitlesstcg.com/cards/B1a/14",
+          "external": true
+        },
+        {
+          "text": "'s recoil leaves "
+        },
+        {
+          "text": "the Mega",
+          "href": "https://pocket.limitlesstcg.com/cards/B1a/14",
+          "external": true
+        },
+        {
+          "text": " at 170, inside range of most ex attackers, for its three points."
+        }
+      ]
+    },
+    {
+      "kind": "p",
+      "segments": [
+        {
+          "text": "A "
+        },
+        {
+          "text": "Charmeleon",
+          "href": "https://pocket.limitlesstcg.com/cards/B2b/8",
+          "external": true
+        },
+        {
+          "text": " that shows up already holding three Fire would be lovely, but do not build the plan around it. The realistic funding line runs through a sacrificed "
+        },
+        {
+          "text": "Entei",
+          "href": "https://pocket.limitlesstcg.com/cards/A4a/10",
+          "external": true
+        },
+        {
+          "text": ": it faints holding two Fire, the discard holds them, and both "
+        },
+        {
+          "text": "Flame Patches",
+          "href": "https://pocket.limitlesstcg.com/cards/B1/217",
+          "external": true
+        },
+        {
+          "text": " pull them onto "
+        },
+        {
+          "text": "the Mega",
+          "href": "https://pocket.limitlesstcg.com/cards/B1a/14",
+          "external": true
+        },
+        {
+          "text": " on the commit turn. The other workable shape is one Flame Patch plus a "
+        },
+        {
+          "text": "Charmeleon ",
+          "href": "https://pocket.limitlesstcg.com/cards/B2b/8",
+          "external": true
+        },
+        {
+          "text": "Ignition",
+          "href": "https://pocket.limitlesstcg.com/cards/B2b/8",
+          "external": true
+        },
+        {
+          "text": " fired the turn before, on top of at least one Fire already attached. Either way an "
+        },
+        {
+          "text": "Entei",
+          "href": "https://pocket.limitlesstcg.com/cards/A4a/10",
+          "external": true
+        },
+        {
+          "text": " has usually paid for "
+        },
+        {
+          "text": "the Mega",
+          "href": "https://pocket.limitlesstcg.com/cards/B1a/14",
+          "external": true
+        },
+        {
+          "text": "."
         }
       ]
     },
@@ -443,31 +1286,185 @@
       "kind": "scenario",
       "segments": [
         {
-          "text": "The opposing Mega Lucario ex (190 HP) is the threat. Your Entei fainted last turn holding two Fire; Charmeleon has been in play since the turn before, carrying one Fire attached last turn; both Flame Patches are in hand. Evolve into Mega Charizard Y ex, the Fire carries, both Flame Patches add two more, and this turn's Zone Fire makes it four Energy: Crimson Dive's three Fire and one Colourless, 250 damage. A Mega ex gives up three points, so the 190 HP Lucario ends the game right there. A distinct fallback needs two Fire already attached: with Charmeleon holding two Fire instead of one, a single Flame Patch plus this turn's Zone Fire still covers the four. Without one of those funding lines, Crimson Dive is not happening this turn."
+          "text": "The opposing "
+        },
+        {
+          "text": "Mega Lucario ex",
+          "href": "https://pocket.limitlesstcg.com/cards/B3/81",
+          "external": true
+        },
+        {
+          "text": " (190 HP) is the threat. Your "
+        },
+        {
+          "text": "Entei",
+          "href": "https://pocket.limitlesstcg.com/cards/A4a/10",
+          "external": true
+        },
+        {
+          "text": " fainted last turn holding two Fire; "
+        },
+        {
+          "text": "Charmeleon",
+          "href": "https://pocket.limitlesstcg.com/cards/B2b/8",
+          "external": true
+        },
+        {
+          "text": " has been in play since the turn before, carrying one Fire attached last turn; both "
+        },
+        {
+          "text": "Flame Patches",
+          "href": "https://pocket.limitlesstcg.com/cards/B1/217",
+          "external": true
+        },
+        {
+          "text": " are in hand. Evolve into "
+        },
+        {
+          "text": "Mega Charizard Y ex",
+          "href": "https://pocket.limitlesstcg.com/cards/B1a/14",
+          "external": true
+        },
+        {
+          "text": ", the Fire carries, both "
+        },
+        {
+          "text": "Flame Patches",
+          "href": "https://pocket.limitlesstcg.com/cards/B1/217",
+          "external": true
+        },
+        {
+          "text": " add two more, and this turn's Zone Fire makes it four Energy: "
+        },
+        {
+          "text": "Crimson Dive",
+          "href": "https://pocket.limitlesstcg.com/cards/B1a/14",
+          "external": true
+        },
+        {
+          "text": "'s three Fire and one Colourless, 250 damage. A Mega ex gives up three points, so the 190 HP Lucario ends the game right there. A distinct fallback needs two Fire already attached: with "
+        },
+        {
+          "text": "Charmeleon",
+          "href": "https://pocket.limitlesstcg.com/cards/B2b/8",
+          "external": true
+        },
+        {
+          "text": " holding two Fire instead of one, a single Flame Patch plus this turn's Zone Fire still covers the four. Without one of those funding lines, "
+        },
+        {
+          "text": "Crimson Dive",
+          "href": "https://pocket.limitlesstcg.com/cards/B1a/14",
+          "external": true
+        },
+        {
+          "text": " is not happening this turn."
         }
       ]
     },
     {
       "kind": "h2",
-      "text": "Common mistakes"
+      "text": "Common mistakes",
+      "segments": [
+        {
+          "text": "Common mistakes"
+        }
+      ]
     },
     {
       "kind": "p",
       "segments": [
         {
-          "text": "The big one: Flame Patch does not synergise with Flame Aura at all. The Aura reacts only to Energy Zone attachments, so a Flame Patch attach is silence, no 30 ping. Expecting Ignition from a Charmeleon already in play and playing Blue's Provocation with only the Mega in play also fail on wording quoted above, and Wally, Pokémon Center Lady, Serena's Choice and Blue's Provocation share the one Supporter per turn."
+          "text": "The big one: Flame Patch does not synergise with "
+        },
+        {
+          "text": "Flame Aura",
+          "href": "https://pocket.limitlesstcg.com/cards/C1/18",
+          "external": true
+        },
+        {
+          "text": " at all. The Aura reacts only to Energy Zone attachments, so a Flame Patch attach is silence, no 30 ping. Expecting "
+        },
+        {
+          "text": "Ignition",
+          "href": "https://pocket.limitlesstcg.com/cards/B2b/8",
+          "external": true
+        },
+        {
+          "text": " from a "
+        },
+        {
+          "text": "Charmeleon",
+          "href": "https://pocket.limitlesstcg.com/cards/B2b/8",
+          "external": true
+        },
+        {
+          "text": " already in play and playing "
+        },
+        {
+          "text": "Blue's Provocation",
+          "href": "https://pocket.limitlesstcg.com/cards/C1/126",
+          "external": true
+        },
+        {
+          "text": " with only "
+        },
+        {
+          "text": "the Mega",
+          "href": "https://pocket.limitlesstcg.com/cards/B1a/14",
+          "external": true
+        },
+        {
+          "text": " in play also fail on wording quoted above, and "
+        },
+        {
+          "text": "Wally",
+          "href": "https://pocket.limitlesstcg.com/cards/B4/153",
+          "external": true
+        },
+        {
+          "text": ", "
+        },
+        {
+          "text": "Pokémon Center Lady",
+          "href": "https://pocket.limitlesstcg.com/cards/A2b/70",
+          "external": true
+        },
+        {
+          "text": ", "
+        },
+        {
+          "text": "Serena's Choice",
+          "href": "https://pocket.limitlesstcg.com/cards/C1/127",
+          "external": true
+        },
+        {
+          "text": " and "
+        },
+        {
+          "text": "Blue's Provocation",
+          "href": "https://pocket.limitlesstcg.com/cards/C1/126",
+          "external": true
+        },
+        {
+          "text": " share the one Supporter per turn."
         }
       ]
     },
     {
       "kind": "h2",
-      "text": "What about Wally and the Rainbow Cave?"
-    },
-    {
-      "kind": "p",
+      "text": "What about Wally and the Rainbow Cave?",
       "segments": [
         {
-          "text": "I believe they are win-more cards, and I checked that against the captured variants: the lists running Wally or Rainbow Cave do not outscore the best list without them, and no list at the top of the data runs Wally at all. It is only a captured sample, so the pattern backs the instinct without settling it. They are not bad cards; plenty of variants of this archetype run one or both."
+          "text": "What about "
+        },
+        {
+          "text": "Wally",
+          "href": "https://pocket.limitlesstcg.com/cards/B4/153",
+          "external": true
+        },
+        {
+          "text": " and the Rainbow Cave?"
         }
       ]
     },
@@ -475,25 +1472,173 @@
       "kind": "p",
       "segments": [
         {
-          "text": "Wally reads \"Take a [ C ] Energy from your Energy Zone and attach it to 1 of your Stage 2 Pokémon.\" It attaches that Energy to any of your Stage 2 Pokémon, Bench or Active, and the Colourless it moves is not a Fire attachment, so Flame Aura does not ping off it. You could also argue Wally onto the Dual Fusion Charizard itself: the Colourless lets it swing for 90, or it retreats and the Flame Patches go elsewhere. Those lines exist but turn up so rarely that any other Supporter would have served the slot about as well. Which raises the other reason I would keep Pokémon Center Lady if you expect sleep decks: its heal wakes a powered attacker out of Sleep and can restore the attack you need to close the game, and waking the Active also matters against Darkrai-style end-of-turn damage that keys off the opponent being Asleep. How much a given sleep matchup actually swings without it has not been measured, so take that as my call. If you ever want Wally anyway, Pokémon Center Lady is the natural cut; trimming a Serena's Choice or Blue's Provocation instead saves the heal but costs consistency, which this deck leans on. People reach for Rainbow Cave as a Flame Patch enabler, cycling the Zone so the Fire keeps coming. My take: greedy, and I would argue actively bad in mirrors, since the Stadium's effect works on each player's turn, so your own Rainbow Cave serves the opponent's Zone cycling too. The captured records cannot test that; they carry no per-matchup results."
+          "text": "I believe they are win-more cards, and I checked that against the captured variants: the lists running "
+        },
+        {
+          "text": "Wally",
+          "href": "https://pocket.limitlesstcg.com/cards/B4/153",
+          "external": true
+        },
+        {
+          "text": " or Rainbow Cave do not outscore the best list without them, and no list at the top of the data runs "
+        },
+        {
+          "text": "Wally",
+          "href": "https://pocket.limitlesstcg.com/cards/B4/153",
+          "external": true
+        },
+        {
+          "text": " at all. It is only a captured sample, so the pattern backs the instinct without settling it. They are not bad cards; plenty of variants of this archetype run one or both."
+        }
+      ]
+    },
+    {
+      "kind": "p",
+      "segments": [
+        {
+          "text": "Wally",
+          "href": "https://pocket.limitlesstcg.com/cards/B4/153",
+          "external": true
+        },
+        {
+          "text": " reads \"Take a [ C ] Energy from your Energy Zone and attach it to 1 of your Stage 2 Pokémon.\" It attaches that Energy to any of your Stage 2 Pokémon, Bench or Active, and the Colourless it moves is not a Fire attachment, so "
+        },
+        {
+          "text": "Flame Aura",
+          "href": "https://pocket.limitlesstcg.com/cards/C1/18",
+          "external": true
+        },
+        {
+          "text": " does not ping off it. You could also argue "
+        },
+        {
+          "text": "Wally",
+          "href": "https://pocket.limitlesstcg.com/cards/B4/153",
+          "external": true
+        },
+        {
+          "text": " onto "
+        },
+        {
+          "text": "the Dual Fusion Charizard",
+          "href": "https://pocket.limitlesstcg.com/cards/C1/18",
+          "external": true
+        },
+        {
+          "text": " itself: the Colourless lets it swing for 90, or it retreats and the "
+        },
+        {
+          "text": "Flame Patches",
+          "href": "https://pocket.limitlesstcg.com/cards/B1/217",
+          "external": true
+        },
+        {
+          "text": " go elsewhere. Those lines exist but turn up so rarely that any other Supporter would have served the slot about as well. Which raises the other reason I would keep "
+        },
+        {
+          "text": "Pokémon Center Lady",
+          "href": "https://pocket.limitlesstcg.com/cards/A2b/70",
+          "external": true
+        },
+        {
+          "text": " if you expect sleep decks: its heal wakes a powered attacker out of Sleep and can restore the attack you need to close the game, and waking the Active also matters against Darkrai-style end-of-turn damage that keys off the opponent being Asleep. How much a given sleep matchup actually swings without it has not been measured, so take that as my call. If you ever want "
+        },
+        {
+          "text": "Wally",
+          "href": "https://pocket.limitlesstcg.com/cards/B4/153",
+          "external": true
+        },
+        {
+          "text": " anyway, "
+        },
+        {
+          "text": "Pokémon Center Lady",
+          "href": "https://pocket.limitlesstcg.com/cards/A2b/70",
+          "external": true
+        },
+        {
+          "text": " is the natural cut; trimming a "
+        },
+        {
+          "text": "Serena's Choice",
+          "href": "https://pocket.limitlesstcg.com/cards/C1/127",
+          "external": true
+        },
+        {
+          "text": " or "
+        },
+        {
+          "text": "Blue's Provocation",
+          "href": "https://pocket.limitlesstcg.com/cards/C1/126",
+          "external": true
+        },
+        {
+          "text": " instead saves the heal but costs consistency, which this deck leans on. People reach for Rainbow Cave as a Flame Patch enabler, cycling the Zone so the Fire keeps coming. My take: greedy, and I would argue actively bad in mirrors, since the Stadium's effect works on each player's turn, so your own Rainbow Cave serves the opponent's Zone cycling too. The captured records cannot test that; they carry no per-matchup results."
         }
       ]
     },
     {
       "kind": "h2",
-      "text": "Missing a card"
+      "text": "Missing a card",
+      "segments": [
+        {
+          "text": "Missing a card"
+        }
+      ]
     },
     {
       "kind": "p",
       "segments": [
         {
-          "text": "No Mega means no deck in this shape; there is no role-preserving substitute, only a different Fire build around Crimson Blaze Charizard's Inferno Onrush (a different card, b1a-013). Without the second Entei, the draw engine halves and pressure shifts to the Charizard line."
+          "text": "No Mega",
+          "href": "https://pocket.limitlesstcg.com/cards/B1a/14",
+          "external": true
+        },
+        {
+          "text": " means no deck in this shape; there is no role-preserving substitute, only a different Fire build around "
+        },
+        {
+          "text": "Crimson Blaze Charizard",
+          "href": "https://pocket.limitlesstcg.com/cards/B1a/13",
+          "external": true
+        },
+        {
+          "text": "'s "
+        },
+        {
+          "text": "Inferno Onrush",
+          "href": "https://pocket.limitlesstcg.com/cards/B1a/13",
+          "external": true
+        },
+        {
+          "text": " (a different card, b1a-013). Without the second "
+        },
+        {
+          "text": "Entei",
+          "href": "https://pocket.limitlesstcg.com/cards/A4a/10",
+          "external": true
+        },
+        {
+          "text": ", the draw engine halves and pressure shifts to the "
+        },
+        {
+          "text": "Charizard",
+          "href": "https://pocket.limitlesstcg.com/cards/C1/18",
+          "external": true
+        },
+        {
+          "text": " line."
         }
       ]
     },
     {
       "kind": "h2",
-      "text": "About this write-up"
+      "text": "About this write-up",
+      "segments": [
+        {
+          "text": "About this write-up"
+        }
+      ]
     },
     {
       "kind": "p",
@@ -502,6 +1647,24 @@
           "text": "This review comes from both the observed tournament data and my anecdotal experience playing the game. I enjoy theory crafting and I enjoy playing this game, and I can still be wrong. Please treat my write-ups from a critical distance, not as absolute truth. Ladder and tournament experiences can differ. This write-up targets the ladder audience: it does not tackle every single matchup or how to play it in a tournament setting. That would take more time, and I would never be satisfied feeling it was not compelling enough, only for the deck to phase out of the meta on the next set, so I am leaving that for now."
         }
       ]
+    }
+  ],
+  "titleSegments": [
+    {
+      "text": "Mega Charizard Y ex",
+      "href": "https://pocket.limitlesstcg.com/cards/B1a/14",
+      "external": true
+    },
+    {
+      "text": ", "
+    },
+    {
+      "text": "Entei",
+      "href": "https://pocket.limitlesstcg.com/cards/A4a/10",
+      "external": true
+    },
+    {
+      "text": " and the two Charizards: knowing which one attacks"
     }
   ]
 }

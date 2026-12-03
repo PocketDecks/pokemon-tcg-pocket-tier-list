@@ -3,6 +3,7 @@ import { cardIdFromHref, cardImageFromHref } from "../card-preview";
 import { CARDS_BY_ID } from "../cards-api";
 import { cardHubFor } from "../card-hub";
 import { publishedPilotGuides } from "../../content/pilot-guides";
+import inventory from "../../content/mega-charizard-y-guide-links.json";
 import type { PilotGuideRecord } from "../pilot-guide-contract";
 
 const cardHrefs = (record: PilotGuideRecord): string[] => {
@@ -16,12 +17,15 @@ const cardHrefs = (record: PilotGuideRecord): string[] => {
   };
   for (const block of record.article?.blocks ?? []) {
     if (block.kind === "p" || block.kind === "scenario") walk(block.segments);
+    if (block.kind === "h2" || block.kind === "h3") walk(block.segments ?? []);
     if (block.kind === "ul") for (const item of block.items) walk(item);
     if (block.kind === "table") {
       for (const cell of block.head) walk(cell);
       for (const row of block.rows) for (const cell of row) walk(cell);
     }
   }
+  const titleSegments = record.article?.titleSegments ?? [];
+  walk(titleSegments);
   return hrefs;
 };
 
@@ -67,13 +71,46 @@ describe("published guide card references resolve to exact card images", () => {
     ]);
   });
 
-  it("resolves all 12 card references of the published article", () => {
+  it("resolves every audited card occurrence, including the exact printings the inventory names", () => {
     const hrefs = publishedArticles.flatMap((record) => cardHrefs(record));
-    expect(hrefs).toHaveLength(12);
+    const auditedCardOccurrences = inventory.resolutions.filter(
+      (entry) => entry.external
+    );
+    // the original twelve list references plus every prose, heading and
+    // scenario occurrence the inventory audited
+    expect(hrefs.length).toBe(auditedCardOccurrences.length);
     for (const href of hrefs) {
       const image = cardImageFromHref(href);
       expect(image, href).toMatch(/^https:\/\/raw\.githubusercontent\.com\/.+\.webp$/);
       expect(CARDS_BY_ID.get(cardIdFromHref(href)!)?.image, href).toBe(image);
+    }
+    // the separate Charizard printings never collapse into one destination
+    expect(hrefs).toContain("https://pocket.limitlesstcg.com/cards/C1/18");
+    expect(hrefs).toContain("https://pocket.limitlesstcg.com/cards/B1a/14");
+    expect(hrefs).toContain("https://pocket.limitlesstcg.com/cards/B1a/13");
+  });
+
+  it("places each audited occurrence in the article exactly as recorded", () => {
+    for (const entry of inventory.resolutions) {
+      const inArticle = publishedArticles
+        .flatMap((record) => cardHrefs(record))
+        .filter((href) => href === entry.href).length;
+      const audited = inventory.resolutions.filter(
+        (candidate) => candidate.href === entry.href && candidate.external
+      ).length;
+      expect(inArticle, entry.href).toBe(audited);
+    }
+  });
+
+  it("records ambiguous and quoted mentions instead of guessing an id", () => {
+    const mentions = inventory.unresolved.map((entry) => entry.mention);
+    expect(mentions).toContain("Copycat");
+    expect(mentions).toContain("Rainbow Cave");
+    expect(mentions).toContain("Mega Greninja");
+    expect(mentions).toContain("quoted rules text");
+    // no guessed catalogue id hides behind an unresolved decision
+    for (const decision of inventory.unresolved) {
+      expect(decision.reason.length).toBeGreaterThan(0);
     }
   });
 

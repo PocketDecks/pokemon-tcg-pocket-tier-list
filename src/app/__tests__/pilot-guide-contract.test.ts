@@ -269,3 +269,85 @@ describe("pilot guide legality from real source list", () => {
     expect(validSubstitution(keepsBasic)).toBe(true);
   });
 });
+
+describe("link annotations in headings, titles and expansion routes", () => {
+  const articleRecord = (overrides: object): PilotGuideRecord => {
+    const base = {
+      ...record(),
+      gamePlan: [],
+      substitutions: [],
+      matchupNotes: [],
+      article: {
+        title: "Heading title",
+        citations: ["Pinned gameplay export v5.5.2"],
+        blocks: [
+          {
+            kind: "p",
+            segments: [{ text: "Plain body." }],
+          },
+        ],
+      },
+    };
+    return { ...base, article: { ...base.article, ...overrides } } as PilotGuideRecord;
+  };
+
+  it("accepts an expansion-list route as an internal segment destination", () => {
+    const annotated = articleRecord({
+      blocks: [
+        {
+          kind: "p",
+          segments: [
+            { text: "Set mention: " },
+            { text: "Crimson Blaze", href: "/expansion-list/b1a/" },
+            { text: "." },
+          ],
+        },
+      ],
+    });
+    expect(isPublished(annotated)).toBe(true);
+  });
+
+  it("accepts a heading with link segments alongside its plain text", () => {
+    const annotated = articleRecord({
+      blocks: [
+        {
+          kind: "h2",
+          text: "When Entei stays in front",
+          segments: [
+            { text: "When " },
+            { text: "Entei", href: "https://pocket.limitlesstcg.com/cards/A4a/10", external: true },
+            { text: " stays in front" },
+          ],
+        },
+        { kind: "p", segments: [{ text: "Plain body." }] },
+      ],
+    });
+    expect(isPublished(annotated)).toBe(true);
+  });
+
+  it("accepts annotated title segments next to the plain SEO title", () => {
+    const annotated = articleRecord({
+      titleSegments: [
+        { text: "Mega Charizard Y ex", href: "https://pocket.limitlesstcg.com/cards/B1a/14", external: true },
+        { text: " title" },
+      ],
+    });
+    expect(isPublished(annotated)).toBe(true);
+  });
+
+  it("still rejects an internal link outside deck and expansion routes", () => {
+    const annotated = articleRecord({
+      blocks: [{ kind: "p", segments: [{ text: "Bad link", href: "/card/b1a-014" }] }],
+    });
+    expect(isPublished(annotated)).toBe(false);
+  });
+
+  it("rejects an empty segment that annotation merging might leave behind", () => {
+    const annotated = articleRecord({
+      blocks: [
+        { kind: "p", segments: [{ text: " " }, { text: "Next" }] },
+      ],
+    });
+    expect(isPublished(annotated)).toBe(false);
+  });
+});

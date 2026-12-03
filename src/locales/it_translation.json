@@ -455,6 +455,9 @@
     "window": "Finestra {{window}}",
     "data": "Dati {{data}}",
     "swap": "Scambio",
-    "scenarioLabel": "Scenario ipotetico."
+    "scenarioLabel": "Scenario ipotetico.",
+    "previewOpen": "Mostra l'immagine della carta",
+    "previewClose": "Nascondi l'immagine della carta",
+    "previewError": "Impossibile caricare l'immagine della carta."
   }
 }

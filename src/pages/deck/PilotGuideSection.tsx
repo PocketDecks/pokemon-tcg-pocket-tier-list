@@ -6,10 +6,12 @@ import { ReactNode } from "react";
 import styled from "styled-components";
 import { useTranslation } from "react-i18next";
 import { CARDS_BY_ID } from "../../app/cards-api";
+import { cardImageFromHref } from "../../app/card-preview";
 import { friendlyName } from "../../app/deck-friendly-name";
 import { LocaleLink } from "../../app/locale-link";
 import { usePublishedGuide } from "../../app/pilot-guide-store";
 import type { PilotGuideArticle, PilotGuideSegment } from "../../app/pilot-guide-contract";
+import CardPreviewToggle from "../../components/CardPreviewToggle";
 
 interface Props {
   deckId: string;
@@ -69,6 +71,19 @@ const cardName = (id: string): string => CARDS_BY_ID.get(id)?.name ?? id;
 
 const SegmentView = ({ segment }: { segment: PilotGuideSegment }): ReactNode => {
   if (segment.href && segment.external) {
+    // The eye sits after the link, never inside it, so the anchor keeps its
+    // own accessible name and dynamic destination.
+    const cardImage = cardImageFromHref(segment.href);
+    if (cardImage) {
+      return (
+        <>
+          <a href={segment.href} target="_blank" rel="noopener noreferrer">
+            {segment.text}
+          </a>
+          <CardPreviewToggle image={cardImage} alt={segment.text} />
+        </>
+      );
+    }
     return (
       <a href={segment.href} target="_blank" rel="noopener noreferrer">
         {segment.text}

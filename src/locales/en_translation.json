@@ -455,6 +455,9 @@
     "window": "Window {{window}}",
     "data": "Data {{data}}",
     "swap": "Swap",
-    "scenarioLabel": "Hypothetical scenario."
+    "scenarioLabel": "Hypothetical scenario.",
+    "previewOpen": "Show card image",
+    "previewClose": "Hide card image",
+    "previewError": "Card image could not be loaded."
   }
 }

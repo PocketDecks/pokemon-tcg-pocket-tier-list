@@ -455,6 +455,9 @@
     "window": "Zeitraum {{window}}",
     "data": "Daten {{data}}",
     "swap": "Tausch",
-    "scenarioLabel": "Hypothetisches Szenario."
+    "scenarioLabel": "Hypothetisches Szenario.",
+    "previewOpen": "Kartenbild anzeigen",
+    "previewClose": "Kartenbild ausblenden",
+    "previewError": "Kartenbild konnte nicht geladen werden."
   }
 }

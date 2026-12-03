@@ -456,6 +456,9 @@
     "window": "Perioadă {{window}}",
     "data": "Date {{data}}",
     "swap": "Schimb",
-    "scenarioLabel": "Scenariu ipotetic."
+    "scenarioLabel": "Scenariu ipotetic.",
+    "previewOpen": "Afișează imaginea cărții",
+    "previewClose": "Ascunde imaginea cărții",
+    "previewError": "Imaginea cărții nu a putut fi încărcată."
   }
 }

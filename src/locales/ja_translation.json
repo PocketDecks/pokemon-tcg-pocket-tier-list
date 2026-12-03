@@ -454,6 +454,9 @@
     "window": "集計期間 {{window}}",
     "data": "データ {{data}}",
     "swap": "入れ替え",
-    "scenarioLabel": "仮説シナリオ。"
+    "scenarioLabel": "仮説シナリオ。",
+    "previewOpen": "カード画像を表示",
+    "previewClose": "カード画像を隠す",
+    "previewError": "カード画像を読み込めませんでした。"
   }
 }

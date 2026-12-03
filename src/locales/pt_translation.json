@@ -455,6 +455,9 @@
     "window": "Janela {{window}}",
     "data": "Dados {{data}}",
     "swap": "Troca",
-    "scenarioLabel": "Cenário hipotético."
+    "scenarioLabel": "Cenário hipotético.",
+    "previewOpen": "Mostrar imagem da carta",
+    "previewClose": "Ocultar imagem da carta",
+    "previewError": "Não foi possível carregar a imagem da carta."
   }
 }

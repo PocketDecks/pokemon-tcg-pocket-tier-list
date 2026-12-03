@@ -1,9 +1,12 @@
 import { cleanup, render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router";
 import { afterEach, beforeAll, describe, expect, it } from "vitest";
+import { fireEvent } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import i18n from "../../../i18n";
 import { PilotGuideProvider, publishedGuideFor } from "../../../app/pilot-guide-store";
 import { publishedPilotGuides } from "../../../content/pilot-guides";
+import { cardImageFromHref } from "../../../app/card-preview";
 import type { PilotGuideRecord } from "../../../app/pilot-guide-contract";
 import PilotGuideSection from "../PilotGuideSection";
 
@@ -229,5 +232,114 @@ describe("published Mega Charizard Y article record", () => {
     const draft = { ...publishedRecord, approved: false };
     await renderCharizard({ [`${CHARIZARD_DECK}::en`]: draft }, "en");
     expect(screen.queryByTestId("pilot-guide")).toBeNull();
+  });
+});
+
+describe("card reference eye previews", () => {
+  const CHARIZARD_DECK = "mega-charizard-y-ex-b1a-014&charizard-c1-018";
+  const publishedRecord = publishedPilotGuides[`${CHARIZARD_DECK}::en`];
+
+  const renderCharizard = async (records: Record<string, PilotGuideRecord>, locale: string) => {
+    await i18n.changeLanguage(locale);
+    return render(
+      <MemoryRouter initialEntries={["/"]}>
+        <PilotGuideProvider records={records}>
+          <PilotGuideSection deckId={CHARIZARD_DECK} />
+        </PilotGuideProvider>
+      </MemoryRouter>
+    );
+  };
+
+  beforeAll(async () => {
+    if (!i18n.isInitialized) await i18n.init();
+    await i18n.loadNamespaces("translation");
+  });
+
+  it("renders one quiet eye after each of the 12 card references, and none elsewhere", async () => {
+    await renderCharizard({ [`${CHARIZARD_DECK}::en`]: publishedRecord }, "en");
+    const toggles = screen.getAllByTestId("card-preview-toggle");
+    expect(toggles).toHaveLength(12);
+    const cardAnchors = screen
+      .getAllByRole("link")
+      .filter((anchor) => (anchor.getAttribute("href") ?? "").startsWith("https://pocket.limitlesstcg.com/cards/"));
+    expect(cardAnchors).toHaveLength(12);
+    for (const anchor of cardAnchors) {
+      expect(anchor.nextElementSibling?.getAttribute("data-testid")).toBe("card-preview-toggle");
+    }
+    for (const toggle of toggles) {
+      expect(toggle.tagName).toBe("BUTTON");
+      expect(toggle.getAttribute("aria-expanded")).toBe("false");
+      expect(toggle.textContent?.trim()).toBe("");
+    }
+    expect(screen.getByRole("link", { name: "Entei ex" }).nextElementSibling).toBe(toggles[4]);
+  });
+
+  it("opens the exact card image for the pressed eye and closes it from the same eye", async () => {
+    const user = userEvent.setup();
+    await renderCharizard({ [`${CHARIZARD_DECK}::en`]: publishedRecord }, "en");
+    const enteiAnchor = screen.getByRole("link", { name: "Entei ex" });
+    const enteiEye = enteiAnchor.nextElementSibling as HTMLElement;
+    await user.click(enteiEye);
+    const image = screen.getByTestId("card-preview-image");
+    expect(image.getAttribute("src")).toBe(cardImageFromHref(enteiAnchor.getAttribute("href")!));
+    expect(enteiEye.getAttribute("aria-expanded")).toBe("true");
+    await user.click(enteiEye);
+    expect(screen.queryByTestId("card-preview")).toBeNull();
+    expect(enteiEye.getAttribute("aria-expanded")).toBe("false");
+  });
+
+  it("keeps previews independent and shows each card's own image", async () => {
+    const user = userEvent.setup();
+    await renderCharizard({ [`${CHARIZARD_DECK}::en`]: publishedRecord }, "en");
+    const enteiAnchor = screen.getByRole("link", { name: "Entei ex" });
+    const charmanderAnchor = screen.getByRole("link", { name: "Charmander" });
+    await user.click(enteiAnchor.nextElementSibling as HTMLElement);
+    expect(screen.getAllByTestId("card-preview")).toHaveLength(1);
+    await user.click(charmanderAnchor.nextElementSibling as HTMLElement);
+    expect(screen.getAllByTestId("card-preview")).toHaveLength(2);
+    const sources = screen.getAllByTestId("card-preview-image").map((image) => image.getAttribute("src"));
+    expect(new Set(sources).size).toBe(2);
+    expect(sources).toContain(cardImageFromHref(enteiAnchor.getAttribute("href")!));
+    expect(sources).toContain(cardImageFromHref(charmanderAnchor.getAttribute("href")!));
+  });
+
+  it("stays non-modal: focus remains on the eye and no dialog appears", async () => {
+    const user = userEvent.setup();
+    await renderCharizard({ [`${CHARIZARD_DECK}::en`]: publishedRecord }, "en");
+    const eye = screen.getAllByTestId("card-preview-toggle")[0];
+    await user.click(eye);
+    expect(document.querySelector('[role="dialog"]')).toBeNull();
+    expect(document.activeElement).toBe(eye);
+  });
+
+  it("shows the failure note when a card image cannot load", async () => {
+    const user = userEvent.setup();
+    await renderCharizard({ [`${CHARIZARD_DECK}::en`]: publishedRecord }, "en");
+    await user.click(screen.getAllByTestId("card-preview-toggle")[0]);
+    fireEvent.error(screen.getByTestId("card-preview-image"));
+    expect(screen.getByTestId("card-preview-failed").textContent).toBe(
+      "Card image could not be loaded."
+    );
+  });
+
+  it("renders no eyes for a list-only record", async () => {
+    const listOnly: PilotGuideRecord = {
+      deckId: CHARIZARD_DECK,
+      locale: "en",
+      approved: true,
+      reviewer: "project owner",
+      reviewedAt: "2026-11-30",
+      window: "20d",
+      dataVersion: "bed50f687105a416",
+      gamePlan: [{ text: "Cited plan", source: "gameplay v5.5.2" }],
+      substitutions: [{
+        sourceCards: hoopaCards, addCardId: "b1-151", addCount: 1,
+        removeCardId: "b3-147", removeCount: 1, source: "official deck-building guide",
+      }],
+      matchupNotes: [{ text: "Observed rate for the selected window", source: "matchup-data.json" }],
+    };
+    await renderCharizard({ [`${CHARIZARD_DECK}::en`]: listOnly }, "en");
+    expect(screen.queryByTestId("card-preview-toggle")).toBeNull();
+    expect(screen.getByTestId("pilot-guide-gameplan")).toBeTruthy();
   });
 });

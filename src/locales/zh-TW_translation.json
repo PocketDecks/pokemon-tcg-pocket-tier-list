@@ -454,6 +454,9 @@
     "window": "統計窗口 {{window}}",
     "data": "資料 {{data}}",
     "swap": "替換",
-    "scenarioLabel": "假設情境。"
+    "scenarioLabel": "假設情境。",
+    "previewOpen": "顯示卡牌圖片",
+    "previewClose": "隱藏卡牌圖片",
+    "previewError": "卡牌圖片載入失敗。"
   }
 }

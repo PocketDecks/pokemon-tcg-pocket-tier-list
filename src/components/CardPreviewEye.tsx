@@ -80,11 +80,14 @@ const PanelImage = styled.img<{ $visible: boolean }>`
   visibility: ${(props) => (props.$visible ? "visible" : "hidden")};
 `;
 
-/** A stable ratio-preserving placeholder while the full card is in flight. */
+/** A stable ratio-preserving placeholder while the full card is in flight. It
+ * carries the same height limit as the image, so the panel stays inside a
+ * short viewport before the image arrives. */
 const PanelPending = styled.span`
   display: grid;
   place-items: center;
   width: min(100%, 20rem);
+  max-height: min(72vh, 28.8rem);
   aspect-ratio: ${CARD_RATIO};
   padding: 0.8rem;
   border-radius: 0.5rem;
@@ -299,13 +302,13 @@ const CardPreviewEye = ({ image, alt, linkRef }: Props) => {
             onMouseLeave={scheduleClose}
           >
             {failed ? (
-              <PanelFailed data-testid="card-preview-failed">
+              <PanelFailed data-testid="card-preview-failed" role="alert">
                 {t("pilotGuide.previewError")}
               </PanelFailed>
             ) : (
               <>
                 {!loaded && (
-                  <PanelPending data-testid="card-preview-loading">
+                  <PanelPending data-testid="card-preview-loading" role="status">
                     {t("pilotGuide.previewLoading")}
                   </PanelPending>
                 )}

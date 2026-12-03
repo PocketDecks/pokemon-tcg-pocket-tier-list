@@ -55,14 +55,19 @@ describe("card preview eye", () => {
     expect(screen.queryByTestId("card-preview")).toBeNull();
   });
 
-  it("shows a stable localised loading state until the image decodes", () => {
+  it("shows a localised loading status until the loaded image is actually visible", () => {
     render(<Harness />);
     fireEvent.click(eye());
-    expect(screen.getByTestId("card-preview-loading").textContent).toBe("Loading card image…");
+    const loading = screen.getByTestId("card-preview-loading");
+    expect(loading.textContent).toBe("Loading card image…");
+    expect(loading.getAttribute("role")).toBe("status");
     expect(panelImage().getAttribute("data-visible")).toBe("false");
+    expect(getComputedStyle(panelImage()).visibility).toBe("hidden");
     fireEvent.load(panelImage());
     expect(screen.queryByTestId("card-preview-loading")).toBeNull();
     expect(panelImage().getAttribute("data-visible")).toBe("true");
+    // the loaded image must paint, not merely drop the placeholder
+    expect(getComputedStyle(panelImage()).visibility).toBe("visible");
   });
 
   it("resets the loading state on every opening", () => {
@@ -89,7 +94,7 @@ describe("card preview eye", () => {
     expect(eye().getAttribute("aria-label")).toBe("Show card image");
   });
 
-  it("keeps focus on the eye and moves nothing in the article flow", () => {
+  it("keeps focus on the eye and leaves the paragraph's DOM children in place", () => {
     render(<Harness />);
     const paragraph = link().parentElement!;
     const childrenBefore = [...paragraph.childNodes].map((node) => node.nodeName);
@@ -197,6 +202,7 @@ describe("card preview eye", () => {
     fireEvent.click(eye());
     fireEvent.error(panelImage());
     expect(failedNote().textContent).toBe("Card image could not be loaded.");
+    expect(failedNote().getAttribute("role")).toBe("alert");
     expect(screen.queryByTestId("card-preview-image")).toBeNull();
   });
 
@@ -252,6 +258,27 @@ describe("card preview eye", () => {
     expect(Number.parseFloat(panelElement.style.left)).toBe(8);
     expect(Number.parseFloat(panelElement.style.top)).toBe(8);
     expect(document.activeElement).toBe(eye());
+  });
+
+  it("bounds the pending placeholder by the same height limit as the image", () => {
+    render(<Harness />);
+    fireEvent.click(eye());
+    const rulesFor = (element: Element): string => {
+      const rules: string[] = [];
+      for (const sheet of document.styleSheets) {
+        for (const rule of sheet.cssRules) {
+          if (!(rule instanceof CSSStyleRule)) continue;
+          const matches = element.classList.length > 0 &&
+            [...element.classList].some((name) => rule.selectorText?.includes(`.${name}`));
+          if (matches) rules.push(rule.style.cssText);
+        }
+      }
+      return rules.join("\n");
+    };
+    // jsdom has no layout, so the guard reads the declared bound: the pending
+    // box may not stay full ratio height in a short viewport.
+    expect(rulesFor(screen.getByTestId("card-preview-loading"))).toContain("max-height: min(72vh, 28.8rem)");
+    expect(rulesFor(panelImage())).toContain("max-height: min(72vh, 28.8rem)");
   });
 
   it("sends no telemetry and performs no fetches", () => {

@@ -57,6 +57,42 @@ const resolverFor = (theme: "dark" | "light") => {
   };
 };
 
+/** The background a rule block paints, if any. jsdom cannot compute a
+ * `background: var(--x)` shorthand, so the guard reads the declared value
+ * itself: a production declaration that paints the eye must count even when
+ * the browser-side computed style cannot resolve it. */
+const declaredBackground = (element: Element, resolve: (value: string) => string): string | null => {
+  const values: string[] = [];
+  const inline = element.getAttribute("style") ?? "";
+  for (const match of inline.matchAll(/(?:^|;)\s*background(?:-color)?\s*:\s*([^;]+)/gi)) {
+    values.push(match[1].trim());
+  }
+  const css = [...document.querySelectorAll("style")].map((style) => style.textContent ?? "").join("\n");
+  for (const block of css.split("}")) {
+    const [selectorText, body] = block.split("{");
+    if (body === undefined) continue;
+    const matchesElement = selectorText.split(",").some((selector) => {
+      try {
+        return element.matches(selector.trim());
+      } catch {
+        return false;
+      }
+    });
+    if (!matchesElement) continue;
+    for (const match of body.matchAll(/(?:^|;)\s*background(?:-color)?\s*:\s*([^;]+)/gi)) {
+      values.push(match[1].trim());
+    }
+  }
+  for (let index = values.length - 1; index >= 0; index -= 1) {
+    const value = values[index].trim();
+    if (value === "none" || value === "transparent" || value === "") continue;
+    const colour = /(?:var\(--[a-z0-9-]+\)|#[0-9a-f]{3,8}|rgba?\([^)]*\))/i.exec(value);
+    if (!colour) continue;
+    return resolve(colour[0]);
+  }
+  return null;
+};
+
 /** The background actually painted behind the element: walks up from the
  * element, compositing every non-transparent layer until an opaque one is
  * reached, with white as the last resort. */
@@ -64,7 +100,8 @@ const paintedBackground = (element: Element, resolve: (value: string) => string)
   const layers: [number, number, number, number][] = [];
   let current: Element | null = element;
   while (current) {
-    const raw = getComputedStyle(current).backgroundColor;
+    const declared = declaredBackground(current, resolve);
+    const raw = declared ?? getComputedStyle(current).backgroundColor;
     if (raw && raw !== "" && raw !== "transparent" && raw !== "rgba(0, 0, 0, 0)") {
       const parsed = parse(resolve(raw));
       layers.push(parsed);
@@ -137,12 +174,19 @@ describe("card preview eye idle contrast", () => {
     expect(eyeRatio(theme)).toBeGreaterThanOrEqual(3);
   });
 
-  it("fails when only the EyeButton background becomes var(--text-muted)", () => {
+  it("fails when the production eye rule paints its own background", () => {
     renderEye(themeTokens.dark.bg);
-    // the reproduced fault: the painted background equals the icon colour,
-    // which collapses the contrast to 1:1 while colour and opacity stay intact
-    eyeButton().style.backgroundColor = "var(--text-muted)";
-    expect(eyeRatio("dark")).toBeLessThan(3);
+    expect(eyeRatio("dark")).toBeGreaterThanOrEqual(3);
+    // the supplied fault arrives through the stylesheet, in the same shorthand
+    // form as the production declaration, not as an inline longhand
+    const fault = document.createElement("style");
+    fault.textContent = '[data-testid="card-preview-eye"] { background: var(--text-muted); }';
+    document.head.append(fault);
+    try {
+      expect(eyeRatio("dark")).toBeLessThan(3);
+    } finally {
+      fault.remove();
+    }
   });
 
   it("documents why the previous white-82 styling failed on light", () => {

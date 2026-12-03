@@ -1,0 +1,224 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { act, fireEvent, render, screen } from "@testing-library/react";
+import { useRef } from "react";
+import CardPreviewEye from "../CardPreviewEye";
+
+vi.mock("react-i18next", () => ({
+  useTranslation: () => ({
+    t: (key: string) =>
+      (
+        {
+          "pilotGuide.previewOpen": "Show card image",
+          "pilotGuide.previewClose": "Hide card image",
+          "pilotGuide.previewError": "Card image could not be loaded.",
+        } as Record<string, string>
+      )[key] ?? key,
+  }),
+}));
+
+const IMAGE =
+  "https://raw.githubusercontent.com/PocketDecks/pokemon-tcg-pocket-cards/refs/heads/main/images/webp/cards/b2b/007.webp";
+
+const Harness = ({ image = IMAGE }: { image?: string }) => {
+  const linkRef = useRef<HTMLAnchorElement>(null);
+  return (
+    <p>
+      <a ref={linkRef} href="https://pocket.limitlesstcg.com/cards/B2b/7" target="_blank" rel="noopener noreferrer">
+        Charmander
+      </a>
+      <CardPreviewEye image={image} alt="Charmander" linkRef={linkRef} />
+      <span data-testid="following-row">next row</span>
+    </p>
+  );
+};
+
+const link = () => screen.getByRole("link", { name: "Charmander" });
+const eye = () => screen.getByTestId("card-preview-eye");
+const wrapper = () => screen.getByTestId("card-preview-toggle");
+const panel = () => screen.getByTestId("card-preview");
+const panelImage = () => screen.getByTestId("card-preview-image");
+const failedNote = () => screen.getByTestId("card-preview-failed");
+
+beforeEach(() => {
+  vi.useFakeTimers();
+});
+
+afterEach(() => {
+  vi.useRealTimers();
+});
+
+describe("card preview eye", () => {
+  it("loads no image until there is intent", () => {
+    render(<Harness />);
+    expect(document.querySelector("img")).toBeNull();
+    expect(screen.queryByTestId("card-preview")).toBeNull();
+  });
+
+  it("opens the exact card image in a body-level panel and closes it from the same eye", () => {
+    render(<Harness />);
+    fireEvent.click(eye());
+    expect(panelImage().getAttribute("src")).toBe(IMAGE);
+    expect(panelImage().getAttribute("alt")).toBe("Charmander");
+    expect(eye().getAttribute("aria-expanded")).toBe("true");
+    expect(panel().parentElement).toBe(document.body);
+    expect(eye().getAttribute("aria-label")).toBe("Hide card image");
+    fireEvent.click(eye());
+    expect(screen.queryByTestId("card-preview")).toBeNull();
+    expect(eye().getAttribute("aria-expanded")).toBe("false");
+    expect(eye().getAttribute("aria-label")).toBe("Show card image");
+  });
+
+  it("keeps focus on the eye and moves nothing in the article flow", () => {
+    render(<Harness />);
+    const paragraph = link().parentElement!;
+    const childrenBefore = [...paragraph.childNodes].map((node) => node.nodeName);
+    eye().focus();
+    fireEvent.click(eye());
+    expect(document.activeElement).toBe(eye());
+    const childrenAfter = [...paragraph.childNodes].map((node) => node.nodeName);
+    expect(childrenAfter).toEqual(childrenBefore);
+    expect(wrapper()).toBe(link().nextElementSibling);
+    expect(screen.getByTestId("following-row").previousElementSibling).toBe(wrapper());
+  });
+
+  it("opens on link hover and stays open while the pointer reaches the panel", () => {
+    render(<Harness />);
+    fireEvent.mouseEnter(link());
+    expect(panelImage().getAttribute("src")).toBe(IMAGE);
+    fireEvent.mouseLeave(link());
+    fireEvent.mouseEnter(panel());
+    act(() => {
+      vi.advanceTimersByTime(500); // past the close bridge
+    });
+    expect(screen.getByTestId("card-preview")).toBeTruthy();
+    fireEvent.mouseLeave(panel());
+    act(() => {
+      vi.advanceTimersByTime(300);
+    });
+    expect(screen.queryByTestId("card-preview")).toBeNull();
+  });
+
+  it("dismisses a hover preview with Escape without moving focus", () => {
+    render(<Harness />);
+    link().focus();
+    fireEvent.focus(link());
+    expect(screen.getByTestId("card-preview")).toBeTruthy();
+    expect(document.activeElement).toBe(link());
+    fireEvent.keyDown(window, { key: "Escape" });
+    expect(screen.queryByTestId("card-preview")).toBeNull();
+    expect(document.activeElement).toBe(link());
+  });
+
+  it("opens on keyboard focus but not on a pointer-driven focus", () => {
+    render(<Harness />);
+    fireEvent.focus(link());
+    expect(screen.getByTestId("card-preview")).toBeTruthy();
+    fireEvent.keyDown(window, { key: "Escape" });
+    fireEvent.pointerDown(link());
+    fireEvent.focus(link());
+    expect(screen.queryByTestId("card-preview")).toBeNull();
+  });
+
+  it("keeps a pinned preview open under Escape until the eye closes it", () => {
+    render(<Harness />);
+    fireEvent.click(eye());
+    fireEvent.keyDown(window, { key: "Escape" });
+    expect(screen.getByTestId("card-preview")).toBeTruthy();
+    fireEvent.click(eye());
+    expect(screen.queryByTestId("card-preview")).toBeNull();
+  });
+
+  it("does not instantly reopen when the pointer sits on the unpinning eye", () => {
+    render(<Harness />);
+    fireEvent.mouseEnter(wrapper());
+    expect(screen.getByTestId("card-preview")).toBeTruthy();
+    fireEvent.click(eye()); // pin
+    fireEvent.click(eye()); // unpin while the pointer is still on the eye
+    expect(screen.queryByTestId("card-preview")).toBeNull();
+    fireEvent.mouseEnter(wrapper()); // the suppressed enter is consumed
+    expect(screen.queryByTestId("card-preview")).toBeNull();
+    fireEvent.mouseLeave(wrapper());
+    fireEvent.mouseEnter(wrapper()); // a fresh enter opens again
+    expect(screen.getByTestId("card-preview")).toBeTruthy();
+  });
+
+  it("shows the failure note when the image errors, without the image", () => {
+    render(<Harness />);
+    fireEvent.click(eye());
+    fireEvent.error(panelImage());
+    expect(failedNote().textContent).toBe("Card image could not be loaded.");
+    expect(screen.queryByTestId("card-preview-image")).toBeNull();
+  });
+
+  it("retries cleanly after a failed attempt", () => {
+    render(<Harness />);
+    fireEvent.click(eye());
+    fireEvent.error(panelImage());
+    expect(failedNote()).toBeTruthy();
+    fireEvent.click(eye());
+    fireEvent.click(eye());
+    expect(screen.queryByTestId("card-preview-failed")).toBeNull();
+    expect(panelImage()).toBeTruthy();
+  });
+
+  it("gives a closed opening a fresh attempt: a late error from the detached image never fails the reopened preview", () => {
+    // A detached image can still fire its error late in a real browser, so the
+    // test keeps React's own native error listener and delivers the failure
+    // after the attempt counter has moved on.
+    const errorListeners: EventListener[] = [];
+    const addSpy = vi
+      .spyOn(HTMLImageElement.prototype, "addEventListener")
+      .mockImplementation(function mockAdd(this: HTMLImageElement, type, listener, options) {
+        if (type === "error") errorListeners.push(listener as EventListener);
+        return Element.prototype.addEventListener.call(this, type, listener, options);
+      });
+    try {
+      render(<Harness />);
+      fireEvent.click(eye());
+      const firstImage = panelImage();
+      expect(panel().getAttribute("data-attempt")).toBe("1");
+      fireEvent.click(eye()); // close while the first image is still loading
+      fireEvent.click(eye()); // reopen
+      const reopened = panelImage();
+      expect(reopened).not.toBe(firstImage);
+      expect(panel().getAttribute("data-attempt")).toBe("2");
+      expect(errorListeners.length).toBeGreaterThanOrEqual(2);
+      firstImage.addEventListener("error", errorListeners[0]);
+      firstImage.dispatchEvent(new Event("error"));
+      firstImage.removeEventListener("error", errorListeners[0]);
+      expect(screen.queryByTestId("card-preview-failed")).toBeNull();
+      fireEvent.error(reopened); // the fresh image's own failure still lands
+      expect(failedNote().textContent).toBe("Card image could not be loaded.");
+    } finally {
+      addSpy.mockRestore();
+    }
+  });
+
+  it("places the panel inside the viewport and keeps focus on the eye", () => {
+    render(<Harness />);
+    eye().focus();
+    fireEvent.click(eye());
+    const panelElement = panel() as HTMLElement;
+    expect(Number.parseFloat(panelElement.style.left)).toBe(8);
+    expect(Number.parseFloat(panelElement.style.top)).toBe(8);
+    expect(document.activeElement).toBe(eye());
+  });
+
+  it("sends no telemetry and performs no fetches", () => {
+    const fetchSpy = vi.spyOn(globalThis, "fetch");
+    render(<Harness />);
+    fireEvent.mouseEnter(link());
+    fireEvent.error(panelImage());
+    fireEvent.click(eye());
+    fireEvent.click(eye());
+    expect(fetchSpy).not.toHaveBeenCalled();
+  });
+
+  it("styles the idle eye from the muted text token at full opacity", () => {
+    render(<Harness />);
+    const css = [...document.querySelectorAll("style")].map((style) => style.textContent ?? "").join("\n");
+    expect(css).toContain("color:var(--text-muted)");
+    expect(css).toContain("position:fixed");
+    expect(css).not.toContain("opacity:0.5");
+  });
+});

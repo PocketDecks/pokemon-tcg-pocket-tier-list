@@ -1,3 +1,4 @@
+import { useRef } from "react";
 import styled from "styled-components";
 import { useParams, useSearchParams } from "react-router";
 import { useTranslation } from "react-i18next";
@@ -12,6 +13,8 @@ import { LocaleLink } from "../../app/locale-link";
 import { expansionCode, isListedExpansion } from "../../app/expansion-policy.mjs";
 import { cardHubFor } from "../../app/card-hub";
 import DeckCard, { EXPANSION_SECONDARY_SIZES } from "../../components/DeckCard";
+import CardPreviewEye from "../../components/CardPreviewEye";
+import type { CardType } from "../../app/cards-api";
 import NotFoundPage from "../not-found/NotFoundPage";
 
 const Page = styled.div`
@@ -139,6 +142,28 @@ const BreadcrumbSeparator = styled.span`
   margin: 0 0.6rem;
 `;
 
+/** A linked expansion card keeps its hub destination; the eye sits after the
+ * link and previews that exact card print. */
+const HubCardItem = ({ card, hub }: { card: CardType; hub: string }) => {
+  const linkRef = useRef<HTMLAnchorElement>(null);
+  return (
+    <CardItem>
+      <CardLink ref={linkRef} to={`/deck/${hub}`} aria-label={card.name}>
+        <CardImage
+          src={cardThumbUrl(card.id, 240)}
+          width={240}
+          height={335}
+          alt={card.name}
+          loading="lazy"
+          onError={onDeckThumbError(card.image)}
+        />
+        <CardName>{card.name}</CardName>
+      </CardLink>
+      <CardPreviewEye image={card.image} alt={card.name} linkRef={linkRef} />
+    </CardItem>
+  );
+};
+
 const ExpansionPage = () => {
   const { expansionId } = useParams();
   const [searchParams] = useSearchParams();
@@ -202,30 +227,18 @@ const ExpansionPage = () => {
               <CardGrid>
                 {data.cards.map((card) => {
                   const hub = cardHubFor(card);
-                  const image = (
-                    <CardImage
-                      src={cardThumbUrl(card.id, 240)}
-                      width={240}
-                      height={335}
-                      alt={card.name}
-                      loading="lazy"
-                      onError={onDeckThumbError(card.image)}
-                    />
-                  );
-                  const name = <CardName>{card.name}</CardName>;
+                  if (hub) return <HubCardItem key={card.id} card={card} hub={hub} />;
                   return (
                     <CardItem key={card.id}>
-                      {hub ? (
-                        <CardLink to={`/deck/${hub}`} aria-label={card.name}>
-                          {image}
-                          {name}
-                        </CardLink>
-                      ) : (
-                        <>
-                          {image}
-                          {name}
-                        </>
-                      )}
+                      <CardImage
+                        src={cardThumbUrl(card.id, 240)}
+                        width={240}
+                        height={335}
+                        alt={card.name}
+                        loading="lazy"
+                        onError={onDeckThumbError(card.image)}
+                      />
+                      <CardName>{card.name}</CardName>
                     </CardItem>
                   );
                 })}

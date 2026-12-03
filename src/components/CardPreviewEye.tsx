@@ -1,0 +1,306 @@
+/**
+ * A quiet eye that opens the exact card image in a floating non-modal panel.
+ * Hovering or keyboard-focusing the card link opens the panel as a transient
+ * preview, Escape dismisses it without moving focus, and the eye itself pins
+ * and unpins the panel. The panel is portaled to the body and clamped inside
+ * the viewport, so it never reflows the article.
+ */
+
+import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState, type RefObject } from "react";
+import { createPortal } from "react-dom";
+import styled from "styled-components";
+import { useTranslation } from "react-i18next";
+import { panelPosition } from "./preview-position";
+
+interface Props {
+  image: string;
+  alt: string;
+  linkRef: RefObject<HTMLElement | null>;
+}
+
+const PANEL_WIDTH = 336; // 21rem at the 16px root
+const CARD_RATIO = 0.7159; // printed card width over height
+const GAP = 6;
+const HOVER_CLOSE_DELAY = 250;
+const POINTER_FOCUS_WINDOW = 600;
+
+const EyeWrapper = styled.span`
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+`;
+
+const EyeButton = styled.button`
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-left: 0.3rem;
+  padding: 0.1rem;
+  border: 0;
+  background: none;
+  color: var(--text-muted);
+  cursor: pointer;
+  vertical-align: baseline;
+
+  svg {
+    display: block;
+    width: 1.1em;
+    height: 1.1em;
+  }
+
+  &:hover,
+  &:focus-visible {
+    color: var(--link);
+  }
+
+  &:focus-visible {
+    outline: 1px solid var(--link);
+    outline-offset: 1px;
+  }
+`;
+
+const Panel = styled.span`
+  position: fixed;
+  z-index: 40;
+  display: block;
+  background: var(--surface);
+  border: 1px solid var(--line-strong);
+  border-radius: 0.8rem;
+  padding: 0.4rem;
+  box-shadow: var(--shadow-medium);
+`;
+
+const PanelImage = styled.img`
+  display: block;
+  width: auto;
+  height: auto;
+  max-width: min(100%, 20rem);
+  max-height: min(72vh, 28.8rem);
+  border-radius: 0.5rem;
+`;
+
+const PanelFailed = styled.span`
+  display: block;
+  padding: 0.8rem;
+  border: 1px dashed var(--line-strong);
+  border-radius: 0.5rem;
+  font-size: 1.3rem;
+  color: var(--text-muted);
+`;
+
+const EyeIcon = () => (
+  <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+    <path
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinejoin="round"
+      strokeLinecap="round"
+      d="M2 12s3.8-6.5 10-6.5S22 12 22 12s-3.8 6.5-10 6.5S2 12 2 12Z"
+    />
+    <circle cx="12" cy="12" r="2.6" fill="currentColor" />
+  </svg>
+);
+
+const hoverCapable = (): boolean => {
+  try {
+    return window.matchMedia("(hover: hover)").matches;
+  } catch {
+    return true;
+  }
+};
+
+const CardPreviewEye = ({ image, alt, linkRef }: Props) => {
+  const { t } = useTranslation();
+  const [pinned, setPinned] = useState(false);
+  const [transient, setTransient] = useState(false);
+  const [failed, setFailed] = useState(false);
+  const [attempt, setAttempt] = useState(0);
+  const attemptRef = useRef(0);
+  const closeTimer = useRef<number | undefined>(undefined);
+  const suppressHover = useRef(false);
+  const pointerDownAt = useRef(0);
+  const wrapRef = useRef<HTMLSpanElement>(null);
+  const panelRef = useRef<HTMLSpanElement>(null);
+  const previewId = useId();
+  const open = pinned || transient;
+
+  // Every opening is its own attempt: its failure state starts clean and a
+  // late error from an earlier, detached image cannot fail it.
+  useEffect(() => {
+    if (!open) return;
+    attemptRef.current += 1;
+    setAttempt(attemptRef.current);
+    setFailed(false);
+  }, [open]);
+
+  const place = useCallback(() => {
+    const wrap = wrapRef.current;
+    const panel = panelRef.current;
+    if (!wrap || !panel) return;
+    const wrapRect = wrap.getBoundingClientRect();
+    const panelRect = panel.getBoundingClientRect();
+    const estimated = Math.min(window.innerHeight * 0.72, PANEL_WIDTH / CARD_RATIO);
+    const size = {
+      width: panelRect.width || PANEL_WIDTH,
+      height: panelRect.height > 4 ? panelRect.height : estimated,
+    };
+    const placement = panelPosition(
+      { top: wrapRect.top, bottom: wrapRect.bottom, left: wrapRect.left },
+      { width: window.innerWidth, height: window.innerHeight },
+      size,
+      GAP
+    );
+    panel.style.left = `${placement.left}px`;
+    panel.style.top = `${placement.top}px`;
+  }, []);
+
+  useLayoutEffect(() => {
+    if (!open) return;
+    place();
+    window.addEventListener("scroll", place, true);
+    window.addEventListener("resize", place);
+    return () => {
+      window.removeEventListener("scroll", place, true);
+      window.removeEventListener("resize", place);
+    };
+  }, [open, place]);
+
+  const openTransient = useCallback(() => {
+    window.clearTimeout(closeTimer.current);
+    if (suppressHover.current) {
+      suppressHover.current = false;
+      return;
+    }
+    setTransient(true);
+  }, []);
+
+  const scheduleClose = useCallback(() => {
+    // Leaving the link, eye or panel lifts the unpin/Escape suppression: the
+    // next deliberate hover opens the preview again.
+    suppressHover.current = false;
+    if (pinned) return;
+    window.clearTimeout(closeTimer.current);
+    closeTimer.current = window.setTimeout(() => setTransient(false), HOVER_CLOSE_DELAY);
+  }, [pinned]);
+
+  // Hover and keyboard-focus intents on the link and on the eye share the same
+  // transient preview; a close delay bridges the pointer path to the panel.
+  useEffect(() => {
+    const link = linkRef.current;
+    const wrap = wrapRef.current;
+    if (!link || !wrap) return;
+    const enter = () => {
+      if (hoverCapable()) openTransient();
+    };
+    const pointerDown = () => {
+      pointerDownAt.current = Date.now();
+    };
+    const focus = () => {
+      if (Date.now() - pointerDownAt.current < POINTER_FOCUS_WINDOW) return;
+      openTransient();
+    };
+    link.addEventListener("mouseenter", enter);
+    link.addEventListener("mouseleave", scheduleClose);
+    link.addEventListener("pointerdown", pointerDown);
+    link.addEventListener("focus", focus);
+    link.addEventListener("blur", scheduleClose);
+    wrap.addEventListener("mouseenter", enter);
+    wrap.addEventListener("mouseleave", scheduleClose);
+    wrap.addEventListener("focus", focus);
+    wrap.addEventListener("blur", scheduleClose);
+    return () => {
+      link.removeEventListener("mouseenter", enter);
+      link.removeEventListener("mouseleave", scheduleClose);
+      link.removeEventListener("pointerdown", pointerDown);
+      link.removeEventListener("focus", focus);
+      link.removeEventListener("blur", scheduleClose);
+      wrap.removeEventListener("mouseenter", enter);
+      wrap.removeEventListener("mouseleave", scheduleClose);
+      wrap.removeEventListener("focus", focus);
+      wrap.removeEventListener("blur", scheduleClose);
+    };
+  }, [linkRef, openTransient, scheduleClose]);
+
+  // Escape dismisses the transient preview where it stands: focus never moves.
+  useEffect(() => {
+    if (!open) return;
+    const keydown = (event: KeyboardEvent) => {
+      if (event.key !== "Escape") return;
+      window.clearTimeout(closeTimer.current);
+      suppressHover.current = true;
+      setTransient(false);
+    };
+    window.addEventListener("keydown", keydown);
+    return () => window.removeEventListener("keydown", keydown);
+  }, [open]);
+
+  useEffect(() => () => window.clearTimeout(closeTimer.current), []);
+
+  const togglePinned = () => {
+    if (pinned) {
+      // Unpinning closes the panel outright, even when the pointer is still on
+      // the eye; a fresh pointer enter reopens it.
+      suppressHover.current = true;
+      setTransient(false);
+      setPinned(false);
+      return;
+    }
+    setPinned(true);
+  };
+
+  const eye = (
+    <EyeWrapper ref={wrapRef} data-testid="card-preview-toggle">
+      <EyeButton
+        type="button"
+        onClick={togglePinned}
+        aria-expanded={pinned}
+        aria-controls={pinned ? previewId : undefined}
+        aria-label={t(pinned ? "pilotGuide.previewClose" : "pilotGuide.previewOpen")}
+        data-testid="card-preview-eye"
+        data-open={open ? "true" : "false"}
+      >
+        <EyeIcon />
+      </EyeButton>
+    </EyeWrapper>
+  );
+
+  return (
+    <>
+      {eye}
+      {open &&
+        createPortal(
+          <Panel
+            id={pinned ? previewId : undefined}
+            ref={panelRef}
+            data-testid="card-preview"
+            data-attempt={attempt}
+            role="figure"
+            aria-label={alt}
+            onMouseEnter={openTransient}
+            onMouseLeave={scheduleClose}
+          >
+            {failed ? (
+              <PanelFailed data-testid="card-preview-failed">
+                {t("pilotGuide.previewError")}
+              </PanelFailed>
+            ) : (
+              <PanelImage
+                src={image}
+                alt={alt}
+                decoding="async"
+                data-testid="card-preview-image"
+                onLoad={place}
+                onError={() => {
+                  if (attempt > 0 && attempt === attemptRef.current) setFailed(true);
+                }}
+              />
+            )}
+          </Panel>,
+          document.body
+        )}
+    </>
+  );
+};
+
+export default CardPreviewEye;

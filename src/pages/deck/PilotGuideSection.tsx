@@ -2,7 +2,7 @@
  * Records carrying an article body render the full write-up; list-only records
  * keep the three-section layout. */
 
-import { ReactNode } from "react";
+import { ReactNode, useRef } from "react";
 import styled from "styled-components";
 import { useTranslation } from "react-i18next";
 import { CARDS_BY_ID } from "../../app/cards-api";
@@ -11,7 +11,7 @@ import { friendlyName } from "../../app/deck-friendly-name";
 import { LocaleLink } from "../../app/locale-link";
 import { usePublishedGuide } from "../../app/pilot-guide-store";
 import type { PilotGuideArticle, PilotGuideSegment } from "../../app/pilot-guide-contract";
-import CardPreviewToggle from "../../components/CardPreviewToggle";
+import CardPreviewEye from "../../components/CardPreviewEye";
 
 interface Props {
   deckId: string;
@@ -70,24 +70,18 @@ const ArticleBody = styled.div`
 const cardName = (id: string): string => CARDS_BY_ID.get(id)?.name ?? id;
 
 const SegmentView = ({ segment }: { segment: PilotGuideSegment }): ReactNode => {
+  // The eye sits after the link, never inside it, so the anchor keeps its
+  // own accessible name and dynamic destination.
+  const linkRef = useRef<HTMLAnchorElement>(null);
   if (segment.href && segment.external) {
-    // The eye sits after the link, never inside it, so the anchor keeps its
-    // own accessible name and dynamic destination.
     const cardImage = cardImageFromHref(segment.href);
-    if (cardImage) {
-      return (
-        <>
-          <a href={segment.href} target="_blank" rel="noopener noreferrer">
-            {segment.text}
-          </a>
-          <CardPreviewToggle image={cardImage} alt={segment.text} />
-        </>
-      );
-    }
     return (
-      <a href={segment.href} target="_blank" rel="noopener noreferrer">
-        {segment.text}
-      </a>
+      <>
+        <a ref={linkRef} href={segment.href} target="_blank" rel="noopener noreferrer">
+          {segment.text}
+        </a>
+        {cardImage && <CardPreviewEye image={cardImage} alt={segment.text} linkRef={linkRef} />}
+      </>
     );
   }
   if (segment.href) {

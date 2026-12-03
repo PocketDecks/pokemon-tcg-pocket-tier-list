@@ -267,8 +267,9 @@ describe("card reference eye previews", () => {
       expect(anchor.nextElementSibling?.getAttribute("data-testid")).toBe("card-preview-toggle");
     }
     for (const toggle of toggles) {
-      expect(toggle.tagName).toBe("BUTTON");
-      expect(toggle.getAttribute("aria-expanded")).toBe("false");
+      const button = toggle.querySelector('[data-testid="card-preview-eye"]');
+      expect(button?.tagName).toBe("BUTTON");
+      expect(button?.getAttribute("aria-expanded")).toBe("false");
       expect(toggle.textContent?.trim()).toBe("");
     }
     expect(screen.getByRole("link", { name: "Entei ex" }).nextElementSibling).toBe(toggles[4]);
@@ -278,7 +279,7 @@ describe("card reference eye previews", () => {
     const user = userEvent.setup();
     await renderCharizard({ [`${CHARIZARD_DECK}::en`]: publishedRecord }, "en");
     const enteiAnchor = screen.getByRole("link", { name: "Entei ex" });
-    const enteiEye = enteiAnchor.nextElementSibling as HTMLElement;
+    const enteiEye = (enteiAnchor.nextElementSibling as HTMLElement).querySelector("[data-testid='card-preview-eye']")!;
     await user.click(enteiEye);
     const image = screen.getByTestId("card-preview-image");
     expect(image.getAttribute("src")).toBe(cardImageFromHref(enteiAnchor.getAttribute("href")!));
@@ -288,14 +289,47 @@ describe("card reference eye previews", () => {
     expect(enteiEye.getAttribute("aria-expanded")).toBe("false");
   });
 
+  it("opens the panel outside the article flow, so the following row never moves", async () => {
+    const user = userEvent.setup();
+    await renderCharizard({ [`${CHARIZARD_DECK}::en`]: publishedRecord }, "en");
+    const enteiAnchor = screen.getByRole("link", { name: "Entei ex" });
+    const paragraph = enteiAnchor.parentElement!;
+    const rowBefore = [...paragraph.childNodes].map((node) => node.nodeName);
+    const eye = (enteiAnchor.nextElementSibling as HTMLElement).querySelector("[data-testid='card-preview-eye']")!;
+    await user.click(eye);
+    const rowAfter = [...paragraph.childNodes].map((node) => node.nodeName);
+    expect(rowAfter).toEqual(rowBefore);
+    expect(screen.getByTestId("card-preview").parentElement).toBe(document.body);
+    expect(document.querySelector('[role="dialog"]')).toBeNull();
+    expect(document.activeElement).toBe(eye);
+  });
+
+  it("opens on card-link hover and dismisses a hover preview with Escape without moving focus", async () => {
+    await renderCharizard({ [`${CHARIZARD_DECK}::en`]: publishedRecord }, "en");
+    const enteiAnchor = screen.getByRole("link", { name: "Entei ex" });
+    fireEvent.mouseEnter(enteiAnchor);
+    expect(screen.getByTestId("card-preview-image").getAttribute("src")).toBe(
+      cardImageFromHref(enteiAnchor.getAttribute("href")!)
+    );
+    enteiAnchor.focus();
+    expect(document.activeElement).toBe(enteiAnchor);
+    fireEvent.keyDown(window, { key: "Escape" });
+    expect(screen.queryByTestId("card-preview")).toBeNull();
+    expect(document.activeElement).toBe(enteiAnchor);
+    fireEvent.click(enteiAnchor.nextElementSibling!.querySelector("[data-testid='card-preview-eye']")!);
+    expect(screen.getByTestId("card-preview")).toBeTruthy();
+  });
+
   it("keeps previews independent and shows each card's own image", async () => {
     const user = userEvent.setup();
     await renderCharizard({ [`${CHARIZARD_DECK}::en`]: publishedRecord }, "en");
     const enteiAnchor = screen.getByRole("link", { name: "Entei ex" });
     const charmanderAnchor = screen.getByRole("link", { name: "Charmander" });
-    await user.click(enteiAnchor.nextElementSibling as HTMLElement);
+    const eyeFor = (anchor: HTMLElement) =>
+      (anchor.nextElementSibling as HTMLElement).querySelector("[data-testid='card-preview-eye']")!;
+    await user.click(eyeFor(enteiAnchor));
     expect(screen.getAllByTestId("card-preview")).toHaveLength(1);
-    await user.click(charmanderAnchor.nextElementSibling as HTMLElement);
+    await user.click(eyeFor(charmanderAnchor));
     expect(screen.getAllByTestId("card-preview")).toHaveLength(2);
     const sources = screen.getAllByTestId("card-preview-image").map((image) => image.getAttribute("src"));
     expect(new Set(sources).size).toBe(2);
@@ -303,19 +337,10 @@ describe("card reference eye previews", () => {
     expect(sources).toContain(cardImageFromHref(charmanderAnchor.getAttribute("href")!));
   });
 
-  it("stays non-modal: focus remains on the eye and no dialog appears", async () => {
-    const user = userEvent.setup();
-    await renderCharizard({ [`${CHARIZARD_DECK}::en`]: publishedRecord }, "en");
-    const eye = screen.getAllByTestId("card-preview-toggle")[0];
-    await user.click(eye);
-    expect(document.querySelector('[role="dialog"]')).toBeNull();
-    expect(document.activeElement).toBe(eye);
-  });
-
   it("shows the failure note when a card image cannot load", async () => {
     const user = userEvent.setup();
     await renderCharizard({ [`${CHARIZARD_DECK}::en`]: publishedRecord }, "en");
-    await user.click(screen.getAllByTestId("card-preview-toggle")[0]);
+    await user.click(screen.getAllByTestId("card-preview-eye")[0]);
     fireEvent.error(screen.getByTestId("card-preview-image"));
     expect(screen.getByTestId("card-preview-failed").textContent).toBe(
       "Card image could not be loaded."

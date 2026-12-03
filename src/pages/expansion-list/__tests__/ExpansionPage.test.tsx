@@ -10,6 +10,7 @@ const i18nReady = vi.hoisted(async () => {
 });
 
 import { fireEvent, render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { MemoryRouter, Route, Routes } from "react-router";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -251,6 +252,28 @@ describe("ExpansionPage", () => {
   it("lists each live deck as a row with its name beside the card", () => {
     renderPage();
     expect(screen.getByText("Mega Lucario ex").closest("li")).not.toBeNull();
+  });
+});
+
+describe("ExpansionPage card preview eyes", () => {
+  it("puts an eye after each linked card and none after unlinked cards", () => {
+    renderPage();
+    const gengarLink = screen.getByRole("link", { name: "Gengar ex" });
+    expect(gengarLink.getAttribute("href")).toBe("/deck/gengar-ex/");
+    expect(gengarLink.nextElementSibling?.getAttribute("data-testid")).toBe("card-preview-toggle");
+    const lowerName = screen.getByText("Lower");
+    expect(lowerName.closest("a")).toBeNull();
+    expect(lowerName.closest("li")?.querySelector('[data-testid="card-preview-toggle"]')).toBeNull();
+  });
+
+  it("previews the exact expansion card print from the eye", async () => {
+    const user = userEvent.setup();
+    renderPage();
+    const gengarLink = screen.getByRole("link", { name: "Gengar ex" });
+    await user.click(gengarLink.nextElementSibling!.querySelector("[data-testid='card-preview-eye']")!);
+    expect(screen.getByTestId("card-preview-image").getAttribute("src")).toBe("/cards/c1-010.webp");
+    // the hub destination survives the interaction
+    expect(gengarLink.getAttribute("href")).toBe("/deck/gengar-ex/");
   });
 });
 

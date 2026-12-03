@@ -1077,13 +1077,6 @@
       "text": "Greninja",
       "href": "https://pocket.limitlesstcg.com/cards/A1/89",
       "external": true,
-      "location": "p (block 18)",
-      "resolvesTo": "a1-089"
-    },
-    {
-      "text": "Greninja",
-      "href": "https://pocket.limitlesstcg.com/cards/A1/89",
-      "external": true,
       "location": "scenario (block 21)",
       "resolvesTo": "a1-089"
     },

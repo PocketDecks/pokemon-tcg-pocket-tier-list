@@ -33,6 +33,57 @@ const publishedArticles = Object.values(publishedPilotGuides).filter(
   (record) => record.article !== undefined
 );
 
+interface Occurrence {
+  text: string;
+  href: string;
+  previous: string;
+  next: string;
+}
+
+/** Every external card reference with the text that surrounds it, in reading
+ * order, so a destination can be checked against the printing its own sentence
+ * names rather than against a total. */
+const occurrences = (record: PilotGuideRecord): Occurrence[] => {
+  const found: Occurrence[] = [];
+  const walk = (segments: readonly { text: string; href?: string; external?: boolean }[]) => {
+    segments.forEach((segment, index) => {
+      if (!segment.external || !segment.href?.startsWith("https://pocket.limitlesstcg.com/cards/")) {
+        return;
+      }
+      found.push({
+        text: segment.text,
+        href: segment.href,
+        previous: segments[index - 1]?.text ?? "",
+        next: segments[index + 1]?.text ?? "",
+      });
+    });
+  };
+  for (const block of record.article?.blocks ?? []) {
+    if (block.kind === "p" || block.kind === "scenario") walk(block.segments);
+    if (block.kind === "h2" || block.kind === "h3") walk(block.segments ?? []);
+    if (block.kind === "ul") for (const item of block.items) walk(item);
+    if (block.kind === "table") {
+      for (const cell of block.head) walk(cell);
+      for (const row of block.rows) for (const cell of row) walk(cell);
+    }
+  }
+  walk(record.article?.titleSegments ?? []);
+  return found;
+};
+
+const articleText = (record: PilotGuideRecord): string =>
+  (record.article?.blocks ?? [])
+    .flatMap((block) => {
+      if (block.kind === "p" || block.kind === "scenario") return block.segments.map((s) => s.text);
+      if (block.kind === "h2" || block.kind === "h3") return [block.text];
+      if (block.kind === "ul") return block.items.flatMap((item) => item.map((s) => s.text));
+      if (block.kind === "table") {
+        return [...block.head, ...block.rows.flat()].flatMap((cell) => cell.map((s) => s.text));
+      }
+      return [];
+    })
+    .join("");
+
 describe("guide card href resolution", () => {
   it("decodes a Limitless card href into the catalogue id", () => {
     expect(cardIdFromHref("https://pocket.limitlesstcg.com/cards/B2b/7")).toBe("b2b-007");
@@ -88,6 +139,33 @@ describe("published guide card references resolve to exact card images", () => {
     expect(hrefs).toContain("https://pocket.limitlesstcg.com/cards/C1/18");
     expect(hrefs).toContain("https://pocket.limitlesstcg.com/cards/B1a/14");
     expect(hrefs).toContain("https://pocket.limitlesstcg.com/cards/B1a/13");
+  });
+
+  it("pairs each printing named after an occurrence with that occurrence's own destination", () => {
+    const named = publishedArticles.flatMap(occurrences).flatMap((occurrence) => {
+      const match = /^ \(([a-z0-9]{1,4}-\d{3})\)/.exec(occurrence.next);
+      return match === null ? [] : [{ ...occurrence, printing: match[1] }];
+    });
+    // the rule must bite on a real share of the article, not one lucky segment
+    expect(named.length).toBeGreaterThanOrEqual(13);
+    for (const occurrence of named) {
+      expect(cardIdFromHref(occurrence.href), `${occurrence.text} names ${occurrence.printing}`).toBe(
+        occurrence.printing
+      );
+    }
+  });
+
+  it("keeps the excluded Mega Greninja phrase free of a card preview", () => {
+    const inside = publishedArticles
+      .flatMap(occurrences)
+      .filter((occurrence) => `${occurrence.previous}${occurrence.text}`.includes("Mega Greninja"));
+    // the phrase names a card the catalogue does not carry, so no printing of
+    // the ordinary Greninja may be attached to it
+    expect(inside).toEqual([]);
+    const text = publishedArticles.map(articleText).join("");
+    expect(text).toContain("with Mega Greninja");
+    // the legitimate ordinary Greninja references keep their exact card
+    expect(publishedArticles.flatMap(cardHrefs)).toContain("https://pocket.limitlesstcg.com/cards/A1/89");
   });
 
   it("places each audited occurrence in the article exactly as recorded", () => {

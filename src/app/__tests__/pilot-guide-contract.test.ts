@@ -335,6 +335,16 @@ describe("link annotations in headings, titles and expansion routes", () => {
     expect(isPublished(annotated)).toBe(true);
   });
 
+  it("rejects an empty title segment array that would render a blank heading", () => {
+    const annotated = articleRecord({ titleSegments: [] });
+    expect(isPublished(annotated)).toBe(false);
+  });
+
+  it("keeps a legacy record without title segments publishable", () => {
+    const legacy = articleRecord({ titleSegments: undefined });
+    expect(isPublished(legacy)).toBe(true);
+  });
+
   it("still rejects an internal link outside deck and expansion routes", () => {
     const annotated = articleRecord({
       blocks: [{ kind: "p", segments: [{ text: "Bad link", href: "/card/b1a-014" }] }],

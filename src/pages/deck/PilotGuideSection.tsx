@@ -196,7 +196,7 @@ const PilotGuideSection = ({ deckId }: Props) => {
     <section data-testid="pilot-guide" data-deck={guide.deckId} data-locale={guide.locale}>
       {guide.article ? (
         <h2 data-testid="pilot-guide-heading">
-          {guide.article.titleSegments ? (
+          {guide.article.titleSegments && guide.article.titleSegments.length > 0 ? (
             <PlainSegments segments={guide.article.titleSegments} />
           ) : (
             guide.article.title

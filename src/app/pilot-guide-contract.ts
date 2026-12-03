@@ -174,7 +174,9 @@ const validArticle = (article: PilotGuideArticle): boolean =>
   article.citations.length > 0 &&
   article.citations.every((citation) => typeof citation === "string" && citation.trim().length > 0) &&
   article.blocks.length > 0 &&
-  article.blocks.every(validArticleBlock);
+  article.blocks.every(validArticleBlock) &&
+  // an empty segment array would render a blank heading, so it never publishes
+  (article.titleSegments === undefined || validSegments(article.titleSegments));
 
 const hasMeaningfulContent = (record: PilotGuideRecord): boolean =>
   record.article !== undefined

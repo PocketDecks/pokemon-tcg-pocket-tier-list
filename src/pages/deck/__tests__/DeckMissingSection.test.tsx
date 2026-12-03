@@ -432,27 +432,27 @@ describe("deck missing section (T06)", () => {
     if (send) expect(send).not.toHaveBeenCalled();
   }, 30000);
 
-  it("tags a swap as affordable when one mark leaves the required copy", () => {
-    // one a2-150-style mark: two copies minus one mark leaves one available
-    // copy, which satisfies a one-copy requirement
-    renderTag([CHARMANDER], [CHARMANDER]);
-    const tag = screen.getByTestId("swap-collection-tag");
-    expect(tag.getAttribute("data-owned")).toBe("true");
-    expect(tag.textContent).toContain("added card in your collection");
+  it("labels no swap without marks: an empty map is not an ownership claim", () => {
+    renderTag([], [CHARMANDER]);
+    expect(screen.queryByTestId("swap-collection-tag")).toBeNull();
   });
 
-  it("tags a swap as blocked when the marks exceed the available copies", () => {
+  it("stays unlabelled while the marks still leave the required copies", () => {
+    // one mark leaves one available copy, which satisfies the requirement
+    renderTag([CHARMANDER], [CHARMANDER]);
+    expect(screen.queryByTestId("swap-collection-tag")).toBeNull();
+  });
+
+  it("warns when the marks exceed the available copies", () => {
     // two marks leave zero copies: a genuinely insufficient control
     renderTag([CHARMANDER, CHARMANDER], [CHARMANDER]);
     const tag = screen.getByTestId("swap-collection-tag");
-    expect(tag.getAttribute("data-owned")).toBe("false");
     expect(tag.textContent).toContain("added card marked missing ×1");
   });
 
-  it("tags a two-copy requirement as blocked by a single mark", () => {
+  it("warns when a single mark blocks a two-copy requirement", () => {
     renderTag([CHARMANDER], [CHARMANDER, CHARMANDER]);
     const tag = screen.getByTestId("swap-collection-tag");
-    expect(tag.getAttribute("data-owned")).toBe("false");
     expect(tag.textContent).toContain("added card marked missing ×1");
   });
 

@@ -130,7 +130,6 @@
     "viaTrade": "via trade",
     "acquisitionUnknown": "no acquisition data in the catalogue",
     "swapSacrifice": "Every swap is worth less than the card it replaces; a swap only helps while the added card is in your collection.",
-    "swapOwned": "added card in your collection",
     "swapMissing": "added card marked missing ×{{count}}",
     "missingOtherMarks_one": "{{count}} more mark on cards outside this list",
     "missingOtherMarks_other": "{{count}} more marks on cards outside this list",

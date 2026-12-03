@@ -130,7 +130,6 @@
     "viaTrade": "透過交換",
     "acquisitionUnknown": "目錄中沒有取得資訊",
     "swapSacrifice": "每次替換都弱於被替換的卡牌；只有當新增卡牌在你的收藏中時才有幫助。",
-    "swapOwned": "新增卡牌在收藏中",
     "swapMissing": "新增卡牌缺少 ×{{count}}",
     "missingOtherMarks_one": "此清單之外的卡牌還有 {{count}} 個標記",
     "missingOtherMarks_other": "此清單之外的卡牌還有 {{count}} 個標記",

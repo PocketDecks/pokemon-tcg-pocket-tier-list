@@ -481,8 +481,9 @@ export const SwapSide = styled.div<{ $out: boolean }>`
 
 export const SwapLabel = styled.span`
   display: flex;
+  flex-wrap: wrap;
   align-items: baseline;
-  gap: 0.6rem;
+  gap: 0.2rem 0.6rem;
   font-size: 1.3rem;
   line-height: 1.3;
   min-width: 0;
@@ -506,6 +507,10 @@ export const SwapName = styled.span`
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+  /* a floor so a warning label on a narrow row cannot starve the card name
+   * down to one letter; the label wraps to its own line instead */
+  flex: 1 1 auto;
+  min-width: 8rem;
   color: var(--white-85);
 `;
 

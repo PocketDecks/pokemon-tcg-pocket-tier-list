@@ -130,7 +130,6 @@
     "viaTrade": "por intercambio",
     "acquisitionUnknown": "sin datos de adquisición en el catálogo",
     "swapSacrifice": "Cada cambio vale menos que la carta que reemplaza; solo ayuda mientras la carta añadida esté en tu colección.",
-    "swapOwned": "carta añadida en tu colección",
     "swapMissing": "carta añadida ausente ×{{count}}",
     "missingOtherMarks_one": "{{count}} marca más en cartas fuera de esta lista",
     "missingOtherMarks_other": "{{count}} marcas más en cartas fuera de esta lista",

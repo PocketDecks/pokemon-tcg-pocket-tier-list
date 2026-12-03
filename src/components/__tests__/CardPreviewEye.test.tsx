@@ -244,7 +244,7 @@ describe("card preview eye", () => {
     }
   });
 
-  it("places the panel inside the viewport and keeps focus on the eye", () => {
+  it("clamps the panel position to the 8px viewport inset and keeps focus on the eye", () => {
     render(<Harness />);
     eye().focus();
     fireEvent.click(eye());

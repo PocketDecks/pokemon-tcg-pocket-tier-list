@@ -436,7 +436,15 @@
         ],
         [
           {
-            "text": "Flame Patch is an Item (both copies can go in one turn, unless something locks Items, which Chingling decks try to do): Fire from the discard pile onto your Active Fire. It does not trigger "
+            "text": "Flame Patch is an Item (both copies can go in one turn, unless something locks Items, which "
+          },
+          {
+            "text": "Chingling",
+            "href": "https://pocket.limitlesstcg.com/cards/B1/109",
+            "external": true
+          },
+          {
+            "text": " decks try to do): Fire from the discard pile onto your Active Fire. It does not trigger "
           },
           {
             "text": "Flame Aura",
@@ -688,7 +696,15 @@
           "external": true
         },
         {
-          "text": " almost always goes down, Copycat risk or not. "
+          "text": " almost always goes down, "
+        },
+        {
+          "text": "Copycat",
+          "href": "https://pocket.limitlesstcg.com/cards/B1/225",
+          "external": true
+        },
+        {
+          "text": " risk or not. "
         },
         {
           "text": "Serena's Choice",
@@ -745,7 +761,15 @@
           "external": true
         },
         {
-          "text": " (b2b-007) is better into the Water-weakness pairs with Mega Greninja. The captured data cannot settle it: eleven variants run "
+          "text": " (b2b-007) is better into the Water-weakness pairs with Mega "
+        },
+        {
+          "text": "Greninja",
+          "href": "https://pocket.limitlesstcg.com/cards/A1/89",
+          "external": true
+        },
+        {
+          "text": ". The captured data cannot settle it: eleven variants run "
         },
         {
           "text": "the 60 HP one",
@@ -823,7 +847,15 @@
           "external": true
         },
         {
-          "text": " in hand; opponent's Active is a 120 HP Greninja. Play "
+          "text": " in hand; opponent's Active is a 120 HP "
+        },
+        {
+          "text": "Greninja",
+          "href": "https://pocket.limitlesstcg.com/cards/A1/89",
+          "external": true
+        },
+        {
+          "text": ". Play "
         },
         {
           "text": "Charmeleon",
@@ -855,7 +887,23 @@
           "external": true
         },
         {
-          "text": ": 60 plus 60, exactly Greninja's 120. One point, and the pile went back to work. Attacking before patching is worse: 60 leaves Greninja standing while the opponent stalls or bounces. Hoarding both Flame Patch for "
+          "text": ": 60 plus 60, exactly "
+        },
+        {
+          "text": "Greninja",
+          "href": "https://pocket.limitlesstcg.com/cards/A1/89",
+          "external": true
+        },
+        {
+          "text": "'s 120. One point, and the pile went back to work. Attacking before patching is worse: 60 leaves "
+        },
+        {
+          "text": "Greninja",
+          "href": "https://pocket.limitlesstcg.com/cards/A1/89",
+          "external": true
+        },
+        {
+          "text": " standing while the opponent stalls or bounces. Hoarding both Flame Patch for "
         },
         {
           "text": "the Mega",
@@ -1464,7 +1512,15 @@
           "external": true
         },
         {
-          "text": " and the Rainbow Cave?"
+          "text": " and the "
+        },
+        {
+          "text": "Rainbow Cave",
+          "href": "https://pocket.limitlesstcg.com/cards/B4/155",
+          "external": true
+        },
+        {
+          "text": "?"
         }
       ]
     },
@@ -1480,7 +1536,15 @@
           "external": true
         },
         {
-          "text": " or Rainbow Cave do not outscore the best list without them, and no list at the top of the data runs "
+          "text": " or "
+        },
+        {
+          "text": "Rainbow Cave",
+          "href": "https://pocket.limitlesstcg.com/cards/B4/155",
+          "external": true
+        },
+        {
+          "text": " do not outscore the best list without them, and no list at the top of the data runs "
         },
         {
           "text": "Wally",
@@ -1573,7 +1637,23 @@
           "external": true
         },
         {
-          "text": " instead saves the heal but costs consistency, which this deck leans on. People reach for Rainbow Cave as a Flame Patch enabler, cycling the Zone so the Fire keeps coming. My take: greedy, and I would argue actively bad in mirrors, since the Stadium's effect works on each player's turn, so your own Rainbow Cave serves the opponent's Zone cycling too. The captured records cannot test that; they carry no per-matchup results."
+          "text": " instead saves the heal but costs consistency, which this deck leans on. People reach for "
+        },
+        {
+          "text": "Rainbow Cave",
+          "href": "https://pocket.limitlesstcg.com/cards/B4/155",
+          "external": true
+        },
+        {
+          "text": " as a Flame Patch enabler, cycling the Zone so the Fire keeps coming. My take: greedy, and I would argue actively bad in mirrors, since the Stadium's effect works on each player's turn, so your own "
+        },
+        {
+          "text": "Rainbow Cave",
+          "href": "https://pocket.limitlesstcg.com/cards/B4/155",
+          "external": true
+        },
+        {
+          "text": " serves the opponent's Zone cycling too. The captured records cannot test that; they carry no per-matchup results."
         }
       ]
     },

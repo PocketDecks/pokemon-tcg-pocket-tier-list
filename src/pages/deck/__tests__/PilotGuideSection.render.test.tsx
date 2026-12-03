@@ -274,14 +274,14 @@ describe("card reference eye previews", () => {
 
   it("renders one quiet eye per body card reference and plain links in the title and headings", async () => {
     await renderCharizard({ [`${CHARIZARD_DECK}::en`]: publishedRecord }, "en");
-    // all 149 audited card references render as links; the 141 body ones get
-    // eyes while the two title and six heading links stay plain
+    // all 159 audited card references render as links; the 150 body ones get
+    // eyes while the two title, seven heading and one deck-identity links stay plain
     const cardAnchors = screen
       .getAllByRole("link")
       .filter((anchor) => (anchor.getAttribute("href") ?? "").startsWith("https://pocket.limitlesstcg.com/cards/"));
-    expect(cardAnchors).toHaveLength(149);
+    expect(cardAnchors).toHaveLength(159);
     const toggles = screen.getAllByTestId("card-preview-toggle");
-    expect(toggles).toHaveLength(141);
+    expect(toggles).toHaveLength(150);
     for (const anchor of cardAnchors) {
       const hasEye = anchor.nextElementSibling?.getAttribute("data-testid") === "card-preview-toggle";
       expect(hasEye, anchor.getAttribute("href")!).toBe(!anchor.closest("h2, h3, h4"));

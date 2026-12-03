@@ -102,15 +102,29 @@ describe("published guide card references resolve to exact card images", () => {
     }
   });
 
-  it("records ambiguous and quoted mentions instead of guessing an id", () => {
-    const mentions = inventory.unresolved.map((entry) => entry.mention);
-    expect(mentions).toContain("Copycat");
-    expect(mentions).toContain("Rainbow Cave");
-    expect(mentions).toContain("Mega Greninja");
-    expect(mentions).toContain("quoted rules text");
-    // no guessed catalogue id hides behind an unresolved decision
+  it("reconciles every remaining category individually under the owner policy", () => {
+    // only the printing-wording decisions stay with the owner; every other
+    // category is either linked to the printing the public feed plays or
+    // excluded for a stated factual reason, never waived wholesale
+    const hrefs = publishedArticles.flatMap((record) => cardHrefs(record));
+    expect(hrefs).toContain("https://pocket.limitlesstcg.com/cards/B1/225"); // Copycat
+    expect(hrefs).toContain("https://pocket.limitlesstcg.com/cards/B4/155"); // Rainbow Cave
+    expect(hrefs).toContain("https://pocket.limitlesstcg.com/cards/B1/109"); // Chingling
+    expect(hrefs).toContain("https://pocket.limitlesstcg.com/cards/A1/89"); // Greninja
+    const pending = inventory.unresolved.map((entry) => entry.mention);
+    expect(pending).toEqual([
+      'title: "the two Charizards"',
+      'heading "Which Charmander?"',
+      'bare "Charmander" mentions',
+    ]);
     for (const decision of inventory.unresolved) {
       expect(decision.reason.length).toBeGreaterThan(0);
+      expect(decision.disposition).toMatch(/pending owner wording approval/);
+    }
+    const excluded = inventory.excluded.map((entry) => entry.mention);
+    expect(excluded).toEqual(["Mega Greninja", "Darkrai-style end-of-turn damage", "quoted rules text"]);
+    for (const entry of inventory.excluded) {
+      expect(entry.reason.length).toBeGreaterThan(0);
     }
   });
 

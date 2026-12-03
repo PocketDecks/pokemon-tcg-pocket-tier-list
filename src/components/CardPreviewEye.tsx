@@ -77,6 +77,21 @@ const PanelImage = styled.img`
   max-width: min(100%, 20rem);
   max-height: min(72vh, 28.8rem);
   border-radius: 0.5rem;
+  visibility: ${(props) => (props.$visible ? "visible" : "hidden")};
+`;
+
+/** A stable ratio-preserving placeholder while the full card is in flight. */
+const PanelPending = styled.span`
+  display: grid;
+  place-items: center;
+  width: min(100%, 20rem);
+  aspect-ratio: ${CARD_RATIO};
+  padding: 0.8rem;
+  border-radius: 0.5rem;
+  border: 1px dashed var(--line-strong);
+  font-size: 1.3rem;
+  color: var(--text-muted);
+  text-align: center;
 `;
 
 const PanelFailed = styled.span`
@@ -115,6 +130,7 @@ const CardPreviewEye = ({ image, alt, linkRef }: Props) => {
   const [pinned, setPinned] = useState(false);
   const [transient, setTransient] = useState(false);
   const [failed, setFailed] = useState(false);
+  const [loaded, setLoaded] = useState(false);
   const [attempt, setAttempt] = useState(0);
   const attemptRef = useRef(0);
   const closeTimer = useRef<number | undefined>(undefined);
@@ -132,6 +148,7 @@ const CardPreviewEye = ({ image, alt, linkRef }: Props) => {
     attemptRef.current += 1;
     setAttempt(attemptRef.current);
     setFailed(false);
+    setLoaded(false);
   }, [open]);
 
   const place = useCallback(() => {
@@ -286,16 +303,28 @@ const CardPreviewEye = ({ image, alt, linkRef }: Props) => {
                 {t("pilotGuide.previewError")}
               </PanelFailed>
             ) : (
-              <PanelImage
-                src={image}
-                alt={alt}
-                decoding="async"
-                data-testid="card-preview-image"
-                onLoad={place}
-                onError={() => {
-                  if (attempt > 0 && attempt === attemptRef.current) setFailed(true);
-                }}
-              />
+              <>
+                {!loaded && (
+                  <PanelPending data-testid="card-preview-loading">
+                    {t("pilotGuide.previewLoading")}
+                  </PanelPending>
+                )}
+                <PanelImage
+                  src={image}
+                  alt={alt}
+                  decoding="async"
+                  $visible={loaded}
+                  data-testid="card-preview-image"
+                  data-visible={loaded ? "true" : "false"}
+                  onLoad={() => {
+                    setLoaded(true);
+                    place();
+                  }}
+                  onError={() => {
+                    if (attempt > 0 && attempt === attemptRef.current) setFailed(true);
+                  }}
+                />
+              </>
             )}
           </Panel>,
           document.body

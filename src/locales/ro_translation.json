@@ -458,6 +458,7 @@
     "scenarioLabel": "Scenariu ipotetic.",
     "previewOpen": "Afișează imaginea cărții",
     "previewClose": "Ascunde imaginea cărții",
-    "previewError": "Imaginea cărții nu a putut fi încărcată."
+    "previewError": "Imaginea cărții nu a putut fi încărcată.",
+    "previewLoading": "Se încarcă imaginea cărții…"
   }
 }

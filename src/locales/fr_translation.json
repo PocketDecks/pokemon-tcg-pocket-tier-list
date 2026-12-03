@@ -457,6 +457,7 @@
     "scenarioLabel": "Scénario hypothétique.",
     "previewOpen": "Afficher l'image de la carte",
     "previewClose": "Masquer l'image de la carte",
-    "previewError": "Impossible de charger l'image de la carte."
+    "previewError": "Impossible de charger l'image de la carte.",
+    "previewLoading": "Chargement de l'image de la carte…"
   }
 }

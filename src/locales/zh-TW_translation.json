@@ -456,6 +456,7 @@
     "scenarioLabel": "假設情境。",
     "previewOpen": "顯示卡牌圖片",
     "previewClose": "隱藏卡牌圖片",
-    "previewError": "卡牌圖片載入失敗。"
+    "previewError": "卡牌圖片載入失敗。",
+    "previewLoading": "卡牌圖片載入中…"
   }
 }

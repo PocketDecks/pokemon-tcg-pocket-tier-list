@@ -457,6 +457,7 @@
     "scenarioLabel": "Escenario hipotético.",
     "previewOpen": "Mostrar imagen de la carta",
     "previewClose": "Ocultar imagen de la carta",
-    "previewError": "No se pudo cargar la imagen de la carta."
+    "previewError": "No se pudo cargar la imagen de la carta.",
+    "previewLoading": "Cargando la imagen de la carta…"
   }
 }

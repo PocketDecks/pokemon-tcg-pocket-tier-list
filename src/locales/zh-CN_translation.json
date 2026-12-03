@@ -456,6 +456,7 @@
     "scenarioLabel": "假设场景。",
     "previewOpen": "显示卡牌图片",
     "previewClose": "隐藏卡牌图片",
-    "previewError": "卡牌图片加载失败。"
+    "previewError": "卡牌图片加载失败。",
+    "previewLoading": "卡牌图片加载中…"
   }
 }

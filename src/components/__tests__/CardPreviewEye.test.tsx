@@ -11,6 +11,7 @@ vi.mock("react-i18next", () => ({
           "pilotGuide.previewOpen": "Show card image",
           "pilotGuide.previewClose": "Hide card image",
           "pilotGuide.previewError": "Card image could not be loaded.",
+          "pilotGuide.previewLoading": "Loading card image…",
         } as Record<string, string>
       )[key] ?? key,
   }),
@@ -52,6 +53,26 @@ describe("card preview eye", () => {
     render(<Harness />);
     expect(document.querySelector("img")).toBeNull();
     expect(screen.queryByTestId("card-preview")).toBeNull();
+  });
+
+  it("shows a stable localised loading state until the image decodes", () => {
+    render(<Harness />);
+    fireEvent.click(eye());
+    expect(screen.getByTestId("card-preview-loading").textContent).toBe("Loading card image…");
+    expect(panelImage().getAttribute("data-visible")).toBe("false");
+    fireEvent.load(panelImage());
+    expect(screen.queryByTestId("card-preview-loading")).toBeNull();
+    expect(panelImage().getAttribute("data-visible")).toBe("true");
+  });
+
+  it("resets the loading state on every opening", () => {
+    render(<Harness />);
+    fireEvent.click(eye());
+    fireEvent.load(panelImage());
+    fireEvent.click(eye());
+    fireEvent.click(eye());
+    expect(screen.getByTestId("card-preview-loading")).toBeTruthy();
+    expect(panelImage().getAttribute("data-visible")).toBe("false");
   });
 
   it("opens the exact card image in a body-level panel and closes it from the same eye", () => {

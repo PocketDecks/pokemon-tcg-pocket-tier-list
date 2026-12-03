@@ -456,6 +456,7 @@
     "scenarioLabel": "가상 시나리오.",
     "previewOpen": "카드 이미지 보기",
     "previewClose": "카드 이미지 숨기기",
-    "previewError": "카드 이미지를 불러오지 못했습니다."
+    "previewError": "카드 이미지를 불러오지 못했습니다.",
+    "previewLoading": "카드 이미지를 불러오는 중…"
   }
 }

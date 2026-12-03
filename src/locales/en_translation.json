@@ -457,6 +457,7 @@
     "scenarioLabel": "Hypothetical scenario.",
     "previewOpen": "Show card image",
     "previewClose": "Hide card image",
-    "previewError": "Card image could not be loaded."
+    "previewError": "Card image could not be loaded.",
+    "previewLoading": "Loading card image…"
   }
 }

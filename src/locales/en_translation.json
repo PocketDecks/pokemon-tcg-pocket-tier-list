@@ -59,11 +59,15 @@
     "close": "Close"
   },
   "adblocker": {
-    "lead": "Does your ad blocker",
-    "respect": "respect",
-    "middle": "your privacy? If you're not sure, I and many others can recommend",
-    "recommend": "uBlock Origin by Raymond Hill",
-    "footer": "Obviously not sponsored. Just a genuine concern from a fellow like-minded individual."
+    "message0": "We know you're using an Adblocker, and we're going to do exactly nothing about it. 🤷‍♀️",
+    "message1": "This ad was successfully blocked. Congratulations! See you on the next page 🫡",
+    "message2": "We'll keep this ad blocking activity our <em>little</em> secret, okay?",
+    "message3": "We won't judge you for blocking an ad. It could have been worse. Some people <em>download</em> cars…",
+    "ctaShare": "It would be cool if you'd share this website with your friends, tho",
+    "ctaKofi": "We have a <link>ko-fi donation page</link> now, just in case",
+    "ctaPlaceholder1": "This sentence was supposed to be a call-to-action, but I ran out of ideas. Like, share, subscribe, or something.",
+    "ctaPlaceholder2": "# TODO: Write a convincing self-aware call-to-action. Make no mistakes.",
+    "ctaShiny": "Wild SHINY✨ CALL-TO-ACTION appeared! What will YOU do?"
   },
   "userAccount": {
     "title": "User Account",

@@ -59,11 +59,15 @@
     "close": "Schließen"
   },
   "adblocker": {
-    "lead": "Respektiert dein Werbeblocker",
-    "respect": "wirklich",
-    "middle": "deine Privatsphäre? Wenn du dir nicht sicher bist, können ich und viele andere",
-    "recommend": "uBlock Origin von Raymond Hill empfehlen",
-    "footer": "Offensichtlich nicht gesponsert. Nur ein echtes Anliegen von einem Gleichgesinnten."
+    "message0": "Wir wissen, dass du einen Adblocker benutzt, und wir werden genau nichts dagegen unternehmen. 🤷‍♀️",
+    "message1": "Diese Werbung wurde erfolgreich blockiert. Herzlichen Glückwunsch! Bis zur nächsten Seite 🫡",
+    "message2": "Wir halten diese Werbeblocker-Aktivität als unser <em>kleines</em> Geheimnis, okay?",
+    "message3": "Wir verurteilen dich nicht fürs Blockieren einer Werbung. Es könnte schlimmer sein. Manche <em>laden</em> Autos herunter…",
+    "ctaShare": "Es wäre cool, wenn du diese Website mit deinen Freunden teilen würdest, tho",
+    "ctaKofi": "Wir haben jetzt eine <link>Ko-fi-Spendenseite</link>, nur für den Fall",
+    "ctaPlaceholder1": "Dieser Satz sollte ein Call-to-Action sein, aber mir fielen keine Ideen mehr ein. Liken, teilen, abonnieren oder so.",
+    "ctaPlaceholder2": "# TODO: Einen überzeugenden selbstbewussten Call-to-Action schreiben. Keine Fehler machen.",
+    "ctaShiny": "Eine wilde SHINY✨ CALL-TO-ACTION ist erschienen! Was wirst DU tun?"
   },
   "userAccount": {
     "title": "Benutzerkonto",

@@ -1,0 +1,93 @@
+import { describe, expect, it, vi, afterEach } from "vitest";
+import {
+  DRAW_BOUNDS,
+  RANGE,
+  drawCta,
+  drawForThisPageVisit,
+  drawIn,
+  drawMessage,
+  resetPageDraw,
+  type Random32,
+} from "../adblock-draw";
+
+const sequence = (values: number[]): Random32 => {
+  let index = 0;
+  return () => {
+    const value = values[Math.min(index, values.length - 1)];
+    index += 1;
+    return value;
+  };
+};
+
+afterEach(() => {
+  resetPageDraw();
+  vi.restoreAllMocks();
+});
+
+describe("adblock draw probabilities", () => {
+  it("sums the five CTA ranges to exactly one", () => {
+    const widths = Object.values(DRAW_BOUNDS).map(([start, end]) => end - start);
+    expect(widths.reduce((sum, width) => sum + width, 0)).toBe(RANGE);
+    const [shinyStart, shinyEnd] = DRAW_BOUNDS.shiny;
+    expect(shinyStart).toBe(0);
+    expect(shinyEnd - shinyStart).toBe(RANGE / 4096);
+    expect((shinyEnd - shinyStart) / RANGE).toBe(1 / 4096);
+    const [, p1End] = DRAW_BOUNDS.placeholder1;
+    expect((p1End - shinyEnd) / RANGE).toBe(1 / 25);
+    const [, p2End] = DRAW_BOUNDS.placeholder2;
+    expect((p2End - p1End) / RANGE).toBe(1 / 25);
+    const [, shareEnd] = DRAW_BOUNDS.share;
+    expect((shareEnd - p2End) / RANGE).toBe(94183 / 204800);
+    const [, kofiEnd] = DRAW_BOUNDS.kofi;
+    expect((kofiEnd - shareEnd) / RANGE).toBe(94183 / 204800);
+  });
+
+  it.each([
+    [0, "shiny"],
+    [RANGE / 4096 - 1, "shiny"],
+    [RANGE / 4096, "placeholder1"],
+    [RANGE / 4096 + RANGE / 25 - 1, "placeholder1"],
+    [RANGE / 4096 + RANGE / 25, "placeholder2"],
+    [RANGE / 4096 + 2 * (RANGE / 25) - 1, "placeholder2"],
+    [RANGE / 4096 + 2 * (RANGE / 25), "share"],
+    [RANGE / 4096 + 2 * (RANGE / 25) + 94183 - 1, "share"],
+    [RANGE / 4096 + 2 * (RANGE / 25) + 94183, "kofi"],
+    [RANGE - 1, "kofi"],
+  ])("maps range value %i to %s", (value, expected) => {
+    expect(drawCta(sequence([value]))).toBe(expected);
+  });
+
+  it("draws the message uniformly over four slots", () => {
+    expect(drawMessage(sequence([0]))).toBe(0);
+    expect(drawMessage(sequence([1]))).toBe(1);
+    expect(drawMessage(sequence([2]))).toBe(2);
+    expect(drawMessage(sequence([3]))).toBe(3);
+  });
+
+  it("rejects out-of-range draws instead of taking modulo bias", () => {
+    // the last value of the 32-bit space is rejected for bound 4 and the next
+    // draw is used, so every accepted value maps losslessly
+    expect(drawIn(4, sequence([4294967295, 3]))).toBe(3);
+    expect(drawIn(204800, sequence([4294967295, 49]))).toBe(49);
+  });
+
+  it("keeps one draw stable across rerenders and redraws only after a page reset", () => {
+    resetPageDraw();
+    const first = drawForThisPageVisit(sequence([2, 60]));
+    expect(first).toEqual({ message: 2, cta: "placeholder1" });
+    const again = drawForThisPageVisit(sequence([0, 0]));
+    expect(again).toBe(first); // same object: stable during rerenders
+    resetPageDraw();
+    const nextVisit = drawForThisPageVisit(sequence([3, 60]));
+    expect(nextVisit).toEqual({ message: 3, cta: "placeholder1" });
+  });
+
+  it("persists nothing: the draw never touches storage", () => {
+    const setItem = vi.spyOn(Storage.prototype, "setItem");
+    const getItem = vi.spyOn(Storage.prototype, "getItem");
+    resetPageDraw();
+    drawForThisPageVisit(sequence([0, 0]));
+    expect(setItem).not.toHaveBeenCalled();
+    expect(getItem).not.toHaveBeenCalled();
+  });
+});

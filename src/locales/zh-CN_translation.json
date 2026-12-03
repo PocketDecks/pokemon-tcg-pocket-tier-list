@@ -59,11 +59,15 @@
     "close": "关闭"
   },
   "adblocker": {
-    "lead": "您的广告拦截器是否",
-    "respect": "尊重",
-    "middle": "您的隐私？如果您不确定，我和许多其他人可以推荐",
-    "recommend": "Raymond Hill 的 uBlock Origin",
-    "footer": "显然不是赞助。只是来自一位志同道合者的真诚关切。"
+    "message0": "我们知道你在用广告拦截器，而我们对此什么都不会做。🤷‍♀️",
+    "message1": "这条广告已成功拦截。恭喜！下一页见 🫡",
+    "message2": "我们会把这次拦截广告的活动当作我们俩的<em>小秘密</em>，好吗？",
+    "message3": "我们不会因为你拦截广告而评判你。本来可能更糟的，有人还<em>下载</em>汽车呢…",
+    "ctaShare": "如果你愿意把这个网站分享给朋友，那就太酷了",
+    "ctaKofi": "顺便一提，我们现在有了 <link>Ko-fi 捐助页面</link>",
+    "ctaPlaceholder1": "这句话本来该是个行动号召，但我想不出点子了。点赞、分享、订阅，随便什么。",
+    "ctaPlaceholder2": "# TODO: 写一段有说服力的自嘲式行动号召。别写错。",
+    "ctaShiny": "野生 SHINY✨ CALL-TO-ACTION 出现了！你要做什么？"
   },
   "userAccount": {
     "title": "用户账户",

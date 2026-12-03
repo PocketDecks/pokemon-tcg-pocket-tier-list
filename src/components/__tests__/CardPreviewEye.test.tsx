@@ -28,7 +28,7 @@ const Harness = ({ image = IMAGE }: { image?: string }) => {
         Charmander
       </a>
       <CardPreviewEye image={image} alt="Charmander" linkRef={linkRef} />
-      <span data-testid="following-row" tabIndex={0}>next row</span>
+      <button type="button" data-testid="following-row">next row</button>
     </p>
   );
 };

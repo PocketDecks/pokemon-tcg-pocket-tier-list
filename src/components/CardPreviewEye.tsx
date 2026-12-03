@@ -70,7 +70,7 @@ const Panel = styled.span`
   box-shadow: var(--shadow-medium);
 `;
 
-const PanelImage = styled.img`
+const PanelImage = styled.img<{ $visible: boolean }>`
   display: block;
   width: auto;
   height: auto;

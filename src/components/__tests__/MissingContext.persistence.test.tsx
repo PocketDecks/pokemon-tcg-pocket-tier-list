@@ -5,7 +5,7 @@
  * claimed or implemented. */
 import { useContext, useEffect, useRef, type ReactNode } from "react";
 import { describe, expect, it, beforeEach, vi } from "vitest";
-import { act, render, screen } from "@testing-library/react";
+import { act, render } from "@testing-library/react";
 import MissingContextProvider, { MissingContext } from "../MissingContext";
 
 const Probe = ({ onReady }: { onReady: (state: { counts: Record<string, number>; canUndo: boolean }) => void }) => {
@@ -71,10 +71,12 @@ describe("guest collection persistence", () => {
   });
 
   it("undo pops the most recent batch, in memory and in storage, and survives another reload", () => {
-    let undo: () => void = () => {};
+    const undoRef: { current: () => void } = { current: () => {} };
     const Harness = ({ children }: { children: ReactNode }) => {
       const { undoMissing } = useContext(MissingContext);
-      undo = undoMissing;
+      useEffect(() => {
+        undoRef.current = undoMissing;
+      }, [undoMissing]);
       return <>{children}</>;
     };
     act(() => {
@@ -89,7 +91,7 @@ describe("guest collection persistence", () => {
     });
     expect(JSON.parse(read("pd-missing-v1")!)).toEqual(["b2b-007", "c1-018"]);
     act(() => {
-      undo();
+      undoRef.current();
     });
     expect(JSON.parse(read("pd-missing-v1")!)).toEqual(["b2b-007"]);
     expect(JSON.parse(read("pd-missing-history-v1")!)).toEqual([["b2b-007"]]);

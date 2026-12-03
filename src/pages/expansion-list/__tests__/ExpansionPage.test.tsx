@@ -9,7 +9,7 @@ const i18nReady = vi.hoisted(async () => {
   });
 });
 
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { MemoryRouter, Route, Routes } from "react-router";
@@ -256,24 +256,23 @@ describe("ExpansionPage", () => {
 });
 
 describe("ExpansionPage card preview eyes", () => {
-  it("puts an eye after each linked card and none after unlinked cards", () => {
+  it("gives each linked card an accessible eye button and none to unlinked cards", () => {
     renderPage();
-    const gengarLink = screen.getByRole("link", { name: "Gengar ex" });
-    expect(gengarLink.getAttribute("href")).toBe("/deck/gengar-ex/");
-    expect(gengarLink.nextElementSibling?.getAttribute("data-testid")).toBe("card-preview-toggle");
-    const lowerName = screen.getByText("Lower");
-    expect(lowerName.closest("a")).toBeNull();
-    expect(lowerName.closest("li")?.querySelector('[data-testid="card-preview-toggle"]')).toBeNull();
+    const gengarItem = screen.getByRole("link", { name: "Gengar ex" }).closest("li")!;
+    expect(screen.getByRole("button", { name: "Show card image" }).closest("li")).toBe(gengarItem);
+    expect(gengarItem.querySelector("a")).toHaveAttribute("href", "/deck/gengar-ex/");
+    const lowerItem = screen.getByText("Lower").closest("li")!;
+    expect(within(lowerItem).queryByRole("button", { name: "Show card image" })).toBeNull();
   });
 
   it("previews the exact expansion card print from the eye", async () => {
     const user = userEvent.setup();
     renderPage();
-    const gengarLink = screen.getByRole("link", { name: "Gengar ex" });
-    await user.click(gengarLink.nextElementSibling!.querySelector("[data-testid='card-preview-eye']")!);
+    const gengarItem = screen.getByRole("link", { name: "Gengar ex" }).closest("li")!;
+    await user.click(within(gengarItem).getByRole("button", { name: "Show card image" }));
     expect(screen.getByTestId("card-preview-image").getAttribute("src")).toBe("/cards/c1-010.webp");
     // the hub destination survives the interaction
-    expect(gengarLink.getAttribute("href")).toBe("/deck/gengar-ex/");
+    expect(gengarItem.querySelector("a")).toHaveAttribute("href", "/deck/gengar-ex/");
   });
 });
 

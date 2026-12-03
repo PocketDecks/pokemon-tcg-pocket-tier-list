@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
+import { render } from "@testing-library/react";
 import { themeTokens } from "../../styles/theme-tokens";
+import CardPreviewEye from "../../components/CardPreviewEye";
 
 const CHANNEL = /rgba?\((\d+),\s*(\d+),\s*(\d+)(?:,\s*([\d.]+))?\)/;
 const HEX = /^#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i;
@@ -41,9 +43,29 @@ const contrast = (fgValue: string, bgValue: string): number => {
   return (Math.max(fgLum, bgLum) + 0.05) / (Math.min(fgLum, bgLum) + 0.05);
 };
 
+const injectedDeclarations = (): string => {
+  const rules: string[] = [];
+  for (const sheet of document.styleSheets) {
+    for (const rule of sheet.cssRules) {
+      if (rule instanceof CSSStyleRule) rules.push(rule.style.cssText);
+    }
+  }
+  return rules.join("\n");
+};
+
 describe("card preview eye idle contrast", () => {
-  // The eye's idle colour is var(--text-muted) at opacity 1, over the page
-  // background of whichever theme is active.
+  // The rendered eye must keep the muted token at opacity 1; the math below
+  // resolves that token against whichever theme background is active.
+  it("styles the production eye with var(--text-muted) and no opacity reduction", () => {
+    render(<CardPreviewEye image="https://x/y.webp" alt="c" linkRef={{ current: null }} />);
+    const css = injectedDeclarations();
+    expect(css).toContain("color: var(--text-muted)");
+    expect(css).not.toMatch(/opacity: 0(\.\d+)?/);
+    // the var must resolve to the tokens this file does the contrast math with
+    expect(themeTokens.dark["text-muted"]).toBe("rgba(255, 255, 255, 0.64)");
+    expect(themeTokens.light["text-muted"]).toBe("#5F5B52");
+  });
+
   it.each([
     ["dark", themeTokens.dark.bg],
     ["light", themeTokens.light.bg],

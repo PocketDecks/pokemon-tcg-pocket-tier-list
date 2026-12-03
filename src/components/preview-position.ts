@@ -12,11 +12,13 @@ export interface PanelSize {
 export interface Placement {
   left: number;
   top: number;
+  width: number;
 }
 
 /** Places the floating panel near its anchor: below the anchor when the whole
  * panel fits, above it when the anchor sits near the bottom edge, and clamped
- * inside the visible viewport on every side. Coordinates are viewport-fixed. */
+ * inside the visible viewport on every side. Coordinates are viewport-fixed;
+ * width is the clamped panel width the caller must apply. */
 export const panelPosition = (
   anchor: PanelRect,
   viewport: { width: number; height: number },
@@ -30,5 +32,5 @@ export const panelPosition = (
   const fitsBelow = anchor.bottom + gap + height <= viewport.height - margin;
   const rawTop = fitsBelow ? anchor.bottom + gap : anchor.top - gap - height;
   const top = Math.max(margin, Math.min(rawTop, viewport.height - margin - height));
-  return { left, top };
+  return { left, top, width };
 };

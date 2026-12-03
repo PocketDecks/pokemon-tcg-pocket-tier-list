@@ -142,7 +142,7 @@ const CardPreviewEye = ({ image, alt, linkRef }: Props) => {
     const panelRect = panel.getBoundingClientRect();
     const estimated = Math.min(window.innerHeight * 0.72, PANEL_WIDTH / CARD_RATIO);
     const size = {
-      width: panelRect.width || PANEL_WIDTH,
+      width: Math.max(panelRect.width, PANEL_WIDTH),
       height: panelRect.height > 4 ? panelRect.height : estimated,
     };
     const placement = panelPosition(
@@ -153,6 +153,7 @@ const CardPreviewEye = ({ image, alt, linkRef }: Props) => {
     );
     panel.style.left = `${placement.left}px`;
     panel.style.top = `${placement.top}px`;
+    panel.style.width = `${placement.width}px`;
   }, []);
 
   useLayoutEffect(() => {
@@ -180,12 +181,16 @@ const CardPreviewEye = ({ image, alt, linkRef }: Props) => {
     // next deliberate hover opens the preview again.
     suppressHover.current = false;
     if (pinned) return;
+    // A focus-opened preview stays while the anchor keeps keyboard focus,
+    // even when the pointer departs; the blur handler closes it later.
+    if (linkRef.current?.contains(document.activeElement)) return;
     window.clearTimeout(closeTimer.current);
     closeTimer.current = window.setTimeout(() => setTransient(false), HOVER_CLOSE_DELAY);
-  }, [pinned]);
+  }, [pinned, linkRef]);
 
   // Hover and keyboard-focus intents on the link and on the eye share the same
   // transient preview; a close delay bridges the pointer path to the panel.
+  // The eye's own focus deliberately opens nothing: Enter/Space activates it.
   useEffect(() => {
     const link = linkRef.current;
     const wrap = wrapRef.current;
@@ -207,8 +212,6 @@ const CardPreviewEye = ({ image, alt, linkRef }: Props) => {
     link.addEventListener("blur", scheduleClose);
     wrap.addEventListener("mouseenter", enter);
     wrap.addEventListener("mouseleave", scheduleClose);
-    wrap.addEventListener("focus", focus);
-    wrap.addEventListener("blur", scheduleClose);
     return () => {
       link.removeEventListener("mouseenter", enter);
       link.removeEventListener("mouseleave", scheduleClose);
@@ -217,8 +220,6 @@ const CardPreviewEye = ({ image, alt, linkRef }: Props) => {
       link.removeEventListener("blur", scheduleClose);
       wrap.removeEventListener("mouseenter", enter);
       wrap.removeEventListener("mouseleave", scheduleClose);
-      wrap.removeEventListener("focus", focus);
-      wrap.removeEventListener("blur", scheduleClose);
     };
   }, [linkRef, openTransient, scheduleClose]);
 

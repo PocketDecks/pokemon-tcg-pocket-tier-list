@@ -27,7 +27,7 @@ const Harness = ({ image = IMAGE }: { image?: string }) => {
         Charmander
       </a>
       <CardPreviewEye image={image} alt="Charmander" linkRef={linkRef} />
-      <span data-testid="following-row">next row</span>
+      <span data-testid="following-row" tabIndex={0}>next row</span>
     </p>
   );
 };
@@ -107,6 +107,35 @@ describe("card preview eye", () => {
     fireEvent.keyDown(window, { key: "Escape" });
     expect(screen.queryByTestId("card-preview")).toBeNull();
     expect(document.activeElement).toBe(link());
+  });
+
+  it("keeps a focus-opened preview while the anchor stays focused, even when the pointer departs", () => {
+    render(<Harness />);
+    link().focus();
+    fireEvent.focus(link());
+    expect(screen.getByTestId("card-preview")).toBeTruthy();
+    fireEvent.mouseLeave(link());
+    act(() => {
+      vi.advanceTimersByTime(300); // past the close bridge
+    });
+    expect(screen.getByTestId("card-preview")).toBeTruthy(); // pointer left, focus stayed
+    screen.getByTestId("following-row").focus(); // focus actually leaves
+    act(() => {
+      vi.advanceTimersByTime(300);
+    });
+    expect(screen.queryByTestId("card-preview")).toBeNull();
+  });
+
+  it("does not open on eye focus alone; activation still toggles", () => {
+    // Native Enter/Space activation on the focused eye is browser behaviour;
+    // the browser probe covers it. jsdom cannot fire it.
+    render(<Harness />);
+    eye().focus();
+    expect(screen.queryByTestId("card-preview")).toBeNull();
+    fireEvent.click(eye());
+    expect(screen.getByTestId("card-preview")).toBeTruthy();
+    fireEvent.click(eye());
+    expect(screen.queryByTestId("card-preview")).toBeNull();
   });
 
   it("opens on keyboard focus but not on a pointer-driven focus", () => {

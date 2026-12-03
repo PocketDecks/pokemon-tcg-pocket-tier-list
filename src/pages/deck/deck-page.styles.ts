@@ -504,11 +504,8 @@ export const SwapCount = styled.span<{ $out: boolean }>`
 `;
 
 export const SwapName = styled.span`
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  /* a floor so a warning label on a narrow row cannot starve the card name
-   * down to one letter; the label wraps to its own line instead */
+  /* the name wraps instead of truncating: at 320px a long name like
+   * "Serena's Choice" stays fully readable next to a warning label */
   flex: 1 1 auto;
   min-width: 8rem;
   color: var(--white-85);

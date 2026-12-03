@@ -11,11 +11,26 @@ import DeckMissingSection from "../DeckMissingSection";
 import SwapCollectionTag, { addedCardAffordable } from "../SwapCollectionTag";
 import { resetAcquisitionCache, loadAcquisition } from "../../../app/acquisition-api";
 import i18n from "../../../i18n";
+import { SwapLabel, SwapName } from "../deck-page.styles";
 
 const CHARMANDER = "a1-033";
 const CHARMANDER_ALT = "b2b-007";
 const HOOPA = "b4-103";
 const NO_DATA = "zz-999";
+
+/** The styled-components declarations emitted for an element's classes. */
+const rulesFor = (className: string): string => {
+  const classes = className.split(/\s+/);
+  const rules: string[] = [];
+  for (const sheet of document.styleSheets) {
+    for (const rule of sheet.cssRules) {
+      if (rule instanceof CSSStyleRule && classes.some((name) => rule.selectorText?.includes(`.${name}`))) {
+        rules.push(rule.style.cssText);
+      }
+    }
+  }
+  return rules.join("\n");
+};
 
 const MarkOnMount = ({ ids }: { ids: readonly string[] }) => {
   const { addMissing } = useContext(MissingContext);
@@ -55,6 +70,23 @@ const i18nReady = async () => {
 };
 
 describe("deck missing section (T06)", () => {
+  it("lets the card name wrap instead of truncating beside a warning", () => {
+    // the 320px fault: an ellipsis name starves to "C…" next to the label;
+    // the style must wrap and keep the name floor, never clip
+    const view = render(
+      <SwapLabel>
+        <SwapName>Copycat</SwapName>
+      </SwapLabel>
+    );
+    const name = view.getByText("Copycat");
+    const nameDeclarations = rulesFor(name.className);
+    expect(nameDeclarations).toContain("min-width: 8rem");
+    expect(nameDeclarations).not.toContain("white-space: nowrap");
+    expect(nameDeclarations).not.toContain("text-overflow: ellipsis");
+    const labelDeclarations = rulesFor((name.parentElement as HTMLElement).className);
+    expect(labelDeclarations).toContain("flex-wrap: wrap");
+  });
+
   beforeEach(async () => {
     window.localStorage.clear();
     resetAcquisitionCache();

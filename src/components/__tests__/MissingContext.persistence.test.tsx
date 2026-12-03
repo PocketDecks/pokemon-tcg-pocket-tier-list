@@ -111,15 +111,18 @@ describe("guest collection persistence", () => {
     });
     try {
       const ready = vi.fn();
-      renderProbe(ready);
-      expect(ready).toHaveBeenCalled();
+      // the probe sits inside the provider it observes, so the reported state
+      // is this provider's in-memory count, not another instance's
       act(() => {
         render(
           <MissingContextProvider>
+            <Probe onReady={ready} />
             <MarkOnce ids={["b2b-007"]} />
           </MissingContextProvider>
         );
       });
+      expect(ready).toHaveBeenCalled();
+      expect(ready.mock.calls.at(-1)![0]).toEqual({ counts: { "b2b-007": 1 }, canUndo: true });
       // nothing was written and nothing threw: the marks live for the session
       // only, and reads are denied just like writes
       let stored: string | null = null;

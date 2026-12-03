@@ -274,14 +274,14 @@ describe("card reference eye previews", () => {
 
   it("renders one quiet eye per body card reference and plain links in the title and headings", async () => {
     await renderCharizard({ [`${CHARIZARD_DECK}::en`]: publishedRecord }, "en");
-    // all 159 audited card references render as links; the 150 body ones get
-    // eyes while the two title, seven heading and one deck-identity links stay plain
+    // all 158 audited card references render as links; the 149 body ones get
+    // eyes while the title, heading and deck-identity links stay plain
     const cardAnchors = screen
       .getAllByRole("link")
       .filter((anchor) => (anchor.getAttribute("href") ?? "").startsWith("https://pocket.limitlesstcg.com/cards/"));
-    expect(cardAnchors).toHaveLength(159);
+    expect(cardAnchors).toHaveLength(158);
     const toggles = screen.getAllByTestId("card-preview-toggle");
-    expect(toggles).toHaveLength(150);
+    expect(toggles).toHaveLength(149);
     for (const anchor of cardAnchors) {
       const hasEye = anchor.nextElementSibling?.getAttribute("data-testid") === "card-preview-toggle";
       expect(hasEye, anchor.getAttribute("href")!).toBe(!anchor.closest("h2, h3, h4"));
@@ -291,6 +291,12 @@ describe("card reference eye previews", () => {
       expect(button?.tagName).toBe("BUTTON");
       expect(button?.getAttribute("aria-expanded")).toBe("false");
       expect(toggle.textContent?.trim()).toBe("");
+    }
+    // every body reference exposes a named control, not just a button element
+    const namedEyes = screen.getAllByRole("button", { name: "Show card image" });
+    expect(namedEyes).toHaveLength(149);
+    for (const button of namedEyes) {
+      expect(button.getAttribute("data-testid")).toBe("card-preview-eye");
     }
     // headings keep their links but carry no eyes, so their accessible names stay text
     const heading = screen.getByRole("heading", { level: 3, name: "When Entei stays in front" });

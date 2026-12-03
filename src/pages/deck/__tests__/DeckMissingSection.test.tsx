@@ -70,9 +70,11 @@ const i18nReady = async () => {
 };
 
 describe("deck missing section (T06)", () => {
-  it("lets the card name wrap instead of truncating beside a warning", () => {
+  it("declares a wrapping, untruncated card name beside the warning label", () => {
     // the 320px fault: an ellipsis name starves to "C…" next to the label;
-    // the style must wrap and keep the name floor, never clip
+    // the style must wrap and keep the name floor, never clip. jsdom has no
+    // layout, so this guard reads the declarations; the rendered width and
+    // line count are measured in the browser probe.
     const view = render(
       <SwapLabel>
         <SwapName>Copycat</SwapName>
@@ -83,8 +85,13 @@ describe("deck missing section (T06)", () => {
     expect(nameDeclarations).toContain("min-width: 8rem");
     expect(nameDeclarations).not.toContain("white-space: nowrap");
     expect(nameDeclarations).not.toContain("text-overflow: ellipsis");
+    // a height cap or hidden overflow would clip a wrapped name silently
+    expect(nameDeclarations).not.toMatch(/max-height:/);
+    expect(nameDeclarations).not.toMatch(/-webkit-line-clamp/);
+    expect(nameDeclarations).not.toMatch(/overflow:\s*hidden/);
     const labelDeclarations = rulesFor((name.parentElement as HTMLElement).className);
     expect(labelDeclarations).toContain("flex-wrap: wrap");
+    expect(labelDeclarations).not.toMatch(/overflow:\s*hidden/);
   });
 
   beforeEach(async () => {

@@ -2,10 +2,10 @@
  * notice, with the probe mocked so each test controls `blocked` directly.
  * The probe/gate behaviour itself lives in AdBlockerNotice.test.tsx. */
 import type { ReactElement } from "react";
-import { MemoryRouter } from "react-router";
+import { Link, MemoryRouter } from "react-router";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { act, cleanup, render, screen, waitFor } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import AdBlockerNotice from "../AdBlockerNotice";
 import { DRAW_BOUNDS, drawForThisPageVisit, resetPageDraw } from "../../ads/adblock-draw";
@@ -25,7 +25,7 @@ import zhTW from "../../locales/zh-TW_translation.json";
 const state = vi.hoisted(() => ({
   useReal: true,
   blocked: true,
-  rawDecks: [] as unknown[],
+  window: "20d",
 }));
 
 vi.mock("../../ads/useAdsState", () => ({
@@ -47,7 +47,7 @@ vi.mock("../../app/use-is-premium", () => ({ __esModule: true, default: () => fa
 
 vi.mock("../../app/use-meta-window", () => ({
   __esModule: true,
-  useMetaWindow: () => ({ window: "20d", setWindow: vi.fn() }),
+  useMetaWindow: () => ({ window: state.window, setWindow: vi.fn() }),
 }));
 
 const decks = vi.hoisted(() => ({ current: [] as unknown[] }));
@@ -115,6 +115,7 @@ const leaderDeck = (name: string, percentOfGames: number) => ({
 beforeEach(() => {
   state.useReal = true;
   state.blocked = true;
+  state.window = "20d";
   decks.current = [];
   queryClient = new QueryClient({ defaultOptions: { queries: { staleTime: Infinity, retry: false } } });
 });
@@ -201,6 +202,58 @@ describe("adblocker notice messages and CTAs", () => {
     );
   });
 
+  it("draws new variants on real route navigation, without a manual reset", async () => {
+    // two visits worth of draws: visit 1 → message0 + Ko-fi, visit 2 →
+    // message1 + placeholder1. The spy sequence is the only setup; the
+    // navigation itself triggers the redraw.
+    const pairs = [
+      [0, DRAW_BOUNDS.kofi[0]],
+      [1, DRAW_BOUNDS.placeholder1[0]],
+    ];
+    let call = 0;
+    vi.spyOn(globalThis.crypto, "getRandomValues").mockImplementation((array) => {
+      const [message, cta] = pairs[Math.floor(call / 2) % pairs.length];
+      const view = array as Uint32Array;
+      view.set([call % 2 === 0 ? message : cta]);
+      call += 1;
+      return view;
+    });
+    await i18n.changeLanguage("en");
+    if (!i18n.isInitialized) await i18n.init();
+    await i18n.loadNamespaces("translation");
+    const view = render(
+      <MemoryRouter initialEntries={["/deck/mega-charizard-y-ex-b1a-014&charizard-c1-018/"]}>
+        <QueryClientProvider client={queryClient}>
+          <div>
+            <AdBlockerNotice />
+            <Link to="/tier-list/">to the tier list</Link>
+          </div>
+        </QueryClientProvider>
+      </MemoryRouter>
+    );
+    const notice = await screen.findByTestId("adblock-notice");
+    expect(notice.textContent).toContain(strip(enAdblocker.message0));
+    expect(notice.querySelector("a")?.textContent).toBe("ko-fi donation page");
+    // an ordinary rerender on the same route keeps the same variants
+    view.rerender(
+      <MemoryRouter initialEntries={["/deck/mega-charizard-y-ex-b1a-014&charizard-c1-018/"]}>
+        <QueryClientProvider client={queryClient}>
+          <div>
+            <AdBlockerNotice />
+            <Link to="/tier-list/">to the tier list</Link>
+          </div>
+        </QueryClientProvider>
+      </MemoryRouter>
+    );
+    expect(screen.getByTestId("adblock-notice").textContent).toContain(strip(enAdblocker.message0));
+    // real routing to another page is a new visit: fresh draw, no manual reset
+    fireEvent.click(screen.getByText("to the tier list"));
+    await waitFor(() =>
+      expect(screen.getByTestId("adblock-notice").textContent).toContain(strip(enAdblocker.message1))
+    );
+    expect(screen.getByTestId("adblock-notice").textContent).toContain(strip(enAdblocker.ctaPlaceholder1));
+  });
+
   it("renders nothing when the probe has not flagged", async () => {
     state.blocked = false;
     await renderNotice("en", { expectNotice: false });
@@ -255,6 +308,29 @@ describe("shiny actions", () => {
     await renderNotice("en");
     await userEvent.setup().click(screen.getByTestId("adblock-run"));
     expect(reload).toHaveBeenCalledTimes(1);
+  });
+
+  it("fetches the public default feed on a cold 10d shiny visit and exposes POKéMON", async () => {
+    state.window = "10d";
+    decks.current = [leaderDeck("gengar-ex-c1-010", 0.6), leaderDeck("alt-deck-a1-004", 0.2)];
+    forceDraw(1, DRAW_BOUNDS.shiny[0]);
+    await renderNotice("en");
+    await waitFor(() => expect(screen.getByRole("link", { name: "POKéMON" })).toBeTruthy());
+    // the ranking request is the public default window, never the visitor's
+    const { fetchBestDecks } = await import("../../app/deck-payload");
+    expect(fetchBestDecks).toHaveBeenCalledWith("20d");
+    expect(screen.getByRole("link", { name: "POKéMON" }).getAttribute("href")).toBe("/deck/gengar-ex-c1-010/");
+  });
+
+  it("invents no POKéMON destination while the 10d feed is pending or empty", async () => {
+    state.window = "10d";
+    decks.current = [];
+    forceDraw(1, DRAW_BOUNDS.shiny[0]);
+    await renderNotice("en");
+    expect(screen.getByRole("link", { name: "FIGHT" })).toBeTruthy();
+    expect(screen.getByRole("link", { name: "BAG" })).toBeTruthy();
+    expect(screen.getByTestId("adblock-run")).toBeTruthy();
+    await waitFor(() => expect(screen.queryByRole("link", { name: "POKéMON" })).toBeNull());
   });
 
   it("draws again after RUN because the refresh is a new page visit", () => {

@@ -1,20 +1,20 @@
 /** Adblocker notice: same gates as before (ads state, blocked probe), new copy.
  * One message and one CTA are drawn per page visit; the shiny CTA carries the
  * game-style actions, with POKéMON resolving the live public default leader. */
-import { useMemo, type ReactNode } from "react";
+import { useMemo, useRef, useState, type ReactNode } from "react";
+import { useLocation } from "react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import styled from "styled-components";
 import useAdBlocked from "../ads/useAdBlocked";
 import useAdsState from "../ads/useAdsState";
-import { drawForThisPageVisit } from "../ads/adblock-draw";
+import { drawForThisPageVisit, resetPageDraw } from "../ads/adblock-draw";
 import { publicLeaderDeck } from "../ads/public-leader";
 import { newestExpansion } from "../app/expansion-policy.mjs";
 import useExpansions from "../app/use-expansions";
 import { fetchBestDecks } from "../app/deck-payload";
 import { decksKey } from "../app/query-keys";
 import { DEFAULT_WINDOW } from "../types/meta-windows";
-import { useMetaWindow } from "../app/use-meta-window";
 import { deckHref } from "../app/deck-window-link";
 import { KOFI_URL } from "../app/constants";
 import { LocaleLink } from "../app/locale-link";
@@ -118,15 +118,28 @@ const AdBlockerNotice = () => {
   const { t } = useTranslation();
   const { useReal } = useAdsState();
   const blocked = useAdBlocked(useReal);
-  const draw = useMemo(() => drawForThisPageVisit(), []);
+  const location = useLocation();
+  // One draw per page visit: real navigation changes the route path and
+  // redraws, while ordinary rerenders and language-only changes keep the
+  // same variants. The module reset belongs to this draw cycle.
+  const [draw, setDraw] = useState(() => {
+    resetPageDraw();
+    return drawForThisPageVisit();
+  });
+  const drawnPath = useRef(location.pathname);
+  if (drawnPath.current !== location.pathname) {
+    drawnPath.current = location.pathname;
+    resetPageDraw();
+    setDraw(drawForThisPageVisit());
+  }
   const expansions = useExpansions();
-  const { window: metaWindow } = useMetaWindow();
-  // Shares the provider's query key, so the public feed is never fetched
-  // twice; it is only read once the notice can actually render.
+  // Shares the provider's query key, so the public default feed is never
+  // fetched twice regardless of the visitor's window; only the shiny CTA
+  // needs the ranking, so other draws request nothing.
   const { data: rawDecks = null } = useQuery({
     queryKey: decksKey(DEFAULT_WINDOW),
     queryFn: () => fetchBestDecks(DEFAULT_WINDOW),
-    enabled: metaWindow === DEFAULT_WINDOW && blocked,
+    enabled: blocked && draw.cta === "shiny",
   });
   const leader = useMemo(
     () => (rawDecks ? publicLeaderDeck(rawDecks, newestExpansion(expansions)?.id ?? null) : null),

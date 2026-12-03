@@ -1,14 +1,14 @@
 /** Adblocker notice: same gates as before (ads state, blocked probe), new copy.
- * One message and one CTA are drawn per page visit; the shiny CTA carries the
+ * One message and one CTA are drawn per route; the shiny CTA carries the
  * game-style actions, with POKéMON resolving the live public default leader. */
-import { useMemo, useRef, useState, type ReactNode } from "react";
+import { useMemo, type ReactNode } from "react";
 import { useLocation } from "react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import styled from "styled-components";
 import useAdBlocked from "../ads/useAdBlocked";
 import useAdsState from "../ads/useAdsState";
-import { drawForThisPageVisit, resetPageDraw } from "../ads/adblock-draw";
+import { drawForRouteVisit } from "../ads/adblock-draw";
 import { publicLeaderDeck } from "../ads/public-leader";
 import { newestExpansion } from "../app/expansion-policy.mjs";
 import useExpansions from "../app/use-expansions";
@@ -16,6 +16,7 @@ import { fetchBestDecks } from "../app/deck-payload";
 import { decksKey } from "../app/query-keys";
 import { DEFAULT_WINDOW } from "../types/meta-windows";
 import { deckHref } from "../app/deck-window-link";
+import { splitLocale } from "../app/locale-route";
 import { KOFI_URL } from "../app/constants";
 import { LocaleLink } from "../app/locale-link";
 
@@ -119,19 +120,10 @@ const AdBlockerNotice = () => {
   const { useReal } = useAdsState();
   const blocked = useAdBlocked(useReal);
   const location = useLocation();
-  // One draw per page visit: real navigation changes the route path and
-  // redraws, while ordinary rerenders and language-only changes keep the
-  // same variants. The module reset belongs to this draw cycle.
-  const [draw, setDraw] = useState(() => {
-    resetPageDraw();
-    return drawForThisPageVisit();
-  });
-  const drawnPath = useRef(location.pathname);
-  if (drawnPath.current !== location.pathname) {
-    drawnPath.current = location.pathname;
-    resetPageDraw();
-    setDraw(drawForThisPageVisit());
-  }
+  // One draw per route: the locale prefix is not part of the route, so a
+  // language change keeps the variant while real navigation redraws. The draw
+  // lives in the module cache, not in state, so no render can lose it.
+  const draw = drawForRouteVisit(splitLocale(location.pathname).rest);
   const expansions = useExpansions();
   // Shares the provider's query key, so the public default feed is never
   // fetched twice regardless of the visitor's window; only the shiny CTA
@@ -149,7 +141,7 @@ const AdBlockerNotice = () => {
 
   return (
     <Notice>
-      <Card data-testid="adblock-notice">
+      <Card data-testid="adblock-notice" data-draw={`${draw.message}:${draw.cta}`}>
         <RichText text={t(`adblocker.message${draw.message}`)} />{" "}
         {draw.cta === "share" && t("adblocker.ctaShare")}
         {draw.cta === "kofi" && <RichText text={t("adblocker.ctaKofi")} />}

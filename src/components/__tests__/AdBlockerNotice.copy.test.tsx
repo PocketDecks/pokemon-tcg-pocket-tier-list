@@ -104,12 +104,13 @@ const renderNotice = async (locale = "en", { expectNotice = true }: { expectNoti
   return view;
 };
 
-const leaderDeck = (name: string, percentOfGames: number) => ({
+const leaderDeck = (name: string, percentOfGames: number, extra: { powerScore?: number; popularity?: number } = {}) => ({
   name,
   lists: [{ score: 1, cards: ["2:c1-010"] }],
   bestList: { score: 1, cards: ["2:c1-010"] },
-  popularity: 10,
+  popularity: extra.popularity ?? 10,
   percentOfGames,
+  ...(extra.powerScore === undefined ? {} : { powerScore: extra.powerScore }),
 });
 
 beforeEach(() => {
@@ -202,17 +203,17 @@ describe("adblocker notice messages and CTAs", () => {
     );
   });
 
-  it("draws new variants on real route navigation, without a manual reset", async () => {
-    // two visits worth of draws: visit 1 → message0 + Ko-fi, visit 2 →
-    // message1 + placeholder1. The spy sequence is the only setup; the
-    // navigation itself triggers the redraw.
+  it("draws once per route and keeps the settled variant through a language prefix change", async () => {
+    // three draws are available: the visit's first route, the route it moves
+    // to, and a third that only a stray redraw could reach
     const pairs = [
       [0, DRAW_BOUNDS.kofi[0]],
-      [1, DRAW_BOUNDS.placeholder1[0]],
+      [1, DRAW_BOUNDS.share[0]],
+      [2, DRAW_BOUNDS.placeholder1[0]],
     ];
     let call = 0;
     vi.spyOn(globalThis.crypto, "getRandomValues").mockImplementation((array) => {
-      const [message, cta] = pairs[Math.floor(call / 2) % pairs.length];
+      const [message, cta] = pairs[Math.min(Math.floor(call / 2), pairs.length - 1)];
       const view = array as Uint32Array;
       view.set([call % 2 === 0 ? message : cta]);
       call += 1;
@@ -221,12 +222,13 @@ describe("adblocker notice messages and CTAs", () => {
     await i18n.changeLanguage("en");
     if (!i18n.isInitialized) await i18n.init();
     await i18n.loadNamespaces("translation");
-    const view = render(
+    render(
       <MemoryRouter initialEntries={["/deck/mega-charizard-y-ex-b1a-014&charizard-c1-018/"]}>
         <QueryClientProvider client={queryClient}>
           <div>
             <AdBlockerNotice />
             <Link to="/tier-list/">to the tier list</Link>
+            <Link to="/ja/tier-list/">日本語</Link>
           </div>
         </QueryClientProvider>
       </MemoryRouter>
@@ -234,24 +236,19 @@ describe("adblocker notice messages and CTAs", () => {
     const notice = await screen.findByTestId("adblock-notice");
     expect(notice.textContent).toContain(strip(enAdblocker.message0));
     expect(notice.querySelector("a")?.textContent).toBe("ko-fi donation page");
-    // an ordinary rerender on the same route keeps the same variants
-    view.rerender(
-      <MemoryRouter initialEntries={["/deck/mega-charizard-y-ex-b1a-014&charizard-c1-018/"]}>
-        <QueryClientProvider client={queryClient}>
-          <div>
-            <AdBlockerNotice />
-            <Link to="/tier-list/">to the tier list</Link>
-          </div>
-        </QueryClientProvider>
-      </MemoryRouter>
-    );
-    expect(screen.getByTestId("adblock-notice").textContent).toContain(strip(enAdblocker.message0));
-    // real routing to another page is a new visit: fresh draw, no manual reset
+    expect(notice.getAttribute("data-draw")).toBe("0:kofi");
+    // real routing to another page is a new draw, and the settled notice agrees
+    // with it: the visible variant is the one the visit just produced
     fireEvent.click(screen.getByText("to the tier list"));
-    await waitFor(() =>
-      expect(screen.getByTestId("adblock-notice").textContent).toContain(strip(enAdblocker.message1))
-    );
-    expect(screen.getByTestId("adblock-notice").textContent).toContain(strip(enAdblocker.ctaPlaceholder1));
+    await waitFor(() => expect(screen.getByTestId("adblock-notice").getAttribute("data-draw")).toBe("1:share"));
+    expect(screen.getByTestId("adblock-notice").textContent).toContain(strip(enAdblocker.message1));
+    expect(screen.getByTestId("adblock-notice").textContent).toContain(strip(enAdblocker.ctaShare));
+    // the locale prefix is not a route change: the same visit keeps its variant
+    fireEvent.click(screen.getByText("日本語"));
+    await screen.findByText("to the tier list");
+    expect(screen.getByTestId("adblock-notice").getAttribute("data-draw")).toBe("1:share");
+    // four random calls: two draws, one for each route, and no third for the prefix
+    expect(call).toBe(4);
   });
 
   it("renders nothing when the probe has not flagged", async () => {
@@ -267,7 +264,12 @@ describe("adblocker notice messages and CTAs", () => {
 
 describe("shiny actions", () => {
   it("offers FIGHT, BAG, POKéMON and RUN, with POKéMON on the live public leader", async () => {
-    decks.current = [leaderDeck("gengar-ex-c1-010", 0.6), leaderDeck("alt-deck-a1-004", 0.2)];
+    // the two candidates disagree on every ordering: the power leader is first
+    // by score but least popular, so a popularity sort picks the other deck
+    decks.current = [
+      leaderDeck("gengar-ex-c1-010", 0.9, { powerScore: 90, popularity: 1 }),
+      leaderDeck("alt-deck-a1-004", 0.1, { powerScore: 10, popularity: 100 }),
+    ];
     forceDraw(1, DRAW_BOUNDS.shiny[0]); // shiny
     await renderNotice("en");
     await waitFor(() => expect(screen.getByRole("link", { name: "POKéMON" })).toBeTruthy());

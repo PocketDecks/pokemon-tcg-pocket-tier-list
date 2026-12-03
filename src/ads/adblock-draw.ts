@@ -56,15 +56,35 @@ export interface PageDraw {
   cta: CtaKind;
 }
 
-let pageDraw: PageDraw | undefined;
+interface VisitDraw {
+  route: string;
+  draw: PageDraw;
+}
+
+/** The whole-visit key: one draw whatever route the visit starts on. */
+const WHOLE_VISIT = "\u0000visit";
+
+let visit: VisitDraw | undefined;
+
+const shareVisit = (route: string, random: Random32): PageDraw => {
+  if (visit?.route !== route) {
+    visit = { route, draw: { message: drawMessage(random), cta: drawCta(random) } };
+  }
+  return visit.draw;
+};
 
 /** One draw per page visit or refresh; stable across ordinary rerenders.
  * RUN refreshes the page, which draws again naturally. Never persisted. */
-export const drawForThisPageVisit = (random: Random32 = cryptoRandom): PageDraw => {
-  pageDraw ??= { message: drawMessage(random), cta: drawCta(random) };
-  return pageDraw;
-};
+export const drawForThisPageVisit = (random: Random32 = cryptoRandom): PageDraw =>
+  shareVisit(WHOLE_VISIT, random);
+
+/** One draw per route in a visiting session: the first route keeps its draw
+ * while the visit stays, and a new route draws once. The cache is keyed by the
+ * route rather than held in component state, so a render React discards cannot
+ * consume a draw that the committed render never shows. */
+export const drawForRouteVisit = (route: string, random: Random32 = cryptoRandom): PageDraw =>
+  shareVisit(route, random);
 
 export const resetPageDraw = (): void => {
-  pageDraw = undefined;
+  visit = undefined;
 };

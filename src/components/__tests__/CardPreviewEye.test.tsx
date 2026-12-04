@@ -474,6 +474,154 @@ describe("card preview eye", () => {
     }
   });
 
+  it("keeps the panel's document position while the page scrolls", () => {
+    // QA's fixture: the panel sits below its trigger at scrollY 2712; wheel up
+    // 300 and back — the panel rides with the article and its document top
+    // never moves, even at rest with the box poking past an edge
+    const rect = (left: number, right: number, top: number, bottom: number): DOMRect => ({
+      top,
+      bottom,
+      height: bottom - top,
+      left,
+      right,
+      width: right - left,
+      x: left,
+      y: top,
+      toJSON: () => ({}),
+    });
+    let scroll = { y: 2712 };
+    const wrapDocTop = 3103.609375;
+    vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockImplementation(function (this: HTMLElement) {
+      if (this.getAttribute("data-testid") === "card-preview") {
+        const left = Number.parseFloat(this.style.left || "0");
+        const docTop = Number.parseFloat(this.style.top || "0");
+        const top = docTop - scroll.y;
+        return rect(left, left + 212.44, top, top + 285.02);
+      }
+      const top = wrapDocTop - scroll.y;
+      return rect(517.05, 533.71, top, top + 16.65625);
+    });
+    const originalWidth = Object.getOwnPropertyDescriptor(window, "innerWidth");
+    const originalHeight = Object.getOwnPropertyDescriptor(window, "innerHeight");
+    const originalScrollY = Object.getOwnPropertyDescriptor(window, "scrollY");
+    Object.defineProperty(window, "innerWidth", { get: () => 1280, configurable: true });
+    Object.defineProperty(window, "innerHeight", { get: () => 800, configurable: true });
+    Object.defineProperty(window, "scrollY", { get: () => scroll.y, configurable: true });
+    try {
+      render(<Harness />);
+      fireEvent.click(eye());
+      const initial = panel().style.top;
+      expect(Number.parseFloat(initial)).toBeCloseTo(3126.265625, 3);
+      scroll = { y: 2412 };
+      act(() => vi.advanceTimersByTime(250));
+      expect(panel().style.top).toBe(initial);
+      act(() => vi.advanceTimersByTime(500));
+      expect(panel().style.top).toBe(initial);
+      scroll = { y: 2712 };
+      act(() => vi.advanceTimersByTime(250));
+      expect(panel().style.top).toBe(initial);
+      expect(Number.parseFloat(panel().style.top) - 2712).toBeGreaterThan(408.266);
+    } finally {
+      if (originalWidth) Object.defineProperty(window, "innerWidth", originalWidth);
+      if (originalHeight) Object.defineProperty(window, "innerHeight", originalHeight);
+      if (originalScrollY) Object.defineProperty(window, "scrollY", originalScrollY);
+    }
+  });
+
+  it("keeps the 8 px right inset when the image fails on a narrow window", async () => {
+    // the failed box fills the space to its right unless its own max-width
+    // bounds it; the placement and the post-write clamp must still leave the
+    // 8 px inset at 320x280
+    const rect = (left: number, right: number, top: number, bottom: number): DOMRect => ({
+      top,
+      bottom,
+      height: bottom - top,
+      left,
+      right,
+      width: right - left,
+      x: left,
+      y: top,
+      toJSON: () => ({}),
+    });
+    vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockImplementation(function (this: HTMLElement) {
+      if (this.getAttribute("data-testid") === "card-preview") {
+        const left = Number.parseFloat(this.style.left || "0");
+        const failed = !!this.querySelector('[data-testid="card-preview-failed"]');
+        const width = failed ? Math.min(206.44, 320 - left) : 212.44;
+        const top = Number.parseFloat(this.style.top || "0");
+        const height = failed ? 67.19 : 285.02;
+        return rect(left, left + width, top, top + height);
+      }
+      return rect(188.78, 208.44, 123.39, 140.05);
+    });
+    const originalWidth = Object.getOwnPropertyDescriptor(window, "innerWidth");
+    const originalHeight = Object.getOwnPropertyDescriptor(window, "innerHeight");
+    Object.defineProperty(window, "innerWidth", { get: () => 320, configurable: true });
+    Object.defineProperty(window, "innerHeight", { get: () => 280, configurable: true });
+    try {
+      render(<Harness />);
+      fireEvent.click(eye());
+      fireEvent.error(panelImage());
+      await act(async () => {
+        await Promise.resolve();
+      });
+      const left = Number.parseFloat(panel().style.left);
+      const box = panel().getBoundingClientRect();
+      expect(box.right).toBeLessThanOrEqual(312.01);
+      expect(left).toBeCloseTo(100, 2);
+    } finally {
+      if (originalWidth) Object.defineProperty(window, "innerWidth", originalWidth);
+      if (originalHeight) Object.defineProperty(window, "innerHeight", originalHeight);
+    }
+  });
+
+  it("re-judges the width cap when the pending box turns into the error", async () => {
+    // a short error box fits below the trigger where the tall pending box
+    // could not: the cap sized for the pending state must not outlive it
+    const rect = (left: number, right: number, top: number, bottom: number): DOMRect => ({
+      top,
+      bottom,
+      height: bottom - top,
+      left,
+      right,
+      width: right - left,
+      x: left,
+      y: top,
+      toJSON: () => ({}),
+    });
+    vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockImplementation(function (this: HTMLElement) {
+      if (this.getAttribute("data-testid") === "card-preview") {
+        const left = Number.parseFloat(this.style.left || "0");
+        const failed = !!this.querySelector('[data-testid="card-preview-failed"]');
+        const width = failed ? Math.min(206.44, 320 - left) : 212.44;
+        const top = Number.parseFloat(this.style.top || "0");
+        const height = failed ? 67.19 : 297.02;
+        return rect(left, left + width, top, top + height);
+      }
+      return rect(188.78, 208.44, 20, 36.65625);
+    });
+    const originalWidth = Object.getOwnPropertyDescriptor(window, "innerWidth");
+    const originalHeight = Object.getOwnPropertyDescriptor(window, "innerHeight");
+    Object.defineProperty(window, "innerWidth", { get: () => 320, configurable: true });
+    Object.defineProperty(window, "innerHeight", { get: () => 340, configurable: true });
+    try {
+      render(<Harness />);
+      fireEvent.click(eye());
+      expect(panel().style.maxWidth).not.toBe("");
+      fireEvent.error(panelImage());
+      await act(async () => {
+        await Promise.resolve();
+      });
+      expect(panel().style.maxWidth).toBe("");
+      const box = panel().getBoundingClientRect();
+      expect(box.right).toBeLessThanOrEqual(312.01);
+      expect(box.bottom).toBeLessThanOrEqual(332.01);
+    } finally {
+      if (originalWidth) Object.defineProperty(window, "innerWidth", originalWidth);
+      if (originalHeight) Object.defineProperty(window, "innerHeight", originalHeight);
+    }
+  });
+
   it("keeps the placed panel clear of the trigger's own box on a short viewport", () => {
     // QA's 667x280 case: the trigger near the middle, the clamped panel would
     // cover it, so the placement shifts right past the trigger's right edge

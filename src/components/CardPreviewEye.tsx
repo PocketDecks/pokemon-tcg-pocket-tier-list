@@ -37,6 +37,8 @@ interface Props {
 
 const PANEL_WIDTH = 336; // 21rem at the 16px root
 const CARD_RATIO = 0.7159; // printed card width over height
+const FRAME_CHROME = 12; // the frame's padding, border and status line
+const IMAGE_CAP = 200; // the image's own max-width, 20rem at the 10px root
 const GAP = 6;
 const HOVER_CLOSE_DELAY = 250;
 const POINTER_FOCUS_WINDOW = 600;
@@ -141,6 +143,7 @@ const PanelLive = styled.span`
 
 const PanelFailed = styled.span`
   display: block;
+  max-width: 20rem;
   padding: 0.8rem;
   border: 1px dashed var(--line-strong);
   border-radius: 0.5rem;
@@ -188,6 +191,7 @@ const CardPreviewEye = ({ image, alt, linkRef }: Props) => {
   const settleRef = useRef(0);
   const anchorDocRef = useRef<number | null>(null);
   const stickyWidth = useRef<{ vw: number; vh: number; width: number; cap: number | null } | null>(null);
+  const placedSize = useRef({ w: 0, h: 0 });
   const suppressHover = useRef(false);
   const suppressAtMoveCount = useRef(0);
   const pointerInside = useRef(false);
@@ -233,7 +237,12 @@ const CardPreviewEye = ({ image, alt, linkRef }: Props) => {
     // plus the frame's padding and border. A measured width here would feed a
     // transient mid-relayout box back into the placement.
     const heightLimit = Math.min(window.innerHeight * 0.72, PANEL_WIDTH / CARD_RATIO);
-    const naturalWidth = Math.min(PANEL_WIDTH, heightLimit * CARD_RATIO) + 6;
+    // the image states show the card at its own caps (20rem wide, the height
+    // limit tall); the failed state shows an error box capped at the same 20rem
+    const failedBox = panel.querySelector('[data-testid="card-preview-failed"]');
+    const naturalWidth = failedBox
+      ? Math.min(IMAGE_CAP, window.innerWidth - 16 - FRAME_CHROME) + FRAME_CHROME
+      : Math.min(IMAGE_CAP, heightLimit * CARD_RATIO) + FRAME_CHROME;
     const sticky = stickyWidth.current;
     const viewportChanged = !sticky || sticky.vw !== window.innerWidth || sticky.vh !== window.innerHeight;
     const size = !viewportChanged && sticky
@@ -276,6 +285,7 @@ const CardPreviewEye = ({ image, alt, linkRef }: Props) => {
       if (left < 8) left = 8;
       if (left !== placement.left) panel.style.left = `${left + window.scrollX}px`;
       if (top !== placement.top) panel.style.top = `${top + window.scrollY}px`;
+      placedSize.current = { w: written.width, h: written.height };
     }
     anchorDocRef.current = wrapRect.top + window.scrollY;
   }, []);
@@ -290,6 +300,15 @@ const CardPreviewEye = ({ image, alt, linkRef }: Props) => {
       const panel = panelRef.current;
       if (!panel) return;
       const before = panel.getBoundingClientRect();
+      // a box already at its placed size is settled: re-placing it again would
+      // rewrite document coordinates against the current scroll offset and
+      // drag the panel relative to its article
+      if (
+        Math.abs(before.width - placedSize.current.w) <= 0.01 &&
+        Math.abs(before.height - placedSize.current.h) <= 0.01
+      ) {
+        return;
+      }
       place();
       const after = panel.getBoundingClientRect();
       if (
@@ -307,6 +326,9 @@ const CardPreviewEye = ({ image, alt, linkRef }: Props) => {
       stickyWidth.current = null;
       return;
     }
+    // a pending-to-loaded or pending-to-error flip changes the box the cap was
+    // sized for: the next placement re-judges whether a cap is still needed
+    stickyWidth.current = null;
     placeAndSettle();
     window.addEventListener("resize", placeAndSettle);
     return () => {
@@ -332,11 +354,18 @@ const CardPreviewEye = ({ image, alt, linkRef }: Props) => {
         anchorDocRef.current = docTop;
         panel.style.top = `${Number.parseFloat(panel.style.top || "0") + delta}px`;
       }
-      // a shift or a late content settle can leave the panel poking past an
-      // edge while the trigger is still visible: every tick re-clamps it
+      // The catch-up answers one thing: a box that grew after the placement
+      // that sized it (a late image or font settle). Ordinary scroll moves the
+      // whole page, the panel rides with the article and may cross a viewport
+      // edge with its trigger, and a box riding at its placed size never
+      // re-places — that is what keeps the document anchor stable.
       const rect = panel.getBoundingClientRect();
       const wrapRect = wrap.getBoundingClientRect();
+      const grew =
+        Math.abs(rect.width - placedSize.current.w) > 0.01 ||
+        Math.abs(rect.height - placedSize.current.h) > 0.01;
       if (
+        grew &&
         (rect.top < 8 ||
           rect.bottom > window.innerHeight - 8 ||
           rect.right > window.innerWidth - 8 ||

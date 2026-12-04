@@ -431,11 +431,224 @@ describe("card preview eye", () => {
     expect(fetchSpy).not.toHaveBeenCalled();
   });
 
+  it("marks the shown state on the eye: crossed glyph, hide label and expanded", () => {
+    render(<Harness />);
+    expect(eye().getAttribute("aria-expanded")).toBe("false");
+    expect(eye().getAttribute("aria-label")).toBe("Show card image");
+    expect(eye().querySelector("svg")?.innerHTML).toContain("circle");
+    expect(eye().querySelector("svg")?.innerHTML).not.toContain("M4 3.5");
+    fireEvent.mouseEnter(link());
+    expect(eye().getAttribute("aria-expanded")).toBe("true");
+    expect(eye().getAttribute("aria-label")).toBe("Hide card image");
+    expect(eye().getAttribute("data-open")).toBe("true");
+    expect(eye().querySelector("svg")?.innerHTML).toContain("M4 3.5");
+    fireEvent.mouseLeave(link());
+    act(() => {
+      vi.advanceTimersByTime(500);
+    });
+    expect(eye().getAttribute("aria-expanded")).toBe("false");
+    expect(eye().getAttribute("aria-label")).toBe("Show card image");
+    expect(eye().querySelector("svg")?.innerHTML).toContain("circle");
+  });
+
+  it("writes the panel in document coordinates and leaves it with the article on scroll", () => {
+    const rect = (top: number, bottom: number, height: number): DOMRect => ({
+      top,
+      bottom,
+      height,
+      left: 10,
+      right: 346,
+      width: 336,
+      x: 10,
+      y: top,
+      toJSON: () => ({}),
+    });
+    const scrollY = { value: 0 };
+    vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockImplementation(function (this: HTMLElement) {
+      if (this.getAttribute("data-testid") === "card-preview") {
+        const top = Number.parseFloat(this.style.top || "0") - scrollY.value;
+        return rect(top, top + 200, 200);
+      }
+      return rect(700, 760, 60);
+    });
+    const original = Object.getOwnPropertyDescriptor(window, "scrollY");
+    Object.defineProperty(window, "scrollY", { get: () => scrollY.value, configurable: true });
+    try {
+      scrollY.value = 2000;
+      render(<Harness />);
+      fireEvent.click(eye());
+      // above placement 700 - 6 - 200 = 494, carried into document coordinates
+      expect(panel().style.top).toBe("2494px");
+      fireEvent.scroll(window);
+      // scrolling never re-places the panel: it rides the document
+      expect(panel().style.top).toBe("2494px");
+    } finally {
+      if (original) Object.defineProperty(window, "scrollY", original);
+    }
+  });
+
+  it("parks the panel beside an off-screen trigger instead of clamping it back", () => {
+    const rect = (top: number, bottom: number, height: number): DOMRect => ({
+      top,
+      bottom,
+      height,
+      left: 10,
+      right: 346,
+      width: 336,
+      x: 10,
+      y: top,
+      toJSON: () => ({}),
+    });
+    let anchor = rect(700, 760, 60);
+    const scrollY = { value: 2000 };
+    vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockImplementation(function (this: HTMLElement) {
+      if (this.getAttribute("data-testid") === "card-preview") {
+        const top = Number.parseFloat(this.style.top || "0") - scrollY.value;
+        return rect(top, top + 200, 200);
+      }
+      return anchor;
+    });
+    const original = Object.getOwnPropertyDescriptor(window, "scrollY");
+    Object.defineProperty(window, "scrollY", { get: () => scrollY.value, configurable: true });
+    try {
+      render(<Harness />);
+      fireEvent.click(eye());
+      expect(panel().style.top).toBe("2494px");
+      // the image is still loading while the article scrolls on past the
+      // trigger: a re-place must park the panel beside the anchor, below it
+      // in document coordinates, not clamp it back onto the screen
+      anchor = rect(-1608.390625, -1591.734375, 16.65625);
+      fireEvent.resize(window);
+      expect(panel().style.top).toBe("414.265625px");
+    } finally {
+      if (original) Object.defineProperty(window, "scrollY", original);
+    }
+  });
+
+  it("re-clamps the written panel inside the inset when the box outgrew its measure", () => {
+    const rect = (top: number, bottom: number, height: number): DOMRect => ({
+      top,
+      bottom,
+      height,
+      left: 10,
+      right: 346,
+      width: 336,
+      x: 10,
+      y: top,
+      toJSON: () => ({}),
+    });
+    let panelReads = 0;
+    vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockImplementation(function (this: HTMLElement) {
+      if (this.getAttribute("data-testid") === "card-preview") {
+        panelReads += 1;
+        const height = panelReads === 1 ? 100 : 300;
+        const top = Number.parseFloat(this.style.top || "0");
+        return rect(top, top + height, height);
+      }
+      return rect(620, 700, 80);
+    });
+    render(<Harness />);
+    fireEvent.click(eye());
+    // the measured 100px box placed the panel at 514; the box really renders
+    // 300px tall, so the written bound pulls the top back inside the inset
+    expect(panel().style.top).toBe("460px");
+  });
+
+  it("dismisses a hover preview when the pointer presses outside and keeps the press flowing", () => {
+    render(<Harness />);
+    fireEvent.mouseEnter(link());
+    expect(panel()).toBeTruthy();
+    let propagated = false;
+    screen.getByTestId("following-row").addEventListener("pointerdown", () => {
+      propagated = true;
+    });
+    fireEvent.pointerDown(screen.getByTestId("following-row"));
+    expect(screen.queryByTestId("card-preview")).toBeNull();
+    expect(propagated).toBe(true);
+  });
+
+  it("keeps the preview open when the press lands inside the panel", () => {
+    render(<Harness />);
+    fireEvent.mouseEnter(link());
+    fireEvent.pointerDown(panel());
+    expect(panel()).toBeTruthy();
+  });
+
+  it("keeps a pinned preview while the pointer presses outside", () => {
+    render(<Harness />);
+    fireEvent.click(eye());
+    fireEvent.pointerDown(screen.getByTestId("following-row"));
+    expect(panel()).toBeTruthy();
+    fireEvent.click(eye());
+    expect(screen.queryByTestId("card-preview")).toBeNull();
+  });
+
+  it("opens a transient preview on a first tap and pins it on the next tap when hover is unavailable", () => {
+    // jsdom ships no matchMedia; the component's fallback treats that as a
+    // hover-capable pointer, so the tap case needs an explicit pointerless one
+    const original = Object.getOwnPropertyDescriptor(window, "matchMedia");
+    Object.defineProperty(window, "matchMedia", {
+      value: (query: string) =>
+        ({
+          matches: false,
+          media: query,
+          addEventListener() {},
+          removeEventListener() {},
+          addListener() {},
+          removeListener() {},
+          onchange: null,
+          dispatchEvent: () => false,
+        }) as unknown as MediaQueryList,
+      configurable: true,
+    });
+    try {
+      render(<Harness />);
+      fireEvent.click(eye());
+      expect(panel()).toBeTruthy();
+      // the tap-open preview is transient: an outside press dismisses it
+      fireEvent.pointerDown(screen.getByTestId("following-row"));
+      expect(screen.queryByTestId("card-preview")).toBeNull();
+      // a later tap opens again, and tapping the open preview's eye pins it
+      fireEvent.click(eye());
+      expect(panel()).toBeTruthy();
+      fireEvent.click(eye());
+      expect(panel()).toBeTruthy();
+      fireEvent.pointerDown(screen.getByTestId("following-row"));
+      expect(panel()).toBeTruthy();
+    } finally {
+      if (original) Object.defineProperty(window, "matchMedia", original);
+      else delete (window as { matchMedia?: unknown }).matchMedia;
+    }
+  });
+
+  it("reopens on the first fresh hover after Escape", () => {
+    render(<Harness />);
+    fireEvent.focus(link());
+    fireEvent.keyDown(window, { key: "Escape" });
+    expect(screen.queryByTestId("card-preview")).toBeNull();
+    // the pointer approaches from elsewhere, so its first deliberate enter
+    // must open the preview again
+    fireEvent.mouseEnter(link());
+    expect(panel()).toBeTruthy();
+  });
+
+  it("does not instantly reopen under a pointer that was held on the trigger at Escape", () => {
+    render(<Harness />);
+    fireEvent.mouseEnter(link());
+    fireEvent.keyDown(window, { key: "Escape" });
+    expect(screen.queryByTestId("card-preview")).toBeNull();
+    fireEvent.mouseEnter(link()); // the held pointer's next enter is consumed
+    expect(screen.queryByTestId("card-preview")).toBeNull();
+    fireEvent.mouseLeave(link());
+    fireEvent.mouseEnter(link()); // a fresh deliberate enter opens
+    expect(panel()).toBeTruthy();
+  });
+
   it("styles the idle eye from the muted text token at full opacity", () => {
     render(<Harness />);
     const css = [...document.querySelectorAll("style")].map((style) => style.textContent ?? "").join("\n");
     expect(css).toContain("color:var(--text-muted)");
-    expect(css).toContain("position:fixed");
+    expect(css).toContain("position:absolute");
     expect(css).not.toContain("opacity:0.5");
   });
 });

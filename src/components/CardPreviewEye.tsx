@@ -3,8 +3,9 @@
  * Hovering or keyboard-focusing the card link opens the panel as a transient
  * preview, Escape dismisses it without moving focus, and the eye itself pins
  * and unpins the panel. Only one preview is open at a time: pressing another
- * eye closes the one that was showing. The panel is portaled to the body and
- * clamped inside the viewport, so it never reflows the article.
+ * eye closes the one that was showing. The panel is portaled to the body in
+ * document coordinates, so it never reflows the article, stays inside the
+ * viewport around its trigger, and scrolls away and back with the article.
  */
 
 import {
@@ -76,7 +77,7 @@ const EyeButton = styled.button`
 `;
 
 const Panel = styled.span`
-  position: fixed;
+  position: absolute;
   z-index: 40;
   display: block;
   width: fit-content;
@@ -90,6 +91,7 @@ const Panel = styled.span`
 
 const PanelImage = styled.img<{ $visible: boolean }>`
   display: block;
+  margin-inline: auto;
   width: auto;
   height: auto;
   max-width: min(100%, 20rem);
@@ -133,7 +135,9 @@ const PanelFailed = styled.span`
   color: var(--text-muted);
 `;
 
-const EyeIcon = () => (
+/** A plain eye while nothing is showing and a crossed eye while the preview
+ * is showing, so the glyph always agrees with the expanded state. */
+const EyeIcon = ({ shown }: { shown: boolean }) => (
   <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
     <path
       fill="none"
@@ -143,7 +147,11 @@ const EyeIcon = () => (
       strokeLinecap="round"
       d="M2 12s3.8-6.5 10-6.5S22 12 22 12s-3.8 6.5-10 6.5S2 12 2 12Z"
     />
-    <circle cx="12" cy="12" r="2.6" fill="currentColor" />
+    {shown ? (
+      <path d="M4 3.5 20 20.5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+    ) : (
+      <circle cx="12" cy="12" r="2.6" fill="currentColor" />
+    )}
   </svg>
 );
 
@@ -164,6 +172,8 @@ const CardPreviewEye = ({ image, alt, linkRef }: Props) => {
   const [attempt, setAttempt] = useState(0);
   const attemptRef = useRef(0);
   const closeTimer = useRef<number | undefined>(undefined);
+  const settleRef = useRef(0);
+  const anchorDocRef = useRef<number | null>(null);
   const suppressHover = useRef(false);
   const pointerInside = useRef(false);
   const pointerDownAt = useRef(0);
@@ -213,20 +223,98 @@ const CardPreviewEye = ({ image, alt, linkRef }: Props) => {
       size,
       GAP
     );
-    panel.style.left = `${placement.left}px`;
-    panel.style.top = `${placement.top}px`;
+    // the panel is absolute in the body, so it carries document coordinates:
+    // scrolling moves it with the article and back to the same reference, and
+    // an anchor that left the viewport parks the panel beside itself instead
+    // of clamping it back onto the screen
+    let top = placement.top;
+    if (wrapRect.bottom < 0) {
+      top = wrapRect.bottom + GAP;
+    } else if (wrapRect.top > window.innerHeight) {
+      top = wrapRect.top - GAP - size.height;
+    }
+    panel.style.left = `${placement.left + window.scrollX}px`;
+    panel.style.top = `${top + window.scrollY}px`;
+    // the inside-inset bounds are written from the final laid-out box: a size
+    // measured before the content settles cannot leave the panel poking past
+    // the viewport edge around a visible trigger
+    if (wrapRect.bottom >= 0 && wrapRect.top <= window.innerHeight) {
+      const written = panel.getBoundingClientRect();
+      let left = placement.left;
+      let top = placement.top;
+      if (written.bottom > window.innerHeight - 8) top = window.innerHeight - 8 - written.height;
+      if (top < 8) top = 8;
+      if (written.right > window.innerWidth - 8) left = window.innerWidth - 8 - written.width;
+      if (left < 8) left = 8;
+      if (left !== placement.left) panel.style.left = `${left + window.scrollX}px`;
+      if (top !== placement.top) panel.style.top = `${top + window.scrollY}px`;
+    }
+    anchorDocRef.current = wrapRect.top + window.scrollY;
   }, []);
+
+  const placeAndSettle = useCallback(() => {
+    place();
+    // a box measured before the content settles, a just-loaded image or a
+    // font swap, can grow after the write: the settled box is re-placed until
+    // its measure stops changing
+    window.cancelAnimationFrame(settleRef.current);
+    const settle = () => {
+      const panel = panelRef.current;
+      if (!panel) return;
+      const before = panel.getBoundingClientRect();
+      place();
+      const after = panel.getBoundingClientRect();
+      if (
+        panel.isConnected &&
+        (Math.abs(after.width - before.width) > 0.01 || Math.abs(after.height - before.height) > 0.01)
+      ) {
+        settleRef.current = window.requestAnimationFrame(settle);
+      }
+    };
+    settleRef.current = window.requestAnimationFrame(settle);
+  }, [place]);
 
   useLayoutEffect(() => {
     if (!open) return;
-    place();
-    window.addEventListener("scroll", place, true);
-    window.addEventListener("resize", place);
+    placeAndSettle();
+    window.addEventListener("resize", placeAndSettle);
     return () => {
-      window.removeEventListener("scroll", place, true);
-      window.removeEventListener("resize", place);
+      window.cancelAnimationFrame(settleRef.current);
+      window.removeEventListener("resize", placeAndSettle);
     };
-  }, [open, loaded, failed, place]);
+  }, [open, loaded, failed, placeAndSettle]);
+
+  // Plain scrolling moves the trigger and the panel through the viewport
+  // together and never re-places them. A shift of the content above the
+  // trigger, from scroll anchoring or a late image, moves the trigger's
+  // document position without a scroll event, so a light interval keeps the
+  // panel translated by the same amount to keep sitting beside it.
+  useEffect(() => {
+    if (!open) return;
+    const drift = () => {
+      const wrap = wrapRef.current;
+      const panel = panelRef.current;
+      if (!wrap || !panel || anchorDocRef.current === null) return;
+      const docTop = wrap.getBoundingClientRect().top + window.scrollY;
+      const delta = docTop - anchorDocRef.current;
+      if (Math.abs(delta) <= 1) return;
+      anchorDocRef.current = docTop;
+      panel.style.top = `${Number.parseFloat(panel.style.top || "0") + delta}px`;
+      // the shift can leave a translated panel poking past an edge while the
+      // trigger is still visible: a full placement re-clamps it
+      const rect = panel.getBoundingClientRect();
+      const wrapRect = wrap.getBoundingClientRect();
+      if (
+        (rect.top < 8 || rect.bottom > window.innerHeight - 8) &&
+        wrapRect.bottom >= 0 &&
+        wrapRect.top <= window.innerHeight
+      ) {
+        placeAndSettle();
+      }
+    };
+    const timer = window.setInterval(drift, 250);
+    return () => window.clearInterval(timer);
+  }, [open, placeAndSettle]);
 
   const openTransient = useCallback(() => {
     window.clearTimeout(closeTimer.current);
@@ -322,18 +410,61 @@ const CardPreviewEye = ({ image, alt, linkRef }: Props) => {
   }, [linkRef, openTransient, scheduleClose]);
 
   // Escape dismisses the transient preview where it stands: focus never moves.
+  // The reopen suppression only applies while the pointer is being held on the
+  // trigger surfaces, so a fresh deliberate hover from elsewhere reopens on
+  // its first enter.
   useEffect(() => {
     if (!open) return;
     const keydown = (event: KeyboardEvent) => {
       if (event.key !== "Escape") return;
       window.clearTimeout(closeTimer.current);
-      suppressHover.current = true;
+      if (pointerInside.current) suppressHover.current = true;
       setTransient(false);
       if (!pinned) releasePreview(previewId);
     };
     window.addEventListener("keydown", keydown);
     return () => window.removeEventListener("keydown", keydown);
   }, [open, pinned, previewId]);
+
+  // A pointer press or tap outside the preview's surfaces dismisses the
+  // transient preview and leaves the pressed control's own action untouched:
+  // the event is only observed, never stopped. A pinned preview keeps waiting
+  // for its own eye, and a press inside the panel never dismisses.
+  useEffect(() => {
+    if (!open || pinned) return;
+    const outside = (event: PointerEvent) => {
+      const target = event.target as Node | null;
+      if (panelRef.current?.contains(target) || wrapRef.current?.contains(target)) return;
+      window.clearTimeout(closeTimer.current);
+      setTransient(false);
+      releasePreview(previewId);
+    };
+    document.addEventListener("pointerdown", outside, true);
+    return () => document.removeEventListener("pointerdown", outside, true);
+  }, [open, pinned, previewId]);
+
+  // The panel's pointer hold is tracked with native listeners: a portal
+  // mounts the panel outside the root container, where React's synthetic
+  // enter and leave are unreliable in a real browser.
+  useEffect(() => {
+    if (!open) return;
+    const panel = panelRef.current;
+    if (!panel) return;
+    const enter = () => {
+      pointerInside.current = true;
+      openTransient();
+    };
+    const leave = () => {
+      pointerInside.current = false;
+      scheduleClose();
+    };
+    panel.addEventListener("mouseenter", enter);
+    panel.addEventListener("mouseleave", leave);
+    return () => {
+      panel.removeEventListener("mouseenter", enter);
+      panel.removeEventListener("mouseleave", leave);
+    };
+  }, [open, openTransient, scheduleClose]);
 
   useEffect(() => () => window.clearTimeout(closeTimer.current), []);
 
@@ -348,6 +479,13 @@ const CardPreviewEye = ({ image, alt, linkRef }: Props) => {
       return;
     }
     claimPreview(previewId);
+    if (!hoverCapable() && !transient) {
+      // the touch equivalent of a hover opening: the first tap shows the
+      // panel as a transient preview that an outside tap dismisses, and the
+      // next tap on the eye pins it
+      setTransient(true);
+      return;
+    }
     setPinned(true);
   };
 
@@ -356,13 +494,13 @@ const CardPreviewEye = ({ image, alt, linkRef }: Props) => {
       <EyeButton
         type="button"
         onClick={togglePinned}
-        aria-expanded={pinned}
-        aria-controls={pinned ? previewId : undefined}
-        aria-label={t(pinned ? "pilotGuide.previewClose" : "pilotGuide.previewOpen")}
+        aria-expanded={open}
+        aria-controls={open ? previewId : undefined}
+        aria-label={t(open ? "pilotGuide.previewClose" : "pilotGuide.previewOpen")}
         data-testid="card-preview-eye"
         data-open={open ? "true" : "false"}
       >
-        <EyeIcon />
+        <EyeIcon shown={open} />
       </EyeButton>
     </EyeWrapper>
   );
@@ -379,14 +517,6 @@ const CardPreviewEye = ({ image, alt, linkRef }: Props) => {
             data-attempt={attempt}
             role="figure"
             aria-label={alt}
-            onMouseEnter={() => {
-              pointerInside.current = true;
-              openTransient();
-            }}
-            onMouseLeave={() => {
-              pointerInside.current = false;
-              scheduleClose();
-            }}
           >
             <PanelLive role="status" aria-live="polite" data-testid="card-preview-status">
               {failed ? (
@@ -411,7 +541,6 @@ const CardPreviewEye = ({ image, alt, linkRef }: Props) => {
                   data-visible={loaded ? "true" : "false"}
                   onLoad={() => {
                     setLoaded(true);
-                    place();
                   }}
                   onError={() => {
                     if (attempt > 0 && attempt === attemptRef.current) setFailed(true);

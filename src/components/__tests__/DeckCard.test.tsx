@@ -1,6 +1,6 @@
-import { fireEvent, render, screen, within } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { MemoryRouter } from "react-router";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import DeckCard from "../DeckCard";
 import type { FullDeckType } from "../../contexts/DecksContext";
 import type { MetaShareEntry } from "../../types/pipeline-data";
@@ -331,6 +331,55 @@ describe("DeckCard name label geometry", () => {
     expect(screen.queryByText("Card One")).not.toBeInTheDocument();
   });
 });
+describe("DeckCard guide badge", () => {
+  // earlier describes in this file leave their renders mounted
+  beforeEach(() => {
+    cleanup();
+  });
+
+  afterEach(() => {
+    cleanup();
+  });
+
+  const pairDeck: FullDeckType = {
+    ...deck,
+    iconSecondary: { ...card, id: "card-3", name: "Greninja" },
+  };
+
+  it("shows the guide sign beside the share badge when a guide label is supplied", () => {
+    render(
+      <MemoryRouter>
+        <DeckCard deck={pairDeck} metaShare={metaShare} metaShareLabel="Meta share" guideLabel="Guide available" />
+      </MemoryRouter>
+    );
+    const badge = screen.getByTitle("Guide available");
+    expect(badge.querySelector("svg")).toBeTruthy();
+    const css = [...document.querySelectorAll("style")].map((style) => style.textContent ?? "").join("\n");
+    // the sign sits in the top-right corner and never intercepts the pointer
+    expect(css).toContain("right:5cqw");
+    expect(css).toContain("pointer-events:none");
+    // the share badge, the secondary art and the deck link stay intact
+    expect(screen.getByTitle("Meta share")).toBeTruthy();
+    expect(
+      screen.getByRole("link", { name: "Card One / Greninja, Meta share 10.0%" })
+    ).toBeInTheDocument();
+    expect(screen.getAllByRole("link")).toHaveLength(1);
+    // the sign itself is never a tab stop
+    expect(badge.hasAttribute("tabindex")).toBe(false);
+  });
+
+  it("shows no guide sign without a guide label and adds no tab stop", () => {
+    render(
+      <MemoryRouter>
+        <DeckCard deck={deck} />
+      </MemoryRouter>
+    );
+    expect(screen.queryByTitle("Guide available")).toBeNull();
+    expect(screen.getAllByRole("link")).toHaveLength(1);
+    expect(document.querySelectorAll("[tabindex]").length).toBe(0);
+  });
+});
+
 describe("DeckCard meta share for a window", () => {
   const allNew = (name: string, share: number): MetaShareEntry => ({
     name,

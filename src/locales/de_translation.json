@@ -304,7 +304,8 @@
     }
   },
   "tierList": {
-    "metaShare": "Meta-Anteil"
+    "metaShare": "Meta-Anteil",
+    "guideAvailable": "Guide verfügbar"
   },
   "notFound": {
     "title": "Seite nicht gefunden",

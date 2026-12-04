@@ -303,7 +303,8 @@
     }
   },
   "tierList": {
-    "metaShare": "環境占比"
+    "metaShare": "環境占比",
+    "guideAvailable": "有攻略指南"
   },
   "notFound": {
     "title": "找不到頁面",

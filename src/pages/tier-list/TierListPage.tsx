@@ -1,5 +1,6 @@
 import { Trans, useTranslation } from "react-i18next";
 import { useDecks } from "../../app/use-decks";
+import { usePublishedGuideLookup } from "../../app/pilot-guide-store";
 import { rankedDecks } from "../../app/ranked-deck";
 import useFilters from "../../app/use-filters";
 import { latestBestListExpansion, latestCoveredExpansion } from "../../app/use-expansions";
@@ -96,7 +97,11 @@ const TierListPage = () => {
     latestExpansionCards,
     setLatestExpansionCards,
   } = useFilters();
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  // a deck card advertises a guide only when that deck opens a published
+  // guide in the page's active locale, the same eligibility the deck page's
+  // pilot guide section applies
+  const guideFor = usePublishedGuideLookup(i18n.language.split("-")[0]);
   const newest = latestCoveredExpansion(decks);
   const bestListNewest = latestBestListExpansion(rawDecks);
   const isPremium = useIsPremium();
@@ -202,6 +207,7 @@ const TierListPage = () => {
             deck={deck}
             metaShare={metaShareBySlug?.[deck.id] ?? null}
             metaShareLabel={t("tierList.metaShare")}
+            guideLabel={guideFor(deck.id) ? t("tierList.guideAvailable") : null}
           />
         )}
         filters={filters}

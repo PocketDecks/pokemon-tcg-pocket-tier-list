@@ -61,7 +61,7 @@ vi.mock("../../../app/use-filters", () => ({
 vi.mock("../../../app/use-is-premium", () => ({ default: () => false }));
 vi.mock("../../../ads/ContentReadyContext", () => ({ useMarkContentReady: vi.fn() }));
 vi.mock("../../../ads/AdInContent", () => ({ default: () => null }));
-vi.mock("react-i18next", () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
+vi.mock("react-i18next", () => ({ useTranslation: () => ({ t: (key: string) => key, i18n: { language: "en" } }) }));
 vi.mock("../../../components/LastUpdated", () => ({ default: () => null }));
 
 describe("TierListPage meta window selector", () => {

@@ -304,7 +304,8 @@
     }
   },
   "tierList": {
-    "metaShare": "Condivisione nel Meta"
+    "metaShare": "Condivisione nel Meta",
+    "guideAvailable": "Guida disponibile"
   },
   "notFound": {
     "title": "Pagina non trovata",

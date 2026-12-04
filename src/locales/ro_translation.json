@@ -305,7 +305,8 @@
     }
   },
   "tierList": {
-    "metaShare": "Cotă meta"
+    "metaShare": "Cotă meta",
+    "guideAvailable": "Ghid disponibil"
   },
   "notFound": {
     "title": "Pagina nu a fost găsită",

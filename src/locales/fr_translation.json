@@ -304,7 +304,8 @@
     }
   },
   "tierList": {
-    "metaShare": "Part du méta"
+    "metaShare": "Part du méta",
+    "guideAvailable": "Guide disponible"
   },
   "notFound": {
     "title": "Page introuvable",

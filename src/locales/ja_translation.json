@@ -303,7 +303,8 @@
     }
   },
   "tierList": {
-    "metaShare": "メタシェア"
+    "metaShare": "メタシェア",
+    "guideAvailable": "ガイドあり"
   },
   "notFound": {
     "title": "ページが見つかりません",

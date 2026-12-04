@@ -42,3 +42,12 @@ export const publishedGuideFor = (
 
 export const usePublishedGuide = (deckId: string, locale: string): PilotGuideRecord | null =>
   publishedGuideFor(useContext(PilotGuideContext), deckId, locale);
+
+/** Returns the same deck-ID and locale eligibility check PilotGuideSection
+ * applies, as a plain lookup a list page can call once per rendered deck. */
+export const usePublishedGuideLookup = (
+  locale: string
+): ((deckId: string) => PilotGuideRecord | null) => {
+  const registry = useContext(PilotGuideContext);
+  return (deckId: string) => publishedGuideFor(registry, deckId, locale);
+};

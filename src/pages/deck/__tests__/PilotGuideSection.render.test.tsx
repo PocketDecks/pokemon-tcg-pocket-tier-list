@@ -325,7 +325,7 @@ describe("card reference eye previews", () => {
     const enteiAnchor = tableAnchor("(a4a-010)");
     const paragraph = enteiAnchor.parentElement!;
     const rowBefore = [...paragraph.childNodes].map((node) => node.nodeName);
-    const eye = (enteiAnchor.nextElementSibling as HTMLElement).querySelector("[data-testid='card-preview-eye']")!;
+    const eye = (enteiAnchor.nextElementSibling as HTMLElement).querySelector<HTMLElement>("[data-testid='card-preview-eye']")!;
     eye.focus(); // keyboard activation keeps focus on the eye
     fireEvent.click(eye);
     const rowAfter = [...paragraph.childNodes].map((node) => node.nodeName);

@@ -257,6 +257,7 @@ const DeckCard = ({ deck, metaShare, metaShareLabel, guideLabel = null, linkTo, 
     return (
         <Container
             ref={containerRef}
+            data-testid="deck-card-tile"
             onMouseEnter={show}
             onMouseLeave={hide}
             onFocus={show}

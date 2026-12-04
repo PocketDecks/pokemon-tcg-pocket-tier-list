@@ -377,15 +377,14 @@ describe("DeckCard guide badge", () => {
         <DeckCard deck={pairDeck} metaShare={metaShare} metaShareLabel="Meta share" guideLabel="Guide available" />
       </MemoryRouter>
     );
+    const tile = screen.getByTestId("deck-card-tile");
     await user.tab();
     // the deck link is the card's only tab stop and it announces the guide
     expect(document.activeElement).toBe(screen.getByRole("link", { name: "Card One / Greninja, Meta share 10.0%, Guide available" }));
     await user.tab();
-    // the next stop has left the card: the sign added no second one
-    const link = screen.getByRole("link");
-    expect(
-      document.activeElement === link || link.contains(document.activeElement as Node)
-    ).toBe(false);
+    // the next stop has left the whole tile: neither the secondary art nor the
+    // sign may catch it
+    expect(tile.contains(document.activeElement as Node)).toBe(false);
   });
 
   it("shows no guide sign without a guide label and adds no tab stop", () => {

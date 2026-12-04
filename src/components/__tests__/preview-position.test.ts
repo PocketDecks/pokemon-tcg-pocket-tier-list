@@ -29,6 +29,21 @@ describe("panel position", () => {
     expect(placement.left).toBe(928);
   });
 
+  it("narrows the panel to the wider side when neither side fits, keeping the trigger clear", () => {
+    // QA's 320x568 case: the trigger sits mid-right and the full panel fits
+    // neither side, so the panel narrows to the left room and hugs the inset
+    const placement = panelPosition(
+      { top: 275.39, bottom: 292.05, left: 188.78, right: 208.44 },
+      { width: 320, height: 568 },
+      { width: 212.44, height: 285.02 }
+    );
+    expect(placement.maxWidthCap).toBe(174.78);
+    expect(placement.width).toBe(174.78);
+    expect(placement.left).toBe(8);
+    // the trigger's own x-range stays clear of the placed panel
+    expect(placement.left + placement.width).toBeLessThanOrEqual(188.78 - 6 + 0.01);
+  });
+
   it("shifts beside the trigger on a short viewport so the eye stays hit-testable", () => {
     // QA's 667x280 case: the clamped panel covers the eye's centre unless it
     // moves to the eye's side

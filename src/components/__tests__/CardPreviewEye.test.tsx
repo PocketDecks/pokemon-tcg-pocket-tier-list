@@ -430,6 +430,89 @@ describe("card preview eye", () => {
     expect(document.activeElement).toBe(eye());
   });
 
+  it("caps the panel width only while the placement shifts it beside the trigger", () => {
+    // the trigger sits mid-right on a 320x568 window: neither side fits the
+    // full panel, so the placement narrows it to the left room and the caller
+    // caps the box; on a wider window the cap is dropped again
+    const rect = (left: number, right: number, top: number, bottom: number): DOMRect => ({
+      top,
+      bottom,
+      height: bottom - top,
+      left,
+      right,
+      width: right - left,
+      x: left,
+      y: top,
+      toJSON: () => ({}),
+    });
+    let inner = { w: 320, h: 568 };
+    vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockImplementation(function (this: HTMLElement) {
+      if (this.getAttribute("data-testid") === "card-preview") {
+        const left = Number.parseFloat(this.style.left || "0");
+        const top = Number.parseFloat(this.style.top || "0");
+        return rect(left, left + 212.44, top, top + 285.02);
+      }
+      return rect(188.78, 208.44, 275.39, 292.05);
+    });
+    const originalWidth = Object.getOwnPropertyDescriptor(window, "innerWidth");
+    const originalHeight = Object.getOwnPropertyDescriptor(window, "innerHeight");
+    Object.defineProperty(window, "innerWidth", { get: () => inner.w, configurable: true });
+    Object.defineProperty(window, "innerHeight", { get: () => inner.h, configurable: true });
+    try {
+      render(<Harness />);
+      fireEvent.click(eye());
+      // the narrowed panel hugs the left inset with the cap applied
+      expect(panel().style.maxWidth).toBe("174.78px");
+      expect(Number.parseFloat(panel().style.left)).toBe(8);
+      // room returns: the cap is dropped and the frame regrows
+      inner = { w: 1280, h: 800 };
+      fireEvent.resize(window);
+      expect(panel().style.maxWidth).toBe("");
+    } finally {
+      if (originalWidth) Object.defineProperty(window, "innerWidth", originalWidth);
+      if (originalHeight) Object.defineProperty(window, "innerHeight", originalHeight);
+    }
+  });
+
+  it("keeps the placed panel clear of the trigger's own box on a short viewport", () => {
+    // QA's 667x280 case: the trigger near the middle, the clamped panel would
+    // cover it, so the placement shifts right past the trigger's right edge
+    const rect = (left: number, right: number, top: number, bottom: number): DOMRect => ({
+      top,
+      bottom,
+      height: bottom - top,
+      left,
+      right,
+      width: right - left,
+      x: left,
+      y: top,
+      toJSON: () => ({}),
+    });
+    vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockImplementation(function (this: HTMLElement) {
+      if (this.getAttribute("data-testid") === "card-preview") {
+        const left = Number.parseFloat(this.style.left || "0");
+        const width = 150.5;
+        return rect(left, left + width, Number.parseFloat(this.style.top || "0"), Number.parseFloat(this.style.top || "0") + 207.578);
+      }
+      return rect(242, 261.65625, 131.46875, 148.125);
+    });
+    const originalWidth = Object.getOwnPropertyDescriptor(window, "innerWidth");
+    const originalHeight = Object.getOwnPropertyDescriptor(window, "innerHeight");
+    Object.defineProperty(window, "innerWidth", { get: () => 667, configurable: true });
+    Object.defineProperty(window, "innerHeight", { get: () => 280, configurable: true });
+    try {
+      render(<Harness />);
+      fireEvent.click(eye());
+      // the panel's left edge sits at least the gap past the trigger's right
+      const wrapRight = 261.65625;
+      expect(Number.parseFloat(panel().style.left)).toBeGreaterThanOrEqual(wrapRight + 6 - 0.01);
+      expect(panel().style.maxWidth).toBe("");
+    } finally {
+      if (originalWidth) Object.defineProperty(window, "innerWidth", originalWidth);
+      if (originalHeight) Object.defineProperty(window, "innerHeight", originalHeight);
+    }
+  });
+
   it("bounds the pending placeholder by the same height limit as the image", () => {
     render(<Harness />);
     fireEvent.click(eye());
@@ -446,9 +529,12 @@ describe("card preview eye", () => {
       return rules.join("\n");
     };
     // jsdom has no layout, so the guard reads the declared bound: the pending
-    // box shares the image's exact height limit, and its width comes from that
-    // height through the card ratio rather than a fixed box.
-    expect(rulesFor(screen.getByTestId("card-preview-loading"))).toContain("height: min(72vh, 28.8rem)");
+    // box takes the image's height limit as its width through the card ratio
+    // (so a narrowed panel keeps the placeholder unwarped) and keeps the same
+    // aspect ratio as the image.
+    expect(rulesFor(screen.getByTestId("card-preview-loading"))).toContain(
+      "width: min(100%, calc(min(72vh, 28.8rem) *0.7159))"
+    );
     expect(rulesFor(screen.getByTestId("card-preview-loading"))).toContain("aspect-ratio: 0.7159");
     expect(rulesFor(panelImage())).toContain("max-height: min(72vh, 28.8rem)");
   });

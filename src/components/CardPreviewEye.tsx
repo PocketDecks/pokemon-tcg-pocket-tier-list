@@ -122,8 +122,7 @@ const PanelImage = styled.img<{ $visible: boolean }>`
 const PanelPending = styled.span`
   display: grid;
   place-items: center;
-  height: min(72vh, 28.8rem);
-  max-width: 100%;
+  width: min(100%, calc(min(72vh, 28.8rem) * ${CARD_RATIO}));
   aspect-ratio: ${CARD_RATIO};
   padding: 0.8rem;
   border-radius: 0.4rem;
@@ -188,6 +187,7 @@ const CardPreviewEye = ({ image, alt, linkRef }: Props) => {
   const closeTimer = useRef<number | undefined>(undefined);
   const settleRef = useRef(0);
   const anchorDocRef = useRef<number | null>(null);
+  const stickyWidth = useRef<{ vw: number; vh: number; width: number; cap: number | null } | null>(null);
   const suppressHover = useRef(false);
   const suppressAtMoveCount = useRef(0);
   const pointerInside = useRef(false);
@@ -229,16 +229,28 @@ const CardPreviewEye = ({ image, alt, linkRef }: Props) => {
     const wrapRect = wrap.getBoundingClientRect();
     const panelRect = panel.getBoundingClientRect();
     const estimated = Math.min(window.innerHeight * 0.72, PANEL_WIDTH / CARD_RATIO);
-    const size = {
-      width: panelRect.width > 0 ? panelRect.width : PANEL_WIDTH,
-      height: panelRect.height > 4 ? panelRect.height : estimated,
-    };
+    // the panel's natural width is deterministic: the image at its own caps
+    // plus the frame's padding and border. A measured width here would feed a
+    // transient mid-relayout box back into the placement.
+    const heightLimit = Math.min(window.innerHeight * 0.72, PANEL_WIDTH / CARD_RATIO);
+    const naturalWidth = Math.min(PANEL_WIDTH, heightLimit * CARD_RATIO) + 6;
+    const sticky = stickyWidth.current;
+    const viewportChanged = !sticky || sticky.vw !== window.innerWidth || sticky.vh !== window.innerHeight;
+    const size = !viewportChanged && sticky
+      ? { width: sticky.width, height: panelRect.height > 4 ? panelRect.height : estimated }
+      : { width: naturalWidth, height: panelRect.height > 4 ? panelRect.height : estimated };
     const placement = panelPosition(
-      { top: wrapRect.top, bottom: wrapRect.bottom, left: wrapRect.left },
+      { top: wrapRect.top, bottom: wrapRect.bottom, left: wrapRect.left, right: wrapRect.right },
       { width: window.innerWidth, height: window.innerHeight },
       size,
       GAP
     );
+    // a shifted placement narrows the panel to the side room so the trigger
+    // stays clear; the cap is the placement's own decision and is dropped
+    // again on every re-place, so no measured width is ever fed back
+    const cap = placement.maxWidthCap ?? (viewportChanged ? null : (sticky?.cap ?? null));
+    panel.style.maxWidth = cap ? `${cap}px` : "";
+    stickyWidth.current = { vw: window.innerWidth, vh: window.innerHeight, width: placement.width, cap };
     // the panel is absolute in the body, so it carries document coordinates:
     // scrolling moves it with the article and back to the same reference, and
     // an anchor that left the viewport parks the panel beside itself instead
@@ -291,7 +303,10 @@ const CardPreviewEye = ({ image, alt, linkRef }: Props) => {
   }, [place]);
 
   useLayoutEffect(() => {
-    if (!open) return;
+    if (!open) {
+      stickyWidth.current = null;
+      return;
+    }
     placeAndSettle();
     window.addEventListener("resize", placeAndSettle);
     return () => {
@@ -313,15 +328,19 @@ const CardPreviewEye = ({ image, alt, linkRef }: Props) => {
       if (!wrap || !panel || anchorDocRef.current === null) return;
       const docTop = wrap.getBoundingClientRect().top + window.scrollY;
       const delta = docTop - anchorDocRef.current;
-      if (Math.abs(delta) <= 1) return;
-      anchorDocRef.current = docTop;
-      panel.style.top = `${Number.parseFloat(panel.style.top || "0") + delta}px`;
-      // the shift can leave a translated panel poking past an edge while the
-      // trigger is still visible: a full placement re-clamps it
+      if (Math.abs(delta) > 1) {
+        anchorDocRef.current = docTop;
+        panel.style.top = `${Number.parseFloat(panel.style.top || "0") + delta}px`;
+      }
+      // a shift or a late content settle can leave the panel poking past an
+      // edge while the trigger is still visible: every tick re-clamps it
       const rect = panel.getBoundingClientRect();
       const wrapRect = wrap.getBoundingClientRect();
       if (
-        (rect.top < 8 || rect.bottom > window.innerHeight - 8) &&
+        (rect.top < 8 ||
+          rect.bottom > window.innerHeight - 8 ||
+          rect.right > window.innerWidth - 8 ||
+          rect.left < 8) &&
         wrapRect.bottom >= 0 &&
         wrapRect.top <= window.innerHeight
       ) {

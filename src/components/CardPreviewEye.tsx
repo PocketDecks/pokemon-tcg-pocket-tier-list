@@ -2,15 +2,31 @@
  * A quiet eye that opens the exact card image in a floating non-modal panel.
  * Hovering or keyboard-focusing the card link opens the panel as a transient
  * preview, Escape dismisses it without moving focus, and the eye itself pins
- * and unpins the panel. The panel is portaled to the body and clamped inside
- * the viewport, so it never reflows the article.
+ * and unpins the panel. Only one preview is open at a time: pressing another
+ * eye closes the one that was showing. The panel is portaled to the body and
+ * clamped inside the viewport, so it never reflows the article.
  */
 
-import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState, type RefObject } from "react";
+import {
+  useCallback,
+  useEffect,
+  useId,
+  useLayoutEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+  type RefObject,
+} from "react";
 import { createPortal } from "react-dom";
 import styled from "styled-components";
 import { useTranslation } from "react-i18next";
 import { panelPosition } from "./preview-position";
+import {
+  activePreview,
+  claimPreview,
+  releasePreview,
+  subscribeToActivePreview,
+} from "./card-preview-store";
 
 interface Props {
   image: string;
@@ -63,10 +79,12 @@ const Panel = styled.span`
   position: fixed;
   z-index: 40;
   display: block;
+  width: fit-content;
+  max-width: calc(100vw - 16px);
   background: var(--surface);
   border: 1px solid var(--line-strong);
-  border-radius: 0.8rem;
-  padding: 0.4rem;
+  border-radius: 0.6rem;
+  padding: 2px;
   box-shadow: var(--shadow-medium);
 `;
 
@@ -82,15 +100,17 @@ const PanelImage = styled.img<{ $visible: boolean }>`
 
 /** A stable ratio-preserving placeholder while the full card is in flight. It
  * carries the same height limit as the image, so the panel stays inside a
- * short viewport before the image arrives. */
+ * short viewport before the image arrives, and it holds the card's own width
+ * so the frame does not change size once the image lands. */
 const PanelPending = styled.span`
   display: grid;
   place-items: center;
-  width: min(100%, 20rem);
+  width: 20rem;
+  max-width: 100%;
   max-height: min(72vh, 28.8rem);
   aspect-ratio: ${CARD_RATIO};
   padding: 0.8rem;
-  border-radius: 0.5rem;
+  border-radius: 0.4rem;
   border: 1px dashed var(--line-strong);
   font-size: 1.3rem;
   color: var(--text-muted);
@@ -149,7 +169,18 @@ const CardPreviewEye = ({ image, alt, linkRef }: Props) => {
   const wrapRef = useRef<HTMLSpanElement>(null);
   const panelRef = useRef<HTMLSpanElement>(null);
   const previewId = useId();
-  const open = pinned || transient;
+  const ownerId = useSyncExternalStore(subscribeToActivePreview, activePreview);
+  const open = (pinned || transient) && ownerId === previewId;
+
+  // A preview that loses the screen to a newer one forgets its own state, so a
+  // later press starts clean instead of reopening behind another panel.
+  useEffect(() => {
+    if (ownerId === null || ownerId === previewId) return;
+    setPinned(false);
+    setTransient(false);
+  }, [ownerId, previewId]);
+
+  useEffect(() => () => releasePreview(previewId), [previewId]);
 
   // Every opening is its own attempt: its failure state starts clean and a
   // late error from an earlier, detached image cannot fail it.
@@ -169,7 +200,8 @@ const CardPreviewEye = ({ image, alt, linkRef }: Props) => {
     const panelRect = panel.getBoundingClientRect();
     const estimated = Math.min(window.innerHeight * 0.72, PANEL_WIDTH / CARD_RATIO);
     const size = {
-      width: Math.max(panelRect.width, PANEL_WIDTH),
+      // the panel now hugs its content, so its own box is the size to clamp
+      width: panelRect.width > 0 ? panelRect.width : PANEL_WIDTH,
       height: panelRect.height > 4 ? panelRect.height : estimated,
     };
     const placement = panelPosition(
@@ -180,7 +212,8 @@ const CardPreviewEye = ({ image, alt, linkRef }: Props) => {
     );
     panel.style.left = `${placement.left}px`;
     panel.style.top = `${placement.top}px`;
-    panel.style.width = `${placement.width}px`;
+    // never wider than the viewport allows; the natural width stays otherwise
+    panel.style.maxWidth = `${placement.width}px`;
   }, []);
 
   useLayoutEffect(() => {
@@ -200,8 +233,9 @@ const CardPreviewEye = ({ image, alt, linkRef }: Props) => {
       suppressHover.current = false;
       return;
     }
+    claimPreview(previewId);
     setTransient(true);
-  }, []);
+  }, [previewId]);
 
   const scheduleClose = useCallback(() => {
     // Leaving the link, eye or panel lifts the unpin/Escape suppression: the
@@ -213,8 +247,11 @@ const CardPreviewEye = ({ image, alt, linkRef }: Props) => {
     const active = document.activeElement;
     if (linkRef.current?.contains(active) || wrapRef.current?.contains(active)) return;
     window.clearTimeout(closeTimer.current);
-    closeTimer.current = window.setTimeout(() => setTransient(false), HOVER_CLOSE_DELAY);
-  }, [pinned, linkRef]);
+    closeTimer.current = window.setTimeout(() => {
+      setTransient(false);
+      releasePreview(previewId);
+    }, HOVER_CLOSE_DELAY);
+  }, [pinned, linkRef, previewId]);
 
   // Hover and keyboard-focus intents on the link and on the eye share the same
   // transient preview; a close delay bridges the pointer path to the panel.
@@ -276,10 +313,11 @@ const CardPreviewEye = ({ image, alt, linkRef }: Props) => {
       window.clearTimeout(closeTimer.current);
       suppressHover.current = true;
       setTransient(false);
+      if (!pinned) releasePreview(previewId);
     };
     window.addEventListener("keydown", keydown);
     return () => window.removeEventListener("keydown", keydown);
-  }, [open]);
+  }, [open, pinned, previewId]);
 
   useEffect(() => () => window.clearTimeout(closeTimer.current), []);
 
@@ -290,8 +328,10 @@ const CardPreviewEye = ({ image, alt, linkRef }: Props) => {
       suppressHover.current = true;
       setTransient(false);
       setPinned(false);
+      releasePreview(previewId);
       return;
     }
+    claimPreview(previewId);
     setPinned(true);
   };
 

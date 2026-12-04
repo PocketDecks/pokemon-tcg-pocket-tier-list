@@ -350,7 +350,7 @@ describe("card reference eye previews", () => {
     expect(screen.getByTestId("card-preview")).toBeTruthy();
   });
 
-  it("keeps previews independent and shows each card's own image", async () => {
+  it("keeps one preview open and shows the pressed card's own image", async () => {
     const user = userEvent.setup();
     await renderCharizard({ [`${CHARIZARD_DECK}::en`]: publishedRecord }, "en");
     const enteiAnchor = tableAnchor("(a4a-010)");
@@ -359,12 +359,17 @@ describe("card reference eye previews", () => {
       (anchor.nextElementSibling as HTMLElement).querySelector("[data-testid='card-preview-eye']")!;
     await user.click(eyeFor(enteiAnchor));
     expect(screen.getAllByTestId("card-preview")).toHaveLength(1);
+    expect(screen.getByTestId("card-preview-image").getAttribute("src")).toBe(
+      cardImageFromHref(enteiAnchor.getAttribute("href")!)
+    );
+    // the new press takes the screen: the earlier panel closes rather than stacking
     await user.click(eyeFor(charmanderAnchor));
-    expect(screen.getAllByTestId("card-preview")).toHaveLength(2);
-    const sources = screen.getAllByTestId("card-preview-image").map((image) => image.getAttribute("src"));
-    expect(new Set(sources).size).toBe(2);
-    expect(sources).toContain(cardImageFromHref(enteiAnchor.getAttribute("href")!));
-    expect(sources).toContain(cardImageFromHref(charmanderAnchor.getAttribute("href")!));
+    expect(screen.getAllByTestId("card-preview")).toHaveLength(1);
+    expect(screen.getByTestId("card-preview-image").getAttribute("src")).toBe(
+      cardImageFromHref(charmanderAnchor.getAttribute("href")!)
+    );
+    expect(eyeFor(enteiAnchor).getAttribute("aria-expanded")).toBe("false");
+    expect(eyeFor(charmanderAnchor).getAttribute("aria-expanded")).toBe("true");
   });
 
   it("shows the failure note when a card image cannot load", async () => {

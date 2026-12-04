@@ -33,6 +33,27 @@ const Harness = ({ image = IMAGE }: { image?: string }) => {
   );
 };
 
+const TwoCards = () => {
+  const first = useRef<HTMLAnchorElement>(null);
+  const second = useRef<HTMLAnchorElement>(null);
+  return (
+    <div>
+      <p>
+        <a ref={first} href="https://pocket.limitlesstcg.com/cards/A1/89" target="_blank" rel="noopener noreferrer">
+          Greninja
+        </a>
+        <CardPreviewEye image={IMAGE} alt="Greninja" linkRef={first} />
+      </p>
+      <p>
+        <a ref={second} href="https://pocket.limitlesstcg.com/cards/B2b/7" target="_blank" rel="noopener noreferrer">
+          Charmander
+        </a>
+        <CardPreviewEye image={`${IMAGE}?second`} alt="Charmander" linkRef={second} />
+      </p>
+    </div>
+  );
+};
+
 const link = () => screen.getByRole("link", { name: "Charmander" });
 const eye = () => screen.getByTestId("card-preview-eye");
 const wrapper = () => screen.getByTestId("card-preview-toggle");
@@ -116,6 +137,22 @@ describe("card preview eye", () => {
     fireEvent.load(panelImage());
     // 760 + 6 + 40 still overflows, so the panel stays above: 700 - 6 - 40
     expect(panel().style.top).toBe("654px");
+  });
+
+  it("closes the open preview when another eye opens its own", () => {
+    render(<TwoCards />);
+    const eyes = screen.getAllByTestId("card-preview-eye");
+    fireEvent.click(eyes[0]);
+    expect(screen.getAllByTestId("card-preview")).toHaveLength(1);
+    expect(screen.getByTestId("card-preview-image").getAttribute("alt")).toBe("Greninja");
+    fireEvent.click(eyes[1]);
+    expect(screen.getAllByTestId("card-preview")).toHaveLength(1);
+    expect(screen.getByTestId("card-preview-image").getAttribute("alt")).toBe("Charmander");
+    expect(eyes[0].getAttribute("aria-expanded")).toBe("false");
+    expect(eyes[1].getAttribute("aria-expanded")).toBe("true");
+    // the displaced eye still opens on its own later press
+    fireEvent.click(eyes[0]);
+    expect(screen.getByTestId("card-preview-image").getAttribute("alt")).toBe("Greninja");
   });
 
   it("resets the loading state on every opening", () => {

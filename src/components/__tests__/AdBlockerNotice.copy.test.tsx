@@ -108,7 +108,7 @@ const renderNotice = async (locale = "en", { expectNotice = true }: { expectNoti
 const leaderDeck = (
   name: string,
   percentOfGames: number,
-  extra: { powerScore?: number; popularity?: number } = {}
+  extra: { powerScore?: number; popularity?: number; metaScore?: number } = {}
 ): PipelinePartialDeck => ({
   name,
   lists: [{ cards: ["2:c1-010"], score: 1, strength: 1 }],
@@ -119,7 +119,7 @@ const leaderDeck = (
   fieldCoverage: 1,
   powerScore: extra.powerScore ?? null,
   freqScore: extra.popularity ?? 10,
-  metaScore: extra.powerScore ?? null,
+  metaScore: extra.metaScore ?? extra.powerScore ?? null,
 });
 
 beforeEach(() => {
@@ -282,19 +282,23 @@ describe("adblocker notice messages and CTAs", () => {
 
 describe("shiny actions", () => {
   it("offers FIGHT, BAG, POKéMON and RUN, with POKéMON on the live public leader", async () => {
-    // the two candidates disagree on every ordering: the power leader is first
-    // by score but least popular, so a popularity sort picks the other deck
+    // every wrong selection rule lands on a different deck: the meta score
+    // leader, the share leader, the popularity leader and the first raw entry
+    // all differ from the power-score leader, so a two-candidate fixture
+    // could hide several of those faults behind one disagreement
     decks.current = [
-      leaderDeck("gengar-ex-c1-010", 0.9, { powerScore: 90, popularity: 1 }),
-      leaderDeck("alt-deck-a1-004", 0.1, { powerScore: 10, popularity: 100 }),
+      leaderDeck("share-leader-a1-004", 0.9, { powerScore: 70, metaScore: 60, popularity: 10 }),
+      leaderDeck("meta-leader-b2-005", 0.5, { powerScore: 80, metaScore: 100, popularity: 100 }),
+      leaderDeck("power-leader-c1-010", 0.1, { powerScore: 100, metaScore: 50, popularity: 10 }),
     ];
     forceDraw(1, DRAW_BOUNDS.shiny[0]); // shiny
     await renderNotice("en");
     await waitFor(() => expect(screen.getByRole("link", { name: "POKéMON" })).toBeTruthy());
     expect(screen.getByRole("link", { name: "FIGHT" }).getAttribute("href")).toBe("/tier-list/");
     expect(screen.getByRole("link", { name: "BAG" }).getAttribute("href")).toBe("/expansion-list/");
-    // the leader is the top deck of the public default feed, not the first raw entry
-    expect(screen.getByRole("link", { name: "POKéMON" }).getAttribute("href")).toBe("/deck/gengar-ex-c1-010/");
+    // the leader is the power-score leader of the public default feed, not the
+    // first raw entry, which this fixture puts first
+    expect(screen.getByRole("link", { name: "POKéMON" }).getAttribute("href")).toBe("/deck/power-leader-c1-010/");
     expect(screen.getByTestId("adblock-run").textContent).toBe("RUN");
   });
 

@@ -97,6 +97,13 @@ const PanelPending = styled.span`
   text-align: center;
 `;
 
+/** The one live region for the panel's status text. It is mounted for the
+ * panel's whole lifetime and holds only the text, so a change from loading to
+ * failure is announced, and the image stays outside it. */
+const PanelLive = styled.span`
+  display: contents;
+`;
+
 const PanelFailed = styled.span`
   display: block;
   padding: 0.8rem;
@@ -185,7 +192,7 @@ const CardPreviewEye = ({ image, alt, linkRef }: Props) => {
       window.removeEventListener("scroll", place, true);
       window.removeEventListener("resize", place);
     };
-  }, [open, place]);
+  }, [open, loaded, failed, place]);
 
   const openTransient = useCallback(() => {
     window.clearTimeout(closeTimer.current);
@@ -201,9 +208,10 @@ const CardPreviewEye = ({ image, alt, linkRef }: Props) => {
     // next deliberate hover opens the preview again.
     suppressHover.current = false;
     if (pinned) return;
-    // A focus-opened preview stays while the anchor keeps keyboard focus,
-    // even when the pointer departs; the blur handler closes it later.
-    if (linkRef.current?.contains(document.activeElement)) return;
+    // A focus-opened preview stays while keyboard focus sits on the anchor or
+    // anywhere in the eye's wrapper, even when the pointer departs.
+    const active = document.activeElement;
+    if (linkRef.current?.contains(active) || wrapRef.current?.contains(active)) return;
     window.clearTimeout(closeTimer.current);
     closeTimer.current = window.setTimeout(() => setTransient(false), HOVER_CLOSE_DELAY);
   }, [pinned, linkRef]);
@@ -225,11 +233,26 @@ const CardPreviewEye = ({ image, alt, linkRef }: Props) => {
       if (Date.now() - pointerDownAt.current < POINTER_FOCUS_WINDOW) return;
       openTransient();
     };
+    // focusout bubbles from the link and from the eye, so a keyboard move
+    // inside the wrapper keeps the preview and a move out of it closes later
+    const focusIn = () => {
+      window.clearTimeout(closeTimer.current);
+    };
+    const focusOut = (event: FocusEvent) => {
+      const next = event.relatedTarget as Node | null;
+      if (next !== null && wrap.contains(next)) {
+        window.clearTimeout(closeTimer.current);
+        return;
+      }
+      scheduleClose();
+    };
     link.addEventListener("mouseenter", enter);
     link.addEventListener("mouseleave", scheduleClose);
     link.addEventListener("pointerdown", pointerDown);
     link.addEventListener("focus", focus);
     link.addEventListener("blur", scheduleClose);
+    wrap.addEventListener("focusin", focusIn);
+    wrap.addEventListener("focusout", focusOut);
     wrap.addEventListener("mouseenter", enter);
     wrap.addEventListener("mouseleave", scheduleClose);
     return () => {
@@ -238,6 +261,8 @@ const CardPreviewEye = ({ image, alt, linkRef }: Props) => {
       link.removeEventListener("pointerdown", pointerDown);
       link.removeEventListener("focus", focus);
       link.removeEventListener("blur", scheduleClose);
+      wrap.removeEventListener("focusin", focusIn);
+      wrap.removeEventListener("focusout", focusOut);
       wrap.removeEventListener("mouseenter", enter);
       wrap.removeEventListener("mouseleave", scheduleClose);
     };
@@ -301,18 +326,21 @@ const CardPreviewEye = ({ image, alt, linkRef }: Props) => {
             onMouseEnter={openTransient}
             onMouseLeave={scheduleClose}
           >
-            {failed ? (
-              <PanelFailed data-testid="card-preview-failed" role="alert">
-                {t("pilotGuide.previewError")}
-              </PanelFailed>
-            ) : (
-              <>
-                {!loaded && (
-                  <PanelPending data-testid="card-preview-loading" role="status">
+            <PanelLive role="status" aria-live="polite" data-testid="card-preview-status">
+              {failed ? (
+                <PanelFailed data-testid="card-preview-failed">
+                  {t("pilotGuide.previewError")}
+                </PanelFailed>
+              ) : (
+                !loaded && (
+                  <PanelPending data-testid="card-preview-loading">
                     {t("pilotGuide.previewLoading")}
                   </PanelPending>
-                )}
-                <PanelImage
+                )
+              )}
+            </PanelLive>
+            {!failed && (
+              <PanelImage
                   src={image}
                   alt={alt}
                   decoding="async"
@@ -327,7 +355,6 @@ const CardPreviewEye = ({ image, alt, linkRef }: Props) => {
                     if (attempt > 0 && attempt === attemptRef.current) setFailed(true);
                   }}
                 />
-              </>
             )}
           </Panel>,
           document.body

@@ -46,6 +46,7 @@ beforeEach(() => {
 
 afterEach(() => {
   vi.useRealTimers();
+  vi.restoreAllMocks();
 });
 
 describe("card preview eye", () => {
@@ -60,14 +61,61 @@ describe("card preview eye", () => {
     fireEvent.click(eye());
     const loading = screen.getByTestId("card-preview-loading");
     expect(loading.textContent).toBe("Loading card image…");
-    expect(loading.getAttribute("role")).toBe("status");
+    const status = screen.getByTestId("card-preview-status");
+    expect(status.getAttribute("role")).toBe("status");
+    expect(status.contains(loading)).toBe(true);
     expect(panelImage().getAttribute("data-visible")).toBe("false");
     expect(getComputedStyle(panelImage()).visibility).toBe("hidden");
     fireEvent.load(panelImage());
     expect(screen.queryByTestId("card-preview-loading")).toBeNull();
+    // the live region stays mounted across the change and empties
+    expect(screen.getByTestId("card-preview-status")).toBe(status);
+    expect(status.textContent).toBe("");
     expect(panelImage().getAttribute("data-visible")).toBe("true");
     // the loaded image must paint, not merely drop the placeholder
     expect(getComputedStyle(panelImage()).visibility).toBe("visible");
+  });
+
+  it("keeps the preview open while keyboard focus moves from the link to the eye", () => {
+    render(<Harness />);
+    act(() => link().focus());
+    expect(panel()).toBeTruthy();
+    act(() => eye().focus());
+    act(() => vi.advanceTimersByTime(1000));
+    // the pointer never moved; the preview stays while the eye holds focus
+    expect(screen.getByTestId("card-preview")).toBeTruthy();
+    act(() => screen.getByTestId("following-row").focus());
+    act(() => vi.advanceTimersByTime(1000));
+    expect(screen.queryByTestId("card-preview")).toBeNull();
+  });
+
+  it("re-places the panel after the loading placeholder gives way to the image", () => {
+    // anchor near the bottom edge, so the panel opens above it and its top
+    // depends on the panel height the content currently needs
+    const rect = (top: number, bottom: number, height: number): DOMRect => ({
+      top,
+      bottom,
+      height,
+      left: 10,
+      right: 346,
+      width: 336,
+      x: 10,
+      y: top,
+      toJSON: () => ({}),
+    });
+    vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockImplementation(function (this: HTMLElement) {
+      if (this.getAttribute("data-testid") === "card-preview") {
+        const pending = document.querySelector('[data-testid="card-preview-loading"]') !== null;
+        return rect(250, 250 + (pending ? 200 : 40), pending ? 200 : 40);
+      }
+      return rect(700, 760, 60);
+    });
+    render(<Harness />);
+    fireEvent.click(eye());
+    expect(panel().style.top).toBe("494px");
+    fireEvent.load(panelImage());
+    // 760 + 6 + 40 still overflows, so the panel stays above: 700 - 6 - 40
+    expect(panel().style.top).toBe("654px");
   });
 
   it("resets the loading state on every opening", () => {
@@ -202,7 +250,7 @@ describe("card preview eye", () => {
     fireEvent.click(eye());
     fireEvent.error(panelImage());
     expect(failedNote().textContent).toBe("Card image could not be loaded.");
-    expect(failedNote().getAttribute("role")).toBe("alert");
+    expect(screen.getByTestId("card-preview-status").contains(failedNote())).toBe(true);
     expect(screen.queryByTestId("card-preview-image")).toBeNull();
   });
 

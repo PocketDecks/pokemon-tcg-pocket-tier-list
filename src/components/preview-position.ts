@@ -40,9 +40,10 @@ export const panelPosition = (
   const top = Math.max(margin, Math.min(rawTop, viewport.height - margin - height));
   const coversAnchor = top < anchor.bottom && top + height > anchor.top;
   if (coversAnchor) {
-    const rightRoom = anchor.right + gap + width <= viewport.width - margin;
+    const anchorRight = anchor.right ?? anchor.left;
+    const rightRoom = anchorRight + gap + width <= viewport.width - margin;
     const leftRoom = anchor.left - gap - width >= margin;
-    if (rightRoom) left = anchor.right + gap;
+    if (rightRoom) left = anchorRight + gap;
     else if (leftRoom) left = anchor.left - gap - width;
   }
   return { left, top, width };

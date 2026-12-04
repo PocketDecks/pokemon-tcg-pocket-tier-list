@@ -100,14 +100,14 @@ const PanelImage = styled.img<{ $visible: boolean }>`
 
 /** A stable ratio-preserving placeholder while the full card is in flight. It
  * carries the same height limit as the image, so the panel stays inside a
- * short viewport before the image arrives, and it holds the card's own width
- * so the frame does not change size once the image lands. */
+ * short viewport before the image arrives, and its width derives from that
+ * height through the card's own ratio, so the frame keeps the size the loaded
+ * image will have. */
 const PanelPending = styled.span`
   display: grid;
   place-items: center;
-  width: 20rem;
+  height: min(72vh, 28.8rem);
   max-width: 100%;
-  max-height: min(72vh, 28.8rem);
   aspect-ratio: ${CARD_RATIO};
   padding: 0.8rem;
   border-radius: 0.4rem;
@@ -165,6 +165,7 @@ const CardPreviewEye = ({ image, alt, linkRef }: Props) => {
   const attemptRef = useRef(0);
   const closeTimer = useRef<number | undefined>(undefined);
   const suppressHover = useRef(false);
+  const pointerInside = useRef(false);
   const pointerDownAt = useRef(0);
   const wrapRef = useRef<HTMLSpanElement>(null);
   const panelRef = useRef<HTMLSpanElement>(null);
@@ -196,11 +197,13 @@ const CardPreviewEye = ({ image, alt, linkRef }: Props) => {
     const wrap = wrapRef.current;
     const panel = panelRef.current;
     if (!wrap || !panel) return;
+    // only the position is written: the width cap stays the stylesheet's
+    // viewport bound, so a width measured under that bound is never written
+    // back as the next bound and the panel regrows when room returns
     const wrapRect = wrap.getBoundingClientRect();
     const panelRect = panel.getBoundingClientRect();
     const estimated = Math.min(window.innerHeight * 0.72, PANEL_WIDTH / CARD_RATIO);
     const size = {
-      // the panel now hugs its content, so its own box is the size to clamp
       width: panelRect.width > 0 ? panelRect.width : PANEL_WIDTH,
       height: panelRect.height > 4 ? panelRect.height : estimated,
     };
@@ -212,8 +215,6 @@ const CardPreviewEye = ({ image, alt, linkRef }: Props) => {
     );
     panel.style.left = `${placement.left}px`;
     panel.style.top = `${placement.top}px`;
-    // never wider than the viewport allows; the natural width stays otherwise
-    panel.style.maxWidth = `${placement.width}px`;
   }, []);
 
   useLayoutEffect(() => {
@@ -242,6 +243,9 @@ const CardPreviewEye = ({ image, alt, linkRef }: Props) => {
     // next deliberate hover opens the preview again.
     suppressHover.current = false;
     if (pinned) return;
+    // The preview stays while the pointer is still over its trigger surfaces
+    // (the link, the eye wrapper or the panel), even when focus has moved on.
+    if (pointerInside.current) return;
     // A focus-opened preview stays while keyboard focus sits on the anchor or
     // anywhere in the eye's wrapper, even when the pointer departs.
     const active = document.activeElement;
@@ -261,6 +265,7 @@ const CardPreviewEye = ({ image, alt, linkRef }: Props) => {
     const wrap = wrapRef.current;
     if (!link || !wrap) return;
     const enter = () => {
+      pointerInside.current = true;
       if (hoverCapable()) openTransient();
     };
     const pointerDown = () => {
@@ -283,25 +288,36 @@ const CardPreviewEye = ({ image, alt, linkRef }: Props) => {
       }
       scheduleClose();
     };
+    const leaveLink = () => {
+      // the eye wrapper sits beside the link, not around it, so a pointer
+      // leaving the link for the page never passes the wrapper: the link's
+      // own departure clears the pointer hold
+      pointerInside.current = false;
+      scheduleClose();
+    };
+    const leaveWrap = () => {
+      pointerInside.current = false;
+      scheduleClose();
+    };
     link.addEventListener("mouseenter", enter);
-    link.addEventListener("mouseleave", scheduleClose);
+    link.addEventListener("mouseleave", leaveLink);
     link.addEventListener("pointerdown", pointerDown);
     link.addEventListener("focus", focus);
     link.addEventListener("blur", scheduleClose);
     wrap.addEventListener("focusin", focusIn);
     wrap.addEventListener("focusout", focusOut);
     wrap.addEventListener("mouseenter", enter);
-    wrap.addEventListener("mouseleave", scheduleClose);
+    wrap.addEventListener("mouseleave", leaveWrap);
     return () => {
       link.removeEventListener("mouseenter", enter);
-      link.removeEventListener("mouseleave", scheduleClose);
+      link.removeEventListener("mouseleave", leaveLink);
       link.removeEventListener("pointerdown", pointerDown);
       link.removeEventListener("focus", focus);
       link.removeEventListener("blur", scheduleClose);
       wrap.removeEventListener("focusin", focusIn);
       wrap.removeEventListener("focusout", focusOut);
       wrap.removeEventListener("mouseenter", enter);
-      wrap.removeEventListener("mouseleave", scheduleClose);
+      wrap.removeEventListener("mouseleave", leaveWrap);
     };
   }, [linkRef, openTransient, scheduleClose]);
 
@@ -363,8 +379,14 @@ const CardPreviewEye = ({ image, alt, linkRef }: Props) => {
             data-attempt={attempt}
             role="figure"
             aria-label={alt}
-            onMouseEnter={openTransient}
-            onMouseLeave={scheduleClose}
+            onMouseEnter={() => {
+              pointerInside.current = true;
+              openTransient();
+            }}
+            onMouseLeave={() => {
+              pointerInside.current = false;
+              scheduleClose();
+            }}
           >
             <PanelLive role="status" aria-live="polite" data-testid="card-preview-status">
               {failed ? (

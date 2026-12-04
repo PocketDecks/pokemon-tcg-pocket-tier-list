@@ -97,6 +97,34 @@ describe("card preview eye", () => {
     expect(getComputedStyle(panelImage()).visibility).toBe("visible");
   });
 
+  it("never feeds the measured panel width back into its own width cap", () => {
+    // the width cap stays the stylesheet's viewport bound: writing a measured
+    // width back as maxWidth latches a narrow or collapsed frame in place
+    render(<Harness />);
+    fireEvent.click(eye());
+    expect(panel().style.maxWidth).toBe("");
+    fireEvent.load(panelImage());
+    expect(panel().style.maxWidth).toBe("");
+    fireEvent.resize(window);
+    expect(panel().style.maxWidth).toBe("");
+    fireEvent.error(panelImage());
+    expect(screen.getByTestId("card-preview-failed")).toBeTruthy();
+    expect(panel().style.maxWidth).toBe("");
+  });
+
+  it("closes when the pointer leaves the link for the page without touching the eye", () => {
+    // the eye wrapper sits beside the link, so a departure off the link's own
+    // edge never fires the wrapper's leave: the link's own leave closes
+    render(<Harness />);
+    fireEvent.mouseEnter(link());
+    expect(screen.getByTestId("card-preview")).toBeTruthy();
+    fireEvent.mouseLeave(link());
+    act(() => {
+      vi.advanceTimersByTime(500);
+    });
+    expect(screen.queryByTestId("card-preview")).toBeNull();
+  });
+
   it("keeps the preview open while keyboard focus moves from the link to the eye", () => {
     render(<Harness />);
     act(() => link().focus());
@@ -237,6 +265,26 @@ describe("card preview eye", () => {
     expect(screen.queryByTestId("card-preview")).toBeNull();
   });
 
+  it("keeps the transient preview while focus leaves but the pointer stays on the trigger", () => {
+    // departure order 1: focus departs first, the pointer is still hovering
+    render(<Harness />);
+    link().focus();
+    fireEvent.focus(link());
+    fireEvent.mouseEnter(link());
+    expect(screen.getByTestId("card-preview")).toBeTruthy();
+    act(() => screen.getByTestId("following-row").focus());
+    act(() => {
+      vi.advanceTimersByTime(500); // past the close bridge
+    });
+    expect(screen.getByTestId("card-preview")).toBeTruthy();
+    // departure order 2: the pointer leaves too, so both inputs are gone now
+    fireEvent.mouseLeave(wrapper());
+    act(() => {
+      vi.advanceTimersByTime(500);
+    });
+    expect(screen.queryByTestId("card-preview")).toBeNull();
+  });
+
   it("does not open on eye focus alone; activation still toggles", () => {
     // Native Enter/Space activation on the focused eye is browser behaviour;
     // the browser probe covers it. jsdom cannot fire it.
@@ -323,6 +371,11 @@ describe("card preview eye", () => {
       const reopened = panelImage();
       expect(reopened).not.toBe(firstImage);
       expect(panel().getAttribute("data-attempt")).toBe("2");
+      // the reopened request starts hidden again, in computed style, and only
+      // paints once its own load lands
+      expect(getComputedStyle(reopened).visibility).toBe("hidden");
+      fireEvent.load(reopened);
+      expect(getComputedStyle(reopened).visibility).toBe("visible");
       expect(errorListeners.length).toBeGreaterThanOrEqual(2);
       firstImage.addEventListener("error", errorListeners[0]);
       firstImage.dispatchEvent(new Event("error"));
@@ -361,8 +414,10 @@ describe("card preview eye", () => {
       return rules.join("\n");
     };
     // jsdom has no layout, so the guard reads the declared bound: the pending
-    // box may not stay full ratio height in a short viewport.
-    expect(rulesFor(screen.getByTestId("card-preview-loading"))).toContain("max-height: min(72vh, 28.8rem)");
+    // box shares the image's exact height limit, and its width comes from that
+    // height through the card ratio rather than a fixed box.
+    expect(rulesFor(screen.getByTestId("card-preview-loading"))).toContain("height: min(72vh, 28.8rem)");
+    expect(rulesFor(screen.getByTestId("card-preview-loading"))).toContain("aspect-ratio: 0.7159");
     expect(rulesFor(panelImage())).toContain("max-height: min(72vh, 28.8rem)");
   });
 

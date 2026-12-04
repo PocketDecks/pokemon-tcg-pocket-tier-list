@@ -1,3 +1,4 @@
+import userEvent from "@testing-library/user-event";
 import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { MemoryRouter } from "react-router";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -358,14 +359,33 @@ describe("DeckCard guide badge", () => {
     // the sign sits in the top-right corner and never intercepts the pointer
     expect(css).toContain("right:5cqw");
     expect(css).toContain("pointer-events:none");
-    // the share badge, the secondary art and the deck link stay intact
+    // the share badge, the secondary art and the deck link stay intact, and
+    // the guide availability rides the focused link's accessible name
     expect(screen.getByTitle("Meta share")).toBeTruthy();
     expect(
-      screen.getByRole("link", { name: "Card One / Greninja, Meta share 10.0%" })
+      screen.getByRole("link", { name: "Card One / Greninja, Meta share 10.0%, Guide available" })
     ).toBeInTheDocument();
     expect(screen.getAllByRole("link")).toHaveLength(1);
     // the sign itself is never a tab stop
     expect(badge.hasAttribute("tabindex")).toBe(false);
+  });
+
+  it("keeps the guide sign out of the tab order under real traversal with secondary art", async () => {
+    const user = userEvent.setup();
+    render(
+      <MemoryRouter>
+        <DeckCard deck={pairDeck} metaShare={metaShare} metaShareLabel="Meta share" guideLabel="Guide available" />
+      </MemoryRouter>
+    );
+    await user.tab();
+    // the deck link is the card's only tab stop and it announces the guide
+    expect(document.activeElement).toBe(screen.getByRole("link", { name: "Card One / Greninja, Meta share 10.0%, Guide available" }));
+    await user.tab();
+    // the next stop has left the card: the sign added no second one
+    const link = screen.getByRole("link");
+    expect(
+      document.activeElement === link || link.contains(document.activeElement as Node)
+    ).toBe(false);
   });
 
   it("shows no guide sign without a guide label and adds no tab stop", () => {

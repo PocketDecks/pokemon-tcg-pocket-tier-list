@@ -250,6 +250,9 @@ const DeckCard = ({ deck, metaShare, metaShareLabel, guideLabel = null, linkTo, 
         : metaShare && share !== null
           ? `${metaShareLabel ?? "Meta share"} ${formatShare(share)}`
           : null;
+    // the guide availability rides the deck link's accessible name: the whole
+    // tile is one tab stop, so a focused link announces what it opens
+    const accessibleName = [name, shareLabel, guideLabel ?? null].filter(Boolean).join(", ");
 
     return (
         <Container
@@ -261,7 +264,7 @@ const DeckCard = ({ deck, metaShare, metaShareLabel, guideLabel = null, linkTo, 
         >
             <StyledDeckCard
                 to={target}
-                aria-label={shareLabel ? `${name}, ${shareLabel}` : name}
+                aria-label={accessibleName}
             >
                 <DeckImage
                     key={deck.iconPrimary.id}

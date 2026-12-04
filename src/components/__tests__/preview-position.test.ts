@@ -15,15 +15,32 @@ describe("panel position", () => {
     expect(placement.top).toBe(700 - 6 - 470);
   });
 
-  it("clamps the panel inside the left edge", () => {
-    const placement = panelPosition({ top: 300, bottom: 320, left: 3 }, viewport, panel);
-    expect(placement.left).toBe(8);
+  it("clamps the panel inside the left edge and clears the trigger sideways", () => {
+    const placement = panelPosition({ top: 300, bottom: 320, left: 3, right: 3 }, viewport, panel);
+    // the clamped box would cover the trigger, so it shifts beside it and
+    // stays inside the right edge
+    expect(placement.left).toBe(9);
     expect(placement.left + placement.width).toBeLessThanOrEqual(viewport.width - 8);
   });
 
-  it("clamps the panel inside the right edge", () => {
+  it("clamps the panel inside the right edge and clears the trigger sideways", () => {
     const placement = panelPosition({ top: 300, bottom: 320, left: 1270 }, viewport, panel);
-    expect(placement.left).toBe(1280 - 8 - 336);
+    // the clamped box would cover the trigger, so it shifts to its left
+    expect(placement.left).toBe(928);
+  });
+
+  it("shifts beside the trigger on a short viewport so the eye stays hit-testable", () => {
+    // QA's 667x280 case: the clamped panel covers the eye's centre unless it
+    // moves to the eye's side
+    const placement = panelPosition(
+      { top: 131.5, bottom: 148.1, left: 244.9, right: 261.6 },
+      { width: 667, height: 280 },
+      { width: 150.5, height: 207.578125 }
+    );
+    expect(placement.top).toBe(8);
+    expect(placement.left).toBe(267.6);
+    // the eye's own x-range stays clear of the placed panel
+    expect(placement.left).toBeGreaterThan(261.6);
   });
 
   it("clamps the panel below the top edge when flipped above", () => {

@@ -41,6 +41,20 @@ const GAP = 6;
 const HOVER_CLOSE_DELAY = 250;
 const POINTER_FOCUS_WINDOW = 600;
 
+// A real deliberate hover always carries pointer movement, while a browser can
+// synthesize an enter for a stationary pointer when the layout under it
+// changes. A move counter separates the two without reading any clock.
+let pointerMoveCount = 0;
+if (typeof window !== "undefined") {
+  window.addEventListener(
+    "mousemove",
+    () => {
+      pointerMoveCount += 1;
+    },
+    { passive: true }
+  );
+}
+
 const EyeWrapper = styled.span`
   position: relative;
   display: inline-flex;
@@ -175,6 +189,7 @@ const CardPreviewEye = ({ image, alt, linkRef }: Props) => {
   const settleRef = useRef(0);
   const anchorDocRef = useRef<number | null>(null);
   const suppressHover = useRef(false);
+  const suppressAtMoveCount = useRef(0);
   const pointerInside = useRef(false);
   const pointerOnPanel = useRef(false);
   const pointerDownAt = useRef(0);
@@ -320,8 +335,10 @@ const CardPreviewEye = ({ image, alt, linkRef }: Props) => {
   const openTransient = useCallback(() => {
     window.clearTimeout(closeTimer.current);
     if (suppressHover.current) {
+      // the suppression lifts only once the pointer has really moved since it
+      // was set: a synthesized enter under a stationary pointer stays closed
+      if (pointerMoveCount <= suppressAtMoveCount.current) return;
       suppressHover.current = false;
-      return;
     }
     claimPreview(previewId);
     setTransient(true);
@@ -356,6 +373,12 @@ const CardPreviewEye = ({ image, alt, linkRef }: Props) => {
     const enter = () => {
       pointerInside.current = true;
       if (hoverCapable()) openTransient();
+    };
+    // arriving on the eye itself is not a deliberate hover: the eye is a
+    // control, so the pointer only holds here and the press opens
+    const enterWrap = () => {
+      pointerInside.current = true;
+      window.clearTimeout(closeTimer.current);
     };
     const pointerDown = () => {
       pointerDownAt.current = Date.now();
@@ -395,7 +418,7 @@ const CardPreviewEye = ({ image, alt, linkRef }: Props) => {
     link.addEventListener("blur", scheduleClose);
     wrap.addEventListener("focusin", focusIn);
     wrap.addEventListener("focusout", focusOut);
-    wrap.addEventListener("mouseenter", enter);
+    wrap.addEventListener("mouseenter", enterWrap);
     wrap.addEventListener("mouseleave", leaveWrap);
     return () => {
       link.removeEventListener("mouseenter", enter);
@@ -405,7 +428,7 @@ const CardPreviewEye = ({ image, alt, linkRef }: Props) => {
       link.removeEventListener("blur", scheduleClose);
       wrap.removeEventListener("focusin", focusIn);
       wrap.removeEventListener("focusout", focusOut);
-      wrap.removeEventListener("mouseenter", enter);
+      wrap.removeEventListener("mouseenter", enterWrap);
       wrap.removeEventListener("mouseleave", leaveWrap);
     };
   }, [linkRef, openTransient, scheduleClose]);
@@ -419,7 +442,10 @@ const CardPreviewEye = ({ image, alt, linkRef }: Props) => {
     const keydown = (event: KeyboardEvent) => {
       if (event.key !== "Escape") return;
       window.clearTimeout(closeTimer.current);
-      if (pointerInside.current && !pointerOnPanel.current) suppressHover.current = true;
+      if (pointerInside.current && !pointerOnPanel.current) {
+        suppressHover.current = true;
+        suppressAtMoveCount.current = pointerMoveCount;
+      }
       setTransient(false);
       if (!pinned) releasePreview(previewId);
     };
@@ -479,6 +505,7 @@ const CardPreviewEye = ({ image, alt, linkRef }: Props) => {
       // press closes it, whatever opened it; the pointer is being held on the
       // eye, so a fresh pointer enter reopens only after a real departure
       suppressHover.current = true;
+      suppressAtMoveCount.current = pointerMoveCount;
       setTransient(false);
       setPinned(false);
       releasePreview(previewId);

@@ -318,6 +318,9 @@ describe("card preview eye", () => {
 
   it("closes a shown preview on the eye press and keeps a held pointer from reopening it", () => {
     render(<Harness />);
+    // the pointer approaches over the card link, which shows the preview,
+    // then settles on the eye
+    fireEvent.mouseEnter(link());
     fireEvent.mouseEnter(wrapper());
     expect(screen.getByTestId("card-preview")).toBeTruthy();
     // the eye reads "Hide card image": the press closes, whatever opened it
@@ -326,7 +329,36 @@ describe("card preview eye", () => {
     fireEvent.mouseEnter(wrapper()); // the held pointer's next enter is consumed
     expect(screen.queryByTestId("card-preview")).toBeNull();
     fireEvent.mouseLeave(wrapper());
-    fireEvent.mouseEnter(wrapper()); // a fresh enter opens again
+    fireEvent.mouseEnter(link()); // a fresh deliberate hover opens again
+    expect(screen.getByTestId("card-preview")).toBeTruthy();
+  });
+
+  it("opens on the first deliberate eye press from idle and closes on the next", () => {
+    // pointer arrival on the eye is not a deliberate hover: the eye is a
+    // control, so the press opens and the next press closes
+    render(<Harness />);
+    fireEvent.mouseEnter(wrapper());
+    expect(screen.queryByTestId("card-preview")).toBeNull();
+    fireEvent.click(eye());
+    expect(screen.getByTestId("card-preview")).toBeTruthy();
+    expect(eye().getAttribute("aria-label")).toBe("Hide card image");
+    fireEvent.click(eye());
+    expect(screen.queryByTestId("card-preview")).toBeNull();
+  });
+
+  it("stays closed while the pointer is stationary after Escape and reopens on the first real hover", () => {
+    render(<Harness />);
+    fireEvent.mouseEnter(link());
+    expect(screen.getByTestId("card-preview")).toBeTruthy();
+    fireEvent.keyDown(window, { key: "Escape" });
+    expect(screen.queryByTestId("card-preview")).toBeNull();
+    // synthesized re-enters with no pointer movement do not reopen
+    fireEvent.mouseEnter(link());
+    fireEvent.mouseEnter(wrapper());
+    expect(screen.queryByTestId("card-preview")).toBeNull();
+    // a real deliberate hover carries movement, so the first enter opens
+    fireEvent.mouseMove(window);
+    fireEvent.mouseEnter(link());
     expect(screen.getByTestId("card-preview")).toBeTruthy();
   });
 

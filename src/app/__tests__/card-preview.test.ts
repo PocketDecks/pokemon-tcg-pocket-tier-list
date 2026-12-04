@@ -33,6 +33,44 @@ const publishedArticles = Object.values(publishedPilotGuides).filter(
   (record) => record.article !== undefined
 );
 
+/** The canonical key behind an inventory location string. Blocks, list items
+ * and table data rows are indexed from zero, a `table.rNcN` row index counts
+ * rows under the head, and the legacy `(block N)` forms share the block
+ * indexing while naming the block's kind. */
+const locationKey = (record: PilotGuideRecord, location: string): string | null => {
+  const blocks = record.article?.blocks ?? [];
+  if (location === "title") return "title";
+  const table = /^block\[(\d+)\]\.table\.r(\d+)c(\d+)$/.exec(location);
+  if (table) {
+    const block = blocks[Number(table[1])];
+    return block?.kind === "table" && block.rows[Number(table[2])]?.[Number(table[3])]
+      ? `block ${table[1]} table r${table[2]}c${table[3]}`
+      : null;
+  }
+  const modernItem = /^block\[(\d+)\]\.ul\[(\d+)\]$/.exec(location);
+  if (modernItem) {
+    const block = blocks[Number(modernItem[1])];
+    return block?.kind === "ul" && block.items[Number(modernItem[2])]
+      ? `block ${modernItem[1]} ul ${modernItem[2]}`
+      : null;
+  }
+  const legacyItem = /^ul item (\d+) \(block (\d+)\)$/.exec(location);
+  if (legacyItem) {
+    const block = blocks[Number(legacyItem[2])];
+    return block?.kind === "ul" && block.items[Number(legacyItem[1])]
+      ? `block ${legacyItem[2]} ul ${legacyItem[1]}`
+      : null;
+  }
+  const text = /^block\[(\d+)\]\.(p|scenario|h\d)$/.exec(location) ?? /^(p|scenario|h\d) \(block (\d+)\)$/.exec(location);
+  if (text) {
+    const first = text[0].startsWith("block") ? text[1] : text[2];
+    const kind = text[0].startsWith("block") ? text[2] : text[1];
+    const block = blocks[Number(first)];
+    return block?.kind === kind ? `block ${first} ${kind}` : null;
+  }
+  return null;
+};
+
 interface Occurrence {
   text: string;
   href: string;
@@ -166,6 +204,66 @@ describe("published guide card references resolve to exact card images", () => {
     expect(text).toContain("with Mega Greninja");
     // the legitimate ordinary Greninja references keep their exact card
     expect(publishedArticles.flatMap(cardHrefs)).toContain("https://pocket.limitlesstcg.com/cards/A1/89");
+  });
+
+  it("binds each inventory occurrence to its own location, text and destination", () => {
+    const deckIdentityHref = "/deck/mega-charizard-y-ex-b1a-014&charizard-c1-018/";
+    const auditedHrefs = new Set(inventory.resolutions.map((entry) => entry.href));
+    for (const record of publishedArticles) {
+      const found = new Map<string, { text: string; href: string }[]>();
+      const collect = (
+        key: string,
+        segments: readonly { text: string; href?: string; external?: boolean }[] | undefined
+      ) => {
+        for (const segment of segments ?? []) {
+          if (!segment.href) continue;
+          // the inventory owns the card references and the expansion links
+          if (
+            !auditedHrefs.has(segment.href) &&
+            !segment.href.startsWith("https://pocket.limitlesstcg.com/cards/")
+          ) {
+            expect(segment.href, `unaudited link at ${key}`).toBe(deckIdentityHref);
+            continue;
+          }
+          const list = found.get(key) ?? [];
+          list.push({ text: segment.text, href: segment.href });
+          found.set(key, list);
+        }
+      };
+      (record.article?.blocks ?? []).forEach((block, blockIndex) => {
+        if (block.kind === "p" || block.kind === "scenario") {
+          collect(`block ${blockIndex} ${block.kind}`, block.segments);
+        }
+        if (block.kind === "h2" || block.kind === "h3") {
+          collect(`block ${blockIndex} ${block.kind}`, block.segments ?? []);
+        }
+        if (block.kind === "ul") {
+          block.items.forEach((item, itemIndex) => collect(`block ${blockIndex} ul ${itemIndex}`, item));
+        }
+        if (block.kind === "table") {
+          block.head.forEach((cell, cellIndex) => collect(`block ${blockIndex} table head ${cellIndex}`, cell));
+          block.rows.forEach((row, rowIndex) =>
+            row.forEach((cell, cellIndex) => collect(`block ${blockIndex} table r${rowIndex}c${cellIndex}`, cell))
+          );
+        }
+      });
+      collect("title", record.article?.titleSegments ?? []);
+      const wanted = new Map<string, { text: string; href: string }[]>();
+      for (const entry of inventory.resolutions) {
+        const key = locationKey(record, entry.location);
+        expect(key, entry.location).toBeTruthy();
+        const list = wanted.get(key!) ?? [];
+        list.push({ text: entry.text, href: entry.href });
+        wanted.set(key!, list);
+      }
+      // the per-location multisets bind text and destination per occurrence
+      const canonical = (list: { text: string; href: string }[]) =>
+        list.map((occurrence) => `${occurrence.href} ${occurrence.text}`).sort();
+      expect([...wanted.keys()].sort()).toEqual([...found.keys()].sort());
+      for (const [key, list] of wanted) {
+        expect(canonical(list), key).toEqual(canonical(found.get(key) ?? []));
+      }
+    }
   });
 
   it("places each audited occurrence in the article exactly as recorded", () => {

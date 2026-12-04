@@ -18,6 +18,7 @@ describe("panel position", () => {
   it("clamps the panel inside the left edge", () => {
     const placement = panelPosition({ top: 300, bottom: 320, left: 3 }, viewport, panel);
     expect(placement.left).toBe(8);
+    expect(placement.left + placement.width).toBeLessThanOrEqual(viewport.width - 8);
   });
 
   it("clamps the panel inside the right edge", () => {
@@ -30,7 +31,7 @@ describe("panel position", () => {
     expect(placement.top).toBe(8);
   });
 
-  it("reports a clamped panel height for an oversized panel", () => {
+  it("clamps the top edge and keeps the width for an oversized panel", () => {
     const placement = panelPosition({ top: 100, bottom: 120, left: 500 }, { width: 667, height: 375 }, {
       width: 336,
       height: 900,

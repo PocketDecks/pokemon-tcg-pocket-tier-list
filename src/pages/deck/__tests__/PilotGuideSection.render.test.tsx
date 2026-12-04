@@ -319,7 +319,7 @@ describe("card reference eye previews", () => {
     expect(enteiEye.getAttribute("aria-expanded")).toBe("false");
   });
 
-  it("keeps the paragraph's DOM child structure unchanged when the panel opens; row movement is browser-measured", async () => {
+  it("opens the panel outside the article flow", async () => {
     const user = userEvent.setup();
     await renderCharizard({ [`${CHARIZARD_DECK}::en`]: publishedRecord }, "en");
     const enteiAnchor = tableAnchor("(a4a-010)");

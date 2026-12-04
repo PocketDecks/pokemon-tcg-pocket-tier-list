@@ -2,7 +2,6 @@ import { cleanup, render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router";
 import { afterEach, beforeAll, describe, expect, it } from "vitest";
 import { fireEvent } from "@testing-library/react";
-import userEvent from "@testing-library/user-event";
 import i18n from "../../../i18n";
 import { PilotGuideProvider, publishedGuideFor } from "../../../app/pilot-guide-store";
 import { publishedPilotGuides } from "../../../content/pilot-guides";
@@ -306,27 +305,29 @@ describe("card reference eye previews", () => {
   });
 
   it("opens the exact card image for the pressed eye and closes it from the same eye", async () => {
-    const user = userEvent.setup();
     await renderCharizard({ [`${CHARIZARD_DECK}::en`]: publishedRecord }, "en");
     const enteiAnchor = tableAnchor("(a4a-010)");
     const enteiEye = (enteiAnchor.nextElementSibling as HTMLElement).querySelector("[data-testid='card-preview-eye']")!;
-    await user.click(enteiEye);
+    // a keyboard-activated press carries no pointer move, so it opens the
+    // pinned preview the way Enter does; a pointer approach would hover-open
+    // first and make the same press a close
+    fireEvent.click(enteiEye);
     const image = screen.getByTestId("card-preview-image");
     expect(image.getAttribute("src")).toBe(cardImageFromHref(enteiAnchor.getAttribute("href")!));
     expect(enteiEye.getAttribute("aria-expanded")).toBe("true");
-    await user.click(enteiEye);
+    fireEvent.click(enteiEye);
     expect(screen.queryByTestId("card-preview")).toBeNull();
     expect(enteiEye.getAttribute("aria-expanded")).toBe("false");
   });
 
   it("opens the panel outside the article flow", async () => {
-    const user = userEvent.setup();
     await renderCharizard({ [`${CHARIZARD_DECK}::en`]: publishedRecord }, "en");
     const enteiAnchor = tableAnchor("(a4a-010)");
     const paragraph = enteiAnchor.parentElement!;
     const rowBefore = [...paragraph.childNodes].map((node) => node.nodeName);
     const eye = (enteiAnchor.nextElementSibling as HTMLElement).querySelector("[data-testid='card-preview-eye']")!;
-    await user.click(eye);
+    eye.focus(); // keyboard activation keeps focus on the eye
+    fireEvent.click(eye);
     const rowAfter = [...paragraph.childNodes].map((node) => node.nodeName);
     expect(rowAfter).toEqual(rowBefore);
     expect(screen.getByTestId("card-preview").parentElement).toBe(document.body);
@@ -351,19 +352,18 @@ describe("card reference eye previews", () => {
   });
 
   it("keeps one preview open and shows the pressed card's own image", async () => {
-    const user = userEvent.setup();
     await renderCharizard({ [`${CHARIZARD_DECK}::en`]: publishedRecord }, "en");
     const enteiAnchor = tableAnchor("(a4a-010)");
     const charmanderAnchor = tableAnchor("(b2b-007)");
     const eyeFor = (anchor: HTMLElement) =>
       (anchor.nextElementSibling as HTMLElement).querySelector("[data-testid='card-preview-eye']")!;
-    await user.click(eyeFor(enteiAnchor));
+    fireEvent.click(eyeFor(enteiAnchor));
     expect(screen.getAllByTestId("card-preview")).toHaveLength(1);
     expect(screen.getByTestId("card-preview-image").getAttribute("src")).toBe(
       cardImageFromHref(enteiAnchor.getAttribute("href")!)
     );
     // the new press takes the screen: the earlier panel closes rather than stacking
-    await user.click(eyeFor(charmanderAnchor));
+    fireEvent.click(eyeFor(charmanderAnchor));
     expect(screen.getAllByTestId("card-preview")).toHaveLength(1);
     expect(screen.getByTestId("card-preview-image").getAttribute("src")).toBe(
       cardImageFromHref(charmanderAnchor.getAttribute("href")!)
@@ -373,9 +373,8 @@ describe("card reference eye previews", () => {
   });
 
   it("shows the failure note when a card image cannot load", async () => {
-    const user = userEvent.setup();
     await renderCharizard({ [`${CHARIZARD_DECK}::en`]: publishedRecord }, "en");
-    await user.click(screen.getAllByTestId("card-preview-eye")[0]);
+    fireEvent.click(screen.getAllByTestId("card-preview-eye")[0]);
     fireEvent.error(screen.getByTestId("card-preview-image"));
     expect(screen.getByTestId("card-preview-failed").textContent).toBe(
       "Card image could not be loaded."

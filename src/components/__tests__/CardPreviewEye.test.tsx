@@ -316,14 +316,14 @@ describe("card preview eye", () => {
     expect(screen.queryByTestId("card-preview")).toBeNull();
   });
 
-  it("does not instantly reopen when the pointer sits on the unpinning eye", () => {
+  it("closes a shown preview on the eye press and keeps a held pointer from reopening it", () => {
     render(<Harness />);
     fireEvent.mouseEnter(wrapper());
     expect(screen.getByTestId("card-preview")).toBeTruthy();
-    fireEvent.click(eye()); // pin
-    fireEvent.click(eye()); // unpin while the pointer is still on the eye
+    // the eye reads "Hide card image": the press closes, whatever opened it
+    fireEvent.click(eye());
     expect(screen.queryByTestId("card-preview")).toBeNull();
-    fireEvent.mouseEnter(wrapper()); // the suppressed enter is consumed
+    fireEvent.mouseEnter(wrapper()); // the held pointer's next enter is consumed
     expect(screen.queryByTestId("card-preview")).toBeNull();
     fireEvent.mouseLeave(wrapper());
     fireEvent.mouseEnter(wrapper()); // a fresh enter opens again
@@ -583,7 +583,7 @@ describe("card preview eye", () => {
     expect(screen.queryByTestId("card-preview")).toBeNull();
   });
 
-  it("opens a transient preview on a first tap and pins it on the next tap when hover is unavailable", () => {
+  it("opens a transient preview on a single tap and closes it on the next tap when hover is unavailable", () => {
     // jsdom ships no matchMedia; the component's fallback treats that as a
     // hover-capable pointer, so the tap case needs an explicit pointerless one
     const original = Object.getOwnPropertyDescriptor(window, "matchMedia");
@@ -608,13 +608,11 @@ describe("card preview eye", () => {
       // the tap-open preview is transient: an outside press dismisses it
       fireEvent.pointerDown(screen.getByTestId("following-row"));
       expect(screen.queryByTestId("card-preview")).toBeNull();
-      // a later tap opens again, and tapping the open preview's eye pins it
+      // a later tap opens again, and a tap on the shown eye closes it
       fireEvent.click(eye());
       expect(panel()).toBeTruthy();
       fireEvent.click(eye());
-      expect(panel()).toBeTruthy();
-      fireEvent.pointerDown(screen.getByTestId("following-row"));
-      expect(panel()).toBeTruthy();
+      expect(screen.queryByTestId("card-preview")).toBeNull();
     } finally {
       if (original) Object.defineProperty(window, "matchMedia", original);
       else delete (window as { matchMedia?: unknown }).matchMedia;
@@ -628,6 +626,56 @@ describe("card preview eye", () => {
     expect(screen.queryByTestId("card-preview")).toBeNull();
     // the pointer approaches from elsewhere, so its first deliberate enter
     // must open the preview again
+    fireEvent.mouseEnter(link());
+    expect(panel()).toBeTruthy();
+  });
+
+  it("resolves aria-controls to the displayed panel while a transient preview is shown", () => {
+    render(<Harness />);
+    fireEvent.mouseEnter(link());
+    const hoverId = eye().getAttribute("aria-controls");
+    expect(hoverId).toBeTruthy();
+    expect(document.getElementById(hoverId!)).toBe(panel());
+    fireEvent.mouseLeave(link());
+    act(() => {
+      vi.advanceTimersByTime(500);
+    });
+    expect(eye().getAttribute("aria-controls")).toBeNull();
+    // a touch opening shows the same panel and the same relationship
+    const original = Object.getOwnPropertyDescriptor(window, "matchMedia");
+    Object.defineProperty(window, "matchMedia", {
+      value: (query: string) =>
+        ({
+          matches: false,
+          media: query,
+          addEventListener() {},
+          removeEventListener() {},
+          addListener() {},
+          removeListener() {},
+          onchange: null,
+          dispatchEvent: () => false,
+        }) as unknown as MediaQueryList,
+      configurable: true,
+    });
+    try {
+      fireEvent.click(eye());
+      const tapId = eye().getAttribute("aria-controls");
+      expect(tapId).toBeTruthy();
+      expect(document.getElementById(tapId!)).toBe(panel());
+    } finally {
+      if (original) Object.defineProperty(window, "matchMedia", original);
+      else delete (window as { matchMedia?: unknown }).matchMedia;
+    }
+  });
+
+  it("reopens on the first fresh hover after Escape with the pointer resting on the panel", () => {
+    render(<Harness />);
+    fireEvent.mouseEnter(link());
+    fireEvent.mouseEnter(panel()); // the pointer reached the portal image
+    fireEvent.keyDown(window, { key: "Escape" });
+    expect(screen.queryByTestId("card-preview")).toBeNull();
+    // the pointer was never held on a trigger, so its first deliberate enter
+    // after moving away must open the preview again
     fireEvent.mouseEnter(link());
     expect(panel()).toBeTruthy();
   });

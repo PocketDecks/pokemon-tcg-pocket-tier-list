@@ -10,7 +10,6 @@ const i18nReady = vi.hoisted(async () => {
 });
 
 import { fireEvent, render, screen, within } from "@testing-library/react";
-import userEvent from "@testing-library/user-event";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { MemoryRouter, Route, Routes } from "react-router";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -265,11 +264,13 @@ describe("ExpansionPage card preview eyes", () => {
     expect(within(lowerItem).queryByRole("button", { name: "Show card image" })).toBeNull();
   });
 
-  it("previews the exact expansion card print from the eye", async () => {
-    const user = userEvent.setup();
+  it("previews the exact expansion card print from the eye", () => {
+    // a keyboard-activated press carries no pointer move, so it opens the
+    // pinned preview; a pointer approach would hover-open first and make the
+    // same press a close
     renderPage();
     const gengarItem = screen.getByRole("link", { name: "Gengar ex" }).closest("li")!;
-    await user.click(within(gengarItem).getByRole("button", { name: "Show card image" }));
+    fireEvent.click(within(gengarItem).getByRole("button", { name: "Show card image" }));
     expect(screen.getByTestId("card-preview-image").getAttribute("src")).toBe("/cards/c1-010.webp");
     // the hub destination survives the interaction
     expect(gengarItem.querySelector("a")).toHaveAttribute("href", "/deck/gengar-ex/");

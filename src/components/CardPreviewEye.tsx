@@ -176,6 +176,7 @@ const CardPreviewEye = ({ image, alt, linkRef }: Props) => {
   const anchorDocRef = useRef<number | null>(null);
   const suppressHover = useRef(false);
   const pointerInside = useRef(false);
+  const pointerOnPanel = useRef(false);
   const pointerDownAt = useRef(0);
   const wrapRef = useRef<HTMLSpanElement>(null);
   const panelRef = useRef<HTMLSpanElement>(null);
@@ -412,13 +413,13 @@ const CardPreviewEye = ({ image, alt, linkRef }: Props) => {
   // Escape dismisses the transient preview where it stands: focus never moves.
   // The reopen suppression only applies while the pointer is being held on the
   // trigger surfaces, so a fresh deliberate hover from elsewhere reopens on
-  // its first enter.
+  // its first enter; a pointer resting on the panel is not held on a trigger.
   useEffect(() => {
     if (!open) return;
     const keydown = (event: KeyboardEvent) => {
       if (event.key !== "Escape") return;
       window.clearTimeout(closeTimer.current);
-      if (pointerInside.current) suppressHover.current = true;
+      if (pointerInside.current && !pointerOnPanel.current) suppressHover.current = true;
       setTransient(false);
       if (!pinned) releasePreview(previewId);
     };
@@ -452,10 +453,12 @@ const CardPreviewEye = ({ image, alt, linkRef }: Props) => {
     if (!panel) return;
     const enter = () => {
       pointerInside.current = true;
+      pointerOnPanel.current = true;
       openTransient();
     };
     const leave = () => {
       pointerInside.current = false;
+      pointerOnPanel.current = false;
       scheduleClose();
     };
     panel.addEventListener("mouseenter", enter);
@@ -463,15 +466,18 @@ const CardPreviewEye = ({ image, alt, linkRef }: Props) => {
     return () => {
       panel.removeEventListener("mouseenter", enter);
       panel.removeEventListener("mouseleave", leave);
+      // the panel unmounts without a leave when Escape or a press closes it
+      pointerOnPanel.current = false;
     };
   }, [open, openTransient, scheduleClose]);
 
   useEffect(() => () => window.clearTimeout(closeTimer.current), []);
 
   const togglePinned = () => {
-    if (pinned) {
-      // Unpinning closes the panel outright, even when the pointer is still on
-      // the eye; a fresh pointer enter reopens it.
+    if (open) {
+      // the eye reads "Hide card image" while anything is showing, so the
+      // press closes it, whatever opened it; the pointer is being held on the
+      // eye, so a fresh pointer enter reopens only after a real departure
       suppressHover.current = true;
       setTransient(false);
       setPinned(false);
@@ -479,10 +485,9 @@ const CardPreviewEye = ({ image, alt, linkRef }: Props) => {
       return;
     }
     claimPreview(previewId);
-    if (!hoverCapable() && !transient) {
-      // the touch equivalent of a hover opening: the first tap shows the
-      // panel as a transient preview that an outside tap dismisses, and the
-      // next tap on the eye pins it
+    if (!hoverCapable()) {
+      // the touch equivalent of a hover opening: the tap shows the panel as a
+      // transient preview that an outside tap dismisses
       setTransient(true);
       return;
     }
@@ -511,7 +516,7 @@ const CardPreviewEye = ({ image, alt, linkRef }: Props) => {
       {open &&
         createPortal(
           <Panel
-            id={pinned ? previewId : undefined}
+            id={previewId}
             ref={panelRef}
             data-testid="card-preview"
             data-attempt={attempt}

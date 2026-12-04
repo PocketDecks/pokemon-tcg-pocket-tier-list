@@ -10,6 +10,7 @@ import userEvent from "@testing-library/user-event";
 import AdBlockerNotice from "../AdBlockerNotice";
 import { DRAW_BOUNDS, drawForThisPageVisit, resetPageDraw } from "../../ads/adblock-draw";
 import i18n from "../../i18n";
+import type { PipelinePartialDeck } from "../../types/pipeline-data";
 import en from "../../locales/en_translation.json";
 import ja from "../../locales/ja_translation.json";
 import de from "../../locales/de_translation.json";
@@ -104,13 +105,21 @@ const renderNotice = async (locale = "en", { expectNotice = true }: { expectNoti
   return view;
 };
 
-const leaderDeck = (name: string, percentOfGames: number, extra: { powerScore?: number; popularity?: number } = {}) => ({
+const leaderDeck = (
+  name: string,
+  percentOfGames: number,
+  extra: { powerScore?: number; popularity?: number } = {}
+): PipelinePartialDeck => ({
   name,
-  lists: [{ score: 1, cards: ["2:c1-010"] }],
-  bestList: { score: 1, cards: ["2:c1-010"] },
+  lists: [{ cards: ["2:c1-010"], score: 1, strength: 1 }],
   popularity: extra.popularity ?? 10,
   percentOfGames,
-  ...(extra.powerScore === undefined ? {} : { powerScore: extra.powerScore }),
+  score: percentOfGames,
+  expectedWinRate: 0.5,
+  fieldCoverage: 1,
+  powerScore: extra.powerScore ?? null,
+  freqScore: extra.popularity ?? 10,
+  metaScore: extra.powerScore ?? null,
 });
 
 beforeEach(() => {
@@ -129,6 +138,7 @@ afterEach(() => {
 
 describe("adblocker notice messages and CTAs", () => {
   const enAdblocker = en.adblocker as Record<string, string>;
+  const jaAdblocker = ja.adblocker as Record<string, string>;
 
   it("renders each of the four messages with its forced draw", async () => {
     for (const [index, message] of [enAdblocker.message0, enAdblocker.message1, enAdblocker.message2, enAdblocker.message3].entries()) {
@@ -249,6 +259,14 @@ describe("adblocker notice messages and CTAs", () => {
     expect(screen.getByTestId("adblock-notice").getAttribute("data-draw")).toBe("1:share");
     // four random calls: two draws, one for each route, and no third for the prefix
     expect(call).toBe(4);
+    // and the retained variant is the copy the reader sees in the new language
+    await act(async () => {
+      await i18n.changeLanguage("ja");
+    });
+    const translated = screen.getByTestId("adblock-notice");
+    expect(translated.getAttribute("data-draw")).toBe("1:share");
+    expect(translated.textContent).toContain(strip(jaAdblocker.message1));
+    expect(translated.textContent).toContain(strip(jaAdblocker.ctaShare));
   });
 
   it("renders nothing when the probe has not flagged", async () => {

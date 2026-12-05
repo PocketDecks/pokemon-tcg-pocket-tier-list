@@ -481,8 +481,9 @@ export const SwapSide = styled.div<{ $out: boolean }>`
 
 export const SwapLabel = styled.span`
   display: flex;
+  flex-wrap: wrap;
   align-items: baseline;
-  gap: 0.6rem;
+  gap: 0.2rem 0.6rem;
   font-size: 1.3rem;
   line-height: 1.3;
   min-width: 0;
@@ -503,9 +504,10 @@ export const SwapCount = styled.span<{ $out: boolean }>`
 `;
 
 export const SwapName = styled.span`
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  /* the name wraps instead of truncating: at 320px a long name like
+   * "Serena's Choice" stays fully readable next to a warning label */
+  flex: 1 1 auto;
+  min-width: 8rem;
   color: var(--white-85);
 `;
 

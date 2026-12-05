@@ -30,6 +30,9 @@ jobs:
           VITE_FIREBASE_STORAGEBUCKET: ${{ github.actor == 'dependabot[bot]' && 'placeholder.invalid' || secrets.VITE_FIREBASE_STORAGEBUCKET }}
           VITE_FIREBASE_MESSAGINGSENDERID: ${{ github.actor == 'dependabot[bot]' && '0' || secrets.VITE_FIREBASE_MESSAGINGSENDERID }}
           VITE_FIREBASE_APPID: ${{ github.actor == 'dependabot[bot]' && 'placeholder' || secrets.VITE_FIREBASE_APPID }}
+      # The checked-in Chromium placement assertions run against the built
+      # site on every PR before any preview deployment.
+      - run: yarn check:preview-placement
       - uses: FirebaseExtended/action-hosting-deploy@500ac625ca2dd40cbd15f7659af953801858032a # v0.11.0
         if: ${{ github.actor != 'dependabot[bot]' }}
         with:

@@ -1,9 +1,11 @@
 import { cleanup, render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router";
 import { afterEach, beforeAll, describe, expect, it } from "vitest";
+import { fireEvent } from "@testing-library/react";
 import i18n from "../../../i18n";
 import { PilotGuideProvider, publishedGuideFor } from "../../../app/pilot-guide-store";
 import { publishedPilotGuides } from "../../../content/pilot-guides";
+import { cardImageFromHref } from "../../../app/card-preview";
 import type { PilotGuideRecord } from "../../../app/pilot-guide-contract";
 import PilotGuideSection from "../PilotGuideSection";
 
@@ -156,12 +158,21 @@ describe("published Mega Charizard Y article record", () => {
     await renderCharizard({ [`${CHARIZARD_DECK}::en`]: publishedRecord }, "en");
     const deckLink = screen.getByRole("link", { name: "Mega Charizard Y ex / Charizard" });
     expect(deckLink.getAttribute("href")).toBe(`/deck/${CHARIZARD_DECK}/`);
-    const external = screen.getAllByRole("link", { name: "Entei ex" })[0];
+    const table = screen.getByTestId("pilot-guide-article-table");
+    const enteiRow = [...table.querySelectorAll("tbody tr")].find((row) => row.textContent?.includes("(a4a-010)"))!;
+    const external = enteiRow.querySelector("a")!;
     expect(external.getAttribute("href")).toBe("https://pocket.limitlesstcg.com/cards/A4a/10");
     expect(external.getAttribute("target")).toBe("_blank");
+    // set mentions route to the existing expansion pages
+    const expansionLink = screen
+      .getAllByRole("link")
+      .find((anchor) => anchor.getAttribute("href") === "/expansion-list/b1a/");
+    expect(expansionLink?.textContent).toContain("Crimson Blaze");
     for (const anchor of screen.getAllByRole("link")) {
       const href = anchor.getAttribute("href") ?? "";
-      expect(href.startsWith("https://") || href.startsWith("/deck/")).toBe(true);
+      expect(
+        href.startsWith("https://") || href.startsWith("/deck/") || href.startsWith("/expansion-list/")
+      ).toBe(true);
     }
   });
 
@@ -229,5 +240,165 @@ describe("published Mega Charizard Y article record", () => {
     const draft = { ...publishedRecord, approved: false };
     await renderCharizard({ [`${CHARIZARD_DECK}::en`]: draft }, "en");
     expect(screen.queryByTestId("pilot-guide")).toBeNull();
+  });
+});
+
+describe("card reference eye previews", () => {
+  const CHARIZARD_DECK = "mega-charizard-y-ex-b1a-014&charizard-c1-018";
+  const publishedRecord = publishedPilotGuides[`${CHARIZARD_DECK}::en`];
+
+  const renderCharizard = async (records: Record<string, PilotGuideRecord>, locale: string) => {
+    await i18n.changeLanguage(locale);
+    return render(
+      <MemoryRouter initialEntries={["/"]}>
+        <PilotGuideProvider records={records}>
+          <PilotGuideSection deckId={CHARIZARD_DECK} />
+        </PilotGuideProvider>
+      </MemoryRouter>
+    );
+  };
+
+  const tableAnchor = (marker: string): HTMLAnchorElement => {
+    const table = screen.getByTestId("pilot-guide-article-table");
+    const row = [...table.querySelectorAll("tbody tr")].find((entry) =>
+      entry.textContent?.includes(marker)
+    )!;
+    return row.querySelector("a")!;
+  };
+
+  beforeAll(async () => {
+    if (!i18n.isInitialized) await i18n.init();
+    await i18n.loadNamespaces("translation");
+  });
+
+  it("renders one quiet eye per body card reference and plain links in the title and headings", async () => {
+    await renderCharizard({ [`${CHARIZARD_DECK}::en`]: publishedRecord }, "en");
+    // all 158 audited card references render as links; the 149 body ones get
+    // eyes while the title, heading and deck-identity links stay plain
+    const cardAnchors = screen
+      .getAllByRole("link")
+      .filter((anchor) => (anchor.getAttribute("href") ?? "").startsWith("https://pocket.limitlesstcg.com/cards/"));
+    expect(cardAnchors).toHaveLength(158);
+    const toggles = screen.getAllByTestId("card-preview-toggle");
+    expect(toggles).toHaveLength(149);
+    for (const anchor of cardAnchors) {
+      const hasEye = anchor.nextElementSibling?.getAttribute("data-testid") === "card-preview-toggle";
+      expect(hasEye, anchor.getAttribute("href")!).toBe(!anchor.closest("h2, h3, h4"));
+    }
+    for (const toggle of toggles) {
+      const button = toggle.querySelector('[data-testid="card-preview-eye"]');
+      expect(button?.tagName).toBe("BUTTON");
+      expect(button?.getAttribute("aria-expanded")).toBe("false");
+      expect(toggle.textContent?.trim()).toBe("");
+    }
+    // every body reference exposes a named control, not just a button element
+    const namedEyes = screen.getAllByRole("button", { name: "Show card image" });
+    expect(namedEyes).toHaveLength(149);
+    for (const button of namedEyes) {
+      expect(button.getAttribute("data-testid")).toBe("card-preview-eye");
+    }
+    // headings keep their links but carry no eyes, so their accessible names stay text
+    const heading = screen.getByRole("heading", { level: 3, name: "When Entei stays in front" });
+    const headingLink = heading.querySelector("a");
+    expect(headingLink?.getAttribute("href")).toBe("https://pocket.limitlesstcg.com/cards/A4a/10");
+    expect(headingLink?.nextElementSibling).toBeNull();
+  });
+
+  it("opens the exact card image for the pressed eye and closes it from the same eye", async () => {
+    await renderCharizard({ [`${CHARIZARD_DECK}::en`]: publishedRecord }, "en");
+    const enteiAnchor = tableAnchor("(a4a-010)");
+    const enteiEye = (enteiAnchor.nextElementSibling as HTMLElement).querySelector("[data-testid='card-preview-eye']")!;
+    // a keyboard-activated press carries no pointer move, so it opens the
+    // pinned preview the way Enter does; a pointer approach would hover-open
+    // first and make the same press a close
+    fireEvent.click(enteiEye);
+    const image = screen.getByTestId("card-preview-image");
+    expect(image.getAttribute("src")).toBe(cardImageFromHref(enteiAnchor.getAttribute("href")!));
+    expect(enteiEye.getAttribute("aria-expanded")).toBe("true");
+    fireEvent.click(enteiEye);
+    expect(screen.queryByTestId("card-preview")).toBeNull();
+    expect(enteiEye.getAttribute("aria-expanded")).toBe("false");
+  });
+
+  it("opens the panel outside the article flow", async () => {
+    await renderCharizard({ [`${CHARIZARD_DECK}::en`]: publishedRecord }, "en");
+    const enteiAnchor = tableAnchor("(a4a-010)");
+    const paragraph = enteiAnchor.parentElement!;
+    const rowBefore = [...paragraph.childNodes].map((node) => node.nodeName);
+    const eye = (enteiAnchor.nextElementSibling as HTMLElement).querySelector<HTMLElement>("[data-testid='card-preview-eye']")!;
+    eye.focus(); // keyboard activation keeps focus on the eye
+    fireEvent.click(eye);
+    const rowAfter = [...paragraph.childNodes].map((node) => node.nodeName);
+    expect(rowAfter).toEqual(rowBefore);
+    expect(screen.getByTestId("card-preview").parentElement).toBe(document.body);
+    expect(document.querySelector('[role="dialog"]')).toBeNull();
+    expect(document.activeElement).toBe(eye);
+  });
+
+  it("opens on card-link hover and dismisses a hover preview with Escape without moving focus", async () => {
+    await renderCharizard({ [`${CHARIZARD_DECK}::en`]: publishedRecord }, "en");
+    const enteiAnchor = tableAnchor("(a4a-010)");
+    fireEvent.mouseEnter(enteiAnchor);
+    expect(screen.getByTestId("card-preview-image").getAttribute("src")).toBe(
+      cardImageFromHref(enteiAnchor.getAttribute("href")!)
+    );
+    enteiAnchor.focus();
+    expect(document.activeElement).toBe(enteiAnchor);
+    fireEvent.keyDown(window, { key: "Escape" });
+    expect(screen.queryByTestId("card-preview")).toBeNull();
+    expect(document.activeElement).toBe(enteiAnchor);
+    fireEvent.click(enteiAnchor.nextElementSibling!.querySelector("[data-testid='card-preview-eye']")!);
+    expect(screen.getByTestId("card-preview")).toBeTruthy();
+  });
+
+  it("keeps one preview open and shows the pressed card's own image", async () => {
+    await renderCharizard({ [`${CHARIZARD_DECK}::en`]: publishedRecord }, "en");
+    const enteiAnchor = tableAnchor("(a4a-010)");
+    const charmanderAnchor = tableAnchor("(b2b-007)");
+    const eyeFor = (anchor: HTMLElement) =>
+      (anchor.nextElementSibling as HTMLElement).querySelector("[data-testid='card-preview-eye']")!;
+    fireEvent.click(eyeFor(enteiAnchor));
+    expect(screen.getAllByTestId("card-preview")).toHaveLength(1);
+    expect(screen.getByTestId("card-preview-image").getAttribute("src")).toBe(
+      cardImageFromHref(enteiAnchor.getAttribute("href")!)
+    );
+    // the new press takes the screen: the earlier panel closes rather than stacking
+    fireEvent.click(eyeFor(charmanderAnchor));
+    expect(screen.getAllByTestId("card-preview")).toHaveLength(1);
+    expect(screen.getByTestId("card-preview-image").getAttribute("src")).toBe(
+      cardImageFromHref(charmanderAnchor.getAttribute("href")!)
+    );
+    expect(eyeFor(enteiAnchor).getAttribute("aria-expanded")).toBe("false");
+    expect(eyeFor(charmanderAnchor).getAttribute("aria-expanded")).toBe("true");
+  });
+
+  it("shows the failure note when a card image cannot load", async () => {
+    await renderCharizard({ [`${CHARIZARD_DECK}::en`]: publishedRecord }, "en");
+    fireEvent.click(screen.getAllByTestId("card-preview-eye")[0]);
+    fireEvent.error(screen.getByTestId("card-preview-image"));
+    expect(screen.getByTestId("card-preview-failed").textContent).toBe(
+      "Card image could not be loaded."
+    );
+  });
+
+  it("renders no eyes for a list-only record", async () => {
+    const listOnly: PilotGuideRecord = {
+      deckId: CHARIZARD_DECK,
+      locale: "en",
+      approved: true,
+      reviewer: "project owner",
+      reviewedAt: "2026-11-30",
+      window: "20d",
+      dataVersion: "bed50f687105a416",
+      gamePlan: [{ text: "Cited plan", source: "gameplay v5.5.2" }],
+      substitutions: [{
+        sourceCards: hoopaCards, addCardId: "b1-151", addCount: 1,
+        removeCardId: "b3-147", removeCount: 1, source: "official deck-building guide",
+      }],
+      matchupNotes: [{ text: "Observed rate for the selected window", source: "matchup-data.json" }],
+    };
+    await renderCharizard({ [`${CHARIZARD_DECK}::en`]: listOnly }, "en");
+    expect(screen.queryByTestId("card-preview-toggle")).toBeNull();
+    expect(screen.getByTestId("pilot-guide-gameplan")).toBeTruthy();
   });
 });

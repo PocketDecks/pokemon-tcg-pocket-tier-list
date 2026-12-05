@@ -59,11 +59,15 @@
     "close": "關閉"
   },
   "adblocker": {
-    "lead": "你的廣告阻擋器",
-    "respect": "尊重",
-    "middle": "你的隱私嗎？如果你不確定，我和許多其他人可以推薦",
-    "recommend": "Raymond Hill 的 uBlock Origin",
-    "footer": "這顯然不是贊助廣告。這只是一位志同道合者的真誠關心。"
+    "message0": "我們知道你在用廣告攔截器，而我們對此什麼都不會做。🤷‍♀️",
+    "message1": "這則廣告已成功攔截。恭喜！下一頁見 🫡",
+    "message2": "我們會把這次攔截廣告的活動當作我們倆的<em>小秘密</em>，好嗎？",
+    "message3": "我們不會因為你攔截廣告而評判你。本來可能更糟的，有人還<em>下載</em>汽車呢…",
+    "ctaShare": "如果你願意把這個網站分享給朋友，那就太酷了",
+    "ctaKofi": "順帶一提，我們現在有了 <link>Ko-fi 贊助頁面</link>",
+    "ctaPlaceholder1": "這句話本來該是個行動號召，但我想不出點子了。按讚、分享、訂閱，隨便什麼。",
+    "ctaPlaceholder2": "# TODO: 寫一段有說服力的自嘲式行動號召。別寫錯。",
+    "ctaShiny": "野生 SHINY✨ CALL-TO-ACTION 出現了！你要做什麼？"
   },
   "userAccount": {
     "title": "使用者帳號",
@@ -130,7 +134,6 @@
     "viaTrade": "透過交換",
     "acquisitionUnknown": "目錄中沒有取得資訊",
     "swapSacrifice": "每次替換都弱於被替換的卡牌；只有當新增卡牌在你的收藏中時才有幫助。",
-    "swapOwned": "新增卡牌在收藏中",
     "swapMissing": "新增卡牌缺少 ×{{count}}",
     "missingOtherMarks_one": "此清單之外的卡牌還有 {{count}} 個標記",
     "missingOtherMarks_other": "此清單之外的卡牌還有 {{count}} 個標記",
@@ -300,7 +303,8 @@
     }
   },
   "tierList": {
-    "metaShare": "環境占比"
+    "metaShare": "環境占比",
+    "guideAvailable": "有攻略指南"
   },
   "notFound": {
     "title": "找不到頁面",
@@ -454,6 +458,10 @@
     "window": "統計窗口 {{window}}",
     "data": "資料 {{data}}",
     "swap": "替換",
-    "scenarioLabel": "假設情境。"
+    "scenarioLabel": "假設情境。",
+    "previewOpen": "顯示卡牌圖片",
+    "previewClose": "隱藏卡牌圖片",
+    "previewError": "卡牌圖片載入失敗。",
+    "previewLoading": "卡牌圖片載入中…"
   }
 }

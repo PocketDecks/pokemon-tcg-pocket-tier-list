@@ -1,7 +1,24 @@
+/** Adblocker notice: same gates as before (ads state, blocked probe), new copy.
+ * One message and one CTA are drawn per route; the shiny CTA carries the
+ * game-style actions, with POKéMON resolving the live public default leader. */
+import { useMemo, type ReactNode } from "react";
+import { useLocation } from "react-router";
+import { useQuery } from "@tanstack/react-query";
+import { useTranslation } from "react-i18next";
 import styled from "styled-components";
 import useAdBlocked from "../ads/useAdBlocked";
 import useAdsState from "../ads/useAdsState";
-import { useTranslation } from "react-i18next";
+import { drawForRouteVisit } from "../ads/adblock-draw";
+import { publicLeaderDeck } from "../ads/public-leader";
+import { newestExpansion } from "../app/expansion-policy.mjs";
+import useExpansions from "../app/use-expansions";
+import { fetchBestDecks } from "../app/deck-payload";
+import { decksKey } from "../app/query-keys";
+import { DEFAULT_WINDOW } from "../types/meta-windows";
+import { deckHref } from "../app/deck-window-link";
+import { splitLocale } from "../app/locale-route";
+import { KOFI_URL } from "../app/constants";
+import { LocaleLink } from "../app/locale-link";
 
 const Notice = styled.div`
   width: 100%;
@@ -38,33 +55,108 @@ const Link = styled.a`
   }
 `;
 
-const UBLOCK_URL = "https://github.com/gorhill/uBlock#ublock-origin-ubo";
-const PRIVACY_URL = "https://archive.is/4bjZ6";
+const ActionRow = styled.span`
+  display: inline-flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.4rem 1.2rem;
+  margin-left: 0.8rem;
+`;
+
+const Action = styled(LocaleLink)`
+  color: var(--link);
+  font-weight: 700;
+  letter-spacing: 0.05em;
+`;
+
+const ActionButton = styled.button`
+  border: 0;
+  background: none;
+  padding: 0;
+  color: var(--link);
+  font: inherit;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  cursor: pointer;
+
+  &:hover {
+    text-decoration: underline;
+  }
+`;
+
+/** Renders a translated string that may carry <em>…</em> emphasis or a
+ * <link>…</link> slot, turning the inner parts into nodes. The split never
+ * touches raw HTML, so a translation cannot inject markup. */
+const richNodes = (text: string): ReactNode[] => {
+  const nodes: ReactNode[] = [];
+  const pattern = /<(em|link)>(.*?)<\/\1>/g;
+  let position = 0;
+  let match: RegExpExecArray | null;
+  while ((match = pattern.exec(text)) !== null) {
+    if (match.index > position) {
+      nodes.push(<span key={position}>{text.slice(position, match.index)}</span>);
+    }
+    if (match[1] === "link") {
+      nodes.push(
+        <Link key={match.index} href={KOFI_URL} target="_blank" rel="noopener noreferrer">
+          {match[2]}
+        </Link>
+      );
+    } else {
+      nodes.push(<em key={match.index}>{match[2]}</em>);
+    }
+    position = match.index + match[0].length;
+  }
+  if (position < text.length) {
+    nodes.push(<span key={position}>{text.slice(position)}</span>);
+  }
+  return nodes;
+};
+
+const RichText = ({ text }: { text: string }) => <>{richNodes(text)}</>;
 
 const AdBlockerNotice = () => {
   const { t } = useTranslation();
   const { useReal } = useAdsState();
   const blocked = useAdBlocked(useReal);
+  const location = useLocation();
+  // One draw per route: the locale prefix is not part of the route, so a
+  // language change keeps the variant while real navigation redraws. The draw
+  // lives in the module cache, not in state, so no render can lose it.
+  const draw = drawForRouteVisit(splitLocale(location.pathname).rest);
+  const expansions = useExpansions();
+  // Shares the provider's query key, so the public default feed is never
+  // fetched twice regardless of the visitor's window; only the shiny CTA
+  // needs the ranking, so other draws request nothing.
+  const { data: rawDecks = null } = useQuery({
+    queryKey: decksKey(DEFAULT_WINDOW),
+    queryFn: () => fetchBestDecks(DEFAULT_WINDOW),
+    enabled: blocked && draw.cta === "shiny",
+  });
+  const leader = useMemo(
+    () => (rawDecks ? publicLeaderDeck(rawDecks, newestExpansion(expansions)?.id ?? null) : null),
+    [rawDecks, expansions]
+  );
   if (!blocked) return null;
 
   return (
     <Notice>
-      <Card>
-        {t("adblocker.lead", "Does your ad blocker")}{" "}
-        <Link href={PRIVACY_URL} target="_blank" rel="noopener noreferrer">
-          {t("adblocker.respect", "respect")}
-        </Link>{" "}
-        {t(
-          "adblocker.middle",
-          "your privacy? If you're not sure, I and many others can recommend"
-        )}{" "}
-        <Link href={UBLOCK_URL} target="_blank" rel="noopener noreferrer">
-          {t("adblocker.recommend", "uBlock Origin by Raymond Hill")}
-        </Link>
-        .{" "}
-        {t(
-          "adblocker.footer",
-          "Obviously not sponsored. Just a genuine concern from a fellow like-minded individual."
+      <Card data-testid="adblock-notice" data-draw={`${draw.message}:${draw.cta}`}>
+        <RichText text={t(`adblocker.message${draw.message}`)} />{" "}
+        {draw.cta === "share" && t("adblocker.ctaShare")}
+        {draw.cta === "kofi" && <RichText text={t("adblocker.ctaKofi")} />}
+        {draw.cta === "placeholder1" && t("adblocker.ctaPlaceholder1")}
+        {draw.cta === "placeholder2" && t("adblocker.ctaPlaceholder2")}
+        {draw.cta === "shiny" && (
+          <ActionRow>
+            <span>{t("adblocker.ctaShiny")}</span>
+            <Action to="/tier-list/">FIGHT</Action>
+            <Action to="/expansion-list/">BAG</Action>
+            {leader && <Action to={deckHref(leader.id, DEFAULT_WINDOW)}>POKéMON</Action>}
+            <ActionButton type="button" onClick={() => window.location.reload()} data-testid="adblock-run">
+              RUN
+            </ActionButton>
+          </ActionRow>
         )}
       </Card>
     </Notice>

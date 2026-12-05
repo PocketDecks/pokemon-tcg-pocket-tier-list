@@ -36,8 +36,8 @@ export interface PilotGuideSegment {
 }
 
 export type PilotGuideBlock =
-  | { readonly kind: "h2"; readonly text: string }
-  | { readonly kind: "h3"; readonly text: string }
+  | { readonly kind: "h2"; readonly text: string; readonly segments?: readonly PilotGuideSegment[] }
+  | { readonly kind: "h3"; readonly text: string; readonly segments?: readonly PilotGuideSegment[] }
   | { readonly kind: "p"; readonly segments: readonly PilotGuideSegment[] }
   | { readonly kind: "scenario"; readonly segments: readonly PilotGuideSegment[] }
   | { readonly kind: "ul"; readonly items: readonly (readonly PilotGuideSegment[])[] }
@@ -49,6 +49,9 @@ export type PilotGuideBlock =
 
 export interface PilotGuideArticle {
   readonly title: string;
+  /** Link-annotated title for the visible heading; `title` stays the plain
+   * string that SEO metadata renders. Optional so older records stay valid. */
+  readonly titleSegments?: readonly PilotGuideSegment[];
   /** What backs the article's claims; an article without citations never publishes. */
   readonly citations?: readonly string[];
   readonly blocks: readonly PilotGuideBlock[];
@@ -122,9 +125,10 @@ export const validSubstitution = (entry: Substitution): boolean =>
   typeof entry.source === "string" &&
   entry.source.trim().length > 0;
 
-// Article-body safety: internal links must be deck routes on this site,
-// external links must be https, and every segment must carry visible text.
-const DECK_HREF_PATTERN = /^\/deck\/[a-z0-9&-]+\/$/;
+// Article-body safety: internal links must be deck or expansion-list routes on
+// this site, external links must be https, and every segment must carry
+// visible text.
+const ROUTE_HREF_PATTERN = /^\/(deck\/[a-z0-9&-]+|expansion-list\/[a-z0-9-]+)\/$/;
 
 const validSegment = (segment: PilotGuideSegment): boolean =>
   typeof segment.text === "string" &&
@@ -132,7 +136,7 @@ const validSegment = (segment: PilotGuideSegment): boolean =>
   (segment.href === undefined ||
     (segment.external === true
       ? segment.href.startsWith("https://")
-      : DECK_HREF_PATTERN.test(segment.href)));
+      : ROUTE_HREF_PATTERN.test(segment.href)));
 
 const validSegments = (segments: readonly PilotGuideSegment[]): boolean =>
   segments.length > 0 && segments.every(validSegment);
@@ -141,7 +145,11 @@ const validArticleBlock = (block: PilotGuideBlock): boolean => {
   switch (block.kind) {
     case "h2":
     case "h3":
-      return typeof block.text === "string" && block.text.trim().length > 0;
+      return (
+        typeof block.text === "string" &&
+        block.text.trim().length > 0 &&
+        (block.segments === undefined || validSegments(block.segments))
+      );
     case "p":
     case "scenario":
       return validSegments(block.segments);
@@ -166,7 +174,9 @@ const validArticle = (article: PilotGuideArticle): boolean =>
   article.citations.length > 0 &&
   article.citations.every((citation) => typeof citation === "string" && citation.trim().length > 0) &&
   article.blocks.length > 0 &&
-  article.blocks.every(validArticleBlock);
+  article.blocks.every(validArticleBlock) &&
+  // an empty segment array would render a blank heading, so it never publishes
+  (article.titleSegments === undefined || validSegments(article.titleSegments));
 
 const hasMeaningfulContent = (record: PilotGuideRecord): boolean =>
   record.article !== undefined

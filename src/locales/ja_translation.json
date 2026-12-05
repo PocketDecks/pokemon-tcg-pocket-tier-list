@@ -59,11 +59,15 @@
     "close": "閉じる"
   },
   "adblocker": {
-    "lead": "あなたの広告ブロッカーは",
-    "respect": "プライバシーを尊重しますか",
-    "middle": "迷っているなら、私をはじめ多くの人が",
-    "recommend": "uBlock Origin（Raymond Hill 氏）をおすすめしています",
-    "footer": "もちろん宣伝ではありません。同じ考えを持つ一人としての純粋な懸念からです。"
+    "message0": "広告ブロッカーを使っているのは知っていますが、何も対処しません。🤷‍♀️",
+    "message1": "この広告はブロックに成功しました。おめでとうございます！次のページで会いましょう 🫡",
+    "message2": "この広告ブロック活動は二人だけの<em>秘密</em>にしておきますね。",
+    "message3": "広告をブロックしても責めませんし、もっとひどい人もいます。車を<em>ダウンロード</em>する人も…",
+    "ctaShare": "よかったらこのサイトを友だちにシェアしてもらえると嬉しいです",
+    "ctaKofi": "ちなみに今、<link>Ko-fiの支援ページ</link>があります",
+    "ctaPlaceholder1": "この文は行動喚起になるはずでしたが、アイデアが尽きました。いいね、シェア、登録とか何でも。",
+    "ctaPlaceholder2": "# TODO: 説得力のある自意識過剰な行動喚起を書く。ミスはしないこと。",
+    "ctaShiny": "野生のSHINY✨ CALL-TO-ACTIONが現れた！あなたはどうする？"
   },
   "userAccount": {
     "title": "ユーザーアカウント",
@@ -130,7 +134,6 @@
     "viaTrade": "トレード",
     "acquisitionUnknown": "カタログに入手情報がありません",
     "swapSacrifice": "入れ替えは元のカードより弱くなります。追加カードがコレクションにある間だけ有効です。",
-    "swapOwned": "追加カードはコレクションにあります",
     "swapMissing": "追加カードが不足 ×{{count}}",
     "missingOtherMarks_one": "このリスト以外のカードにさらに{{count}}件のマーク",
     "missingOtherMarks_other": "このリスト以外のカードにさらに{{count}}件のマーク",
@@ -300,7 +303,8 @@
     }
   },
   "tierList": {
-    "metaShare": "メタシェア"
+    "metaShare": "メタシェア",
+    "guideAvailable": "ガイドあり"
   },
   "notFound": {
     "title": "ページが見つかりません",
@@ -454,6 +458,10 @@
     "window": "集計期間 {{window}}",
     "data": "データ {{data}}",
     "swap": "入れ替え",
-    "scenarioLabel": "仮説シナリオ。"
+    "scenarioLabel": "仮説シナリオ。",
+    "previewOpen": "カード画像を表示",
+    "previewClose": "カード画像を隠す",
+    "previewError": "カード画像を読み込めませんでした。",
+    "previewLoading": "カード画像を読み込み中…"
   }
 }

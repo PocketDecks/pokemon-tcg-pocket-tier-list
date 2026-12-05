@@ -59,11 +59,15 @@
     "close": "닫기"
   },
   "adblocker": {
-    "lead": "사용 중인 광고 차단기가",
-    "respect": "개인정보를",
-    "middle": "존중하나요? 확실하지 않다면 저를 비롯한 많은 사람이 추천하는",
-    "recommend": "Raymond Hill의 uBlock Origin",
-    "footer": "당연히 협찬을 받은 것이 아닙니다. 같은 생각을 가진 사람으로서 진심으로 추천해 드리는 것입니다."
+    "message0": "광고 차단기를 쓰고 계신 것은 알고 있지만, 저희는 아무 대응도 하지 않을 겁니다. 🤷‍♀️",
+    "message1": "이 광고는 차단에 성공했습니다. 축하합니다! 다음 페이지에서 만나요 🫡",
+    "message2": "이 광고 차단 활동은 우리 둘만의 <em>비밀</em>로 남겨둘게요, 알았죠?",
+    "message3": "광고를 차단한다고 판단하지 않습니다. 더 심할 수도 있었죠. 어떤 사람은 차를 <em>다운로드</em>하니까요…",
+    "ctaShare": "이 사이트를 친구들에게 공유해 주면 좋겠지만, 뭐",
+    "ctaKofi": "참고로 이제 <link>Ko-fi 후원 페이지</link>가 있습니다",
+    "ctaPlaceholder1": "이 문장은 행동 유도 문구가 될 예정이었는데, 아이디어가 떨어졌습니다. 좋아요, 공유, 구독 뭐 그런 것.",
+    "ctaPlaceholder2": "# TODO: 설득력 있는 자기 인식형 행동 유도 문구 작성. 실수 없이.",
+    "ctaShiny": "야생의 SHINY✨ CALL-TO-ACTION가 나타났다! 당신은 무엇을 할 것인가?"
   },
   "userAccount": {
     "title": "사용자 계정",
@@ -130,7 +134,6 @@
     "viaTrade": "교환",
     "acquisitionUnknown": "카탈로그에 입수 정보가 없습니다",
     "swapSacrifice": "교체는 원래 카드보다 약해집니다. 추가한 카드가 컬렉션에 있을 때만 도움이 됩니다.",
-    "swapOwned": "추가 카드가 컬렉션에 있음",
     "swapMissing": "추가 카드 부족 ×{{count}}",
     "missingOtherMarks_one": "이 목록 외의 카드에 표시 {{count}}건 더 있음",
     "missingOtherMarks_other": "이 목록 외의 카드에 표시 {{count}}건 더 있음",
@@ -300,7 +303,8 @@
     }
   },
   "tierList": {
-    "metaShare": "메타 점유율"
+    "metaShare": "메타 점유율",
+    "guideAvailable": "가이드 있음"
   },
   "notFound": {
     "title": "페이지를 찾을 수 없음",
@@ -454,6 +458,10 @@
     "window": "기간 {{window}}",
     "data": "데이터 {{data}}",
     "swap": "교체",
-    "scenarioLabel": "가상 시나리오."
+    "scenarioLabel": "가상 시나리오.",
+    "previewOpen": "카드 이미지 보기",
+    "previewClose": "카드 이미지 숨기기",
+    "previewError": "카드 이미지를 불러오지 못했습니다.",
+    "previewLoading": "카드 이미지를 불러오는 중…"
   }
 }

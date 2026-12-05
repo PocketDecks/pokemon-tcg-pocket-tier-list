@@ -2,14 +2,16 @@
  * Records carrying an article body render the full write-up; list-only records
  * keep the three-section layout. */
 
-import { ReactNode } from "react";
+import { ReactNode, useRef } from "react";
 import styled from "styled-components";
 import { useTranslation } from "react-i18next";
 import { CARDS_BY_ID } from "../../app/cards-api";
+import { cardImageFromHref } from "../../app/card-preview";
 import { friendlyName } from "../../app/deck-friendly-name";
 import { LocaleLink } from "../../app/locale-link";
 import { usePublishedGuide } from "../../app/pilot-guide-store";
 import type { PilotGuideArticle, PilotGuideSegment } from "../../app/pilot-guide-contract";
+import CardPreviewEye from "../../components/CardPreviewEye";
 
 interface Props {
   deckId: string;
@@ -68,11 +70,18 @@ const ArticleBody = styled.div`
 const cardName = (id: string): string => CARDS_BY_ID.get(id)?.name ?? id;
 
 const SegmentView = ({ segment }: { segment: PilotGuideSegment }): ReactNode => {
+  // The eye sits after the link, never inside it, so the anchor keeps its
+  // own accessible name and dynamic destination.
+  const linkRef = useRef<HTMLAnchorElement>(null);
   if (segment.href && segment.external) {
+    const cardImage = cardImageFromHref(segment.href);
     return (
-      <a href={segment.href} target="_blank" rel="noopener noreferrer">
-        {segment.text}
-      </a>
+      <>
+        <a ref={linkRef} href={segment.href} target="_blank" rel="noopener noreferrer">
+          {segment.text}
+        </a>
+        {cardImage && <CardPreviewEye image={cardImage} alt={segment.text} linkRef={linkRef} />}
+      </>
     );
   }
   if (segment.href) {
@@ -89,6 +98,30 @@ const Segments = ({ segments }: { segments: readonly PilotGuideSegment[] }): Rea
   </>
 );
 
+/** Heading segments stay plain links: preview eyes inside headings would put
+ * buttons into the heading's accessible name and break it. */
+const PlainSegmentView = ({ segment }: { segment: PilotGuideSegment }): ReactNode => {
+  if (segment.href && segment.external) {
+    return (
+      <a href={segment.href} target="_blank" rel="noopener noreferrer">
+        {segment.text}
+      </a>
+    );
+  }
+  if (segment.href) {
+    return <LocaleLink to={segment.href}>{segment.text}</LocaleLink>;
+  }
+  return <>{segment.text}</>;
+};
+
+const PlainSegments = ({ segments }: { segments: readonly PilotGuideSegment[] }): ReactNode => (
+  <>
+    {segments.map((segment, index) => (
+      <PlainSegmentView key={index} segment={segment} />
+    ))}
+  </>
+);
+
 const ArticleBlocks = ({ article }: { article: PilotGuideArticle }): ReactNode => {
   const { t } = useTranslation();
   return (
@@ -96,9 +129,9 @@ const ArticleBlocks = ({ article }: { article: PilotGuideArticle }): ReactNode =
     {article.blocks.map((block, index) => {
       switch (block.kind) {
         case "h2":
-          return <h3 key={index}>{block.text}</h3>;
+          return <h3 key={index}>{block.segments ? <PlainSegments segments={block.segments} /> : block.text}</h3>;
         case "h3":
-          return <h4 key={index}>{block.text}</h4>;
+          return <h4 key={index}>{block.segments ? <PlainSegments segments={block.segments} /> : block.text}</h4>;
         case "p":
           return (
             <p key={index}>
@@ -162,7 +195,13 @@ const PilotGuideSection = ({ deckId }: Props) => {
   return (
     <section data-testid="pilot-guide" data-deck={guide.deckId} data-locale={guide.locale}>
       {guide.article ? (
-        <h2 data-testid="pilot-guide-heading">{guide.article.title}</h2>
+        <h2 data-testid="pilot-guide-heading">
+          {guide.article.titleSegments && guide.article.titleSegments.length > 0 ? (
+            <PlainSegments segments={guide.article.titleSegments} />
+          ) : (
+            guide.article.title
+          )}
+        </h2>
       ) : (
         <h2 data-testid="pilot-guide-heading">{friendlyName(guide.deckId)}</h2>
       )}

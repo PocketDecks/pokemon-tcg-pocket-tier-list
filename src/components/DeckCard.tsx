@@ -105,6 +105,47 @@ const Badge = styled.div<{ $tone: "up" | "down" | "flat" | "new" }>`
   }
 `;
 
+/** A read-only corner sign that a deck opens a published guide. It carries
+ * the tooltip label and no tab stop, so it never competes with the deck link
+ * the whole tile already is. */
+const GuideBadge = styled.div`
+  position: absolute;
+  top: 5cqw;
+  right: 5cqw;
+  display: inline-flex;
+  align-items: center;
+  height: 1.9em;
+  padding: 0 0.55em;
+  border-radius: 0.5em;
+  font-size: clamp(1rem, 13cqw, 1.4rem);
+  font-weight: 700;
+  line-height: 1;
+  white-space: nowrap;
+  pointer-events: none;
+  background: var(--badge-bg);
+  color: var(--text);
+  box-shadow: 0 0.1em 0.4em var(--shadow-medium);
+
+  svg {
+    width: 1em;
+    height: 1em;
+  }
+`;
+
+const GuideIcon = () => (
+  <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+    <path
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinejoin="round"
+      strokeLinecap="round"
+      d="M12 6c-1.8-1.6-4.4-2-8-2v14c3.6 0 6.2.4 8 2 1.8-1.6 4.4-2 8-2V4c-3.6 0-6.2.4-8 2Z"
+    />
+    <path fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" d="M12 6v14" />
+  </svg>
+);
+
 const appear = keyframes`
   from {
     opacity: 0;
@@ -161,6 +202,9 @@ interface Props {
   deck: FullDeckType;
   metaShare?: MetaShareEntry | null;
   metaShareLabel?: string;
+  /** Tooltip text for the guide badge, or null when the deck has no guide to
+   * open in the page's active locale. */
+  guideLabel?: string | null;
   linkTo?: string;
   lazy?: boolean;
   primarySizes?: string;
@@ -170,7 +214,7 @@ interface Props {
 const formatShare = (share: number): string => `${(share * 100).toFixed(1)}%`;
 
 
-const DeckCard = ({ deck, metaShare, metaShareLabel, linkTo, lazy = false, primarySizes = DEFAULT_PRIMARY_SIZES, secondarySizes = DEFAULT_SECONDARY_SIZES }: Props) => {
+const DeckCard = ({ deck, metaShare, metaShareLabel, guideLabel = null, linkTo, lazy = false, primarySizes = DEFAULT_PRIMARY_SIZES, secondarySizes = DEFAULT_SECONDARY_SIZES }: Props) => {
     const deckHref = useDeckHref();
     const target = linkTo ?? deckHref(deck.id);
     const share = metaShare?.share ?? null;
@@ -206,10 +250,14 @@ const DeckCard = ({ deck, metaShare, metaShareLabel, linkTo, lazy = false, prima
         : metaShare && share !== null
           ? `${metaShareLabel ?? "Meta share"} ${formatShare(share)}`
           : null;
+    // the guide availability rides the deck link's accessible name: the whole
+    // tile is one tab stop, so a focused link announces what it opens
+    const accessibleName = [name, shareLabel, guideLabel ?? null].filter(Boolean).join(", ");
 
     return (
         <Container
             ref={containerRef}
+            data-testid="deck-card-tile"
             onMouseEnter={show}
             onMouseLeave={hide}
             onFocus={show}
@@ -217,7 +265,7 @@ const DeckCard = ({ deck, metaShare, metaShareLabel, linkTo, lazy = false, prima
         >
             <StyledDeckCard
                 to={target}
-                aria-label={shareLabel ? `${name}, ${shareLabel}` : name}
+                aria-label={accessibleName}
             >
                 <DeckImage
                     key={deck.iconPrimary.id}
@@ -242,6 +290,11 @@ const DeckCard = ({ deck, metaShare, metaShareLabel, linkTo, lazy = false, prima
                         )}
                     </Badge>
                 ) : null}
+                {guideLabel && (
+                    <GuideBadge title={guideLabel}>
+                        <GuideIcon />
+                    </GuideBadge>
+                )}
             </StyledDeckCard>
             {deck.iconSecondary && (
                 <SubCard to={target} tabIndex={-1} aria-hidden="true">

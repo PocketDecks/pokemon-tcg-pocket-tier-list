@@ -587,6 +587,61 @@ describe("card preview eye", () => {
     }
   });
 
+  it("keeps the beside placement's document top when the pending box loads in place", async () => {
+    // the 667x280 release: neither vertical side fits, the placement shifts
+    // beside the eye and pins its document top, and the loaded frame must keep
+    // that document top instead of re-choosing a side against the clamp
+    const rect = (left: number, right: number, top: number, bottom: number): DOMRect => ({
+      top,
+      bottom,
+      height: bottom - top,
+      left,
+      right,
+      width: right - left,
+      x: left,
+      y: top,
+      toJSON: () => ({}),
+    });
+    let loaded = { on: false };
+    const wrapTop = 5871.703125;
+    const originalWidth = Object.getOwnPropertyDescriptor(window, "innerWidth");
+    const originalHeight = Object.getOwnPropertyDescriptor(window, "innerHeight");
+    const originalScrollY = Object.getOwnPropertyDescriptor(window, "scrollY");
+    Object.defineProperty(window, "innerWidth", { get: () => 667, configurable: true });
+    Object.defineProperty(window, "innerHeight", { get: () => 280, configurable: true });
+    Object.defineProperty(window, "scrollY", { get: () => 5740, configurable: true });
+    vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockImplementation(function (this: HTMLElement) {
+      if (this.getAttribute("data-testid") === "card-preview") {
+        const left = Number.parseFloat(this.style.left || "0");
+        const docTop = Number.parseFloat(this.style.top || "0");
+        const top = docTop - 5740;
+        const height = loaded.on ? 207.578125 : 213.578125;
+        const width = loaded.on ? 150.5 : 156.328125;
+        return rect(left, left + width, top, top + height);
+      }
+      return rect(241, 249.90625, wrapTop - 5740, wrapTop - 5740 + 16.65625);
+    });
+    try {
+      render(<Harness />);
+      fireEvent.click(eye());
+      const pendingTop = panel().style.top;
+      // the beside placement pins the top at the 8 px inset
+      expect(Number.parseFloat(pendingTop)).toBeCloseTo(5748, 3);
+      loaded = { on: true };
+      fireEvent.load(panelImage());
+      await act(async () => {
+        await Promise.resolve();
+      });
+      expect(panel().style.top).toBe(pendingTop);
+      act(() => vi.advanceTimersByTime(250));
+      expect(panel().style.top).toBe(pendingTop);
+    } finally {
+      if (originalWidth) Object.defineProperty(window, "innerWidth", originalWidth);
+      if (originalHeight) Object.defineProperty(window, "innerHeight", originalHeight);
+      if (originalScrollY) Object.defineProperty(window, "scrollY", originalScrollY);
+    }
+  });
+
   it("keeps the 8 px right inset when the image fails on a narrow window", async () => {
     // the failed box fills the space to its right unless its own max-width
     // bounds it; the placement and the post-write clamp must still leave the

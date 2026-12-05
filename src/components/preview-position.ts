@@ -22,6 +22,87 @@ export interface Placement {
   maxWidthCap?: number;
 }
 
+export interface ViewportState {
+  width: number;
+  height: number;
+  scrollY: number;
+}
+
+export interface PlacementDecision {
+  mode: "below" | "above" | "beside";
+  vw: number;
+  vh: number;
+  anchorDocTop: number;
+  /** The beside mode pins the panel's placed document top: its vertical room
+   * is viewport-bound rather than anchor-bound, so the placed position rides
+   * with the article until the geometry changes. */
+  besideDocTop: number;
+}
+
+/** One home for the re-placement rules. A placement without a stored decision,
+ * a changed viewport or a moved trigger resolves fresh: `panelPosition` picks
+ * the side from the viewport — below the anchor when it fits, above it when
+ * the anchor sits near the bottom edge, and the beside shift when the clamped
+ * vertical placement would cover the anchor itself. A re-placement with
+ * unchanged geometry keeps the stored decision instead of re-choosing the side
+ * against the current scroll offset, which would drag the panel relative to
+ * its article: below re-pins its top edge one gap under the anchor, above
+ * re-pins its bottom edge one gap over the anchor so a growing frame grows
+ * away from the eye, and beside keeps the pinned document top. */
+export const resolvePlacement = (
+  prev: PlacementDecision | null,
+  anchor: PanelRect,
+  viewport: ViewportState,
+  panel: PanelSize,
+  gap = 6
+): { placement: Placement; decision: PlacementDecision; unchanged: boolean } => {
+  const margin = 8;
+  const anchorDocTop = anchor.top + viewport.scrollY;
+  const unchanged =
+    !!prev &&
+    prev.vw === viewport.width &&
+    prev.vh === viewport.height &&
+    Math.abs(prev.anchorDocTop - anchorDocTop) <= 0.01;
+  const placement = panelPosition(
+    anchor,
+    { width: viewport.width, height: viewport.height },
+    panel,
+    gap
+  );
+  const height = Math.min(panel.height, viewport.height - margin * 2);
+  if (unchanged && prev) {
+    const mode = prev.mode;
+    const docTop =
+      mode === "below"
+        ? anchor.bottom + viewport.scrollY + gap
+        : mode === "above"
+          ? anchorDocTop - gap - height
+          : prev.besideDocTop;
+    return {
+      placement: { ...placement, top: docTop - viewport.scrollY },
+      decision: prev.besideDocTop === docTop ? prev : { ...prev, besideDocTop: docTop },
+      unchanged,
+    };
+  }
+  const coversAnchor = placement.top < anchor.bottom && placement.top + height > anchor.top;
+  const mode: PlacementDecision["mode"] = coversAnchor
+    ? "beside"
+    : Math.abs(placement.top - (anchor.bottom + gap)) <= 0.01
+      ? "below"
+      : "above";
+  return {
+    placement,
+    decision: {
+      mode,
+      vw: viewport.width,
+      vh: viewport.height,
+      anchorDocTop,
+      besideDocTop: placement.top + viewport.scrollY,
+    },
+    unchanged,
+  };
+};
+
 /** Places the floating panel near its anchor: below the anchor when the whole
  * panel fits, above it when the anchor sits near the bottom edge, and clamped
  * inside the visible viewport on every side. When the clamped vertical

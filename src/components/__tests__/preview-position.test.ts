@@ -1,8 +1,123 @@
 import { describe, expect, it } from "vitest";
-import { panelPosition } from "../preview-position";
+import { panelPosition, resolvePlacement } from "../preview-position";
 
 const viewport = { width: 1280, height: 800 };
 const panel = { width: 336, height: 470 };
+
+describe("placement decision", () => {
+  it("records the beside mode when the clamped vertical placement covers the anchor", () => {
+    // the 667x280 case: the eye sits mid-viewport and the frame fits neither
+    // vertical side, so the panel shifts beside it and pins its document top
+    const anchor = { top: 131.7, bottom: 148.4, left: 241, right: 249.9 };
+    const result = resolvePlacement(
+      null,
+      anchor,
+      { width: 667, height: 280, scrollY: 5740 },
+      { width: 156.33, height: 213.58 },
+      6
+    );
+    expect(result.decision.mode).toBe("beside");
+    expect(result.decision.besideDocTop).toBeCloseTo(result.placement.top + 5740, 3);
+  });
+
+  it("keeps the beside placement's pinned document top across a scroll", () => {
+    const anchor = { top: 131.7, bottom: 148.4, left: 241, right: 249.9 };
+    const first = resolvePlacement(
+      null,
+      anchor,
+      { width: 667, height: 280, scrollY: 5740 },
+      { width: 156.33, height: 213.58 },
+      6
+    );
+    // the page scrolls 300 px and the pending box turns into the loaded box:
+    // the stored decision holds, so the loaded frame keeps its document top
+    // the same anchor seen 300 px higher: its document position is unchanged
+    const again = resolvePlacement(
+      first.decision,
+      { top: anchor.top + 300, bottom: anchor.bottom + 300, left: anchor.left, right: anchor.right },
+      { width: 667, height: 280, scrollY: 5440 },
+      { width: 150.5, height: 207.58 },
+      6
+    );
+    expect(again.decision.mode).toBe("beside");
+    expect(again.decision.besideDocTop).toBeCloseTo(first.decision.besideDocTop, 3);
+    // the pinned document top rides with the article: the viewport top moves
+    expect(again.placement.top + 5440).toBeCloseTo(first.placement.top + 5740, 3);
+  });
+
+  it("keeps the above placement's edge nearest the eye when the frame grows", () => {
+    const anchor = { top: 700, bottom: 716, left: 500 };
+    const first = resolvePlacement(
+      null,
+      anchor,
+      { width: 1280, height: 800, scrollY: 2403.609375 },
+      { width: 214.44, height: 297.02 },
+      6
+    );
+    expect(first.decision.mode).toBe("above");
+    // the loaded frame is shorter than the pending box: the bottom edge stays
+    // one gap over the anchor, so the frame grew away from the eye
+    const grown = resolvePlacement(
+      first.decision,
+      anchor,
+      { width: 1280, height: 800, scrollY: 2403.609375 },
+      { width: 212.44, height: 285.02 },
+      6
+    );
+    expect(grown.decision.mode).toBe("above");
+    // the document bottom stays one gap over the anchor's document top
+    expect(grown.placement.top + 2403.609375 + 285.02).toBeCloseTo(3103.609375 - 6, 3);
+  });
+
+  it("re-pins the below placement one gap under the anchor across a scroll", () => {
+    const first = resolvePlacement(
+      null,
+      { top: 414.266, bottom: 430.922, left: 517.05, right: 533.71 },
+      { width: 1280, height: 800, scrollY: 2712 },
+      { width: 212.44, height: 285.02 },
+      6
+    );
+    expect(first.decision.mode).toBe("below");
+    expect(first.placement.top).toBeCloseTo(436.922, 3);
+    // the page scrolls 300 px: the below re-pin lands on the same document top
+    const again = resolvePlacement(
+      first.decision,
+      { top: 714.266, bottom: 730.922, left: 517.05, right: 533.71 },
+      { width: 1280, height: 800, scrollY: 2412 },
+      { width: 212.44, height: 285.02 },
+      6
+    );
+    expect(again.decision.mode).toBe("below");
+    expect(again.placement.top + 2412).toBeCloseTo(first.placement.top + 2712, 3);
+  });
+
+  it("resolves fresh when the viewport changes or the trigger moves", () => {
+    const anchor = { top: 280, bottom: 300, left: 500 };
+    const first = resolvePlacement(
+      null,
+      anchor,
+      { width: 1280, height: 800, scrollY: 0 },
+      { width: 212.44, height: 285.02 },
+      6
+    );
+    const resized = resolvePlacement(
+      first.decision,
+      anchor,
+      { width: 320, height: 568, scrollY: 0 },
+      { width: 212.44, height: 285.02 },
+      6
+    );
+    expect(resized.unchanged).toBe(false);
+    const moved = resolvePlacement(
+      first.decision,
+      { top: 480, bottom: 500, left: 500 },
+      { width: 1280, height: 800, scrollY: 0 },
+      { width: 212.44, height: 285.02 },
+      6
+    );
+    expect(moved.unchanged).toBe(false);
+  });
+});
 
 describe("panel position", () => {
   it("drops the panel below the anchor when it fits, keeping the full panel width", () => {

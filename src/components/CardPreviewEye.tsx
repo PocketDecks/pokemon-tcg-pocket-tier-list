@@ -21,7 +21,7 @@ import {
 import { createPortal } from "react-dom";
 import styled from "styled-components";
 import { useTranslation } from "react-i18next";
-import { panelPosition } from "./preview-position";
+import { resolvePlacement, type PlacementDecision } from "./preview-position";
 import {
   activePreview,
   claimPreview,
@@ -191,7 +191,7 @@ const CardPreviewEye = ({ image, alt, linkRef }: Props) => {
   const settleRef = useRef(0);
   const anchorDocRef = useRef<number | null>(null);
   const stickyWidth = useRef<{ vw: number; vh: number; width: number; cap: number | null } | null>(null);
-  const placementRef = useRef<{ side: "below" | "above"; vw: number; vh: number; anchorDocTop: number } | null>(null);
+  const placementRef = useRef<PlacementDecision | null>(null);
   const placedSize = useRef({ w: 0, h: 0 });
   const suppressHover = useRef(false);
   const suppressAtMoveCount = useRef(0);
@@ -249,34 +249,16 @@ const CardPreviewEye = ({ image, alt, linkRef }: Props) => {
     const size = !viewportChanged && sticky
       ? { width: sticky.width, height: panelRect.height > 4 ? panelRect.height : estimated }
       : { width: naturalWidth, height: panelRect.height > 4 ? panelRect.height : estimated };
-    const anchorDocTop = wrapRect.top + window.scrollY;
-    const prevPlacement = placementRef.current;
-    const geometryUnchanged =
-      !!prevPlacement &&
-      prevPlacement.vw === window.innerWidth &&
-      prevPlacement.vh === window.innerHeight &&
-      Math.abs(prevPlacement.anchorDocTop - anchorDocTop) <= 0.01;
-    const placement = panelPosition(
+    const resolved = resolvePlacement(
+      placementRef.current,
       { top: wrapRect.top, bottom: wrapRect.bottom, left: wrapRect.left, right: wrapRect.right },
-      { width: window.innerWidth, height: window.innerHeight },
+      { width: window.innerWidth, height: window.innerHeight, scrollY: window.scrollY },
       size,
       GAP
     );
-    // The side and the vertical document target persist while the trigger's
-    // document position and the viewport are unchanged. A re-place after a
-    // scroll — a state flip or a late settle — must not re-choose the side
-    // against the current scroll offset: the side chosen where the trigger
-    // was visible stays chosen, and the panel keeps its document position.
+    const { placement, unchanged: geometryUnchanged } = resolved;
+    placementRef.current = resolved.decision;
     let top = placement.top;
-    let side: "below" | "above" =
-      Math.abs(placement.top - (wrapRect.bottom + GAP)) <= 0.01 ? "below" : "above";
-    if (geometryUnchanged && prevPlacement) {
-      side = prevPlacement.side;
-      const anchorDocBottom = wrapRect.bottom + window.scrollY;
-      const docTop = side === "below" ? anchorDocBottom + GAP : anchorDocTop - GAP - size.height;
-      top = docTop - window.scrollY;
-    }
-    placementRef.current = { side, vw: window.innerWidth, vh: window.innerHeight, anchorDocTop };
     // a shifted placement narrows the panel to the side room so the trigger
     // stays clear; the cap is the placement's own decision and is dropped
     // again on every re-place, so no measured width is ever fed back
@@ -304,6 +286,39 @@ const CardPreviewEye = ({ image, alt, linkRef }: Props) => {
       if (!geometryUnchanged) {
         if (written.bottom > window.innerHeight - 8) top = window.innerHeight - 8 - written.height;
         if (top < 8) top = 8;
+      } else {
+        // a poke this write introduced is corrected while the box fits the
+        // viewport; a poke the box already rode in with belongs to the scroll,
+        // and the panel fits again when the scroll returns to its trigger
+        const fitsVertically = written.height <= window.innerHeight - 16;
+        if (
+          written.bottom > window.innerHeight - 8 &&
+          !(panelRect.bottom > window.innerHeight - 8) &&
+          fitsVertically
+        ) {
+          top = window.innerHeight - 8 - written.height;
+        }
+        if (top < 8 && !(panelRect.top < 8) && fitsVertically) top = 8;
+        // a correction that would cover the trigger cannot hold the stored
+        // decision: the placement resolves fresh against the current viewport
+        if (top !== placement.top && top < wrapRect.bottom && top + written.height > wrapRect.top) {
+          const fresh = resolvePlacement(
+            null,
+            { top: wrapRect.top, bottom: wrapRect.bottom, left: wrapRect.left, right: wrapRect.right },
+            { width: window.innerWidth, height: window.innerHeight, scrollY: window.scrollY },
+            size,
+            GAP
+          );
+          placementRef.current = fresh.decision;
+          top = fresh.placement.top;
+          panel.style.maxWidth = fresh.placement.maxWidthCap ? `${fresh.placement.maxWidthCap}px` : "";
+          stickyWidth.current = {
+            vw: window.innerWidth,
+            vh: window.innerHeight,
+            width: fresh.placement.width,
+            cap: fresh.placement.maxWidthCap ?? null,
+          };
+        }
       }
       if (written.right > window.innerWidth - 8) left = window.innerWidth - 8 - written.width;
       if (left < 8) left = 8;

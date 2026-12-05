@@ -34,6 +34,7 @@
     "typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.node.json",
     "lint": "eslint . --max-warnings 0",
     "test:scripts": "node --test \"scripts/__tests__/*.test.js\"",
+    "check:preview-placement": "node scripts/preview-placement-check.mjs",
     "test:rules": "firebase emulators:exec --only firestore --project demo-pocketdecks-rules \"node --test scripts/rules/firestore-rules.test.mjs\""
   },
   "devDependencies": {

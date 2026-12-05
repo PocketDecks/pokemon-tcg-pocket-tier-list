@@ -199,6 +199,45 @@ describe("placement decision", () => {
     expect(scrolled.placement.maxWidthCap).toBeUndefined();
     expect(scrolled.placement.top + 241.45).toBeLessThanOrEqual(353.39 - 6 + 0.01);
   });
+
+  it("judges the beside against the grown box the cap would clear into", () => {
+    // 320x400 with the trigger at 271.39: the capped frame fits above, but
+    // the box the cleared cap realizes (283.61 tall) fits neither side, so
+    // the beside must hold instead of demoting onto a fit it cannot keep
+    const anchor = { top: 271.39, bottom: 288.05, left: 188.78, right: 208.44 };
+    const held = resolvePlacement(
+      null,
+      anchor,
+      { width: 320, height: 400, scrollY: 6031 },
+      { width: 174.78, height: 241.45 },
+      6,
+      { width: 205, height: 283.61 }
+    );
+    expect(held.decision.mode).toBe("beside");
+    // the eye stays clear: the frame neither reaches it vertically nor
+    // overlaps it horizontally
+    expect(held.placement.top + 241.45).toBeLessThanOrEqual(271.39);
+    expect(held.placement.left + held.placement.width).toBeLessThanOrEqual(191.78);
+  });
+
+  it("places the demoted above against the grown box so the gap is real", () => {
+    // the same viewport with the trigger at 300.39: the grown box fits above,
+    // so the placement is computed from it — the realized gap is the intended
+    // 6 px and the grown frame cannot cover the eye after it settles
+    const anchor = { top: 300.39, bottom: 317.05, left: 188.78, right: 208.44 };
+    const demoted = resolvePlacement(
+      null,
+      anchor,
+      { width: 320, height: 400, scrollY: 6002 },
+      { width: 174.78, height: 241.45 },
+      6,
+      { width: 205, height: 283.61 }
+    );
+    expect(demoted.decision.mode).toBe("above");
+    expect(demoted.placement.maxWidthCap).toBeUndefined();
+    expect(demoted.placement.top).toBeCloseTo(300.39 - 6 - 283.61, 3);
+    expect(demoted.placement.top + 283.61).toBeLessThanOrEqual(300.39 - 6 + 0.01);
+  });
 });
 
 describe("panel position", () => {

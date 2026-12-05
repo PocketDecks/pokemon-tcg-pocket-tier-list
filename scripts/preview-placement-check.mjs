@@ -56,11 +56,20 @@ const NATURAL_RATIO = 367 / 512;
 const INSET_TOLERANCE = 1;
 const results = [];
 const seenCounts = new Map();
+const gateRows = [];
 const check = (name, pass, detail) => {
   seenCounts.set(name, (seenCounts.get(name) ?? 0) + 1);
   results.push({ name, pass: !!pass, detail: detail === undefined ? null : detail });
   if (outFile) writeFileSync(outFile, JSON.stringify(results, null, 2));
   console.log(`${pass ? "PASS" : "FAIL"} ${name}${detail === undefined ? "" : ` ${JSON.stringify(detail).slice(0, 220)}`}`);
+};
+// gate diagnostics are not scenario rows: they never enter the recorded
+// scenario set, so a diagnostic cannot feed the unexpected-id guard, and the
+// tally counts scenarios while the gate accounting stays separate
+const gateRow = (name, pass, detail) => {
+  gateRows.push({ name, pass: !!pass, detail: detail === undefined ? null : detail });
+  if (outFile) writeFileSync(`${outFile.replace(/\.json$/, "")}-gate.json`, JSON.stringify(gateRows, null, 2));
+  console.log(`${pass ? "GATE PASS" : "GATE FAIL"} ${name}${detail === undefined ? "" : ` ${JSON.stringify(detail).slice(0, 220)}`}`);
 };
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 const r6 = (v) => Math.round(v * 1e6) / 1e6;
@@ -859,11 +868,11 @@ const placementChanges = async () => {
     await page.close();
   }
   // the capped beside frame grows uncapped into the above placement. The
-  // resize is applied to the real viewport first and the explicit resize
-  // event (a controlled dispatch, because setViewport alone does not fire
-  // one) is sent after the new dimensions are in effect; the room above is
-  // then measured against the live eye rectangle before the side is
-  // asserted, and the frame must sit wholly above the eye with the gap
+  // viewport change is the single trusted resize: setViewport delivers one
+  // browser resize event and nothing else is dispatched, so no second event
+  // can rescue a bad first placement; the room above is measured against the
+  // live eye rectangle before the side is asserted, and the frame must sit
+  // wholly above the eye with the gap
   {
     const page = await openPage(GUIDE_ROUTE, 320, 340, { hold: "hold" });
     const eyeDocTop = await page.evaluate(() => {
@@ -894,10 +903,9 @@ const placementChanges = async () => {
     // a negative wheel delta scrolls up and moves the eye down the viewport
     await page.mouse.wheel({ deltaY: eyeTopMid - 300 });
     await wait(400);
+    // the single trusted resize: the viewport change fires the browser's own
+    // resize event once; nothing else is dispatched afterwards
     await page.setViewport({ width: 320, height: 400 });
-    // controlled dispatch: the component listens for window resize, which
-    // setViewport alone does not fire in headless Chrome
-    await page.evaluate(() => window.dispatchEvent(new Event("resize")));
     await wait(700);
     const after = await panelBox(page);
     const room = after ? after.eyeBox.top - 8 - 6 : null;
@@ -939,19 +947,97 @@ const placementChanges = async () => {
     const pending = await panelBox(page);
     await page.holdImages("continue");
     await waitVisible(page);
+    // the single trusted resize: the viewport change fires the browser's own
+    // resize event once; nothing else is dispatched afterwards
     await page.setViewport({ width: 320, height: 400 });
-    await page.evaluate(() => window.dispatchEvent(new Event("resize")));
     await wait(700);
     const after = await panelBox(page);
     const hit = await hitEye(page);
     check(
       "resize-growth-no-room-fits",
-      pending && pending.maxWidth !== "" && after && insetOk(after, 320, 400) && !rectsOverlap(after, after.eyeBox) && hit.hit,
+      pending &&
+        pending.maxWidth !== "" &&
+        after &&
+        after.maxWidth !== "" &&
+        insetOk(after, 320, 400) &&
+        !rectsOverlap(after, after.eyeBox) &&
+        hit.hit,
       { pendingCap: pending?.maxWidth, after, hit: hit.hit }
     );
     await pressEyeReal(page);
     const closed = !(await panelBox(page));
     check("resize-growth-no-room-real-press-closes", closed, { closed });
+    await page.close();
+  }
+  // the earlier overlap position with the grown frame measured: at 271.39 the
+  // capped frame would fit above, but the box the cleared cap realizes does
+  // not, so the placement must hold the capped beside — a capped fit alone is
+  // insufficient to justify demotion
+  {
+    const page = await openPage(GUIDE_ROUTE, 320, 340, { hold: "hold" });
+    const eyeDocTop = await page.evaluate(() => {
+      const eye = document.querySelector(
+        '[data-testid="pilot-guide-article"] [data-testid="card-preview-eye"], [data-testid="card-preview-eye"]'
+      );
+      return eye.getBoundingClientRect().top + scrollY;
+    });
+    await page.evaluate((y) => window.scrollTo(0, y), eyeDocTop - 161.67);
+    await wait(300);
+    await pressEye(page);
+    await wait(300);
+    const pending = await panelBox(page);
+    const pendingBeside = pending && pending.maxWidth !== "" && !rectsOverlap(pending, pending.eyeBox);
+    await page.holdImages("continue");
+    await waitVisible(page);
+    const eyeTopMid = await page.evaluate(() => {
+      const eye = document.querySelector(
+        '[data-testid="pilot-guide-article"] [data-testid="card-preview-eye"], [data-testid="card-preview-eye"]'
+      );
+      return eye.getBoundingClientRect().top;
+    });
+    // a negative wheel delta scrolls up and moves the eye down the viewport
+    await page.mouse.wheel({ deltaY: eyeTopMid - 271.39 });
+    await wait(400);
+    // the single trusted resize: the viewport change fires the browser's own
+    // resize event once; nothing else is dispatched afterwards
+    await page.setViewport({ width: 320, height: 400 });
+    await wait(700);
+    const after = await panelBox(page);
+    // measurement-only probe: the box the cleared cap realizes, restored
+    // before anything else runs, so the detail can compare the room above
+    // with the grown frame the placement had to judge
+    const grown = await page.evaluate(() => {
+      const panel = document.querySelector('[data-testid="card-preview"]');
+      if (!panel) return null;
+      const previous = panel.style.maxWidth;
+      panel.style.maxWidth = "";
+      const rect = panel.getBoundingClientRect();
+      panel.style.maxWidth = previous;
+      return { width: rect.width, height: rect.height };
+    });
+    const eyeTop = await page.evaluate(() => {
+      const eye = document.querySelector(
+        '[data-testid="pilot-guide-article"] [data-testid="card-preview-eye"], [data-testid="card-preview-eye"]'
+      );
+      return eye.getBoundingClientRect().top;
+    });
+    const roomAbove = eyeTop - 8 - 6;
+    const hit = await hitEye(page);
+    check(
+      "resize-growth-overlap-fits",
+      pendingBeside &&
+        after &&
+        after.maxWidth !== "" &&
+        grown &&
+        roomAbove < grown.height - 0.01 &&
+        insetOk(after, 320, 400) &&
+        !rectsOverlap(after, after.eyeBox) &&
+        hit.hit,
+      { pendingCap: pending?.maxWidth, after, grown, roomAbove, hit: hit.hit }
+    );
+    await pressEyeReal(page);
+    const closed = !(await panelBox(page));
+    check("resize-growth-overlap-real-press-closes", closed, { closed });
     await page.close();
   }
 };
@@ -1006,6 +1092,8 @@ const REQUIRED_CHECKS = [
   "error-eye-clear-320x280-real-press-closes",
   "resize-growth-above-fits",
   "resize-growth-above-real-press-closes",
+  "resize-growth-overlap-fits",
+  "resize-growth-overlap-real-press-closes",
   "resize-growth-no-room-fits",
   "resize-growth-no-room-real-press-closes",
   ...["guide", "expansion"].flatMap((surface) => INTERACTION_CHECKS.map((name) => `interaction-${surface}-${name}`)),
@@ -1039,22 +1127,41 @@ try {
   }
   }
 } finally {
+  // completeness: every expected scenario id exactly once; a required row
+  // that is missing, duplicated or skipped is a gate diagnostic, not a
+  // scenario row
   for (const id of REQUIRED_CHECKS) {
     const count = seenCounts.get(id) ?? 0;
-    if (count !== 1) check(`required-${id}`, false, `expected exactly once, found ${count}`);
+    if (count !== 1) gateRow(`required-${id}`, false, `expected exactly once, found ${count}`);
   }
-  // a row outside the required set escapes the gate entirely, so any recorded
-  // id that is not expected fails the run as well; the guard's own rows and
-  // the missing-row rows are exempt, and the snapshot keeps the walk finite
+  // set equality: every recorded scenario id must be one the gate expects,
+  // whatever it is called — a required- prefix earns no exemption, because a
+  // scenario id outside the expected set escapes the run's meaning entirely.
+  // Gate diagnostics never enter seenCounts, so this walk is finite
   for (const [id, count] of [...seenCounts]) {
-    if (!id.startsWith("required-") && !REQUIRED_CHECKS.includes(id)) {
-      check(`required-unexpected-${id}`, false, `not in the required set (found ${count})`);
+    if (!REQUIRED_CHECKS.includes(id)) {
+      gateRow(`required-unexpected-${id}`, false, `not in the required set (found ${count})`);
+    }
+  }
+  // a required row that ran and failed is named here as well, so the gate
+  // accounting alone identifies every broken scenario
+  for (const id of REQUIRED_CHECKS) {
+    const rows = results.filter((r) => r.name === id);
+    if (rows.length === 1 && !rows[0].pass) {
+      gateRow(`required-${id}`, false, "recorded exactly once but not passing");
     }
   }
   const passed = results.filter((r) => r.pass).length;
+  const gateFailed = gateRows.filter((r) => !r.pass);
   console.log(`\n${passed}/${results.length} checks passed`);
+  console.log(
+    gateFailed.length === 0
+      ? "gate: all set diagnostics passed"
+      : `gate: ${gateFailed.length} set diagnostic(s) failed`
+  );
   if (outFile) writeFileSync(outFile, JSON.stringify(results, null, 2));
+  if (outFile) writeFileSync(`${outFile.replace(/\.json$/, "")}-gate.json`, JSON.stringify(gateRows, null, 2));
   await browser?.close();
   server.close();
-  process.exit(passed === results.length ? 0 : 1);
+  process.exit(passed === results.length && gateFailed.length === 0 ? 0 : 1);
 }

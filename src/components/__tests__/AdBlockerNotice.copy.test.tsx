@@ -302,12 +302,34 @@ describe("shiny actions", () => {
     expect(screen.getByTestId("adblock-run").textContent).toBe("RUN");
   });
 
-  it("keeps the other actions usable and invents no target while ranking data loads", async () => {
+  it("keeps the other actions usable and invents no target while the ranking request is held", async () => {
     forceDraw(1, 0);
+    // the request is held open so the assertions run against the pending
+    // state, not against a feed that has already resolved
+    const { fetchBestDecks } = await import("../../app/deck-payload");
+    let releaseRanking: (value: unknown[]) => void = () => {};
+    const pending = new Promise<unknown[]>((resolve) => {
+      releaseRanking = resolve;
+    });
+    decks.current = [
+      leaderDeck("share-leader-a1-004", 0.9, { powerScore: 70, metaScore: 60, popularity: 10 }),
+      leaderDeck("meta-leader-b2-005", 0.5, { powerScore: 80, metaScore: 100, popularity: 100 }),
+      leaderDeck("power-leader-c1-010", 0.1, { powerScore: 100, metaScore: 50, popularity: 10 }),
+    ];
+    vi.mocked(fetchBestDecks).mockImplementationOnce(() => pending as never);
     await renderNotice("en");
     expect(screen.getByRole("link", { name: "FIGHT" })).toBeTruthy();
     expect(screen.getByRole("link", { name: "BAG" })).toBeTruthy();
+    expect(screen.getByTestId("adblock-run").textContent).toBe("RUN");
     expect(screen.queryByRole("link", { name: "POKéMON" })).toBeNull();
+    // the held request resolves: the POKéMON target is the feed's own leader
+    await act(async () => {
+      releaseRanking(decks.current);
+    });
+    await waitFor(() => expect(screen.getByRole("link", { name: "POKéMON" })).toBeTruthy());
+    expect(screen.getByRole("link", { name: "POKéMON" }).getAttribute("href")).toBe(
+      "/deck/power-leader-c1-010/"
+    );
   });
 
   it("follows a data change: the POKéMON target is the new live leader", async () => {

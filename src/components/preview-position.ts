@@ -12,6 +12,16 @@ export interface PanelSize {
   height: number;
 }
 
+/** The box the panel takes once its width cap is cleared: the image renders
+ * at its natural width and the frame grows taller. A capped measurement
+ * under-states the frame, so fit decisions must use this size whenever the
+ * chosen placement leaves the cap cleared — otherwise the grown panel can
+ * cover its own eye until a second re-place rescues it. */
+export interface PlacementGrowth {
+  width: number;
+  height: number;
+}
+
 export interface Placement {
   left: number;
   top: number;
@@ -114,7 +124,8 @@ export const resolvePlacement = (
   anchor: PanelRect,
   viewport: ViewportState,
   panel: PanelSize,
-  gap = 6
+  gap = 6,
+  growth?: PlacementGrowth
 ): { placement: Placement; decision: PlacementDecision; unchanged: boolean } => {
   const margin = 8;
   const anchorDocTop = anchor.top + viewport.scrollY;
@@ -129,12 +140,16 @@ export const resolvePlacement = (
     Math.abs(prev.sw - panel.width) <= 0.01 &&
     Math.abs(prev.sh - panel.height) <= 0.01;
   const height = Math.min(panel.height, viewport.height - margin * 2);
+  // a re-place that clears the cap realizes the grown box, so the sides are
+  // re-judged against it; without a growth measurement the capped panel is
+  // the whole truth and the behaviour is unchanged
+  const fitHeight = growth ? Math.min(growth.height, viewport.height - margin * 2) : height;
   // the beside mode is the fallback: it held because no vertical side fit the
   // frame when it was placed, so while the trigger is visible the sides are
   // re-judged against the frame's current size and the trigger's current
   // position, and a side that now fits demotes the beside placement
-  const fitsBelowNow = anchor.bottom + gap + height <= viewport.height - margin;
-  const fitsAboveNow = anchor.top - gap - height >= margin;
+  const fitsBelowNow = anchor.bottom + gap + fitHeight <= viewport.height - margin;
+  const fitsAboveNow = anchor.top - gap - fitHeight >= margin;
   const besideDemoted =
     !!prev && prev.mode === "beside" && anchorVisible && (fitsBelowNow || fitsAboveNow);
   if (prev && (!anchorVisible || sameGeometry) && !besideDemoted) {
@@ -143,7 +158,7 @@ export const resolvePlacement = (
       mode === "below"
         ? anchor.bottom + viewport.scrollY + gap
         : mode === "above"
-          ? anchorDocTop - gap - height
+          ? anchorDocTop - gap - fitHeight
           : prev.besideDocTop;
     const placement = placeWithMode(mode, anchor, viewport, panel, gap);
     const frameTop = docTop - viewport.scrollY;
@@ -155,7 +170,7 @@ export const resolvePlacement = (
       placement.left < (anchor.right ?? anchor.left) &&
       placement.left + placement.width > anchor.left &&
       frameTop < anchor.bottom &&
-      frameTop + height > anchor.top;
+      frameTop + (mode === "beside" ? height : fitHeight) > anchor.top;
     if (!coversAnchor) {
       return {
         placement: { ...placement, top: frameTop },
@@ -171,9 +186,12 @@ export const resolvePlacement = (
     anchor,
     { width: viewport.width, height: viewport.height },
     panel,
-    gap
+    gap,
+    growth
   );
-  const coversAnchor = placement.top < anchor.bottom && placement.top + height > anchor.top;
+  // the fresh choice realizes the grown box when it leaves the cap cleared
+  const realizedHeight = placement.maxWidthCap !== undefined ? height : fitHeight;
+  const coversAnchor = placement.top < anchor.bottom && placement.top + realizedHeight > anchor.top;
   const mode: PlacementDecision["mode"] = coversAnchor
     ? "beside"
     : Math.abs(placement.top - (anchor.bottom + gap)) <= 0.01
@@ -205,19 +223,26 @@ export const panelPosition = (
   anchor: PanelRect,
   viewport: { width: number; height: number },
   panel: PanelSize,
-  gap = 6
+  gap = 6,
+  growth?: PlacementGrowth
 ): Placement => {
   const margin = 8;
   const minimum = 120; // 12rem at the site's 10px root: the card stays readable
   let width = Math.min(panel.width, viewport.width - margin * 2);
   const height = Math.min(panel.height, viewport.height - margin * 2);
-  let left = Math.max(margin, Math.min(anchor.left, viewport.width - margin - width));
-  const fitsBelow = anchor.bottom + gap + height <= viewport.height - margin;
-  const rawTop = fitsBelow ? anchor.bottom + gap : anchor.top - gap - height;
-  const top = Math.max(margin, Math.min(rawTop, viewport.height - margin - height));
-  const coversAnchor = top < anchor.bottom && top + height > anchor.top;
+  // a non-beside choice leaves the cap cleared, so the side is judged and the
+  // top computed against the box the panel grows into; the beside fallback
+  // keeps the cap and is sized from the capped panel exactly as before
+  const fitWidth = growth ? Math.min(growth.width, viewport.width - margin * 2) : width;
+  const fitHeight = growth ? Math.min(growth.height, viewport.height - margin * 2) : height;
+  let left = Math.max(margin, Math.min(anchor.left, viewport.width - margin - fitWidth));
+  const fitsBelow = anchor.bottom + gap + fitHeight <= viewport.height - margin;
+  const rawTop = fitsBelow ? anchor.bottom + gap : anchor.top - gap - fitHeight;
+  const top = Math.max(margin, Math.min(rawTop, viewport.height - margin - fitHeight));
+  const coversAnchor = top < anchor.bottom && top + fitHeight > anchor.top;
   let maxWidthCap: number | undefined;
   if (coversAnchor) {
+    left = Math.max(margin, Math.min(anchor.left, viewport.width - margin - width));
     const anchorRight = anchor.right ?? anchor.left;
     const rightSpace = viewport.width - margin - (anchorRight + gap);
     const leftSpace = anchor.left - gap - margin;
@@ -233,6 +258,14 @@ export const panelPosition = (
         left = rightSpace >= leftSpace ? anchorRight + gap : anchor.left - gap - width;
       }
     }
+    // the beside frame keeps its cap, so its vertical position is sized from
+    // the capped panel, not from the box the cap would grow into
+    return {
+      left,
+      top: Math.max(margin, Math.min(anchor.top - gap - height, viewport.height - margin - height)),
+      width,
+      maxWidthCap,
+    };
   }
-  return { left, top, width, maxWidthCap };
+  return { left, top, width: fitWidth, maxWidthCap };
 };

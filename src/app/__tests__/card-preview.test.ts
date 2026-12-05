@@ -308,7 +308,7 @@ describe("published guide card references resolve to exact card images", () => {
     expect(cardImageFromHref("https://pocket.limitlesstcg.com/decks")).toBeNull();
   });
 
-  it("gives the b2b expansion page an eye for Charmeleon with the exact print", () => {
+  it("maps the b2b expansion page to the Charmeleon hub and its catalogue image", () => {
     const charmeleon = CARDS_BY_ID.get("b2b-008")!;
     expect(cardHubFor(charmeleon)).toBe("charmeleon");
     expect(charmeleon.image).toMatch(/\/cards\/b2b\/008\.webp$/);

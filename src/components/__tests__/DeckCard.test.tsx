@@ -355,10 +355,13 @@ describe("DeckCard guide badge", () => {
     );
     const badge = screen.getByTitle("Guide available");
     expect(badge.querySelector("svg")).toBeTruthy();
-    const css = [...document.querySelectorAll("style")].map((style) => style.textContent ?? "").join("\n");
-    // the sign sits in the top-right corner and never intercepts the pointer
-    expect(css).toContain("right:5cqw");
-    expect(css).toContain("pointer-events:none");
+    // the rendered sign sits clear of the layout flow and never intercepts
+    // the pointer: the tile beneath it stays the hit target
+    expect(getComputedStyle(badge).position).toBe("absolute");
+    expect(getComputedStyle(badge).pointerEvents).toBe("none");
+    // the badge is not focusable, so the tile gains no extra tab stop
+    expect(badge.getAttribute("tabindex")).toBeNull();
+    expect(badge.querySelector("a, button")).toBeNull();
     // the share badge, the secondary art and the deck link stay intact, and
     // the guide availability rides the focused link's accessible name
     expect(screen.getByTitle("Meta share")).toBeTruthy();

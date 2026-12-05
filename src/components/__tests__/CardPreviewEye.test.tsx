@@ -1068,6 +1068,25 @@ describe("card preview eye", () => {
     expect(panel()).toBeTruthy();
   });
 
+  it("closes a focus-reopened preview once focus departs, after Escape cleared a panel hold", () => {
+    render(<Harness />);
+    fireEvent.mouseEnter(link());
+    fireEvent.mouseEnter(panel()); // the hold was set while the pointer sat on the panel
+    fireEvent.keyDown(window, { key: "Escape" });
+    expect(screen.queryByTestId("card-preview")).toBeNull();
+    // focus reopens away from the mouse: no pointer enter fires on the way
+    link().focus();
+    fireEvent.focus(link());
+    expect(panel()).toBeTruthy();
+    // the removed panel's hold must not keep the fresh preview open: a Tab
+    // departure closes it through the ordinary close bridge
+    screen.getByTestId("following-row").focus();
+    act(() => {
+      vi.advanceTimersByTime(300); // past the close bridge
+    });
+    expect(screen.queryByTestId("card-preview")).toBeNull();
+  });
+
   it("does not instantly reopen under a pointer that was held on the trigger at Escape", () => {
     render(<Harness />);
     fireEvent.mouseEnter(link());

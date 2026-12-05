@@ -65,9 +65,12 @@ describe("adblock draw probabilities", () => {
   });
 
   it("rejects out-of-range draws instead of taking modulo bias", () => {
-    // the last value of the 32-bit space is rejected for bound 4 and the next
-    // draw is used, so every accepted value maps losslessly
-    expect(drawIn(4, sequence([4294967295, 3]))).toBe(3);
+    // for bound 5 the last value of the 32-bit space lies outside the rejection
+    // limit (2^32 % 5 = 1), so it is discarded and the next draw is used. The
+    // fallback draw 1 differs from the biased shortcut (4294967295 % 5 = 0) and
+    // from a rejection that never falls back, so the assertion can only pass
+    // on a genuine discard-and-redraw
+    expect(drawIn(5, sequence([4294967295, 1]))).toBe(1);
     expect(drawIn(204800, sequence([4294967295, 49]))).toBe(49);
   });
 

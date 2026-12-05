@@ -21,7 +21,11 @@ import {
 import { createPortal } from "react-dom";
 import styled from "styled-components";
 import { useTranslation } from "react-i18next";
-import { resolvePlacement, type PlacementDecision } from "./preview-position";
+import {
+  resolvePlacement,
+  type PlacementDecision,
+  type PlacementGrowth,
+} from "./preview-position";
 import {
   activePreview,
   claimPreview,
@@ -249,6 +253,23 @@ const CardPreviewEye = ({ image, alt, linkRef }: Props) => {
     const size = !viewportChanged && sticky
       ? { width: sticky.width, height: panelRect.height > 4 ? panelRect.height : estimated }
       : { width: naturalWidth, height: panelRect.height > 4 ? panelRect.height : estimated };
+    // a capped, loaded panel grows once the cap clears: the image renders at
+    // its natural width and the frame gets taller. The placement must know
+    // that box before it chooses, so the growth is measured directly — the
+    // cap is lifted, the real layout is read and the cap is restored without
+    // a paint in between
+    let growth: PlacementGrowth | undefined;
+    const image = failedBox ? null : panel.querySelector("img");
+    const cappedNow = /px/.test(panel.style.maxWidth || "");
+    if (image && cappedNow && panelRect.height > 4) {
+      const previousMaxWidth = panel.style.maxWidth;
+      panel.style.maxWidth = "";
+      const uncapped = panel.getBoundingClientRect();
+      panel.style.maxWidth = previousMaxWidth;
+      if (uncapped.height > panelRect.height + 0.01) {
+        growth = { width: uncapped.width, height: uncapped.height };
+      }
+    }
     // the previously placed frame: its written document top and its placed
     // height define the box a scroll rode in with — the content may already
     // have grown inside the unrewritten style, so the live rect cannot tell
@@ -263,7 +284,8 @@ const CardPreviewEye = ({ image, alt, linkRef }: Props) => {
       { top: wrapRect.top, bottom: wrapRect.bottom, left: wrapRect.left, right: wrapRect.right },
       { width: window.innerWidth, height: window.innerHeight, scrollY: window.scrollY },
       size,
-      GAP
+      GAP,
+      growth
     );
     const { placement, unchanged: geometryUnchanged } = resolved;
     placementRef.current = resolved.decision;
@@ -336,7 +358,8 @@ const CardPreviewEye = ({ image, alt, linkRef }: Props) => {
             { top: wrapRect.top, bottom: wrapRect.bottom, left: wrapRect.left, right: wrapRect.right },
             { width: window.innerWidth, height: window.innerHeight, scrollY: window.scrollY },
             size,
-            GAP
+            GAP,
+            growth
           );
           placementRef.current = fresh.decision;
           top = fresh.placement.top;
@@ -563,6 +586,11 @@ const CardPreviewEye = ({ image, alt, linkRef }: Props) => {
         suppressHover.current = true;
         suppressAtMoveCount.current = pointerMoveCount;
       }
+      // the hold survives only while the panel it was set on exists: Escape
+      // removes that panel, so a hold set on it (or on its trigger) must not
+      // keep a later focus-opened panel pinned over a pointer that left
+      pointerInside.current = false;
+      pointerOnPanel.current = false;
       setTransient(false);
       if (!pinned) releasePreview(previewId);
     };

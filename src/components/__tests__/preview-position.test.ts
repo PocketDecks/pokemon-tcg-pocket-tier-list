@@ -173,6 +173,34 @@ describe("placement decision", () => {
   });
 });
 
+  describe("beside room gain", () => {
+  it("demotes the beside placement to the fitting side when the trigger gains room", () => {
+    // the 320x400 beside holds while neither vertical side fits the frame;
+    // scrolling the trigger down until the above side fits must hand the
+    // placement over to the fresh choice: uncapped, wholly above with the gap
+    const anchor = { top: 161.39, bottom: 178.05, left: 188.78, right: 208.44 };
+    const held = resolvePlacement(
+      null,
+      anchor,
+      { width: 320, height: 400, scrollY: 6144 },
+      { width: 174.78, height: 241.45 },
+      6
+    );
+    expect(held.decision.mode).toBe("beside");
+    const scrolled = resolvePlacement(
+      held.decision,
+      { top: 353.39, bottom: 370.05, left: 188.78, right: 208.44 },
+      { width: 320, height: 400, scrollY: 5952 },
+      { width: 174.78, height: 241.45 },
+      6
+    );
+    expect(scrolled.unchanged).toBe(false);
+    expect(scrolled.decision.mode).toBe("above");
+    expect(scrolled.placement.maxWidthCap).toBeUndefined();
+    expect(scrolled.placement.top + 241.45).toBeLessThanOrEqual(353.39 - 6 + 0.01);
+  });
+});
+
 describe("panel position", () => {
   it("drops the panel below the anchor when it fits, keeping the full panel width", () => {
     const placement = panelPosition({ top: 280, bottom: 300, left: 500 }, viewport, panel);

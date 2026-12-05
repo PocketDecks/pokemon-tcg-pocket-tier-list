@@ -105,10 +105,10 @@ const placeWithMode = (
  * relative to its article or flip it to the other side while the trigger is
  * offscreen: below re-pins its top edge one gap under the anchor, above
  * re-pins its bottom edge one gap over the anchor so a growing frame grows
- * away from the eye, and beside keeps the pinned document top. The one
- * exception re-derives the beside geometry when the frame's size changed and
- * the beside frame would now cover the trigger — the stored side cannot hold,
- * so the side resolves fresh from the viewport. */
+ * away from the eye, and beside keeps the pinned document top. The beside
+ * mode is the fallback: it held because no vertical side fit the frame when
+ * it was placed, so while the trigger is visible the sides are re-judged and
+ * a side that now fits demotes the beside placement to the fresh choice. */
 export const resolvePlacement = (
   prev: PlacementDecision | null,
   anchor: PanelRect,
@@ -129,12 +129,14 @@ export const resolvePlacement = (
     Math.abs(prev.sw - panel.width) <= 0.01 &&
     Math.abs(prev.sh - panel.height) <= 0.01;
   const height = Math.min(panel.height, viewport.height - margin * 2);
-  // the beside mode is the fallback: it yielded to no vertical side at the
-  // stored size, so when the frame's size changes while the geometry holds
-  // and the trigger is visible the vertical sides are re-judged first and a
-  // side that now fits demotes the beside placement to the fresh choice
+  // the beside mode is the fallback: it held because no vertical side fit the
+  // frame when it was placed, so while the trigger is visible the sides are
+  // re-judged against the frame's current size and the trigger's current
+  // position, and a side that now fits demotes the beside placement
+  const fitsBelowNow = anchor.bottom + gap + height <= viewport.height - margin;
+  const fitsAboveNow = anchor.top - gap - height >= margin;
   const besideDemoted =
-    !!prev && prev.mode === "beside" && anchorVisible && sameGeometry && !sameSize;
+    !!prev && prev.mode === "beside" && anchorVisible && (fitsBelowNow || fitsAboveNow);
   if (prev && (!anchorVisible || sameGeometry) && !besideDemoted) {
     const mode = prev.mode;
     const docTop =

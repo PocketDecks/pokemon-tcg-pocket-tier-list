@@ -207,6 +207,8 @@ const panelBox = (page) =>
           eyeBox.top + eyeBox.height / 2 < r.bottom
         : null,
       eyeBox: eyeBox ? { top: eyeBox.top, bottom: eyeBox.bottom, left: eyeBox.left, right: eyeBox.right } : null,
+      viewportWidth: window.innerWidth,
+      viewportHeight: window.innerHeight,
     };
   });
 const hitEye = async (page) =>
@@ -625,7 +627,7 @@ const errorStates = async () => {
     await wait(900);
     const box = await panelBox(page);
     check(
-      `error-${width}-full-message`,
+      `error-${width}x${height}-full-message`,
       box && box.failedText === "Card image could not be loaded.",
       box ? { text: box.failedText } : "no panel"
     );
@@ -856,10 +858,72 @@ const placementChanges = async () => {
     check("error-eye-clear-320x280-real-press-closes", closed, { closed });
     await page.close();
   }
-  // the capped beside frame grows uncapped into a fitting above placement
-  // after a real resize — the explicit resize event drives the component
-  // handler — and a real scroll that positions the eye for the grown frame's
-  // room above it
+  // the capped beside frame grows uncapped into the above placement. The
+  // resize is applied to the real viewport first and the explicit resize
+  // event (a controlled dispatch, because setViewport alone does not fire
+  // one) is sent after the new dimensions are in effect; the room above is
+  // then measured against the live eye rectangle before the side is
+  // asserted, and the frame must sit wholly above the eye with the gap
+  {
+    const page = await openPage(GUIDE_ROUTE, 320, 340, { hold: "hold" });
+    const eyeDocTop = await page.evaluate(() => {
+      const eye = document.querySelector(
+        '[data-testid="pilot-guide-article"] [data-testid="card-preview-eye"], [data-testid="card-preview-eye"]'
+      );
+      return eye.getBoundingClientRect().top + scrollY;
+    });
+    // the eye centred in the fold: neither vertical side fits the pending
+    // frame, so the opening resolves beside the eye with the width cap
+    await page.evaluate((y) => window.scrollTo(0, y), eyeDocTop - 161.67);
+    await wait(300);
+    await pressEye(page);
+    await wait(300);
+    const pending = await panelBox(page);
+    const pendingBeside = pending && pending.maxWidth !== "" && !rectsOverlap(pending, pending.eyeBox);
+    await page.holdImages("continue");
+    await waitVisible(page);
+    // a real wheel scroll moves the eye down the viewport while the beside
+    // frame rides with the article; the eye's new position gives the grown
+    // frame room above, which the resize handler's re-placement can use
+    const eyeTopMid = await page.evaluate(() => {
+      const eye = document.querySelector(
+        '[data-testid="pilot-guide-article"] [data-testid="card-preview-eye"], [data-testid="card-preview-eye"]'
+      );
+      return eye.getBoundingClientRect().top;
+    });
+    // a negative wheel delta scrolls up and moves the eye down the viewport
+    await page.mouse.wheel({ deltaY: eyeTopMid - 300 });
+    await wait(400);
+    await page.setViewport({ width: 320, height: 400 });
+    // controlled dispatch: the component listens for window resize, which
+    // setViewport alone does not fire in headless Chrome
+    await page.evaluate(() => window.dispatchEvent(new Event("resize")));
+    await wait(700);
+    const after = await panelBox(page);
+    const room = after ? after.eyeBox.top - 8 - 6 : null;
+    const hit = await hitEye(page);
+    check(
+      "resize-growth-above-fits",
+      pendingBeside &&
+        after &&
+        after.viewportHeight === 400 &&
+        after.maxWidth === "" &&
+        insetOk(after, 320, 400) &&
+        room !== null &&
+        room >= after.height - 0.01 &&
+        !rectsOverlap(after, after.eyeBox) &&
+        Math.abs(after.eyeBox.top - after.bottom - 6) < 1 &&
+        hit.hit,
+      { pendingBeside, pending, after, room, hit: hit.hit }
+    );
+    await pressEyeReal(page);
+    const closed = !(await panelBox(page));
+    check("resize-growth-above-real-press-closes", closed, { closed });
+    await page.close();
+  }
+  // the earlier overlap position, rechecked separately: with no room above
+  // the requirement is a fitting frame and a reachable eye — the side is
+  // free, so a capped beside placement satisfies it as before
   {
     const page = await openPage(GUIDE_ROUTE, 320, 340, { hold: "hold" });
     const eyeDocTop = await page.evaluate(() => {
@@ -875,28 +939,19 @@ const placementChanges = async () => {
     const pending = await panelBox(page);
     await page.holdImages("continue");
     await waitVisible(page);
-    const eyeTopBefore = await page.evaluate(() => {
-      const eye = document.querySelector(
-        '[data-testid="pilot-guide-article"] [data-testid="card-preview-eye"], [data-testid="card-preview-eye"]'
-      );
-      return eye.getBoundingClientRect().top;
-    });
-    await page.mouse.wheel({ deltaY: -(eyeTopBefore - 320) });
-    await wait(400);
-    const preResize = await panelBox(page);
-    await page.evaluate(() => window.dispatchEvent(new Event("resize")));
     await page.setViewport({ width: 320, height: 400 });
+    await page.evaluate(() => window.dispatchEvent(new Event("resize")));
     await wait(700);
     const after = await panelBox(page);
     const hit = await hitEye(page);
     check(
-      "resize-growth-above-fits",
-      pending && pending.maxWidth && pending.maxWidth !== "" && after && insetOk(after, 320, 400) && after.maxWidth === "" && !rectsOverlap(after, after.eyeBox) && hit.hit,
-      { pendingCap: pending?.maxWidth, preResize, after, hit: hit.hit }
+      "resize-growth-no-room-fits",
+      pending && pending.maxWidth !== "" && after && insetOk(after, 320, 400) && !rectsOverlap(after, after.eyeBox) && hit.hit,
+      { pendingCap: pending?.maxWidth, after, hit: hit.hit }
     );
     await pressEyeReal(page);
     const closed = !(await panelBox(page));
-    check("resize-growth-above-real-press-closes", closed, { closed });
+    check("resize-growth-no-room-real-press-closes", closed, { closed });
     await page.close();
   }
 };
@@ -923,7 +978,11 @@ const REQUIRED_CHECKS = [
     `release-${w}-card-whole-undistorted`,
     `release-${w}-eye-reaches-and-closes`,
   ]),
-  ...["320x280", "390x300", "320x340"].flatMap((s) => [`error-${s}-inset`, `error-${s}-eye-usable`]),
+  ...["320x280", "390x300", "320x340"].flatMap((s) => [
+    `error-${s}-full-message`,
+    `error-${s}-inset`,
+    `error-${s}-eye-usable`,
+  ]),
   "error-320x340-cap-clears-and-reopens",
   "placement-clean-above-1280",
   "above-growth-pending-above-with-room",
@@ -947,6 +1006,8 @@ const REQUIRED_CHECKS = [
   "error-eye-clear-320x280-real-press-closes",
   "resize-growth-above-fits",
   "resize-growth-above-real-press-closes",
+  "resize-growth-no-room-fits",
+  "resize-growth-no-room-real-press-closes",
   ...["guide", "expansion"].flatMap((surface) => INTERACTION_CHECKS.map((name) => `interaction-${surface}-${name}`)),
 ];
 
@@ -981,6 +1042,14 @@ try {
   for (const id of REQUIRED_CHECKS) {
     const count = seenCounts.get(id) ?? 0;
     if (count !== 1) check(`required-${id}`, false, `expected exactly once, found ${count}`);
+  }
+  // a row outside the required set escapes the gate entirely, so any recorded
+  // id that is not expected fails the run as well; the guard's own rows and
+  // the missing-row rows are exempt, and the snapshot keeps the walk finite
+  for (const [id, count] of [...seenCounts]) {
+    if (!id.startsWith("required-") && !REQUIRED_CHECKS.includes(id)) {
+      check(`required-unexpected-${id}`, false, `not in the required set (found ${count})`);
+    }
   }
   const passed = results.filter((r) => r.pass).length;
   console.log(`\n${passed}/${results.length} checks passed`);

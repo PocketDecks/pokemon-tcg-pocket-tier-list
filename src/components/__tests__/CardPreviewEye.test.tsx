@@ -707,7 +707,8 @@ describe("card preview eye", () => {
       if (this.getAttribute("data-testid") === "card-preview") {
         const left = Number.parseFloat(this.style.left || "0");
         const failed = !!this.querySelector('[data-testid="card-preview-failed"]');
-        const width = failed ? Math.min(206.44, 320 - left) : 212.44;
+        const maxWidth = this.style.maxWidth ? Number.parseFloat(this.style.maxWidth) : Infinity;
+        const width = failed ? Math.min(206.44, 320 - left, maxWidth) : 212.44;
         const top = Number.parseFloat(this.style.top || "0");
         const height = failed ? 67.19 : 297.02;
         return rect(left, left + width, top, top + height);
@@ -730,6 +731,12 @@ describe("card preview eye", () => {
       const box = panel().getBoundingClientRect();
       expect(box.right).toBeLessThanOrEqual(312.01);
       expect(box.bottom).toBeLessThanOrEqual(332.01);
+      // the error frame must clear the eye rectangle, not just the insets: the
+      // whole frame sits below the eye so the control stays hit-testable
+      expect(box.top).toBeGreaterThanOrEqual(36.65625 + 6 - 0.01);
+      expect(
+        box.left < 188.78 && box.right > 188.78 && box.top < 36.65625 && box.bottom > 36.65625
+      ).toBe(false);
     } finally {
       if (originalWidth) Object.defineProperty(window, "innerWidth", originalWidth);
       if (originalHeight) Object.defineProperty(window, "innerHeight", originalHeight);
@@ -895,11 +902,12 @@ describe("card preview eye", () => {
       fireEvent.click(eye());
       expect(panel().style.top).toBe("2494px");
       // the image is still loading while the article scrolls on past the
-      // trigger: a re-place must park the panel beside the anchor, below it
-      // in document coordinates, not clamp it back onto the screen
+      // trigger: a re-place keeps the stored side in document coordinates —
+      // the panel rides with the article above the anchor instead of being
+      // clamped back onto the screen
       anchor = rect(-1608.390625, -1591.734375, 16.65625);
       fireEvent.resize(window);
-      expect(panel().style.top).toBe("414.265625px");
+      expect(panel().style.top).toBe("185.609375px");
     } finally {
       if (original) Object.defineProperty(window, "scrollY", original);
     }

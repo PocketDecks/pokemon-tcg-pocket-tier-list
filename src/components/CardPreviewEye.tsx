@@ -249,6 +249,15 @@ const CardPreviewEye = ({ image, alt, linkRef }: Props) => {
     const size = !viewportChanged && sticky
       ? { width: sticky.width, height: panelRect.height > 4 ? panelRect.height : estimated }
       : { width: naturalWidth, height: panelRect.height > 4 ? panelRect.height : estimated };
+    // the previously placed frame: its written document top and its placed
+    // height define the box a scroll rode in with — the content may already
+    // have grown inside the unrewritten style, so the live rect cannot tell
+    // a scroll-borne poke from one this write is about to introduce
+    const prevDecision = placementRef.current;
+    const placedDocTop = Number.parseFloat(panel.style.top || "0") || 0;
+    const placedHeight = prevDecision?.sh ?? panelRect.height;
+    const placedTop = placedDocTop - window.scrollY;
+    const placedBottom = placedTop + placedHeight;
     const resolved = resolvePlacement(
       placementRef.current,
       { top: wrapRect.top, bottom: wrapRect.bottom, left: wrapRect.left, right: wrapRect.right },
@@ -269,10 +278,30 @@ const CardPreviewEye = ({ image, alt, linkRef }: Props) => {
     // scrolling moves it with the article and back to the same reference, and
     // an anchor that left the viewport parks the panel beside itself instead
     // of clamping it back onto the screen
-    if (wrapRect.bottom < 0) {
-      top = wrapRect.bottom + GAP;
-    } else if (wrapRect.top > window.innerHeight) {
-      top = wrapRect.top - GAP - size.height;
+    // an anchor that left the viewport parks the panel beside itself instead
+    // of clamping it back onto the screen — but only on an opening, where no
+    // stored decision exists yet: a re-place honours the stored mode's
+    // document target so the frame rides with the article
+    if (!prevDecision && (wrapRect.bottom < 0 || wrapRect.top > window.innerHeight)) {
+      if (wrapRect.bottom < 0) {
+        top = wrapRect.bottom + GAP;
+      } else {
+        top = wrapRect.top - GAP - size.height;
+      }
+      // the parked write is a document-coordinate placement of its own side:
+      // the stored decision must match it, or a later re-place would resolve
+      // against the fresh choice's viewport-frame guess
+      const parkedMode: PlacementDecision["mode"] = wrapRect.bottom < 0 ? "below" : "above";
+      const parkedDocTop = top + window.scrollY;
+      placementRef.current = {
+        mode: parkedMode,
+        vw: window.innerWidth,
+        vh: window.innerHeight,
+        anchorDocTop: wrapRect.top + window.scrollY,
+        besideDocTop: parkedDocTop,
+        sw: size.width,
+        sh: size.height,
+      };
     }
     panel.style.left = `${placement.left + window.scrollX}px`;
     panel.style.top = `${top + window.scrollY}px`;
@@ -293,12 +322,12 @@ const CardPreviewEye = ({ image, alt, linkRef }: Props) => {
         const fitsVertically = written.height <= window.innerHeight - 16;
         if (
           written.bottom > window.innerHeight - 8 &&
-          !(panelRect.bottom > window.innerHeight - 8) &&
+          !(placedBottom > window.innerHeight - 8) &&
           fitsVertically
         ) {
           top = window.innerHeight - 8 - written.height;
         }
-        if (top < 8 && !(panelRect.top < 8) && fitsVertically) top = 8;
+        if (top < 8 && !(placedTop < 8) && fitsVertically) top = 8;
         // a correction that would cover the trigger cannot hold the stored
         // decision: the placement resolves fresh against the current viewport
         if (top !== placement.top && top < wrapRect.bottom && top + written.height > wrapRect.top) {

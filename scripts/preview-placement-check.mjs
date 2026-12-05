@@ -54,9 +54,10 @@ const EXPANSION_ROUTE = "/expansion-list/a2/";
 const EYE_TESTID = "card-preview-eye";
 const NATURAL_RATIO = 367 / 512;
 const INSET_TOLERANCE = 1;
-const DOC_TOP = 3126.265625;
 const results = [];
+const seenCounts = new Map();
 const check = (name, pass, detail) => {
+  seenCounts.set(name, (seenCounts.get(name) ?? 0) + 1);
   results.push({ name, pass: !!pass, detail: detail === undefined ? null : detail });
   if (outFile) writeFileSync(outFile, JSON.stringify(results, null, 2));
   console.log(`${pass ? "PASS" : "FAIL"} ${name}${detail === undefined ? "" : ` ${JSON.stringify(detail).slice(0, 220)}`}`);
@@ -205,7 +206,7 @@ const panelBox = (page) =>
           r.top < eyeBox.top + eyeBox.height / 2 &&
           eyeBox.top + eyeBox.height / 2 < r.bottom
         : null,
-      eyeBox: eyeBox ? { top: eyeBox.top, bottom: eyeBox.bottom } : null,
+      eyeBox: eyeBox ? { top: eyeBox.top, bottom: eyeBox.bottom, left: eyeBox.left, right: eyeBox.right } : null,
     };
   });
 const hitEye = async (page) =>
@@ -215,6 +216,32 @@ const hitEye = async (page) =>
     const r = eye.getBoundingClientRect();
     const el = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
     return { hit: !!(el && (el === eye || eye.contains(el))), at: el ? el.tagName : null };
+  });
+const rectsOverlap = (a, b) =>
+  !!a && !!b && a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top;
+/** A real coordinate press at the eye's centre: the click lands where the hit
+ * test does, so a frame covering the eye fails the press instead of the
+ * assertion. */
+const pressEyeReal = async (page) => {
+  const at = await page.evaluate(() => {
+    const eye = document.querySelector('[data-testid="card-preview-eye"]');
+    if (!eye) return null;
+    const r = eye.getBoundingClientRect();
+    return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+  });
+  if (!at) return false;
+  await page.mouse.click(at.x, at.y);
+  await wait(500);
+  return true;
+};
+const eyeDocRect = (page) =>
+  page.evaluate(() => {
+    const eye = document.querySelector(
+      '[data-testid="pilot-guide-article"] [data-testid="card-preview-eye"], [data-testid="card-preview-eye"]'
+    );
+    if (!eye) return null;
+    const r = eye.getBoundingClientRect();
+    return { top: r.top + scrollY, bottom: r.bottom + scrollY, height: r.height };
   });
 const waitVisible = async (page) => {
   await page.waitForFunction(
@@ -434,14 +461,19 @@ const placements = async () => {
     );
     await page.close();
   }
-  // the loaded scroll anchor: the document top rides and returns
+  // the loaded scroll anchor: the document top rides and returns. The
+  // baseline is the measured opening document top — a hard-coded constant
+  // breaks on a 2 px trigger shift between environments — so the gap to the
+  // eye is asserted separately against the measured eye rectangle
   {
     const page = await openPage(GUIDE_ROUTE, 1280, 800);
     await page.evaluate((y) => window.scrollTo(0, y), 2712);
     await wait(250);
+    const eyeDoc = await eyeDocRect(page);
     await pressEye(page);
     await waitVisible(page);
     const opened = await panelBox(page);
+    const baseline = opened?.docTop ?? null;
     await page.mouse.wheel({ deltaY: -300 });
     await wait(600);
     const up = await panelBox(page);
@@ -451,20 +483,28 @@ const placements = async () => {
     const back = await panelBox(page);
     check(
       "scroll-loaded-anchor",
-      opened && up && back && Math.abs(opened.docTop - DOC_TOP) < 1 && Math.abs(up.docTop - DOC_TOP) < 1 && Math.abs(back.docTop - DOC_TOP) < 1 && back.top > back.eyeBox.bottom + 1,
-      { opened: opened?.docTop, up: up?.docTop, back: back?.docTop }
+      opened && up && back && baseline !== null && Math.abs(up.docTop - baseline) < 1 && Math.abs(back.docTop - baseline) < 1,
+      { baseline, up: up?.docTop, back: back?.docTop }
+    );
+    check(
+      "scroll-loaded-gap-to-eye",
+      opened && back && eyeDoc && Math.abs(opened.docTop - (eyeDoc.bottom + 6)) < 1 && back.top > back.eyeBox.bottom + 1,
+      { openedDocTop: opened?.docTop, eyeDocBottom: eyeDoc?.bottom, backTop: back?.top, eyeBottom: back?.eyeBox?.bottom }
     );
     await page.close();
   }
-  // the held-request scroll anchor: the release happens mid-scroll
+  // the held-request scroll anchor: the release happens mid-scroll; the
+  // pending frame's measured document top is the baseline
   {
     const page = await openPage(GUIDE_ROUTE, 1280, 800);
     page.holdImages("hold");
     await page.evaluate((y) => window.scrollTo(0, y), 2712);
     await wait(250);
+    const eyeDoc = await eyeDocRect(page);
     await pressEye(page);
     await wait(300);
     const pendingOpen = await panelBox(page);
+    const baseline = pendingOpen?.docTop ?? null;
     await page.mouse.wheel({ deltaY: -300 });
     await wait(600);
     page.holdImages("continue");
@@ -476,8 +516,94 @@ const placements = async () => {
     const back = await panelBox(page);
     check(
       "scroll-held-request-anchor",
-      pendingOpen && loadedUp && back && Math.abs(pendingOpen.docTop - DOC_TOP) < 1 && Math.abs(loadedUp.docTop - DOC_TOP) < 1 && Math.abs(back.docTop - DOC_TOP) < 1 && back.top > back.eyeBox.bottom + 1,
-      { pendingOpen: pendingOpen?.docTop, loadedUp: loadedUp?.docTop, back: back?.docTop }
+      pendingOpen && loadedUp && back && baseline !== null && Math.abs(loadedUp.docTop - baseline) < 1 && Math.abs(back.docTop - baseline) < 1,
+      { baseline, loadedUp: loadedUp?.docTop, back: back?.docTop }
+    );
+    check(
+      "scroll-held-request-gap-to-eye",
+      pendingOpen && eyeDoc && Math.abs(pendingOpen.docTop - (eyeDoc.bottom + 6)) < 1,
+      { pendingOpenDocTop: pendingOpen?.docTop, eyeDocBottom: eyeDoc?.bottom }
+    );
+    await page.close();
+  }
+  // the 600 px excursion: the opening is below the eye, the held response is
+  // released while the eye is fully below the fold, and the returned frame
+  // must sit below the eye again and close on a real press
+  {
+    const page = await openPage(GUIDE_ROUTE, 1280, 800);
+    page.holdImages("hold");
+    await page.evaluate((y) => window.scrollTo(0, y), 2712);
+    await wait(250);
+    await pressEye(page);
+    await wait(300);
+    const pendingOpen = await panelBox(page);
+    const baseline = pendingOpen?.docTop ?? null;
+    await page.mouse.wheel({ deltaY: -600 });
+    await wait(600);
+    const releaseEyeTop = await page.evaluate(() => {
+      const eye = document.querySelector(
+        '[data-testid="pilot-guide-article"] [data-testid="card-preview-eye"], [data-testid="card-preview-eye"]'
+      );
+      return eye ? eye.getBoundingClientRect().top : null;
+    });
+    check(
+      "scroll-excursion-600-release-below-fold",
+      releaseEyeTop !== null && releaseEyeTop >= 800,
+      { releaseEyeTop }
+    );
+    page.holdImages("continue");
+    await waitVisible(page);
+    const loadedUp = await panelBox(page);
+    await page.mouse.wheel({ deltaY: 600 });
+    await wait(700);
+    await wait(800);
+    const back = await panelBox(page);
+    check(
+      "scroll-excursion-600-anchor",
+      pendingOpen && loadedUp && back && baseline !== null && Math.abs(loadedUp.docTop - baseline) < 1 && Math.abs(back.docTop - baseline) < 1 && back.top > back.eyeBox.bottom + 1,
+      { baseline, loadedUp: loadedUp?.docTop, back: back?.docTop, backTop: back?.top, eyeBottom: back?.eyeBox?.bottom }
+    );
+    await pressEyeReal(page);
+    const closed = !(await panelBox(page));
+    check("scroll-excursion-600-real-press-closes", closed, { closed });
+    await page.close();
+  }
+  // a harmless 2 px trigger shift must not fail the anchors: the baseline is
+  // measured in the same run after the shift and the gap is asserted against
+  // the shifted eye, so an environment-level 2 px offset stays green while
+  // genuine drift of the frame goes red
+  {
+    const page = await openPage(GUIDE_ROUTE, 1280, 800);
+    await page.evaluate((y) => window.scrollTo(0, y), 2712);
+    await wait(250);
+    await page.evaluate(() => {
+      const article = document.querySelector('[data-testid="pilot-guide-article"]');
+      const spacer = document.createElement("div");
+      spacer.style.height = "2px";
+      article.parentNode.insertBefore(spacer, article);
+    });
+    await wait(300);
+    const eyeDoc = await eyeDocRect(page);
+    await pressEye(page);
+    await waitVisible(page);
+    const opened = await panelBox(page);
+    const baseline = opened?.docTop ?? null;
+    await page.mouse.wheel({ deltaY: -300 });
+    await wait(600);
+    const up = await panelBox(page);
+    await page.mouse.wheel({ deltaY: 300 });
+    await wait(700);
+    await wait(800);
+    const back = await panelBox(page);
+    check(
+      "trigger-shift-2px-anchor",
+      opened && up && back && baseline !== null && Math.abs(up.docTop - baseline) < 1 && Math.abs(back.docTop - baseline) < 1,
+      { baseline, up: up?.docTop, back: back?.docTop }
+    );
+    check(
+      "trigger-shift-2px-gap-to-eye",
+      opened && eyeDoc && Math.abs(opened.docTop - (eyeDoc.bottom + 6)) < 1,
+      { openedDocTop: opened?.docTop, eyeDocBottom: eyeDoc?.bottom }
     );
     await page.close();
   }
@@ -503,11 +629,11 @@ const errorStates = async () => {
       box && box.failedText === "Card image could not be loaded.",
       box ? { text: box.failedText } : "no panel"
     );
-    check(`error-${width}-inset`, box && insetOk(box, width, height), box ? { box, insetOk: insetOk(box, width, height) } : "no panel");
+    check(`error-${width}x${height}-inset`, box && insetOk(box, width, height), box ? { box, insetOk: insetOk(box, width, height) } : "no panel");
     const hit = await hitEye(page);
     await pressEye(page);
     const closed = await panelBox(page);
-    check(`error-${width}-eye-usable`, hit.hit && !closed, { hit: hit.hit });
+    check(`error-${width}x${height}-eye-usable`, hit.hit && !closed, { hit: hit.hit });
     await page.close();
   }
   // the obsolete cap clears and reopening succeeds at 320x340
@@ -698,13 +824,148 @@ const scrollRide = async () => {
   await page.close();
 };
 
+// --- Group 7: the placement changes must keep the eye clear.
+const placementChanges = async () => {
+  // the error flip with the eye near the viewport top at 320x280: the pinned
+  // head's error frame took the eye's centre and the real press hit a span
+  {
+    const page = await openPage(GUIDE_ROUTE, 320, 280, { hold: "hold" });
+    const eyeDocTop = await page.evaluate(() => {
+      const eye = document.querySelector(
+        '[data-testid="pilot-guide-article"] [data-testid="card-preview-eye"], [data-testid="card-preview-eye"]'
+      );
+      return eye.getBoundingClientRect().top + scrollY;
+    });
+    await page.evaluate((y) => window.scrollTo(0, y), eyeDocTop - 50);
+    await wait(300);
+    await pressEye(page);
+    await wait(300);
+    const pending = await panelBox(page);
+    await page.holdImages("fail");
+    await page.waitForFunction(() => !!document.querySelector('[data-testid="card-preview-failed"]'), { timeout: 8000 });
+    await wait(400);
+    const failed = await panelBox(page);
+    const hit = await hitEye(page);
+    check(
+      "error-eye-clear-320x280-eye-top-50",
+      pending && failed && pending.eyeCentreInPanel === false && insetOk(failed, 320, 280) && !rectsOverlap(failed, failed.eyeBox) && hit.hit,
+      { pending, failed, hit: hit.hit }
+    );
+    await pressEyeReal(page);
+    const closed = !(await panelBox(page));
+    check("error-eye-clear-320x280-real-press-closes", closed, { closed });
+    await page.close();
+  }
+  // the capped beside frame grows uncapped into a fitting above placement
+  // after a real resize — the explicit resize event drives the component
+  // handler — and a real scroll that positions the eye for the grown frame's
+  // room above it
+  {
+    const page = await openPage(GUIDE_ROUTE, 320, 340, { hold: "hold" });
+    const eyeDocTop = await page.evaluate(() => {
+      const eye = document.querySelector(
+        '[data-testid="pilot-guide-article"] [data-testid="card-preview-eye"], [data-testid="card-preview-eye"]'
+      );
+      return eye.getBoundingClientRect().top + scrollY;
+    });
+    await page.evaluate((y) => window.scrollTo(0, y), eyeDocTop - 200);
+    await wait(300);
+    await pressEye(page);
+    await wait(300);
+    const pending = await panelBox(page);
+    await page.holdImages("continue");
+    await waitVisible(page);
+    const loaded = await panelBox(page);
+    const eyeTopBefore = await page.evaluate(() => {
+      const eye = document.querySelector(
+        '[data-testid="pilot-guide-article"] [data-testid="card-preview-eye"], [data-testid="card-preview-eye"]'
+      );
+      return eye.getBoundingClientRect().top;
+    });
+    await page.mouse.wheel({ deltaY: -(eyeTopBefore - 320) });
+    await wait(400);
+    const preResize = await panelBox(page);
+    await page.evaluate(() => window.dispatchEvent(new Event("resize")));
+    await page.setViewport({ width: 320, height: 400 });
+    await wait(700);
+    const after = await panelBox(page);
+    const hit = await hitEye(page);
+    check(
+      "resize-growth-above-fits",
+      pending && pending.maxWidth && pending.maxWidth !== "" && after && insetOk(after, 320, 400) && after.maxWidth === "" && !rectsOverlap(after, after.eyeBox) && hit.hit,
+      { pendingCap: pending?.maxWidth, preResize, after, hit: hit.hit }
+    );
+    await pressEyeReal(page);
+    const closed = !(await panelBox(page));
+    check("resize-growth-above-real-press-closes", closed, { closed });
+    await page.close();
+  }
+};
+
+// the complete expected set: a row that is missing, skipped or duplicated
+// fails the run even when every recorded row passed
+const INTERACTION_CHECKS = [
+  "arrival-opens-nothing",
+  "first-press-opens",
+  "aria-controls-resolves",
+  "second-press-closes",
+  "link-hover-opens",
+  "hover-departure-closes",
+  "eye-focus-alone-no-open",
+  "escape-closes-without-reopen",
+  "outside-tap-dismisses",
+  "one-panel-at-a-time",
+  "link-href-resolves",
+];
+const REQUIRED_CHECKS = [
+  ...[667, 390, 320].flatMap((w) => [
+    `release-${w}-pending-inset`,
+    `release-${w}-loaded-inset`,
+    `release-${w}-card-whole-undistorted`,
+    `release-${w}-eye-reaches-and-closes`,
+  ]),
+  ...["320x280", "390x300", "320x340"].flatMap((s) => [`error-${s}-inset`, `error-${s}-eye-usable`]),
+  "error-320x340-cap-clears-and-reopens",
+  "placement-clean-above-1280",
+  "above-growth-pending-above-with-room",
+  "above-growth-keeps-edge-nearest-eye",
+  "placement-clean-below-1280",
+  "placement-beside-667-eye-clear",
+  "placement-follows-trigger-shift",
+  "placement-narrow-fallback-cap-scoped",
+  "resize-667-to-320x568-fit-and-close",
+  "scroll-loaded-anchor",
+  "scroll-loaded-gap-to-eye",
+  "scroll-held-request-anchor",
+  "scroll-held-request-gap-to-eye",
+  "scroll-excursion-600-release-below-fold",
+  "scroll-excursion-600-anchor",
+  "scroll-excursion-600-real-press-closes",
+  "trigger-shift-2px-anchor",
+  "trigger-shift-2px-gap-to-eye",
+  "scroll-ride-200px",
+  "error-eye-clear-320x280-eye-top-50",
+  "error-eye-clear-320x280-real-press-closes",
+  "resize-growth-above-fits",
+  "resize-growth-above-real-press-closes",
+  ...["guide", "expansion"].flatMap((surface) => INTERACTION_CHECKS.map((name) => `interaction-${surface}-${name}`)),
+];
+
 try {
-  browser = await puppeteer.launch({ headless: true, args: ["--no-sandbox", "--disable-dev-shm-usage"] });
+  try {
+    browser = await puppeteer.launch({ headless: true, args: ["--no-sandbox", "--disable-dev-shm-usage"] });
+  } catch (error) {
+    // the launcher failure must fail the run with the original diagnostic: a
+    // silent 0/0 pass would mask a broken Chromium install
+    console.error(`preview-placement-check: browser launch failed: ${error}`);
+  }
+  if (browser) {
   const groups = [
     ["stationary-release", stationaryRelease],
     ["placements", placements],
     ["error-states", errorStates],
     ["scroll-ride", scrollRide],
+    ["placement-changes", placementChanges],
     ["interactions-guide", () => interactions("guide", GUIDE_ROUTE)],
     ["interactions-expansion", () => interactions("expansion", EXPANSION_ROUTE)],
   ];
@@ -716,7 +977,12 @@ try {
       check(`runner-error-${name}`, false, String(error));
     }
   }
+  }
 } finally {
+  for (const id of REQUIRED_CHECKS) {
+    const count = seenCounts.get(id) ?? 0;
+    if (count !== 1) check(`required-${id}`, false, `expected exactly once, found ${count}`);
+  }
   const passed = results.filter((r) => r.pass).length;
   console.log(`\n${passed}/${results.length} checks passed`);
   if (outFile) writeFileSync(outFile, JSON.stringify(results, null, 2));

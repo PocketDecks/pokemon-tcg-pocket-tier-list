@@ -117,6 +117,60 @@ describe("placement decision", () => {
     );
     expect(moved.unchanged).toBe(false);
   });
+
+  it("recomputes the beside shift's coordinates when the viewport widens", () => {
+    // the 320x340 beside narrows to the side room; widening the viewport must
+    // recompute the shifted left so the frame clears the anchor horizontally
+    const anchor = { top: 161.39, bottom: 178.05, left: 188.78, right: 208.44 };
+    const first = resolvePlacement(
+      null,
+      anchor,
+      { width: 320, height: 340, scrollY: 5988 },
+      { width: 212.44, height: 285.02 },
+      6
+    );
+    expect(first.decision.mode).toBe("beside");
+    expect(first.placement.maxWidthCap).toBe(174.78);
+    // the narrowed frame clears the anchor rectangle horizontally
+    expect(first.placement.left + first.placement.width).toBeLessThanOrEqual(anchor.left - 6 + 0.01);
+    const widened = resolvePlacement(
+      first.decision,
+      anchor,
+      { width: 667, height: 340, scrollY: 5988 },
+      { width: 212.44, height: 285.02 },
+      6
+    );
+    expect(widened.unchanged).toBe(false);
+    // the shift is recomputed for the wider viewport: the full frame fits the
+    // anchor's right with no cap
+    expect(widened.placement.left).toBeCloseTo(214.44, 2);
+    expect(widened.placement.maxWidthCap).toBeUndefined();
+    expect(widened.placement.left).toBeGreaterThanOrEqual(anchor.right + 6 - 0.01);
+  });
+
+  it("recomputes the below placement's coordinates after the trigger moves", () => {
+    const first = resolvePlacement(
+      null,
+      { top: 414.266, bottom: 430.922, left: 517.05, right: 533.71 },
+      { width: 1280, height: 800, scrollY: 2712 },
+      { width: 212.44, height: 285.02 },
+      6
+    );
+    expect(first.decision.mode).toBe("below");
+    expect(first.placement.top).toBeCloseTo(436.922, 3);
+    // the trigger moves 60 px down in the document: the fresh choice
+    // recomputes the coordinates against the new anchor position
+    const moved = resolvePlacement(
+      first.decision,
+      { top: 474.266, bottom: 490.922, left: 517.05, right: 533.71 },
+      { width: 1280, height: 800, scrollY: 2712 },
+      { width: 212.44, height: 285.02 },
+      6
+    );
+    expect(moved.unchanged).toBe(false);
+    expect(moved.placement.top).toBeCloseTo(496.922, 3);
+    expect(moved.decision.anchorDocTop).toBeCloseTo(474.266 + 2712, 3);
+  });
 });
 
 describe("panel position", () => {

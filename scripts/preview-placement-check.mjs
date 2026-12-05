@@ -132,11 +132,33 @@ const openPage = async (route, width, height, { touch = false, hold = null } = {
   await page.waitForSelector(`[data-testid="${EYE_TESTID}"]`);
   await page.evaluate(() => document.fonts.ready);
   await wait(400);
+  // the consent banner renders asynchronously and overlays the viewport when
+  // it survives: accept it, wait for the accept control to go, and remove any
+  // surviving banner root — it is app chrome, not the feature under test
+  await page
+    .waitForFunction(
+      () => [...document.querySelectorAll("button")].some((b) => /Accept All/i.test(b.textContent ?? "")),
+      { timeout: 8000 }
+    )
+    .catch(() => {});
   await page.evaluate(() => {
     const button = [...document.querySelectorAll("button")].find((b) => /Accept All/i.test(b.textContent ?? ""));
     if (button) button.click();
   });
-  await wait(400);
+  await page
+    .waitForFunction(
+      () => ![...document.querySelectorAll("button")].some((b) => /Accept All/i.test(b.textContent ?? "")),
+      { timeout: 8000 }
+    )
+    .catch(() => {});
+  await page.evaluate(() => {
+    const button = [...document.querySelectorAll("button")].find((b) => /Accept All/i.test(b.textContent ?? ""));
+    if (!button) return;
+    let node = button;
+    while (node.parentElement && node.parentElement !== document.body) node = node.parentElement;
+    node.remove();
+  });
+  await wait(300);
   return page;
 };
 const eyeState = async (page, surface) =>
@@ -678,14 +700,22 @@ const scrollRide = async () => {
 
 try {
   browser = await puppeteer.launch({ headless: true, args: ["--no-sandbox", "--disable-dev-shm-usage"] });
-  await stationaryRelease();
-  await placements();
-  await errorStates();
-  await scrollRide();
-  await interactions("guide", GUIDE_ROUTE);
-  await interactions("expansion", EXPANSION_ROUTE);
-} catch (error) {
-  check("runner-error", false, String(error));
+  const groups = [
+    ["stationary-release", stationaryRelease],
+    ["placements", placements],
+    ["error-states", errorStates],
+    ["scroll-ride", scrollRide],
+    ["interactions-guide", () => interactions("guide", GUIDE_ROUTE)],
+    ["interactions-expansion", () => interactions("expansion", EXPANSION_ROUTE)],
+  ];
+  for (const [name, group] of groups) {
+    try {
+      await group();
+    } catch (error) {
+      // a crashed group is recorded as failed, never skipped silently
+      check(`runner-error-${name}`, false, String(error));
+    }
+  }
 } finally {
   const passed = results.filter((r) => r.pass).length;
   console.log(`\n${passed}/${results.length} checks passed`);

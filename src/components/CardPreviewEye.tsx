@@ -191,6 +191,7 @@ const CardPreviewEye = ({ image, alt, linkRef }: Props) => {
   const settleRef = useRef(0);
   const anchorDocRef = useRef<number | null>(null);
   const stickyWidth = useRef<{ vw: number; vh: number; width: number; cap: number | null } | null>(null);
+  const placementRef = useRef<{ side: "below" | "above"; vw: number; vh: number; anchorDocTop: number } | null>(null);
   const placedSize = useRef({ w: 0, h: 0 });
   const suppressHover = useRef(false);
   const suppressAtMoveCount = useRef(0);
@@ -248,12 +249,34 @@ const CardPreviewEye = ({ image, alt, linkRef }: Props) => {
     const size = !viewportChanged && sticky
       ? { width: sticky.width, height: panelRect.height > 4 ? panelRect.height : estimated }
       : { width: naturalWidth, height: panelRect.height > 4 ? panelRect.height : estimated };
+    const anchorDocTop = wrapRect.top + window.scrollY;
+    const prevPlacement = placementRef.current;
+    const geometryUnchanged =
+      !!prevPlacement &&
+      prevPlacement.vw === window.innerWidth &&
+      prevPlacement.vh === window.innerHeight &&
+      Math.abs(prevPlacement.anchorDocTop - anchorDocTop) <= 0.01;
     const placement = panelPosition(
       { top: wrapRect.top, bottom: wrapRect.bottom, left: wrapRect.left, right: wrapRect.right },
       { width: window.innerWidth, height: window.innerHeight },
       size,
       GAP
     );
+    // The side and the vertical document target persist while the trigger's
+    // document position and the viewport are unchanged. A re-place after a
+    // scroll — a state flip or a late settle — must not re-choose the side
+    // against the current scroll offset: the side chosen where the trigger
+    // was visible stays chosen, and the panel keeps its document position.
+    let top = placement.top;
+    let side: "below" | "above" =
+      Math.abs(placement.top - (wrapRect.bottom + GAP)) <= 0.01 ? "below" : "above";
+    if (geometryUnchanged && prevPlacement) {
+      side = prevPlacement.side;
+      const anchorDocBottom = wrapRect.bottom + window.scrollY;
+      const docTop = side === "below" ? anchorDocBottom + GAP : anchorDocTop - GAP - size.height;
+      top = docTop - window.scrollY;
+    }
+    placementRef.current = { side, vw: window.innerWidth, vh: window.innerHeight, anchorDocTop };
     // a shifted placement narrows the panel to the side room so the trigger
     // stays clear; the cap is the placement's own decision and is dropped
     // again on every re-place, so no measured width is ever fed back
@@ -264,7 +287,6 @@ const CardPreviewEye = ({ image, alt, linkRef }: Props) => {
     // scrolling moves it with the article and back to the same reference, and
     // an anchor that left the viewport parks the panel beside itself instead
     // of clamping it back onto the screen
-    let top = placement.top;
     if (wrapRect.bottom < 0) {
       top = wrapRect.bottom + GAP;
     } else if (wrapRect.top > window.innerHeight) {
@@ -279,8 +301,10 @@ const CardPreviewEye = ({ image, alt, linkRef }: Props) => {
       const written = panel.getBoundingClientRect();
       let left = placement.left;
       let top = placement.top;
-      if (written.bottom > window.innerHeight - 8) top = window.innerHeight - 8 - written.height;
-      if (top < 8) top = 8;
+      if (!geometryUnchanged) {
+        if (written.bottom > window.innerHeight - 8) top = window.innerHeight - 8 - written.height;
+        if (top < 8) top = 8;
+      }
       if (written.right > window.innerWidth - 8) left = window.innerWidth - 8 - written.width;
       if (left < 8) left = 8;
       if (left !== placement.left) panel.style.left = `${left + window.scrollX}px`;
@@ -324,6 +348,7 @@ const CardPreviewEye = ({ image, alt, linkRef }: Props) => {
   useLayoutEffect(() => {
     if (!open) {
       stickyWidth.current = null;
+      placementRef.current = null;
       return;
     }
     // a pending-to-loaded or pending-to-error flip changes the box the cap was

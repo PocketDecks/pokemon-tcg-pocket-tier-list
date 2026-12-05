@@ -875,7 +875,6 @@ const placementChanges = async () => {
     const pending = await panelBox(page);
     await page.holdImages("continue");
     await waitVisible(page);
-    const loaded = await panelBox(page);
     const eyeTopBefore = await page.evaluate(() => {
       const eye = document.querySelector(
         '[data-testid="pilot-guide-article"] [data-testid="card-preview-eye"], [data-testid="card-preview-eye"]'

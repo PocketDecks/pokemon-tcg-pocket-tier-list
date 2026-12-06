@@ -3,7 +3,7 @@ import { MemoryRouter } from "react-router";
 import { afterEach, beforeAll, describe, expect, it } from "vitest";
 import { fireEvent } from "@testing-library/react";
 import i18n from "../../../i18n";
-import { PilotGuideProvider, publishedGuideFor } from "../../../app/pilot-guide-store";
+import { hasPublishedGuide, PilotGuideProvider, publishedGuideFor } from "../../../app/pilot-guide-store";
 import { publishedPilotGuides } from "../../../content/pilot-guides";
 import { cardImageFromHref } from "../../../app/card-preview";
 import type { PilotGuideRecord } from "../../../app/pilot-guide-contract";
@@ -111,12 +111,17 @@ describe("pilot guide renderer approval gate", () => {
 
   it("serves the approved production record from the published registry", () => {
     const CHARIZARD_DECK = "mega-charizard-y-ex-b1a-014&charizard-c1-018";
+    // the production payload loads lazily on the deck route: the registry
+    // lookup itself only serves registry records, and the manifest-backed
+    // existence decision covers the production record without its bytes
+    expect(hasPublishedGuide({}, CHARIZARD_DECK, "en")).toBe(true);
+    expect(hasPublishedGuide({}, CHARIZARD_DECK, "ja")).toBe(false);
+    expect(hasPublishedGuide({ [`${CHARIZARD_DECK}::en`]: publishedPilotGuides[`${CHARIZARD_DECK}::en`] }, CHARIZARD_DECK, "en")).toBe(true);
     const record = publishedGuideFor({}, CHARIZARD_DECK, "en");
-    expect(record).toBe(publishedPilotGuides[`${CHARIZARD_DECK}::en`]);
-    expect(record?.approved).toBe(true);
-    expect(record?.reviewer).toBe("drearyDusk");
-    expect(record?.article?.blocks.length).toBeGreaterThan(0);
-    expect(publishedGuideFor({}, CHARIZARD_DECK, "ja")).toBeNull();
+    expect(record).toBeNull();
+    expect(publishedGuideFor({ [`${CHARIZARD_DECK}::en`]: publishedPilotGuides[`${CHARIZARD_DECK}::en`] }, CHARIZARD_DECK, "en")).toBe(
+      publishedPilotGuides[`${CHARIZARD_DECK}::en`]
+    );
   });
 });
 

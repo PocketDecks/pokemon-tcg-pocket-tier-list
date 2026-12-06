@@ -205,6 +205,24 @@ describe("adblocker notice messages and CTAs", () => {
     }
   });
 
+  it("never leaves the English copy standing in a non-English bundle", () => {
+    // a loader or build slip that swaps a bundle for English must fail here:
+    // every localised field differs from the English value, deliberate shared
+    // markers such as the SHINY✨ token aside
+    for (const [locale, bundle] of Object.entries(LOCALES)) {
+      if (locale === "en") continue;
+      const adblocker = bundle.adblocker as Record<string, string>;
+      for (const key of [
+        "message0", "message1", "message2", "message3",
+        "ctaShare", "ctaKofi", "ctaPlaceholder1", "ctaPlaceholder2", "ctaShiny",
+      ]) {
+        expect(adblocker[key], `${locale}.${key} must not copy the English value`).not.toBe(
+          (LOCALES.en.adblocker as Record<string, string>)[key]
+        );
+      }
+    }
+  });
+
   it("renders Japanese variants when the locale is ja", async () => {
     forceDraw(2, DRAW_BOUNDS.placeholder1[0]);
     await renderNotice("ja");
@@ -267,6 +285,26 @@ describe("adblocker notice messages and CTAs", () => {
     expect(translated.getAttribute("data-draw")).toBe("1:share");
     expect(translated.textContent).toContain(strip(jaAdblocker.message1));
     expect(translated.textContent).toContain(strip(jaAdblocker.ctaShare));
+  });
+
+  it("renders the shiny encounter line with a translated call to action in every non-English locale", async () => {
+    // the shiny draw always renders the wild-encounter line: each changed
+    // locale must show its own translated wording, keep the SHINY✨ marker,
+    // and never fall back to the English CALL-TO-ACTION filler; the English
+    // copy itself keeps the parody term untouched
+    for (const [locale, bundle] of Object.entries(LOCALES)) {
+      forceDraw(0, DRAW_BOUNDS.shiny[0]);
+      await renderNotice(locale);
+      const notice = screen.getByTestId("adblock-notice");
+      const shiny = strip((bundle.adblocker as Record<string, string>).ctaShiny);
+      expect(notice.textContent, `${locale} renders its shiny line`).toContain(shiny);
+      expect(notice.textContent, `${locale} keeps the marker`).toContain("SHINY✨");
+      if (locale !== "en") {
+        expect(notice.textContent, `${locale} translated the parody term`).not.toContain("CALL-TO-ACTION");
+      }
+      cleanup();
+    }
+    await i18n.changeLanguage("en");
   });
 
   it("renders nothing when the probe has not flagged", async () => {
@@ -332,15 +370,28 @@ describe("shiny actions", () => {
     );
   });
 
+  it("omits POKéMON when no feed deck is ranked, keeping the other buttons", async () => {
+    // a controlled feed failure: every deck lacks a Power score, so the
+    // ranking has no leader to point at and the button must disappear rather
+    // than name an arbitrary deck
+    decks.current = [leaderDeck("a1-004", 0.6), leaderDeck("b1-011", 0.5)];
+    forceDraw(1, DRAW_BOUNDS.shiny[0]);
+    await renderNotice("en");
+    await waitFor(() => expect(screen.getByRole("link", { name: "FIGHT" })).toBeTruthy());
+    expect(screen.queryByRole("link", { name: "POKéMON" })).toBeNull();
+    expect(screen.getByRole("link", { name: "BAG" }).getAttribute("href")).toBe("/expansion-list/");
+    expect(screen.getByTestId("adblock-run").textContent).toBe("RUN");
+  });
+
   it("follows a data change on the same mounted notice: the POKéMON target is the new live leader", async () => {
-    decks.current = [leaderDeck("gengar-ex-c1-010", 0.6)];
+    decks.current = [leaderDeck("gengar-ex-c1-010", 0.6, { powerScore: 40 })];
     forceDraw(1, 0);
     await renderNotice("en");
     await waitFor(() => expect(screen.getByRole("link", { name: "POKéMON" })).toBeTruthy());
     expect(screen.getByRole("link", { name: "POKéMON" }).getAttribute("href")).toBe("/deck/gengar-ex-c1-010/");
     // the feed changes while the SAME notice stays mounted: the shared query
     // key refetches and the rendered target must follow without a remount
-    decks.current = [leaderDeck("new-leader-a1-004", 0.9)];
+    decks.current = [leaderDeck("new-leader-a1-004", 0.9, { powerScore: 90 })];
     await act(async () => {
       await queryClient.invalidateQueries({ queryKey: ["decks", state.window] });
     });
@@ -360,7 +411,10 @@ describe("shiny actions", () => {
 
   it("fetches the public default feed on a cold 10d shiny visit and exposes POKéMON", async () => {
     state.window = "10d";
-    decks.current = [leaderDeck("gengar-ex-c1-010", 0.6), leaderDeck("alt-deck-a1-004", 0.2)];
+    decks.current = [
+      leaderDeck("gengar-ex-c1-010", 0.6, { powerScore: 40 }),
+      leaderDeck("alt-deck-a1-004", 0.2, { powerScore: 20 }),
+    ];
     forceDraw(1, DRAW_BOUNDS.shiny[0]);
     await renderNotice("en");
     await waitFor(() => expect(screen.getByRole("link", { name: "POKéMON" })).toBeTruthy());

@@ -1,7 +1,7 @@
 /** Adblocker notice: same gates as before (ads state, blocked probe), new copy.
  * One message and one CTA are drawn per route; the shiny CTA carries the
  * game-style actions, with POKéMON resolving the live public default leader. */
-import { useMemo, type ReactNode } from "react";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { useLocation } from "react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
@@ -120,10 +120,16 @@ const AdBlockerNotice = () => {
   const { useReal } = useAdsState();
   const blocked = useAdBlocked(useReal);
   const location = useLocation();
-  // One draw per route: the locale prefix is not part of the route, so a
-  // language change keeps the variant while real navigation redraws. The draw
-  // lives in the module cache, not in state, so no render can lose it.
-  const draw = drawForRouteVisit(splitLocale(location.pathname).rest);
+  // One draw per committed route: the locale prefix is not part of the route,
+  // so a language change keeps the variant while real navigation redraws. The
+  // draw is consumed in an effect, not during render: a suspended navigation
+  // that never commits (a lazy page still loading, or a discarded render)
+  // must not spend the visit's draw, and a same-route rerender must keep it.
+  const route = splitLocale(location.pathname).rest;
+  const [draw, setDraw] = useState(() => drawForRouteVisit(route));
+  useEffect(() => {
+    setDraw(drawForRouteVisit(route));
+  }, [route]);
   const expansions = useExpansions();
   // Shares the provider's query key, so the public default feed is never
   // fetched twice regardless of the visitor's window; only the shiny CTA

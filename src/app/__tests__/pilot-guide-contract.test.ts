@@ -4,6 +4,7 @@ import {
   isPublished,
   validGuideRecord,
   validSubstitution,
+  type PilotGuideArticle,
   type PilotGuideRecord,
   type Substitution,
 } from "../pilot-guide-contract";
@@ -271,7 +272,9 @@ describe("pilot guide legality from real source list", () => {
 });
 
 describe("link annotations in headings, titles and expansion routes", () => {
-  const articleRecord = (overrides: object): PilotGuideRecord => {
+  // typed against the record shape: a misspelt key such as titleSegmants
+  // fails the typecheck instead of silently passing the test
+  const articleRecord = (overrides: Partial<PilotGuideArticle>): PilotGuideRecord => {
     const base = {
       ...record(),
       gamePlan: [],
@@ -286,7 +289,7 @@ describe("link annotations in headings, titles and expansion routes", () => {
             segments: [{ text: "Plain body." }],
           },
         ],
-      },
+      } satisfies PilotGuideArticle,
     };
     return { ...base, article: { ...base.article, ...overrides } } as PilotGuideRecord;
   };
@@ -333,6 +336,16 @@ describe("link annotations in headings, titles and expansion routes", () => {
       ],
     });
     expect(isPublished(annotated)).toBe(true);
+  });
+
+  it("validates the supplied title segments rather than a default", () => {
+    // a supplied segments array with an empty-text member must reach the
+    // decision: the record is rejected because of what the fixture supplied,
+    // not because some fallback decided for it
+    const bad = articleRecord({
+      titleSegments: [{ text: "" }, { text: " title" }],
+    });
+    expect(isPublished(bad)).toBe(false);
   });
 
   it("rejects an empty title segment array that would render a blank heading", () => {

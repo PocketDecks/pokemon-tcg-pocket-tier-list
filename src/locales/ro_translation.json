@@ -63,11 +63,11 @@
     "message1": "Această reclamă a fost blocată cu succes. Felicitări! Ne vedem pe pagina următoare 🫡",
     "message2": "Vom păstra această activitate de blocare a reclamelor ca <em>micul</em> nostru secret, de acord?",
     "message3": "Nu te judecăm pentru că ai blocat o reclamă. Putea fi mai rău. Unii <em>descarcă</em> mașini…",
-    "ctaShare": "Ar fi cool să distribui acest site prietenilor tăi, tho",
+    "ctaShare": "Ar fi cool să distribui acest site prietenilor tăi",
     "ctaKofi": "Acum avem și o <link>pagină de donații pe Ko-fi</link>, doar dacă tot ești aici",
     "ctaPlaceholder1": "Propoziția asta trebuia să fie un call-to-action, dar mi s-au terminat ideile. Dă like, distribuie, abonează-te, sau ceva.",
     "ctaPlaceholder2": "# TODO: Scrie un call-to-action convingător și conștient de sine. Fără greșeli.",
-    "ctaShiny": "A apărut un CALL-TO-ACTION SHINY✨ sălbatic! Ce vei face TU?"
+    "ctaShiny": "A apărut o SHINY✨ apel la acțiune sălbatic! Ce vei face TU?"
   },
   "userAccount": {
     "title": "Cont utilizator",

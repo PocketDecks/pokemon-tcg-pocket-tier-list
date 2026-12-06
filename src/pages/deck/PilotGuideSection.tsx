@@ -9,7 +9,7 @@ import { CARDS_BY_ID } from "../../app/cards-api";
 import { cardIdFromHref, cardImageFromHref } from "../../app/card-preview";
 import { friendlyName } from "../../app/deck-friendly-name";
 import { LocaleLink } from "../../app/locale-link";
-import { usePublishedGuide } from "../../app/pilot-guide-store";
+import { usePublishedGuideRecord } from "../../app/pilot-guide-store";
 import type { PilotGuideArticle, PilotGuideSegment } from "../../app/pilot-guide-contract";
 import CardPreviewEye from "../../components/CardPreviewEye";
 
@@ -193,7 +193,10 @@ const ArticleBlocks = ({ article }: { article: PilotGuideArticle }): ReactNode =
 const PilotGuideSection = ({ deckId }: Props) => {
   const { i18n, t } = useTranslation();
   const locale = i18n.language.split("-")[0];
-  const guide = usePublishedGuide(deckId, locale);
+  // the registry record (owner pipeline, tests) is synchronous; the
+  // production-published record — with its article payload — loads lazily so
+  // the guide bytes are only fetched on the deck route
+  const guide = usePublishedGuideRecord(deckId, locale);
 
   if (!guide) return null;
 

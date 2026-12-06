@@ -7,6 +7,7 @@
 import { buildDecks } from "../app/build-decks";
 import { FREE_DECK_AMOUNT } from "../app/constants";
 import { SortBy } from "../app/sort-by";
+import { isRanked } from "../app/ranked-deck";
 import type { FullDeckType } from "../app/deck-types";
 import type { PipelinePartialDeck } from "../types/pipeline-data";
 
@@ -24,5 +25,9 @@ export const publicLeaderDeck = (
     latestExpansionCards: null,
     applyPairedTrim: true,
   });
-  return decks[0] ?? null;
+  // the notice's POKéMON button targets the ranking's leader, which only
+  // exists when some deck actually carries a Power score: a feed with no
+  // ranked deck (a controlled feed failure, or an expansion window without
+  // qualified data) has no leader to point at
+  return decks.find(isRanked) ?? null;
 };

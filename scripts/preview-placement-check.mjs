@@ -92,9 +92,11 @@ let browser;
 // production router only renders when the selected deck is present in the
 // generated feed — the site build and this fixture must ship that deck
 // together. Card images are pinned locally: a request for a fixture image is
-// answered from scripts/preview-placement-fixtures so the gate cannot depend
-// on remote hosting availability, while requests without a fixture continue
-// to the real source and the deliberate hold/abort paths are untouched.
+// answered from scripts/preview-placement-fixtures whether it arrives
+// immediately or inside a held-request release, so the gate cannot depend on
+// remote hosting availability; the remote card hosts are additionally mapped
+// dead at launch, which makes any dependence on them a visible failure, and
+// the deliberate hold/abort paths are untouched.
 const FIXTURE_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "preview-placement-fixtures");
 const fixtureResponse = (request) => {
   const url = new URL(request.url());
@@ -116,7 +118,13 @@ const openPage = async (route, width, height, { touch = false, hold = null } = {
   page.holdImages = (mode) => {
     for (const request of held.splice(0)) {
       if (mode === "fail") request.abort("failed");
-      else request.continue();
+      // a held release serves the same pinned response the immediate-load
+      // path would: a released request must not fall through to the remote
+      // host, or the held scenarios would depend on hosting availability
+      else if (fixtureResponse(request)) {
+        const pinned = fixtureResponse(request);
+        request.respond({ status: 200, contentType: pinned.contentType, body: pinned.body });
+      } else request.continue();
     }
     page.__hold = mode;
   };
@@ -223,6 +231,9 @@ const panelBox = (page) =>
     const imageBox = image ? image.getBoundingClientRect() : null;
     const failed = panel.querySelector('[data-testid="card-preview-failed"]');
     const pending = panel.querySelector('[data-testid="card-preview-loading"]');
+    const loadingBox = pending ? pending.getBoundingClientRect() : null;
+    const failedStyle = failed ? getComputedStyle(failed) : null;
+    const failedBox = failed ? failed.getBoundingClientRect() : null;
     const eye = document.querySelector('[data-testid="pilot-guide-article"] [data-testid="card-preview-eye"], [data-testid="card-preview-eye"]');
     const eyeBox = eye ? eye.getBoundingClientRect() : null;
     return {
@@ -236,8 +247,20 @@ const panelBox = (page) =>
       maxWidth: panel.style.maxWidth,
       imageVisible: image ? image.getAttribute("data-visible") : null,
       imageBox: imageBox ? { w: imageBox.width, h: imageBox.height } : null,
+      loadingBox: loadingBox ? { w: loadingBox.width, h: loadingBox.height } : null,
       failedText: failed ? failed.textContent : null,
       pendingText: pending ? pending.textContent : null,
+      // the error line must actually paint where the panel can show it: a
+      // hidden or clipped message is not a readable error frame
+      failedPainted: failed && failedStyle
+        ? failedStyle.visibility === "visible" &&
+          failedStyle.display !== "none" &&
+          Number(failedStyle.opacity) > 0 &&
+          failedBox.left >= r.left - 1 &&
+          failedBox.right <= r.right + 1 &&
+          failedBox.top >= r.top - 1 &&
+          failedBox.bottom <= r.bottom + 1
+        : null,
       eyeCentreInPanel: eyeBox
         ? r.left < eyeBox.left + eyeBox.width / 2 &&
           eyeBox.left + eyeBox.width / 2 < r.right &&
@@ -317,10 +340,19 @@ const stationaryRelease = async () => {
     await pressEye(page);
     await wait(300);
     const pendingBox = await panelBox(page);
+    // the pending placeholder must reserve a card-shaped area: a collapsed or
+    // short loading strip would change the frame size again on release
+    const loadingRatio = pendingBox?.loadingBox
+      ? pendingBox.loadingBox.w / pendingBox.loadingBox.h
+      : null;
+    const loadingShaped =
+      loadingRatio !== null && Math.abs(loadingRatio - NATURAL_RATIO) < 0.05;
     check(
       `release-${width}-pending-inset`,
-      pendingBox && pendingBox.pendingText && insetOk(pendingBox, width, height),
-      pendingBox ? { box: pendingBox, insetOk: insetOk(pendingBox, width, height) } : "no panel"
+      pendingBox && pendingBox.pendingText && loadingShaped && insetOk(pendingBox, width, height),
+      pendingBox
+        ? { box: pendingBox, loadingShaped, loadingRatio: loadingRatio === null ? null : r6(loadingRatio), insetOk: insetOk(pendingBox, width, height) }
+        : "no panel"
     );
     page.holdImages("continue");
     await waitVisible(page);
@@ -445,10 +477,13 @@ const placements = async () => {
     });
     await wait(400);
     const wide = await panelBox(page);
+    // the wide frame must actually grow: a frozen width with the cap removed
+    // would pass the cap and inset assertions while the layout stays narrow
+    const widthGrew = !!(narrow && wide && wide.width > narrow.width + 1);
     check(
       "placement-narrow-fallback-cap-scoped",
-      narrow && wide && capped && insetOk(narrow, 320, 568) && wide.maxWidth === "" && insetOk(wide, 1280, 800),
-      { narrow, wide }
+      narrow && wide && capped && insetOk(narrow, 320, 568) && wide.maxWidth === "" && widthGrew && insetOk(wide, 1280, 800),
+      { narrow, wide, widthGrew, narrowWidth: narrow?.width, wideWidth: wide?.width }
     );
     await page.close();
   }
@@ -688,8 +723,8 @@ const errorStates = async () => {
     const box = await panelBox(page);
     check(
       `error-${width}x${height}-full-message`,
-      box && box.failedText === "Card image could not be loaded.",
-      box ? { text: box.failedText } : "no panel"
+      box && box.failedText === "Card image could not be loaded." && box.failedPainted === true,
+      box ? { text: box.failedText, failedPainted: box.failedPainted } : "no panel"
     );
     check(`error-${width}x${height}-inset`, box && insetOk(box, width, height), box ? { box, insetOk: insetOk(box, width, height) } : "no panel");
     const hit = await hitEye(page);
@@ -748,18 +783,58 @@ const interactions = async (surface, route) => {
     await wait(300);
     const arrival = await panelBox(page);
     check(label("arrival-opens-nothing"), !arrival, { panel: arrival ? "open" : "closed" });
-    await pressEye(page);
+    // the first open is a real coordinate press at the eye's centre: a frame
+    // covering the eye leaves the press on the cover and the panel stays shut
+    const firstHit = await hitEye(page);
+    await pressEyeReal(page);
     const first = await panelBox(page);
-    check(label("first-press-opens"), !!first, { panel: first ? "open" : "closed" });
+    check(label("first-press-opens"), firstHit.hit && !!first, { hit: firstHit.hit, hitAt: firstHit.at, panel: first ? "open" : "closed" });
+    // the eye's aria-controls must name the panel that is live for it: an id
+    // pointing at any other existing element would still resolve by lookup
     const ariaOk = await page.evaluate(() => {
       const eye = document.querySelector('[data-testid="card-preview-eye"]');
       const id = eye.getAttribute("aria-controls");
-      return !!id && !!document.getElementById(id);
+      const panel = document.querySelector('[data-testid="card-preview"]');
+      return !!id && !!panel && panel.id === id;
     });
     check(label("aria-controls-resolves"), ariaOk, null);
-    await pressEye(page);
+    const secondHit = await hitEye(page);
+    await pressEyeReal(page);
     const second = await panelBox(page);
-    check(label("second-press-closes"), !second, { panel: second ? "open" : "closed" });
+    check(label("second-press-closes"), secondHit.hit && !second, { hit: secondHit.hit, panel: second ? "open" : "closed" });
+    // keyboard coverage: with the pointer parked away, Tab reaches the first
+    // card link (matched by its card-reference href, since the panel's open
+    // state re-renders can replace the node), focus alone opens the transient
+    // preview, and Escape closes it without moving focus off the link
+    await page.mouse.move(10, 10);
+    let tabReached = null;
+    for (let i = 0; i < 120 && tabReached === null; i += 1) {
+      await page.keyboard.press("Tab");
+      await wait(60);
+      tabReached = await page.evaluate(() => {
+        const active = document.activeElement;
+        if (!active || active.tagName !== "A") return null;
+        // the card link is the anchor beside the preview toggle: the guide's
+        // is a card reference, the expansion's is the deck route
+        const toggle = active.nextElementSibling;
+        return toggle && toggle.dataset.testid === "card-preview-toggle" ? active.getAttribute("href") : null;
+      });
+    }
+    await wait(500);
+    const tabOpen = await panelBox(page);
+    await page.keyboard.press("Escape");
+    await wait(350);
+    const tabEscaped = await panelBox(page);
+    const tabFocusKept = await page.evaluate(() => {
+      const active = document.activeElement;
+      if (!active || active.tagName !== "A") return false;
+      return active.nextElementSibling?.dataset?.testid === "card-preview-toggle";
+    });
+    check(
+      label("tab-link-escape-keeps-focus"),
+      tabReached !== null && !!tabOpen && !tabEscaped && tabFocusKept,
+      { reached: tabReached, opened: !!tabOpen, escaped: tabEscaped ? "open" : "closed", focusKept: tabFocusKept }
+    );
     // the link hover opens the preview
     const linkAt = await page.evaluate(() => {
       const scope = document.querySelector('[data-testid="pilot-guide-article"]') || document.querySelector("main");
@@ -902,8 +977,15 @@ const interactions = async (surface, route) => {
       { eyes: twoEyes, onePanel, ownership }
     );
     // the link navigation keeps working, proven by a real activation: the
-    // press opens the exact external destination and the popup's requests are
-    // aborted so the test never fetches the real card page
+    // press must land on the destination the agreed fixtures name, whatever
+    // the anchor currently advertises — a rewritten href that leads somewhere
+    // else fails the row — and the external popup's requests are aborted with
+    // its destination host mapped dead, so the runner observes the popup open
+    // without any request reaching that host
+    const EXPECTED_DESTINATIONS = {
+      external: "https://pocket.limitlesstcg.com/cards/B2b/7",
+      internal: "/deck/lucario/",
+    };
     const linkInfo = await touchPage.evaluate(() => {
       const scope = document.querySelector('[data-testid="expansion-decks"], main');
       const toggle = scope ? scope.querySelector('[data-testid="card-preview-toggle"]') : null;
@@ -930,13 +1012,17 @@ const interactions = async (surface, route) => {
     });
     const href = linkInfo ? linkInfo.href : null;
     let navigated = null;
+    let externalServed = null;
     if (href && linkInfo) {
       const at = { x: linkInfo.x, y: linkInfo.y };
       const external = /^https:/.test(href);
+      const expected = external ? EXPECTED_DESTINATIONS.external : EXPECTED_DESTINATIONS.internal;
       if (at && at.x !== null) {
         if (external) {
+          // the press may open the destination even when its load is dead:
+          // wait for the target whose URL names it, not the advertised href
           const popupPromise = browser
-            .waitForTarget((target) => target.url() === href, { timeout: 8000 })
+            .waitForTarget((target) => target.url() === expected, { timeout: 8000 })
             .catch(() => null);
           await touchPage.mouse.click(at.x, at.y);
           const target = await popupPromise;
@@ -946,19 +1032,36 @@ const interactions = async (surface, route) => {
             if (popup) {
               popup.setRequestInterception(true).catch(() => {});
               popup.on("request", (request) => request.abort("blockedbyclient"));
+              // the observed evidence: the popup opened at the expected
+              // destination and no resource from the external host was served
+              externalServed = await popup
+                .evaluate(() =>
+                  performance.getEntriesByType("resource").filter((entry) => /limitlesstcg/.test(entry.name)).length
+                )
+                .catch(() => null);
               await popup.close().catch(() => {});
             }
           }
         } else {
           // an internal destination: the real press drives the SPA route and
-          // the address must land exactly on the linked deck route
+          // the address must land exactly on the expected deck route
           await touchPage.mouse.click(at.x, at.y);
           await wait(600);
           navigated = touchPage.url();
         }
       }
+      const landed = navigated ? (external ? navigated : new URL(navigated).pathname) : null;
+      check(label("link-href-resolves"), !!href && landed === expected && (external ? externalServed === 0 : true), {
+        href,
+        expected,
+        navigated,
+        externalServed,
+      });
+      await touchPage.close();
+      await page.close();
+      return;
     }
-    check(label("link-href-resolves"), !!href && navigated === href, { href, navigated });
+    check(label("link-href-resolves"), false, { href, expected: "unreachable", navigated });
     await touchPage.close();
     await page.close();
   }
@@ -1143,8 +1246,11 @@ const placementChanges = async () => {
       );
       return eye.getBoundingClientRect().top;
     });
-    // a negative wheel delta scrolls up and moves the eye down the viewport
-    await page.mouse.wheel({ deltaY: eyeTopMid - 271.39 });
+    // a negative wheel delta scrolls up and moves the eye down the viewport,
+    // into the band where the capped box fits above but the grown box does
+    // not: that band is what this row is about, and the boundary is asserted
+    // below at the same settled geometry
+    await page.mouse.wheel({ deltaY: eyeTopMid - 260.39 });
     await wait(400);
     // the single trusted resize: the viewport change fires the browser's own
     // resize event once; nothing else is dispatched afterwards
@@ -1157,6 +1263,7 @@ const placementChanges = async () => {
     // be settling right after the resize, so the probe repeats until two
     // consecutive measurements agree
     let grown = null;
+    let grownMax = null;
     for (let attempt = 0; attempt < 10; attempt += 1) {
       const sample = await page.evaluate(() => {
         const panel = document.querySelector('[data-testid="card-preview"]');
@@ -1167,9 +1274,13 @@ const placementChanges = async () => {
         panel.style.maxWidth = previous;
         return { width: rect.width, height: rect.height };
       });
-      // the image lays out progressively after the cap clears: the grown box
-      // is the largest measured frame, never a transient mid-relayout size
-      if (sample && (!grown || sample.height > grown.height)) grown = sample;
+      // the image lays out progressively after the cap clears: the settled
+      // height is the final measurement, and the largest transient frame is
+      // kept only as detail
+      if (sample) {
+        grown = sample;
+        if (!grownMax || sample.height > grownMax.height) grownMax = sample;
+      }
       await wait(150);
     }
     const eyeTop = await page.evaluate(() => {
@@ -1180,6 +1291,11 @@ const placementChanges = async () => {
     });
     const roomAbove = eyeTop - 8 - 6;
     const hit = await hitEye(page);
+    // the scenario's defining boundary, at this same settled geometry: the
+    // capped box fits above, the grown box does not — a run whose room above
+    // swallows the grown box has not tested the overlap decision at all
+    const boundaryOk =
+      after && grown && roomAbove !== null && after.height <= roomAbove + 0.01 && roomAbove < grown.height - 0.01;
     // the grown measurement rides in the detail: the outcome that proves the
     // placement judged it is the capped beside surviving with a clear eye —
     // a capped-fit-only placement would have demoted above and covered the eye
@@ -1190,8 +1306,9 @@ const placementChanges = async () => {
         after.maxWidth !== "" &&
         insetOk(after, 320, 400) &&
         !rectsOverlap(after, after.eyeBox) &&
+        boundaryOk &&
         hit.hit,
-      { pendingCap: pending?.maxWidth, after, grown, roomAbove, hit: hit.hit }
+      { pendingCap: pending?.maxWidth, after, grown, grownMax, roomAbove, boundaryOk, hit: hit.hit }
     );
     await pressEyeReal(page);
     const closed = !(await panelBox(page));
@@ -1229,6 +1346,9 @@ const placementChanges = async () => {
     await page.setViewport({ width: intermediate.width, height: intermediate.height });
     await wait(700);
     const mid = await panelBox(page);
+    // the intermediate placement must respect that viewport's insets too: a
+    // frame that pokes past an edge mid-sequence is not survived
+    const midInset = mid ? insetOk(mid, intermediate.width, intermediate.height) : false;
     await page.setViewport({ width: 320, height: 400 });
     await wait(900);
     const after = await panelBox(page);
@@ -1237,13 +1357,14 @@ const placementChanges = async () => {
       `resize-roundtrip-${tag}-fits`,
       before && before.maxWidth !== "" &&
         mid &&
+        midInset &&
         after &&
         after.viewportWidth === 320 &&
         after.viewportHeight === 400 &&
         insetOk(after, 320, 400) &&
         !rectsOverlap(after, after.eyeBox) &&
         hit.hit,
-      { before, mid, after, hit: hit.hit }
+      { before, mid, midInset, after, hit: hit.hit }
     );
     await pressEyeReal(page);
     const closed = !(await panelBox(page));
@@ -1261,6 +1382,7 @@ const INTERACTION_CHECKS = [
   "first-press-opens",
   "aria-controls-resolves",
   "second-press-closes",
+  "tab-link-escape-keeps-focus",
   "link-hover-opens",
   "hover-departure-closes",
   "eye-focus-alone-no-open",
@@ -1317,7 +1439,18 @@ const REQUIRED_CHECKS = [
 
 try {
   try {
-    browser = await puppeteer.launch({ headless: true, args: ["--no-sandbox", "--disable-dev-shm-usage"] });
+    // the remote card hosts are mapped dead at launch: the gate proves the
+    // pinned fixtures and the local build alone are sufficient, and the
+    // external popup press is observed to open its destination without any
+    // request reaching that host
+    browser = await puppeteer.launch({
+      headless: true,
+      args: [
+        "--no-sandbox",
+        "--disable-dev-shm-usage",
+        "--host-resolver-rules=MAP raw.githubusercontent.com 127.0.0.1,MAP pocket.limitlesstcg.com 127.0.0.1",
+      ],
+    });
   } catch (error) {
     // the launcher failure must fail the run with the original diagnostic: a
     // silent 0/0 pass would mask a broken Chromium install

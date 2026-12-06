@@ -316,6 +316,29 @@ describe("adblocker notice messages and CTAs", () => {
     state.useReal = false;
     await renderNotice("en", { expectNotice: false });
   });
+
+  it("fetches no feed while the draw is not shiny", async () => {
+    // the ranking is only needed for the shiny CTA: a share visit must not
+    // request the default feed at all, even on a cold 10d window
+    state.window = "10d";
+    decks.current = [
+      leaderDeck("gengar-ex-c1-010", 0.6, { powerScore: 40 }),
+      leaderDeck("alt-deck-a1-004", 0.2, { powerScore: 20 }),
+    ];
+    forceDraw(1, DRAW_BOUNDS.share[0]); // share, not shiny
+    const view = await renderNotice("en");
+    const { fetchBestDecks } = await import("../../app/deck-payload");
+    // the mock's call count carries across the file's tests: only this
+    // visit's calls matter, so clear it before the assertion
+    vi.mocked(fetchBestDecks).mockClear();
+    expect(screen.queryByRole("link", { name: "POKéMON" })).toBeNull();
+    await act(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 100));
+    });
+    expect(fetchBestDecks).not.toHaveBeenCalled();
+    expect(screen.getByTestId("adblock-notice")).toBeTruthy();
+    view.unmount();
+  });
 });
 
 describe("shiny actions", () => {

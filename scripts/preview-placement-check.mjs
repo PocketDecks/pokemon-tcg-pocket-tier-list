@@ -234,6 +234,16 @@ const panelBox = (page) =>
     const loadingBox = pending ? pending.getBoundingClientRect() : null;
     const failedStyle = failed ? getComputedStyle(failed) : null;
     const failedBox = failed ? failed.getBoundingClientRect() : null;
+    // the message element must not clip its own text: a hidden overflow with
+    // content taller than the client box hides the line while the box still
+    // "paints" — the QA `height:4px` + `overflow:hidden` override case
+    const failedClipped = failed
+      ? (() => {
+          const style = getComputedStyle(failed);
+          const hides = style.overflow === "hidden" || style.overflowY === "hidden" || style.overflowX === "hidden";
+          return hides && failed.scrollHeight > failed.clientHeight + 1;
+        })()
+      : null;
     const eye = document.querySelector('[data-testid="pilot-guide-article"] [data-testid="card-preview-eye"], [data-testid="card-preview-eye"]');
     const eyeBox = eye ? eye.getBoundingClientRect() : null;
     return {
@@ -250,6 +260,7 @@ const panelBox = (page) =>
       loadingBox: loadingBox ? { w: loadingBox.width, h: loadingBox.height } : null,
       failedText: failed ? failed.textContent : null,
       pendingText: pending ? pending.textContent : null,
+      failedClipped,
       // the error line must actually paint where the panel can show it: a
       // hidden or clipped message is not a readable error frame
       failedPainted: failed && failedStyle
@@ -259,7 +270,8 @@ const panelBox = (page) =>
           failedBox.left >= r.left - 1 &&
           failedBox.right <= r.right + 1 &&
           failedBox.top >= r.top - 1 &&
-          failedBox.bottom <= r.bottom + 1
+          failedBox.bottom <= r.bottom + 1 &&
+          !failedClipped
         : null,
       eyeCentreInPanel: eyeBox
         ? r.left < eyeBox.left + eyeBox.width / 2 &&
@@ -817,7 +829,10 @@ const interactions = async (surface, route) => {
         // the card link is the anchor beside the preview toggle: the guide's
         // is a card reference, the expansion's is the deck route
         const toggle = active.nextElementSibling;
-        return toggle && toggle.dataset.testid === "card-preview-toggle" ? active.getAttribute("href") : null;
+        if (!toggle || toggle.dataset.testid !== "card-preview-toggle") return null;
+        // keep the exact node so the later Escape check can compare identity
+        window.__tabbedCardLink = active;
+        return active.getAttribute("href");
       });
     }
     await wait(500);
@@ -828,6 +843,9 @@ const interactions = async (surface, route) => {
     const tabFocusKept = await page.evaluate(() => {
       const active = document.activeElement;
       if (!active || active.tagName !== "A") return false;
+      // the same link element must hold focus after Escape, not just any
+      // card link: compare node identity with the Tab-reached anchor
+      if (window.__tabbedCardLink !== active) return false;
       return active.nextElementSibling?.dataset?.testid === "card-preview-toggle";
     });
     check(
@@ -977,15 +995,35 @@ const interactions = async (surface, route) => {
       { eyes: twoEyes, onePanel, ownership }
     );
     // the link navigation keeps working, proven by a real activation: the
-    // press must land on the destination the agreed fixtures name, whatever
-    // the anchor currently advertises — a rewritten href that leads somewhere
-    // else fails the row — and the external popup's requests are aborted with
-    // its destination host mapped dead, so the runner observes the popup open
-    // without any request reaching that host
-    const EXPECTED_DESTINATIONS = {
-      external: "https://pocket.limitlesstcg.com/cards/B2b/7",
-      internal: "/deck/lucario/",
-    };
+    // expectation is bound to this case's agreed fixture, not to the anchor's
+    // current scheme — the guide must reach the B2b/7 card reference and the
+    // expansion the lucario deck route, so a guide link rewritten to the
+    // expansion destination fails this row. For the external case the first
+    // popup request is intercepted before it connects: the browser target
+    // auto-attach pauses the new page before its loader starts, Fetch
+    // interception is enabled there, and the attempted URL is recorded from
+    // the interception event rather than inferred from a dead connection.
+    const EXPECTED_HREF = surface === "guide" ? "https://pocket.limitlesstcg.com/cards/B2b/7" : `${origin}/deck/lucario/`;
+    const EXPECTED_DESTINATION = surface === "guide" ? "https://pocket.limitlesstcg.com/cards/B2b/7" : "/deck/lucario/";
+    const interception = { attemptedUrl: null, intercepted: false, blocked: false };
+    const browserSession = await browser.target().createCDPSession();
+    await browserSession.send("Target.setAutoAttach", { autoAttach: true, waitForDebuggerOnStart: true, flatten: true });
+    browserSession.on("Target.attachedToTarget", async ({ sessionId, targetInfo }) => {
+      // every new page target is held before its loader starts: the Fetch
+      // interception is enabled while it is paused, so the first request —
+      // however fast the navigation runs — pauses before connecting
+      if (targetInfo.type !== "page") return;
+      const session = browserSession.connection().session(sessionId);
+      await session
+        .send("Fetch.enable", { patterns: [{ urlPattern: "*limitlesstcg*", requestStage: "Request" }] })
+        .catch(() => {});
+      session.on("Fetch.requestPaused", ({ requestId, request }) => {
+        interception.attemptedUrl = request.url;
+        interception.intercepted = true;
+        session.send("Fetch.failRequest", { requestId, errorReason: "BlockedByClient" }).catch(() => {});
+      });
+      await session.send("Runtime.runIfWaitingForDebugger").catch(() => {});
+    });
     const linkInfo = await touchPage.evaluate(() => {
       const scope = document.querySelector('[data-testid="expansion-decks"], main');
       const toggle = scope ? scope.querySelector('[data-testid="card-preview-toggle"]') : null;
@@ -1016,7 +1054,7 @@ const interactions = async (surface, route) => {
     if (href && linkInfo) {
       const at = { x: linkInfo.x, y: linkInfo.y };
       const external = /^https:/.test(href);
-      const expected = external ? EXPECTED_DESTINATIONS.external : EXPECTED_DESTINATIONS.internal;
+      const expected = EXPECTED_HREF;
       if (at && at.x !== null) {
         if (external) {
           // the press may open the destination even when its load is dead:
@@ -1028,12 +1066,12 @@ const interactions = async (surface, route) => {
           const target = await popupPromise;
           navigated = target ? target.url() : null;
           if (target) {
+            // the auto-attach interception already holds the first request:
+            // give the paused-request handler its moment, then read the
+            // popup's served resource count with nothing from the host live
+            await wait(1200);
             const popup = await target.page().catch(() => null);
             if (popup) {
-              popup.setRequestInterception(true).catch(() => {});
-              popup.on("request", (request) => request.abort("blockedbyclient"));
-              // the observed evidence: the popup opened at the expected
-              // destination and no resource from the external host was served
               externalServed = await popup
                 .evaluate(() =>
                   performance.getEntriesByType("resource").filter((entry) => /limitlesstcg/.test(entry.name)).length
@@ -1051,17 +1089,30 @@ const interactions = async (surface, route) => {
         }
       }
       const landed = navigated ? (external ? navigated : new URL(navigated).pathname) : null;
-      check(label("link-href-resolves"), !!href && landed === expected && (external ? externalServed === 0 : true), {
-        href,
-        expected,
-        navigated,
-        externalServed,
-      });
+      check(
+        label("link-href-resolves"),
+        !!href &&
+          href === expected &&
+          landed === EXPECTED_DESTINATION &&
+          (external ? interception.intercepted && interception.attemptedUrl === expected && externalServed === 0 : true),
+        {
+          href,
+          expected,
+          navigated,
+          externalServed,
+          intercepted: interception.intercepted,
+          attemptedUrl: interception.attemptedUrl,
+        }
+      );
+      await browserSession.send("Target.setAutoAttach", { autoAttach: false }).catch(() => {});
+      await browserSession.detach().catch(() => {});
       await touchPage.close();
       await page.close();
       return;
     }
-    check(label("link-href-resolves"), false, { href, expected: "unreachable", navigated });
+    check(label("link-href-resolves"), false, { href, expected: EXPECTED_HREF, navigated });
+    await browserSession.send("Target.setAutoAttach", { autoAttach: false }).catch(() => {});
+    await browserSession.detach().catch(() => {});
     await touchPage.close();
     await page.close();
   }

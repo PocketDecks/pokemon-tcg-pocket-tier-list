@@ -285,6 +285,9 @@ describe("adblocker notice messages and CTAs", () => {
     expect(translated.getAttribute("data-draw")).toBe("1:share");
     expect(translated.textContent).toContain(strip(jaAdblocker.message1));
     expect(translated.textContent).toContain(strip(jaAdblocker.ctaShare));
+    expect(translated.textContent).not.toContain(strip(jaAdblocker.message0));
+    expect(translated.textContent).not.toContain(strip(jaAdblocker.message2));
+    expect(translated.textContent).not.toContain(strip(jaAdblocker.ctaKofi));
   });
 
   it("renders the shiny encounter line with a translated call to action in every non-English locale", async () => {
@@ -326,11 +329,10 @@ describe("adblocker notice messages and CTAs", () => {
       leaderDeck("alt-deck-a1-004", 0.2, { powerScore: 20 }),
     ];
     forceDraw(1, DRAW_BOUNDS.share[0]); // share, not shiny
-    const view = await renderNotice("en");
     const { fetchBestDecks } = await import("../../app/deck-payload");
-    // the mock's call count carries across the file's tests: only this
-    // visit's calls matter, so clear it before the assertion
     vi.mocked(fetchBestDecks).mockClear();
+    const view = await renderNotice("en");
+    expect(fetchBestDecks).not.toHaveBeenCalled();
     expect(screen.queryByRole("link", { name: "POKéMON" })).toBeNull();
     await act(async () => {
       await new Promise((resolve) => setTimeout(resolve, 100));
@@ -396,8 +398,9 @@ describe("shiny actions", () => {
   it("omits POKéMON when no feed deck is ranked, keeping the other buttons", async () => {
     // a controlled feed failure: every deck lacks a Power score, so the
     // ranking has no leader to point at and the button must disappear rather
-    // than name an arbitrary deck
-    decks.current = [leaderDeck("a1-004", 0.6), leaderDeck("b1-011", 0.5)];
+    // than name an arbitrary deck. The ids are real, so an unranked fallback
+    // would render a POKéMON link and fail this assertion
+    decks.current = [leaderDeck("gengar-ex-c1-010", 0.6), leaderDeck("darkrai-ex-a2-110", 0.5)];
     forceDraw(1, DRAW_BOUNDS.shiny[0]);
     await renderNotice("en");
     await waitFor(() => expect(screen.getByRole("link", { name: "FIGHT" })).toBeTruthy());

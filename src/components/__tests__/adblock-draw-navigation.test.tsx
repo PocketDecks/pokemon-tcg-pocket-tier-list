@@ -103,11 +103,15 @@ beforeEach(() => {
   deckPayload.loadPremiumArtefact.mockReset();
   vi.spyOn(globalThis.crypto, "getRandomValues").mockImplementation((array) => {
     const view = array as Uint32Array;
-    // [message, cta] pairs: 0:shiny on the first visit, then a distinguishable
-    // 1:share for any committed later route
+    // each draw differs from the last, so a cached draw cannot pass for a fresh one
     const index = randomCalls.length;
-    const pattern = index < 2 ? [0, 0] : [1, 17000];
-    view.set([pattern[index % 2]]);
+    const pairs = [
+      [0, 0],
+      [1, 17000],
+      [2, 150000],
+    ];
+    const pair = pairs[Math.min(Math.floor(index / 2), pairs.length - 1)];
+    view.set([pair[index % 2]]);
     randomCalls.push(index);
     return array;
   });
@@ -122,6 +126,10 @@ afterEach(() => {
 
 const drawOf = () => screen.getByTestId("adblock-notice").getAttribute("data-draw");
 
+const copyOf = () => screen.getByTestId("adblock-notice").textContent ?? "";
+const adblocker = (await import("../../locales/en_translation.json")).default.adblocker as Record<string, string>;
+const plain = (value: string): string => value.replace(/<\/?em>/g, "").replace(/<\/?link>/g, "");
+
 describe("the notice's draw survives uncommitted and repeated renders", () => {
   it("keeps the draw through an abandoned lazy navigation and a same-route rerender", async () => {
     await act(async () => {
@@ -130,6 +138,7 @@ describe("the notice's draw survives uncommitted and repeated renders", () => {
     render(<Harness />);
     await screen.findByTestId("adblock-notice");
     expect(drawOf()).toBe("0:shiny");
+    expect(copyOf()).toContain(plain(adblocker.message0));
     const callsBefore = randomCalls.length;
     // the abandoned lazy navigation: the tier-list chunk is held open, so the
     // transition never completes and the notice must neither change nor
@@ -169,15 +178,21 @@ describe("the notice's draw survives uncommitted and repeated renders", () => {
     });
     await waitFor(() => expect(screen.getByText("tier page")).toBeTruthy());
     await waitFor(() => expect(drawOf()).toBe("1:share"));
+    expect(copyOf()).toContain(plain(adblocker.message1));
+    expect(copyOf()).toContain(plain(adblocker.ctaShare));
+    expect(copyOf()).not.toContain(plain(adblocker.ctaKofi));
     const afterNav = randomCalls.length;
-    // returning to the deck route costs at most one further draw: the
-    // revisit either keeps the module's cached draw or draws once for the
-    // revisited route, and never spends more than one
+    // a return is a new page visit: it draws once and shows that draw's copy
     fireEvent.click(screen.getByText("back to the deck"));
     await act(async () => {
       await new Promise((resolve) => setTimeout(resolve, 100));
     });
-    expect(["0:shiny", "1:share"]).toContain(drawOf());
-    expect(randomCalls.length).toBeLessThanOrEqual(afterNav + 2);
+    expect(randomCalls.length).toBe(afterNav + 2);
+    const returned = drawOf();
+    expect(returned).toBeTruthy();
+    expect(returned).not.toBe("1:share");
+    const [returnedMessage, returnedCta] = (returned ?? "").split(":");
+    expect(copyOf()).toContain(plain(adblocker[`message${returnedMessage}`]));
+    expect(copyOf()).toContain(plain(adblocker[`cta${returnedCta[0].toUpperCase()}${returnedCta.slice(1)}`]));
   });
 });

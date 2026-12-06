@@ -146,6 +146,9 @@ const openPage = async (route, width, height, { touch = false, hold = null } = {
     }
   });
   await page.evaluateOnNewDocument((touch) => {
+    // the fixtures are English: a ja browser has no guide article to drive
+    Object.defineProperty(navigator, "language", { get: () => "en-US" });
+    Object.defineProperty(navigator, "languages", { get: () => ["en-US", "en"] });
     const native = window.matchMedia.bind(window);
     window.matchMedia = (query) => {
       const media = native(query);
@@ -244,6 +247,18 @@ const panelBox = (page) =>
           return hides && failed.scrollHeight > failed.clientHeight + 1;
         })()
       : null;
+    // an ancestor's opacity or visibility hides the line while the message's own style reads visible
+    const failsToPaint = (element) => {
+      let opacity = 1;
+      for (let node = element; node && node !== document.documentElement; node = node.parentElement) {
+        const style = getComputedStyle(node);
+        if (style.visibility === "hidden" || style.visibility === "collapse") return true;
+        if (style.display === "none") return true;
+        opacity *= Number(style.opacity);
+        if (!(opacity > 0)) return true;
+      }
+      return false;
+    };
     const eye = document.querySelector('[data-testid="pilot-guide-article"] [data-testid="card-preview-eye"], [data-testid="card-preview-eye"]');
     const eyeBox = eye ? eye.getBoundingClientRect() : null;
     return {
@@ -266,7 +281,7 @@ const panelBox = (page) =>
       failedPainted: failed && failedStyle
         ? failedStyle.visibility === "visible" &&
           failedStyle.display !== "none" &&
-          Number(failedStyle.opacity) > 0 &&
+          !failsToPaint(failed) &&
           failedBox.left >= r.left - 1 &&
           failedBox.right <= r.right + 1 &&
           failedBox.top >= r.top - 1 &&
@@ -685,6 +700,7 @@ const placements = async () => {
     const page = await openPage(GUIDE_ROUTE, 1280, 800);
     await page.evaluate((y) => window.scrollTo(0, y), 2712);
     await wait(250);
+    const beforeShift = await eyeDocRect(page);
     await page.evaluate(() => {
       const article = document.querySelector('[data-testid="pilot-guide-article"]');
       const spacer = document.createElement("div");
@@ -693,6 +709,8 @@ const placements = async () => {
     });
     await wait(300);
     const eyeDoc = await eyeDocRect(page);
+    // a zero-height spacer would leave the anchor rows green on an unchanged document
+    const shifted = !!(beforeShift && eyeDoc && Math.abs(eyeDoc.top - beforeShift.top - 2) < 1);
     await pressEye(page);
     await waitVisible(page);
     const opened = await panelBox(page);
@@ -706,13 +724,13 @@ const placements = async () => {
     const back = await panelBox(page);
     check(
       "trigger-shift-2px-anchor",
-      opened && up && back && baseline !== null && Math.abs(up.docTop - baseline) < 1 && Math.abs(back.docTop - baseline) < 1,
-      { baseline, up: up?.docTop, back: back?.docTop }
+      shifted && opened && up && back && baseline !== null && Math.abs(up.docTop - baseline) < 1 && Math.abs(back.docTop - baseline) < 1,
+      { shifted, beforeShift, eyeDoc, baseline, up: up?.docTop, back: back?.docTop }
     );
     check(
       "trigger-shift-2px-gap-to-eye",
-      opened && eyeDoc && Math.abs(opened.docTop - (eyeDoc.bottom + 6)) < 1,
-      { openedDocTop: opened?.docTop, eyeDocBottom: eyeDoc?.bottom }
+      shifted && opened && eyeDoc && Math.abs(opened.docTop - (eyeDoc.bottom + 6)) < 1,
+      { shifted, openedDocTop: opened?.docTop, eyeDocBottom: eyeDoc?.bottom }
     );
     await page.close();
   }
@@ -958,10 +976,28 @@ const interactions = async (surface, route) => {
         const link = eye.closest('[data-testid="card-preview-toggle"]')?.previousElementSibling;
         return link && link.tagName === "A" ? link.href : null;
       });
+      // the panel must answer for this eye, which a card swap cannot fake
+      const secondCardName = await touchPage.evaluate(() => {
+        const eye = document.querySelectorAll('[data-testid="card-preview-eye"]')[1];
+        const label = eye ? eye.getAttribute("aria-label") ?? "" : "";
+        const open = /^(.*?) \((.*)\)$/.exec(label);
+        return open ? open[2] : null;
+      });
+      // a hub-route eye has no card href, so its card id comes from the tile thumbnail
+      const secondTileCard = await touchPage.evaluate(() => {
+        const eye = document.querySelectorAll('[data-testid="card-preview-eye"]')[1];
+        const link = eye.closest('[data-testid="card-preview-toggle"]')?.previousElementSibling;
+        const thumb = link ? link.querySelector("img")?.getAttribute("src") ?? "" : "";
+        const match = /\/thumbs\/v\d+\/cards\/([a-z0-9]+)-(\d+)-(\d+)\.webp/.exec(thumb);
+        return match ? `${match[1]}-${match[2]}` : null;
+      });
       const cardHrefMatch = /^https:\/\/pocket\.limitlesstcg\.com\/cards\/([A-Za-z0-9-]+)\/(\d+)$/.exec(secondLinkHref ?? "");
-      const expectedImage = cardHrefMatch
-        ? `/cards/${cardHrefMatch[1].toLowerCase()}/${cardHrefMatch[2].padStart(3, "0")}.webp`
-        : null;
+      const tileMatch = secondTileCard ? /^(.+)-(\d+)$/.exec(secondTileCard) : null;
+      const expectedImage = tileMatch
+        ? `/cards/${tileMatch[1]}/${tileMatch[2]}.webp`
+        : cardHrefMatch
+          ? `/cards/${cardHrefMatch[1].toLowerCase()}/${cardHrefMatch[2].padStart(3, "0")}.webp`
+          : null;
       await pressEyeHandle(eyes[1]);
       const second = await touchPage.evaluate(() => document.querySelectorAll('[data-testid="card-preview"]').length);
       ownership = await touchPage.evaluate((want) => {
@@ -973,20 +1009,23 @@ const interactions = async (surface, route) => {
         return {
           srcMatches: want ? trimmed.includes(want) : false,
           src: trimmed,
+          alt: image ? image.getAttribute("alt") : null,
+          panelLabel: panel ? panel.getAttribute("aria-label") : null,
           firstEyeOpen: firstEye ? firstEye.getAttribute("data-open") : null,
         };
       }, expectedImage);
-      // the panel must actually switch owners: a different card is showing
-      // than the first activation produced, and when the second link is a
-      // card reference it is exactly that card
+      // the panel must switch owners: a different card than the first activation showed
       onePanel =
         first === 1 &&
         second === 1 &&
         ownership.firstEyeOpen === "false" &&
         ownership.src !== firstSrc &&
-        (expectedImage ? ownership.srcMatches : true);
+        (expectedImage
+          ? ownership.srcMatches
+          : !!secondCardName && ownership.alt === secondCardName && ownership.panelLabel === secondCardName);
       ownership.firstSrc = firstSrc;
       ownership.secondLinkHref = secondLinkHref;
+      ownership.secondCardName = secondCardName;
       ownership.expectedImage = expectedImage;
     }
     check(

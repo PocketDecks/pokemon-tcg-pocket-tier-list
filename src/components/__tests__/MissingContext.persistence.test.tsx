@@ -102,6 +102,59 @@ describe("guest collection persistence", () => {
     expect(last.canUndo).toBe(true);
   });
 
+  it("restores two stored batches, then undo removes only the newest with live counts", () => {
+    // two separate batches are written while mounted
+    act(() => {
+      render(
+        <MissingContextProvider>
+          <MarkOnce ids={["b2b-007"]} />
+        </MissingContextProvider>
+      );
+    });
+    act(() => {
+      render(
+        <MissingContextProvider>
+          <MarkOnce ids={["c1-018"]} />
+        </MissingContextProvider>
+      );
+    });
+    expect(JSON.parse(read("pd-missing-history-v1")!)).toEqual([["b2b-007"], ["c1-018"]]);
+    // a reload reads BOTH batches back: one undo removes only the newest,
+    // and the probe's live counts must reflect the remaining marks directly
+    const ready = vi.fn();
+    renderProbe(ready);
+    const restored = ready.mock.calls.at(-1)![0];
+    expect(restored.counts).toEqual({ "b2b-007": 1, "c1-018": 1 });
+    expect(restored.canUndo).toBe(true);
+    const undoRef: { current: () => void } = { current: () => {} };
+    const Harness = ({ children }: { children: ReactNode }) => {
+      const { undoMissing } = useContext(MissingContext);
+      useEffect(() => {
+        undoRef.current = undoMissing;
+      }, [undoMissing]);
+      return <>{children}</>;
+    };
+    act(() => {
+      render(
+        <MissingContextProvider>
+          <Harness>
+            <Probe onReady={ready} />
+          </Harness>
+        </MissingContextProvider>
+      );
+    });
+    act(() => {
+      undoRef.current();
+    });
+    // the LIVE view (the still-mounted probe) shows the undo took effect:
+    // one mark left and one batch remaining to undo
+    const afterUndo = ready.mock.calls.at(-1)![0];
+    expect(afterUndo.counts).toEqual({ "b2b-007": 1 });
+    expect(afterUndo.canUndo).toBe(true);
+    expect(JSON.parse(read("pd-missing-history-v1")!)).toEqual([["b2b-007"]]);
+    expect(JSON.parse(read("pd-missing-v1")!)).toEqual(["b2b-007"]);
+  });
+
   it("degrades to session-only marks when storage denies access", () => {
     const getItem = vi.spyOn(Storage.prototype, "getItem").mockImplementation(() => {
       throw new DOMException("denied", "SecurityError");

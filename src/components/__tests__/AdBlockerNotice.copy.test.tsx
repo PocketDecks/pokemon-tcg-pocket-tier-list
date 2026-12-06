@@ -332,16 +332,18 @@ describe("shiny actions", () => {
     );
   });
 
-  it("follows a data change: the POKéMON target is the new live leader", async () => {
+  it("follows a data change on the same mounted notice: the POKéMON target is the new live leader", async () => {
     decks.current = [leaderDeck("gengar-ex-c1-010", 0.6)];
     forceDraw(1, 0);
     await renderNotice("en");
     await waitFor(() => expect(screen.getByRole("link", { name: "POKéMON" })).toBeTruthy());
+    expect(screen.getByRole("link", { name: "POKéMON" }).getAttribute("href")).toBe("/deck/gengar-ex-c1-010/");
+    // the feed changes while the SAME notice stays mounted: the shared query
+    // key refetches and the rendered target must follow without a remount
     decks.current = [leaderDeck("new-leader-a1-004", 0.9)];
-    // a fresh page mount reads the new feed through the same shared query key
-    cleanup();
-    forceDraw(1, 0);
-    await renderNotice("en");
+    await act(async () => {
+      await queryClient.invalidateQueries({ queryKey: ["decks", state.window] });
+    });
     await waitFor(() =>
       expect(screen.getByRole("link", { name: "POKéMON" }).getAttribute("href")).toBe("/deck/new-leader-a1-004/")
     );

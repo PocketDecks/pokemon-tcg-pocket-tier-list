@@ -200,11 +200,11 @@ describe("card preview eye", () => {
     expect(panelImage().getAttribute("alt")).toBe("Charmander");
     expect(eye().getAttribute("aria-expanded")).toBe("true");
     expect(panel().parentElement).toBe(document.body);
-    expect(eye().getAttribute("aria-label")).toBe("Hide card image");
+    expect(eye().getAttribute("aria-label")).toBe("Hide card image (Charmander)");
     fireEvent.click(eye());
     expect(screen.queryByTestId("card-preview")).toBeNull();
     expect(eye().getAttribute("aria-expanded")).toBe("false");
-    expect(eye().getAttribute("aria-label")).toBe("Show card image");
+    expect(eye().getAttribute("aria-label")).toBe("Show card image (Charmander)");
   });
 
   it("keeps focus on the eye and leaves the paragraph's DOM children in place", () => {
@@ -246,6 +246,23 @@ describe("card preview eye", () => {
     fireEvent.keyDown(window, { key: "Escape" });
     expect(screen.queryByTestId("card-preview")).toBeNull();
     expect(document.activeElement).toBe(link());
+  });
+
+  it("dismisses a hover-opened preview with Escape while focus sits elsewhere", () => {
+    // the pointer opened the preview (no focus on the anchor); a control
+    // elsewhere holds focus, and Escape must close the panel without
+    // dragging focus to the anchor or anywhere else
+    render(<Harness />);
+    fireEvent.mouseEnter(link());
+    expect(screen.getByTestId("card-preview")).toBeTruthy();
+    expect(document.activeElement).not.toBe(link());
+    const neutral = screen.getByTestId("following-row");
+    neutral.focus();
+    expect(document.activeElement).toBe(neutral);
+    fireEvent.keyDown(window, { key: "Escape" });
+    expect(screen.queryByTestId("card-preview")).toBeNull();
+    expect(document.activeElement).toBe(neutral);
+    expect(eye().getAttribute("aria-expanded")).toBe("false");
   });
 
   it("keeps a focus-opened preview while the anchor stays focused, even when the pointer departs", () => {
@@ -341,7 +358,7 @@ describe("card preview eye", () => {
     expect(screen.queryByTestId("card-preview")).toBeNull();
     fireEvent.click(eye());
     expect(screen.getByTestId("card-preview")).toBeTruthy();
-    expect(eye().getAttribute("aria-label")).toBe("Hide card image");
+    expect(eye().getAttribute("aria-label")).toBe("Hide card image (Charmander)");
     fireEvent.click(eye());
     expect(screen.queryByTestId("card-preview")).toBeNull();
   });
@@ -821,12 +838,12 @@ describe("card preview eye", () => {
   it("marks the shown state on the eye: crossed glyph, hide label and expanded", () => {
     render(<Harness />);
     expect(eye().getAttribute("aria-expanded")).toBe("false");
-    expect(eye().getAttribute("aria-label")).toBe("Show card image");
+    expect(eye().getAttribute("aria-label")).toBe("Show card image (Charmander)");
     expect(eye().querySelector("svg")?.innerHTML).toContain("circle");
     expect(eye().querySelector("svg")?.innerHTML).not.toContain("M4 3.5");
     fireEvent.mouseEnter(link());
     expect(eye().getAttribute("aria-expanded")).toBe("true");
-    expect(eye().getAttribute("aria-label")).toBe("Hide card image");
+    expect(eye().getAttribute("aria-label")).toBe("Hide card image (Charmander)");
     expect(eye().getAttribute("data-open")).toBe("true");
     expect(eye().querySelector("svg")?.innerHTML).toContain("M4 3.5");
     fireEvent.mouseLeave(link());
@@ -834,7 +851,7 @@ describe("card preview eye", () => {
       vi.advanceTimersByTime(500);
     });
     expect(eye().getAttribute("aria-expanded")).toBe("false");
-    expect(eye().getAttribute("aria-label")).toBe("Show card image");
+    expect(eye().getAttribute("aria-label")).toBe("Show card image (Charmander)");
     expect(eye().querySelector("svg")?.innerHTML).toContain("circle");
   });
 

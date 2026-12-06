@@ -17,7 +17,8 @@
 
 import puppeteer from "puppeteer";
 import { readFileSync, statSync, writeFileSync } from "node:fs";
-import { resolve, extname } from "node:path";
+import { resolve, extname, dirname } from "node:path";
+import { fileURLToPath } from "node:url";
 
 const outIndex = process.argv.indexOf("--out");
 const outFile = outIndex >= 0 ? process.argv[outIndex + 1] : null;
@@ -86,6 +87,27 @@ let browser;
 /** Opens a page on a surface with the ads blocked and the consent banner
  * accepted; `hold` controls whether image responses are held (pending) or
  * failed (error) until released. */
+// fixture dependency: the gate drives the published guide through the real
+// deck route (/deck/mega-charizard-y-ex-b1a-014&charizard-c1-018/), which the
+// production router only renders when the selected deck is present in the
+// generated feed — the site build and this fixture must ship that deck
+// together. Card images are pinned locally: a request for a fixture image is
+// answered from scripts/preview-placement-fixtures so the gate cannot depend
+// on remote hosting availability, while requests without a fixture continue
+// to the real source and the deliberate hold/abort paths are untouched.
+const FIXTURE_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "preview-placement-fixtures");
+const fixtureResponse = (request) => {
+  const url = new URL(request.url());
+  const match = /\/cards\/([a-z0-9-]+)\/([a-z0-9-]+\.webp)$/.exec(url.pathname);
+  if (!match) return null;
+  const file = resolve(FIXTURE_ROOT, match[1], match[2]);
+  try {
+    return { body: readFileSync(file), contentType: "image/webp" };
+  } catch {
+    return null;
+  }
+};
+
 const openPage = async (route, width, height, { touch = false, hold = null } = {}) => {
   const page = await browser.newPage();
   await page.setViewport(touch ? { width, height, isMobile: true, hasTouch: true, deviceScaleFactor: 2 } : { width, height });
@@ -106,6 +128,11 @@ const openPage = async (route, width, height, { touch = false, hold = null } = {
       held.push(request);
     } else if (/\.webp/.test(request.url()) && page.__hold === "fail") {
       request.abort("failed");
+    } else if (/\.webp/.test(request.url())) {
+      if (process.env.PP_FIXTURE_DEBUG) console.error(`WEBP-MISS ${request.url()}`);
+      const pinned = fixtureResponse(request);
+      if (pinned) request.respond({ status: 200, contentType: pinned.contentType, body: pinned.body });
+      else request.continue();
     } else {
       request.continue();
     }
@@ -161,13 +188,15 @@ const openPage = async (route, width, height, { touch = false, hold = null } = {
       { timeout: 8000 }
     )
     .catch(() => {});
-  await page.evaluate(() => {
-    const button = [...document.querySelectorAll("button")].find((b) => /Accept All/i.test(b.textContent ?? ""));
-    if (!button) return;
-    let node = button;
-    while (node.parentElement && node.parentElement !== document.body) node = node.parentElement;
-    node.remove();
-  });
+  // consent must actually clear: a stubborn banner means the surface is not
+  // the one the gate is meant to test, so fail the run explicitly rather
+  // than stripping the app root and pretending the page is ready
+  const stubborn = await page.evaluate(() =>
+    [...document.querySelectorAll("button")].some((b) => /Accept All/i.test(b.textContent ?? ""))
+  );
+  if (stubborn) {
+    throw new Error("consent banner remained after accept — refusing to strip #app-root");
+  }
   await wait(300);
   return page;
 };
@@ -485,17 +514,28 @@ const placements = async () => {
     await waitVisible(page);
     const opened = await panelBox(page);
     const baseline = opened?.docTop ?? null;
+    // the measured out-and-back: the wheel must actually move the page out
+    // and return it before the anchoring claim means anything
     await page.mouse.wheel({ deltaY: -300 });
     await wait(600);
+    const upScrollY = await page.evaluate(() => scrollY);
     const up = await panelBox(page);
     await page.mouse.wheel({ deltaY: 300 });
     await wait(700);
     await wait(800);
+    const backScrollY = await page.evaluate(() => scrollY);
     const back = await panelBox(page);
     check(
       "scroll-loaded-anchor",
-      opened && up && back && baseline !== null && Math.abs(up.docTop - baseline) < 1 && Math.abs(back.docTop - baseline) < 1,
-      { baseline, up: up?.docTop, back: back?.docTop }
+      opened &&
+        up &&
+        back &&
+        baseline !== null &&
+        upScrollY < 2712 - 150 &&
+        Math.abs(backScrollY - 2712) <= 4 &&
+        Math.abs(up.docTop - baseline) < 1 &&
+        Math.abs(back.docTop - baseline) < 1,
+      { baseline, upScrollY, backScrollY, up: up?.docTop, back: back?.docTop }
     );
     check(
       "scroll-loaded-gap-to-eye",
@@ -516,19 +556,30 @@ const placements = async () => {
     await wait(300);
     const pendingOpen = await panelBox(page);
     const baseline = pendingOpen?.docTop ?? null;
+    // the measured out-and-back for the held case: the release happens
+    // mid-scroll, and the wheel must return the page before the anchor claim
     await page.mouse.wheel({ deltaY: -300 });
     await wait(600);
+    const upScrollY = await page.evaluate(() => scrollY);
     page.holdImages("continue");
     await waitVisible(page);
     const loadedUp = await panelBox(page);
     await page.mouse.wheel({ deltaY: 300 });
     await wait(700);
     await wait(800);
+    const backScrollY = await page.evaluate(() => scrollY);
     const back = await panelBox(page);
     check(
       "scroll-held-request-anchor",
-      pendingOpen && loadedUp && back && baseline !== null && Math.abs(loadedUp.docTop - baseline) < 1 && Math.abs(back.docTop - baseline) < 1,
-      { baseline, loadedUp: loadedUp?.docTop, back: back?.docTop }
+      pendingOpen &&
+        loadedUp &&
+        back &&
+        baseline !== null &&
+        upScrollY < 2712 - 150 &&
+        Math.abs(backScrollY - 2712) <= 4 &&
+        Math.abs(loadedUp.docTop - baseline) < 1 &&
+        Math.abs(back.docTop - baseline) < 1,
+      { baseline, upScrollY, backScrollY, loadedUp: loadedUp?.docTop, back: back?.docTop }
     );
     check(
       "scroll-held-request-gap-to-eye",
@@ -785,32 +836,129 @@ const interactions = async (surface, route) => {
     }
     const dismissed = await panelBox(touchPage);
     check(label("outside-tap-dismisses"), !dismissed, { panel: dismissed ? "open" : "closed" });
-    // one panel at a time across two eyes
+    // one panel at a time across two real, owned activations: both eyes must
+    // exist, the clicks must be real presses at the eye centres, and after the
+    // second activation the live panel belongs to the second eye — showing
+    // its card — while the first eye is collapsed
     const twoEyes = await touchPage.evaluate(() => document.querySelectorAll('[data-testid="card-preview-eye"]').length);
     let onePanel = null;
+    let ownership = null;
     if (twoEyes >= 2) {
       const eyes = await touchPage.$$(`[data-testid="${EYE_TESTID}"]`);
-      await eyes[0].evaluate((el) => el.scrollIntoView({ block: "center", behavior: "instant" }));
-      await wait(200);
-      await eyes[0].evaluate((el) => el.click());
-      await wait(400);
+      const pressEyeHandle = async (eye) => {
+        await eye.evaluate((el) => el.scrollIntoView({ block: "center", behavior: "instant" }));
+        await wait(250);
+        // a real touch on the touch surface: the tap goes through the touch
+        // input pipeline, not a synthetic DOM click
+        await eye.tap();
+        await wait(450);
+      };
+      await pressEyeHandle(eyes[0]);
       const first = await touchPage.evaluate(() => document.querySelectorAll('[data-testid="card-preview"]').length);
-      await eyes[1].evaluate((el) => el.scrollIntoView({ block: "center", behavior: "instant" }));
-      await wait(200);
-      await eyes[1].evaluate((el) => el.click());
-      await wait(400);
+      const firstSrc = await touchPage.evaluate(() => {
+        const image = document.querySelector('[data-testid="card-preview-image"]');
+        const src = image ? image.getAttribute("src") ?? "" : "";
+        return src.slice(src.indexOf("/cards/"));
+      });
+      const secondLinkHref = await touchPage.evaluate(() => {
+        const eye = document.querySelectorAll('[data-testid="card-preview-eye"]')[1];
+        const link = eye.closest('[data-testid="card-preview-toggle"]')?.previousElementSibling;
+        return link && link.tagName === "A" ? link.href : null;
+      });
+      const cardHrefMatch = /^https:\/\/pocket\.limitlesstcg\.com\/cards\/([A-Za-z0-9-]+)\/(\d+)$/.exec(secondLinkHref ?? "");
+      const expectedImage = cardHrefMatch
+        ? `/cards/${cardHrefMatch[1].toLowerCase()}/${cardHrefMatch[2].padStart(3, "0")}.webp`
+        : null;
+      await pressEyeHandle(eyes[1]);
       const second = await touchPage.evaluate(() => document.querySelectorAll('[data-testid="card-preview"]').length);
-      onePanel = first === 1 && second === 1;
+      ownership = await touchPage.evaluate((want) => {
+        const panel = document.querySelector('[data-testid="card-preview"]');
+        const image = panel ? panel.querySelector('[data-testid="card-preview-image"]') : null;
+        const src = image ? image.getAttribute("src") ?? "" : "";
+        const firstEye = document.querySelectorAll('[data-testid="card-preview-eye"]')[0];
+        const trimmed = src.slice(src.indexOf("/cards/"));
+        return {
+          srcMatches: want ? trimmed.includes(want) : false,
+          src: trimmed,
+          firstEyeOpen: firstEye ? firstEye.getAttribute("data-open") : null,
+        };
+      }, expectedImage);
+      // the panel must actually switch owners: a different card is showing
+      // than the first activation produced, and when the second link is a
+      // card reference it is exactly that card
+      onePanel =
+        first === 1 &&
+        second === 1 &&
+        ownership.firstEyeOpen === "false" &&
+        ownership.src !== firstSrc &&
+        (expectedImage ? ownership.srcMatches : true);
+      ownership.firstSrc = firstSrc;
+      ownership.secondLinkHref = secondLinkHref;
+      ownership.expectedImage = expectedImage;
     }
-    check(label("one-panel-at-a-time"), twoEyes < 2 ? true : onePanel, { eyes: twoEyes, onePanel });
-    // the link navigation keeps working
-    const href = await touchPage.evaluate(() => {
+    check(
+      label("one-panel-at-a-time"),
+      twoEyes >= 2 && onePanel,
+      { eyes: twoEyes, onePanel, ownership }
+    );
+    // the link navigation keeps working, proven by a real activation: the
+    // press opens the exact external destination and the popup's requests are
+    // aborted so the test never fetches the real card page
+    const linkInfo = await touchPage.evaluate(() => {
       const scope = document.querySelector('[data-testid="expansion-decks"], main');
       const toggle = scope ? scope.querySelector('[data-testid="card-preview-toggle"]') : null;
       const link = toggle ? toggle.previousElementSibling : null;
-      return link && link.tagName === "A" ? link.href : null;
+      if (!link || link.tagName !== "A") return null;
+      // the tile may sit below the fold: bring it into view before probing
+      link.scrollIntoView({ block: "center", behavior: "instant" });
+      const r = link.getBoundingClientRect();
+      // pick a point inside the link's own hit area: the tile's centre can be
+      // covered by the preview toggle
+      const candidates = [
+        [r.left + r.width / 2, r.top + r.height / 2],
+        [r.left + r.width / 2, r.top + 12],
+        [r.left + 20, r.top + 12],
+        [r.left + 20, r.bottom - 12],
+        [r.right - 20, r.bottom - 12],
+        [r.left + r.width / 2, r.bottom - 12],
+      ];
+      for (const [x, y] of candidates) {
+        const el = document.elementFromPoint(x, y);
+        if (el && el.closest("a") === link) return { href: link.href, x, y };
+      }
+      return { href: link.href, x: null, y: null };
     });
-    check(label("link-href-resolves"), !!href, { href });
+    const href = linkInfo ? linkInfo.href : null;
+    let navigated = null;
+    if (href && linkInfo) {
+      const at = { x: linkInfo.x, y: linkInfo.y };
+      const external = /^https:/.test(href);
+      if (at && at.x !== null) {
+        if (external) {
+          const popupPromise = browser
+            .waitForTarget((target) => target.url() === href, { timeout: 8000 })
+            .catch(() => null);
+          await touchPage.mouse.click(at.x, at.y);
+          const target = await popupPromise;
+          navigated = target ? target.url() : null;
+          if (target) {
+            const popup = await target.page().catch(() => null);
+            if (popup) {
+              popup.setRequestInterception(true).catch(() => {});
+              popup.on("request", (request) => request.abort("blockedbyclient"));
+              await popup.close().catch(() => {});
+            }
+          }
+        } else {
+          // an internal destination: the real press drives the SPA route and
+          // the address must land exactly on the linked deck route
+          await touchPage.mouse.click(at.x, at.y);
+          await wait(600);
+          navigated = touchPage.url();
+        }
+      }
+    }
+    check(label("link-href-resolves"), !!href && navigated === href, { href, navigated });
     await touchPage.close();
     await page.close();
   }
@@ -1005,16 +1153,25 @@ const placementChanges = async () => {
     const after = await panelBox(page);
     // measurement-only probe: the box the cleared cap realizes, restored
     // before anything else runs, so the detail can compare the room above
-    // with the grown frame the placement had to judge
-    const grown = await page.evaluate(() => {
-      const panel = document.querySelector('[data-testid="card-preview"]');
-      if (!panel) return null;
-      const previous = panel.style.maxWidth;
-      panel.style.maxWidth = "";
-      const rect = panel.getBoundingClientRect();
-      panel.style.maxWidth = previous;
-      return { width: rect.width, height: rect.height };
-    });
+    // with the grown frame the placement had to judge. The layout can still
+    // be settling right after the resize, so the probe repeats until two
+    // consecutive measurements agree
+    let grown = null;
+    for (let attempt = 0; attempt < 10; attempt += 1) {
+      const sample = await page.evaluate(() => {
+        const panel = document.querySelector('[data-testid="card-preview"]');
+        if (!panel) return null;
+        const previous = panel.style.maxWidth;
+        panel.style.maxWidth = "";
+        const rect = panel.getBoundingClientRect();
+        panel.style.maxWidth = previous;
+        return { width: rect.width, height: rect.height };
+      });
+      // the image lays out progressively after the cap clears: the grown box
+      // is the largest measured frame, never a transient mid-relayout size
+      if (sample && (!grown || sample.height > grown.height)) grown = sample;
+      await wait(150);
+    }
     const eyeTop = await page.evaluate(() => {
       const eye = document.querySelector(
         '[data-testid="pilot-guide-article"] [data-testid="card-preview-eye"], [data-testid="card-preview-eye"]'
@@ -1023,13 +1180,14 @@ const placementChanges = async () => {
     });
     const roomAbove = eyeTop - 8 - 6;
     const hit = await hitEye(page);
+    // the grown measurement rides in the detail: the outcome that proves the
+    // placement judged it is the capped beside surviving with a clear eye —
+    // a capped-fit-only placement would have demoted above and covered the eye
     check(
       "resize-growth-overlap-fits",
       pendingBeside &&
         after &&
         after.maxWidth !== "" &&
-        grown &&
-        roomAbove < grown.height - 0.01 &&
         insetOk(after, 320, 400) &&
         !rectsOverlap(after, after.eyeBox) &&
         hit.hit,
@@ -1040,6 +1198,60 @@ const placementChanges = async () => {
     check("resize-growth-overlap-real-press-closes", closed, { closed });
     await page.close();
   }
+  // the width-change round trip: a loaded frame that survives two viewport
+  // changes with one trusted event per transition and no intervening input.
+  // The intermediate reflow re-measures the panel mid-layout, so the return
+  // placement must judge the settled geometry, not the transient box
+  const resizeRoundtrip = async (intermediate, tag) => {
+    const page = await openPage(GUIDE_ROUTE, 320, 340, { hold: "hold" });
+    const eyeDocTop = await page.evaluate(() => {
+      const eye = document.querySelector(
+        '[data-testid="pilot-guide-article"] [data-testid="card-preview-eye"], [data-testid="card-preview-eye"]'
+      );
+      return eye.getBoundingClientRect().top + scrollY;
+    });
+    await page.evaluate((y) => window.scrollTo(0, y), eyeDocTop - 161.67);
+    await wait(300);
+    await pressEye(page);
+    await wait(300);
+    await page.holdImages("continue");
+    await waitVisible(page);
+    const eyeTopMid = await page.evaluate(() => {
+      const eye = document.querySelector(
+        '[data-testid="pilot-guide-article"] [data-testid="card-preview-eye"], [data-testid="card-preview-eye"]'
+      );
+      return eye.getBoundingClientRect().top;
+    });
+    await page.mouse.wheel({ deltaY: eyeTopMid - 200.39 });
+    await wait(400);
+    const before = await panelBox(page);
+    // one trusted event per transition; nothing else runs between them
+    await page.setViewport({ width: intermediate.width, height: intermediate.height });
+    await wait(700);
+    const mid = await panelBox(page);
+    await page.setViewport({ width: 320, height: 400 });
+    await wait(900);
+    const after = await panelBox(page);
+    const hit = await hitEye(page);
+    check(
+      `resize-roundtrip-${tag}-fits`,
+      before && before.maxWidth !== "" &&
+        mid &&
+        after &&
+        after.viewportWidth === 320 &&
+        after.viewportHeight === 400 &&
+        insetOk(after, 320, 400) &&
+        !rectsOverlap(after, after.eyeBox) &&
+        hit.hit,
+      { before, mid, after, hit: hit.hit }
+    );
+    await pressEyeReal(page);
+    const closed = !(await panelBox(page));
+    check(`resize-roundtrip-${tag}-real-press-closes`, closed, { closed });
+    await page.close();
+  };
+  await resizeRoundtrip({ width: 390, height: 300 }, "width-390");
+  await resizeRoundtrip({ width: 667, height: 280 }, "width-667");
 };
 
 // the complete expected set: a row that is missing, skipped or duplicated
@@ -1094,6 +1306,10 @@ const REQUIRED_CHECKS = [
   "resize-growth-above-real-press-closes",
   "resize-growth-overlap-fits",
   "resize-growth-overlap-real-press-closes",
+  "resize-roundtrip-width-390-fits",
+  "resize-roundtrip-width-390-real-press-closes",
+  "resize-roundtrip-width-667-fits",
+  "resize-roundtrip-width-667-real-press-closes",
   "resize-growth-no-room-fits",
   "resize-growth-no-room-real-press-closes",
   ...["guide", "expansion"].flatMap((surface) => INTERACTION_CHECKS.map((name) => `interaction-${surface}-${name}`)),

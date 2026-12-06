@@ -238,6 +238,60 @@ describe("placement decision", () => {
     expect(demoted.placement.top).toBeCloseTo(300.39 - 6 - 283.61, 3);
     expect(demoted.placement.top + 283.61).toBeLessThanOrEqual(300.39 - 6 + 0.01);
   });
+
+  it("re-judges a stored beside decision against the grown box it would clear into", () => {
+    // the stored decision came from the capped pending frame at this exact
+    // geometry; the loaded frame grows into the box the cleared cap realizes,
+    // so the stored side must be re-judged against that grown height: at
+    // 200.39 the grown frame fits neither side and the beside holds
+    const anchor = { top: 200.39, bottom: 217.05, left: 188.78, right: 208.44 };
+    const held = resolvePlacement(
+      null,
+      anchor,
+      { width: 320, height: 400, scrollY: 6031 },
+      { width: 174.78, height: 204.79 },
+      6
+    );
+    expect(held.decision.mode).toBe("beside");
+    const rejudged = resolvePlacement(
+      held.decision,
+      anchor,
+      { width: 320, height: 400, scrollY: 6031 },
+      { width: 174.78, height: 241.45 },
+      6,
+      { width: 205, height: 283.61 }
+    );
+    expect(rejudged.decision.mode).toBe("beside");
+    // the eye stays clear: the held frame is shifted clear of it horizontally
+    expect(rejudged.placement.left + rejudged.placement.width).toBeLessThanOrEqual(191.78);
+  });
+
+  it("demotes a stored beside decision to the grown above with a real gap", () => {
+    // the stored beside decision at unchanged geometry where the grown box
+    // does fit above: the stored side hands over and the placement is
+    // computed from the grown height, not from the pending height it replaces
+    const anchor = { top: 200.39, bottom: 217.05, left: 188.78, right: 208.44 };
+    const held = resolvePlacement(
+      null,
+      anchor,
+      { width: 320, height: 400, scrollY: 6002 },
+      { width: 174.78, height: 204.79 },
+      6
+    );
+    expect(held.decision.mode).toBe("beside");
+    const demoted = resolvePlacement(
+      held.decision,
+      anchor,
+      { width: 320, height: 400, scrollY: 6002 },
+      { width: 174.78, height: 241.45 },
+      6,
+      { width: 205, height: 180 }
+    );
+    expect(demoted.decision.mode).toBe("above");
+    expect(demoted.placement.maxWidthCap).toBeUndefined();
+    expect(demoted.placement.top).toBeCloseTo(200.39 - 6 - 180, 3);
+    expect(demoted.placement.top + 180).toBeLessThanOrEqual(200.39 - 6 + 0.01);
+  });
 });
 
 describe("panel position", () => {

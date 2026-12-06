@@ -6,7 +6,7 @@ import { ReactNode, useRef } from "react";
 import styled from "styled-components";
 import { useTranslation } from "react-i18next";
 import { CARDS_BY_ID } from "../../app/cards-api";
-import { cardImageFromHref } from "../../app/card-preview";
+import { cardIdFromHref, cardImageFromHref } from "../../app/card-preview";
 import { friendlyName } from "../../app/deck-friendly-name";
 import { LocaleLink } from "../../app/locale-link";
 import { usePublishedGuide } from "../../app/pilot-guide-store";
@@ -75,12 +75,17 @@ const SegmentView = ({ segment }: { segment: PilotGuideSegment }): ReactNode => 
   const linkRef = useRef<HTMLAnchorElement>(null);
   if (segment.href && segment.external) {
     const cardImage = cardImageFromHref(segment.href);
+    // the preview, its figure and the eye's control name carry the card's
+    // identity, not the guide phrase around the link: an attack name like
+    // "Crimson Dive" links to Charizard ex and the eye must say so
+    const cardId = cardIdFromHref(segment.href);
+    const identity = cardId ? (CARDS_BY_ID.get(cardId)?.name ?? cardId) : segment.text;
     return (
       <>
         <a ref={linkRef} href={segment.href} target="_blank" rel="noopener noreferrer">
           {segment.text}
         </a>
-        {cardImage && <CardPreviewEye image={cardImage} alt={segment.text} linkRef={linkRef} />}
+        {cardImage && <CardPreviewEye image={cardImage} alt={identity} linkRef={linkRef} />}
       </>
     );
   }

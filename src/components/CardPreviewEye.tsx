@@ -391,10 +391,19 @@ const CardPreviewEye = ({ image, alt, linkRef }: Props) => {
       const panel = panelRef.current;
       if (!panel) return;
       const before = panel.getBoundingClientRect();
+      const decision = placementRef.current;
+      // a placement judged on a transient mid-relayout box understates the
+      // frame it placed: the realized box differing from the size the decision
+      // was made for re-places against the settled geometry
+      const sizeDrift =
+        !!decision &&
+        (Math.abs(before.width - decision.sw) > 0.01 ||
+          Math.abs(before.height - decision.sh) > 0.01);
       // a box already at its placed size is settled: re-placing it again would
       // rewrite document coordinates against the current scroll offset and
       // drag the panel relative to its article
       if (
+        !sizeDrift &&
         Math.abs(before.width - placedSize.current.w) <= 0.01 &&
         Math.abs(before.height - placedSize.current.h) <= 0.01
       ) {
@@ -673,7 +682,7 @@ const CardPreviewEye = ({ image, alt, linkRef }: Props) => {
         onClick={togglePinned}
         aria-expanded={open}
         aria-controls={open ? previewId : undefined}
-        aria-label={t(open ? "pilotGuide.previewClose" : "pilotGuide.previewOpen")}
+        aria-label={`${t(open ? "pilotGuide.previewClose" : "pilotGuide.previewOpen")} (${alt})`}
         data-testid="card-preview-eye"
         data-open={open ? "true" : "false"}
       >

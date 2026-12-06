@@ -62,11 +62,11 @@ const resolverFor = (theme: "dark" | "light") => {
  * itself: a production declaration that paints the eye must count even when
  * the browser-side computed style cannot resolve it. */
 const declaredBackground = (element: Element, resolve: (value: string) => string): string | null => {
+  // the cascade: stylesheet declarations first, the element's inline style
+  // last, so the backward walk resolves exactly what the element paints —
+  // an inline declaration always outranks a stylesheet one, and an earlier
+  // stylesheet rule must never shadow a later matching one
   const values: string[] = [];
-  const inline = element.getAttribute("style") ?? "";
-  for (const match of inline.matchAll(/(?:^|;)\s*background(?:-color)?\s*:\s*([^;]+)/gi)) {
-    values.push(match[1].trim());
-  }
   const css = [...document.querySelectorAll("style")].map((style) => style.textContent ?? "").join("\n");
   for (const block of css.split("}")) {
     const [selectorText, body] = block.split("{");
@@ -82,6 +82,10 @@ const declaredBackground = (element: Element, resolve: (value: string) => string
     for (const match of body.matchAll(/(?:^|;)\s*background(?:-color)?\s*:\s*([^;]+)/gi)) {
       values.push(match[1].trim());
     }
+  }
+  const inline = element.getAttribute("style") ?? "";
+  for (const match of inline.matchAll(/(?:^|;)\s*background(?:-color)?\s*:\s*([^;]+)/gi)) {
+    values.push(match[1].trim());
   }
   for (let index = values.length - 1; index >= 0; index -= 1) {
     const value = values[index].trim();
@@ -135,9 +139,35 @@ const renderEye = (background: string) => {
   return view;
 };
 
+/** Every opacity declaration on the glyph's own paint chain: the eye button,
+ * its SVG and each ancestor. A contrast ratio means nothing if any layer in
+ * that chain is transparent, so the ratio claims are qualified by this. */
+const glyphPaintChain = (element: Element): number[] => {
+  const values: number[] = [];
+  const collect = (el: Element): void => {
+    const computed = getComputedStyle(el).opacity;
+    if (computed !== "" && computed !== "1") values.push(Number(computed));
+    if (el.getAttribute("style")?.match(/opacity\s*:\s*([\d.]+)/i)) {
+      values.push(Number(el.getAttribute("style")!.match(/opacity\s*:\s*([\d.]+)/i)![1]));
+    }
+  };
+  collect(element);
+  const svg = element.querySelector("svg");
+  if (svg) collect(svg);
+  let current: Element | null = element;
+  while (current) {
+    collect(current);
+    current = current.parentElement;
+  }
+  return values;
+};
+
 const eyeRatio = (theme: "dark" | "light"): number => {
   const resolve = resolverFor(theme);
   const colour = resolve(getComputedStyle(eyeButton()).color);
+  // the ratio is only meaningful for a fully painted glyph: any sub-1 opacity
+  // on the paint chain fails the claim outright
+  expect(glyphPaintChain(eyeButton())).toEqual([]);
   return contrast(colour, paintedBackground(eyeButton(), resolve));
 };
 
@@ -193,5 +223,20 @@ describe("card preview eye idle contrast", () => {
     // The reproduced finding: the light theme's white-82 is dark ink at 0.82
     // alpha, and the old 0.5 element opacity compounded it to 0.41 effective.
     expect(contrast("rgba(26, 26, 23, 0.41)", themeTokens.light.bg)).toBeLessThan(3);
+  });
+
+  it("rejects an invisible glyph even when its colour ratio would pass", () => {
+    renderEye(themeTokens.dark.bg);
+    expect(eyeRatio("dark")).toBeGreaterThanOrEqual(3);
+    // the supplied fault hides the glyph entirely: the ratio math would still
+    // pass on the declared colour, so the paint-chain guard must catch it
+    const fault = document.createElement("style");
+    fault.textContent = '[data-testid="card-preview-eye"] svg { opacity: 0; }';
+    document.head.append(fault);
+    try {
+      expect(() => eyeRatio("dark")).toThrow();
+    } finally {
+      fault.remove();
+    }
   });
 });

@@ -295,7 +295,7 @@ describe("card reference eye previews", () => {
       expect(toggle.textContent?.trim()).toBe("");
     }
     // every body reference exposes a named control, not just a button element
-    const namedEyes = screen.getAllByRole("button", { name: "Show card image" });
+    const namedEyes = screen.getAllByRole("button", { name: /Show card image \(/ });
     expect(namedEyes).toHaveLength(148);
     for (const button of namedEyes) {
       expect(button.getAttribute("data-testid")).toBe("card-preview-eye");
@@ -305,6 +305,29 @@ describe("card reference eye previews", () => {
     const headingLink = heading.querySelector("a");
     expect(headingLink?.getAttribute("href")).toBe("https://pocket.limitlesstcg.com/cards/A4a/10");
     expect(headingLink?.nextElementSibling).toBeNull();
+  });
+
+  it("names the eye and the preview after the linked card, not the guide phrase", async () => {
+    await renderCharizard({ [`${CHARIZARD_DECK}::en`]: publishedRecord }, "en");
+    // the attack phrase "Crimson Dive" links to Mega Charizard Y ex: the eye
+    // and the opened figure must carry the card identity, before and after
+    // opening, while the visible phrase and the destination stay untouched
+    const diveAnchor = [...screen.getAllByRole("link")].find(
+      (anchor) => anchor.textContent === "Crimson Dive"
+    )!;
+    expect(diveAnchor.getAttribute("href")).toBe("https://pocket.limitlesstcg.com/cards/B1a/14");
+    const diveEye = (diveAnchor.nextElementSibling as HTMLElement).querySelector(
+      "[data-testid='card-preview-eye']"
+    )!;
+    expect(diveEye.getAttribute("aria-label")).toBe("Show card image (Mega Charizard Y ex)");
+    fireEvent.click(diveEye);
+    const figure = screen.getByRole("figure");
+    expect(figure.getAttribute("aria-label")).toBe("Mega Charizard Y ex");
+    expect(screen.getByTestId("card-preview-image").getAttribute("alt")).toBe("Mega Charizard Y ex");
+    expect(diveEye.getAttribute("aria-label")).toBe("Hide card image (Mega Charizard Y ex)");
+    fireEvent.click(diveEye);
+    expect(screen.queryByTestId("card-preview")).toBeNull();
+    expect(diveEye.getAttribute("aria-label")).toBe("Show card image (Mega Charizard Y ex)");
   });
 
   it("opens the exact card image for the pressed eye and closes it from the same eye", async () => {

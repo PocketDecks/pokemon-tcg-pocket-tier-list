@@ -72,27 +72,29 @@ export const usePublishedGuideLookup = (locale: string): ((deckId: string) => bo
   return (deckId: string) => hasPublishedGuide(registry, deckId, locale);
 };
 
-/** Loads the production-published record for the deck and locale lazily, so
- * the guide article is fetched on the deck route only; a registry record (the
- * owner pipeline or a test fixture) takes precedence and skips the load. A
- * production record must still carry this exact deck and locale and pass the
- * publication contract — a listed key paired with an unapproved, invalid,
- * wrong-deck or wrong-locale record never publishes. */
+/** A registry record owns its key, so a rejected one publishes nothing. A
+ * loaded record only applies to the key it was fetched for. */
 export const usePublishedGuideRecord = (deckId: string, locale: string): PilotGuideRecord | null => {
   const registry = useContext(PilotGuideContext);
+  const key = keyFor(deckId, locale);
+  const claimed = registry[key] !== undefined;
   const stored = publishedGuideFor(registry, deckId, locale);
-  const [loaded, setLoaded] = useState<PilotGuideRecord | null>(null);
+  const [loaded, setLoaded] = useState<{ key: string; record: PilotGuideRecord | null } | null>(null);
   useEffect(() => {
-    if (stored) return;
+    if (claimed) return;
     let alive = true;
     import("../content/pilot-guides").then((module) => {
       if (!alive) return;
-      const record = module.publishedPilotGuides[keyFor(deckId, locale)] ?? null;
-      setLoaded(record && record.deckId === deckId && record.locale === locale && isPublished(record) ? record : null);
+      const record = module.publishedPilotGuides[key] ?? null;
+      setLoaded({
+        key,
+        record: record && record.deckId === deckId && record.locale === locale && isPublished(record) ? record : null,
+      });
     });
     return () => {
       alive = false;
     };
-  }, [stored, deckId, locale]);
-  return stored ?? loaded;
+  }, [claimed, key, deckId, locale]);
+  if (claimed) return stored;
+  return loaded && loaded.key === key ? loaded.record : null;
 };

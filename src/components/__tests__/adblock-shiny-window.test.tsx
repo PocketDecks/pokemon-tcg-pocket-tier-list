@@ -7,7 +7,7 @@
  */
 
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { MemoryRouter, Route, Routes, useLocation } from "react-router";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { I18nextProvider } from "react-i18next";
@@ -154,6 +154,13 @@ describe("the shiny CTA opens the default feed's leader", () => {
     expect(await screen.findByRole("link", { name: "FIGHT" })).toHaveAttribute("href", "/tier-list/");
     expect(screen.getByRole("link", { name: "BAG" })).toHaveAttribute("href", "/expansion-list/");
     expect(screen.getByTestId("adblock-run")).toHaveTextContent("RUN");
+    // FIGHT, BAG and RUN render whether or not the ranking has settled, so the
+    // absence claim has to wait for the default-window feed to have resolved:
+    // a destination added after that resolve would otherwise slip past
+    await waitFor(() => expect(payload.fetchBestDecks).toHaveBeenCalledWith(DEFAULT_WINDOW));
+    await act(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 50));
+    });
     expect(screen.queryByRole("link", { name: "POKéMON" })).toBeNull();
   });
 });

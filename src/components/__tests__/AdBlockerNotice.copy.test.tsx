@@ -8,7 +8,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import AdBlockerNotice from "../AdBlockerNotice";
-import { DRAW_BOUNDS, drawForThisPageVisit, resetPageDraw } from "../../ads/adblock-draw";
+import { DRAW_BOUNDS, resetPageDraw } from "../../ads/adblock-draw";
 import i18n from "../../i18n";
 import type { PipelinePartialDeck } from "../../types/pipeline-data";
 import en from "../../locales/en_translation.json";
@@ -27,6 +27,7 @@ const state = vi.hoisted(() => ({
   useReal: true,
   blocked: true,
   window: "20d",
+  setWindow: () => {},
 }));
 
 vi.mock("../../ads/useAdsState", () => ({
@@ -46,10 +47,16 @@ vi.mock("../../ads/useAdBlocked", () => ({
 
 vi.mock("../../app/use-is-premium", () => ({ __esModule: true, default: () => false }));
 
-vi.mock("../../app/use-meta-window", () => ({
-  __esModule: true,
-  useMetaWindow: () => ({ window: state.window, setWindow: vi.fn() }),
-}));
+// the component imports the hook from ../contexts/meta-window-state;
+// mocking the app/ re-export leaves the real hook in place, so the "10d"
+// cases would silently run on the default window
+vi.mock("../../contexts/meta-window-state", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("../../contexts/meta-window-state")>();
+  return {
+    ...actual,
+    useMetaWindow: () => ({ window: state.window, setWindow: state.setWindow }),
+  };
+});
 
 const decks = vi.hoisted(() => ({ current: [] as unknown[] }));
 
@@ -126,6 +133,7 @@ beforeEach(() => {
   state.useReal = true;
   state.blocked = true;
   state.window = "20d";
+  state.setWindow = () => {};
   decks.current = [];
   queryClient = new QueryClient({ defaultOptions: { queries: { staleTime: Infinity, retry: false } } });
 });
@@ -455,25 +463,46 @@ describe("shiny actions", () => {
     decks.current = [];
     forceDraw(1, DRAW_BOUNDS.shiny[0]);
     await renderNotice("en");
+    // the mocked hook is the one the component reads, so this case really runs
+    // on 10d; the ranking still comes from the public default feed
+    const { fetchBestDecks } = await import("../../app/deck-payload");
+    await waitFor(() => expect(fetchBestDecks).toHaveBeenCalledWith("20d"));
+    expect(vi.mocked(fetchBestDecks).mock.calls.some(([window]) => window === "10d")).toBe(false);
     expect(screen.getByRole("link", { name: "FIGHT" })).toBeTruthy();
     expect(screen.getByRole("link", { name: "BAG" })).toBeTruthy();
     expect(screen.getByTestId("adblock-run")).toBeTruthy();
     await waitFor(() => expect(screen.queryByRole("link", { name: "POKéMON" })).toBeNull());
   });
 
-  it("draws again after RUN because the refresh is a new page visit", () => {
-    forceDraw(1, 0);
-    const first = drawForThisPageVisit();
-    // a fresh page visit starts with an empty module draw
+  it("draws a different notice after RUN reloads the page", async () => {
+    // RUN is a real reload, so the test has to activate RUN on the notice and
+    // then read the notice the reload produces. jsdom cannot reload, so the
+    // reload is the module reset plus a fresh mount — the same state a real
+    // reload leaves behind — and the variant is asserted on both sides.
+    // RUN only exists on the shiny draw, so the first visit has to be shiny
+    forceDraw(1, DRAW_BOUNDS.shiny[0]);
+    const first = await renderNotice("en");
+    expect(screen.getByTestId("adblock-notice").getAttribute("data-draw")).toBe("1:shiny");
+    let reloads = 0;
+    Object.defineProperty(window, "location", {
+      value: { ...window.location, reload: () => { reloads += 1; } },
+      writable: true,
+    });
+    await userEvent.setup().click(screen.getByTestId("adblock-run"));
+    expect(reloads).toBe(1);
+    first.unmount();
+    // the refresh is a new page visit: the module draw is empty again
     resetPageDraw();
     let call = 0;
     vi.spyOn(globalThis.crypto, "getRandomValues").mockImplementation((array) => {
       const view = array as Uint32Array;
-      view.set([call++ === 0 ? 3 : 60]);
+      view.set([call++ === 0 ? 3 : DRAW_BOUNDS.share[0]]);
       return view;
     });
-    const second = drawForThisPageVisit();
-    expect(second).not.toEqual(first);
+    await renderNotice("en");
+    const after = screen.getByTestId("adblock-notice");
+    expect(after.getAttribute("data-draw")).toBe("3:share");
+    expect(after.textContent).toContain(strip((en.adblocker as Record<string, string>).ctaShare));
   });
 });
 

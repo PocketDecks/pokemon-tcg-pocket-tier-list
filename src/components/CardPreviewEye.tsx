@@ -65,6 +65,13 @@ const EyeWrapper = styled.span`
   position: relative;
   display: inline-flex;
   align-items: center;
+
+  /* the 44px touch target needs a row tall enough to hold it: without this the
+     eye's own overlay would overlap the neighbouring row's eye, and a tap at
+     the boundary would open the wrong card */
+  @media (pointer: coarse) {
+    min-height: 44px;
+  }
 `;
 
 const EyeButton = styled.button`
@@ -83,6 +90,26 @@ const EyeButton = styled.button`
     display: block;
     width: 1.1em;
     height: 1.1em;
+  }
+
+  /* a touch surface has no hover to fall back on: the eye is the only way to
+     open a preview there. The glyph and the line box keep their exact size; an
+     invisible 44px overlay extends the pressable area. It is anchored upward
+     because the eye sits inline in a table row, and the row below paints over
+     anything that overhangs downward */
+  @media (pointer: coarse) {
+    position: relative;
+    z-index: 1;
+
+    &::after {
+      content: "";
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 44px;
+      height: 44px;
+      transform: translate(-50%, -50%);
+    }
   }
 
   &:hover,

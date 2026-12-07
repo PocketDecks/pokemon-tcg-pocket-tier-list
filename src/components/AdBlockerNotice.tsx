@@ -19,6 +19,7 @@ import { deckHref } from "../app/deck-window-link";
 import { splitLocale } from "../app/locale-route";
 import { KOFI_URL } from "../app/constants";
 import { LocaleLink } from "../app/locale-link";
+import { useMetaWindow } from "../contexts/meta-window-state";
 
 const Notice = styled.div`
   width: 100%;
@@ -131,6 +132,10 @@ const AdBlockerNotice = () => {
     setDraw(drawForRouteVisit(route));
   }, [route]);
   const expansions = useExpansions();
+  // the shiny CTA opens the default ranking's leader, so its activation also
+  // selects that ranking: a visitor who arrived on another window would
+  // otherwise keep it on the deck page and land on a different feed's detail
+  const { window: activeWindow, setWindow } = useMetaWindow();
   // Shares the provider's query key, so the public default feed is never
   // fetched twice regardless of the visitor's window; only the shiny CTA
   // needs the ranking, so other draws request nothing.
@@ -158,7 +163,16 @@ const AdBlockerNotice = () => {
             <span>{t("adblocker.ctaShiny")}</span>
             <Action to="/tier-list/">FIGHT</Action>
             <Action to="/expansion-list/">BAG</Action>
-            {leader && <Action to={deckHref(leader.id, DEFAULT_WINDOW)}>POKéMON</Action>}
+            {leader && (
+              <Action
+                to={deckHref(leader.id, DEFAULT_WINDOW)}
+                onClick={() => {
+                  if (activeWindow !== DEFAULT_WINDOW) setWindow(DEFAULT_WINDOW);
+                }}
+              >
+                POKéMON
+              </Action>
+            )}
             <ActionButton type="button" onClick={() => window.location.reload()} data-testid="adblock-run">
               RUN
             </ActionButton>

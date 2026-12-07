@@ -7,7 +7,6 @@
 import { buildDecks } from "../app/build-decks";
 import { FREE_DECK_AMOUNT } from "../app/constants";
 import { SortBy } from "../app/sort-by";
-import { isRanked } from "../app/ranked-deck";
 import type { FullDeckType } from "../app/deck-types";
 import type { PipelinePartialDeck } from "../types/pipeline-data";
 
@@ -26,8 +25,13 @@ export const publicLeaderDeck = (
     applyPairedTrim: true,
   });
   // the notice's POKéMON button targets the ranking's leader, which only
-  // exists when some deck actually carries a Power score: a feed with no
-  // ranked deck (a controlled feed failure, or an expansion window without
-  // qualified data) has no leader to point at
-  return decks.find(isRanked) ?? null;
+  // exists when some deck actually carries a usable Power score. This is the
+  // selector that must refuse a malformed one: a missing field, a numeric
+  // string and a non-finite value all describe no ranking, so none may become
+  // the destination. 0 is a real score and stays eligible.
+  const ranked = decks.filter(
+    (deck): deck is typeof deck & { powerScore: number } =>
+      typeof deck.powerScore === "number" && Number.isFinite(deck.powerScore)
+  );
+  return ranked[0] ?? null;
 };

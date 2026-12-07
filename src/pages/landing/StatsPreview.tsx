@@ -5,7 +5,6 @@ import Button from "../../components/Button";
 import DeckArt from "../../components/DeckArt";
 import NavIcon from "../../components/NavIcon";
 import { useDecks } from "../../app/use-decks";
-import { rankedDecks } from "../../app/ranked-deck";
 import { deckDisplayName, formatArchetypeId } from "../../app/deck-display";
 
 const PREVIEW_ROWS = 4;
@@ -137,12 +136,13 @@ const StatsPreview = () => {
   const { t } = useTranslation();
   const { decks, metaShare } = useDecks();
 
-  const rankedIds = new Set(
-    rankedDecks(decks ?? []).map((deck) => deck.id)
-  );
+  // the Rising panel lists decks the meta-share feed names and the tier list
+  // renders; a Power score is a ranking input, not an existence test, so this
+  // does not filter by it
+  const renderedIds = new Set((decks ?? []).map((deck) => deck.id));
   const rising = (metaShare?.decks ?? [])
     .flatMap((entry) => (typeof entry.delta === "number" ? [{ ...entry, delta: entry.delta }] : []))
-    .filter((entry) => entry.delta > 0.001 && rankedIds.has(entry.name))
+    .filter((entry) => entry.delta > 0.001 && renderedIds.has(entry.name))
     .sort((a, b) => b.delta - a.delta)
     .slice(0, PREVIEW_ROWS);
 

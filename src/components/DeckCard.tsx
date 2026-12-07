@@ -291,7 +291,7 @@ const DeckCard = ({ deck, metaShare, metaShareLabel, guideLabel = null, linkTo, 
                     </Badge>
                 ) : null}
                 {guideLabel && (
-                    <GuideBadge title={guideLabel}>
+                    <GuideBadge title={guideLabel} data-testid="deck-card-guide-badge">
                         <GuideIcon />
                     </GuideBadge>
                 )}

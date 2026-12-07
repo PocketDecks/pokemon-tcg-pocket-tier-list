@@ -353,7 +353,8 @@ describe("DeckCard guide badge", () => {
         <DeckCard deck={pairDeck} metaShare={metaShare} metaShareLabel="Meta share" guideLabel="Guide available" />
       </MemoryRouter>
     );
-    const badge = screen.getByTitle("Guide available");
+    const badge = screen.getByTestId("deck-card-guide-badge");
+    expect(badge.getAttribute("title")).toBe("Guide available");
     expect(badge.querySelector("svg")).toBeTruthy();
     // the rendered sign sits clear of the layout flow and never intercepts
     // the pointer: the tile beneath it stays the hit target
@@ -396,7 +397,10 @@ describe("DeckCard guide badge", () => {
         <DeckCard deck={deck} />
       </MemoryRouter>
     );
-    expect(screen.queryByTitle("Guide available")).toBeNull();
+    // the badge itself, by its own selector: asserting only its title would
+    // pass for a badge rendered without one
+    expect(screen.queryByTestId("deck-card-guide-badge")).toBeNull();
+    expect(document.querySelector('[title="Guide available"]')).toBeNull();
     expect(screen.getAllByRole("link")).toHaveLength(1);
     expect(document.querySelectorAll("[tabindex]").length).toBe(0);
   });

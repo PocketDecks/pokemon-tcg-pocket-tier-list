@@ -79,9 +79,12 @@ export const usePublishedGuideRecord = (deckId: string, locale: string): PilotGu
   const key = keyFor(deckId, locale);
   const claimed = registry[key] !== undefined;
   const stored = publishedGuideFor(registry, deckId, locale);
+  // a key the manifest does not list publishes nothing: importing the article
+  // module for it would fetch the guide chunk on every deck route
+  const listed = PUBLISHED_ENTRIES.has(key);
   const [loaded, setLoaded] = useState<{ key: string; record: PilotGuideRecord | null } | null>(null);
   useEffect(() => {
-    if (claimed) return;
+    if (claimed || !listed) return;
     let alive = true;
     import("../content/pilot-guides").then((module) => {
       if (!alive) return;
@@ -94,7 +97,7 @@ export const usePublishedGuideRecord = (deckId: string, locale: string): PilotGu
     return () => {
       alive = false;
     };
-  }, [claimed, key, deckId, locale]);
+  }, [claimed, listed, key, deckId, locale]);
   if (claimed) return stored;
   return loaded && loaded.key === key ? loaded.record : null;
 };

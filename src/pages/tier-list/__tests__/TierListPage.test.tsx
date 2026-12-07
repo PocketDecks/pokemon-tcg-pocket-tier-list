@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router";
 import TierListPage from "../TierListPage";
 
@@ -81,7 +82,7 @@ describe("TierListPage", () => {
     expect(screen.queryByTestId("unranked-row")).not.toBeInTheDocument();
   });
 
-  it("badges only the deck that opens a published guide in the active locale", () => {
+  it("badges only the deck that opens a published guide in the active locale", async () => {
     decks.value = [
       deck("mega-charizard-y-ex-b1a-014&charizard-c1-018", "Guide Icon", 90),
       deck("plain-deck", "Plain Icon", 70),
@@ -97,8 +98,19 @@ describe("TierListPage", () => {
     const badgedCard = screen.getByAltText("Guide Icon").closest("a")!;
     expect(badgedCard.getAttribute("href")).toContain("/deck/mega-charizard-y-ex-b1a-014&charizard-c1-018");
     // the plain deck keeps only its own link, no sign and no tab stop
-    expect(screen.queryByAltText("Plain Icon")!.closest("a")!.querySelector("[title]")).toBeNull();
-    expect(document.querySelectorAll("[tabindex]").length).toBe(0);
+    const plainCard = screen.getByAltText("Plain Icon").closest("a")!;
+    expect(plainCard.querySelector("[title]")).toBeNull();
+    // a real tab sequence proves the badge is not a stop: a native button is
+    // focusable without any tabindex, so the attribute check cannot answer this
+    const badge = screen.getByTitle("tierList.guideAvailable");
+    (badgedCard as HTMLElement).focus();
+    const stops: (Element | null)[] = [];
+    for (let step = 0; step < 6; step += 1) {
+      await userEvent.tab();
+      stops.push(document.activeElement);
+    }
+    expect(stops).not.toContain(badge);
+    expect(stops).toContain(plainCard);
   });
 
   it("shows no guide badge for a locale without that guide", () => {

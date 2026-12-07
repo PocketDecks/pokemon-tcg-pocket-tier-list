@@ -218,15 +218,17 @@ const CardPreviewEye = ({ image, alt, linkRef }: Props) => {
 
   useEffect(() => () => releasePreview(previewId), [previewId]);
 
-  // Every opening is its own attempt: its failure state starts clean and a
-  // late error from an earlier, detached image cannot fail it.
+  // Every opening is its own attempt, and so is every distinct image: a reused
+  // open preview that inherits the previous image's failure would never try
+  // the new card. Its failure state starts clean and a late error from an
+  // earlier, detached image cannot fail it.
   useEffect(() => {
     if (!open) return;
     attemptRef.current += 1;
     setAttempt(attemptRef.current);
     setFailed(false);
     setLoaded(false);
-  }, [open]);
+  }, [open, image]);
 
   const place = useCallback(() => {
     const wrap = wrapRef.current;
@@ -726,6 +728,7 @@ const CardPreviewEye = ({ image, alt, linkRef }: Props) => {
             </PanelLive>
             {!failed && (
               <PanelImage
+                  key={`${image}:${attempt}`}
                   src={image}
                   alt={alt}
                   decoding="async"

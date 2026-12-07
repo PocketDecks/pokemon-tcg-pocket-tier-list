@@ -437,6 +437,40 @@ describe("card preview eye", () => {
     }
   });
 
+  it("starts a fresh attempt when the image changes on a reused open preview", () => {
+    // a registry-only case: no provider remounts the preview, the same instance
+    // simply receives a different card while it is still open
+    const errorListeners: EventListener[] = [];
+    const addSpy = vi
+      .spyOn(HTMLImageElement.prototype, "addEventListener")
+      .mockImplementation(function mockAdd(this: HTMLImageElement, type, listener, options) {
+        if (type === "error") errorListeners.push(listener as EventListener);
+        return Element.prototype.addEventListener.call(this, type, listener, options);
+      });
+    try {
+      const { rerender } = render(<Harness image={IMAGE} />);
+      fireEvent.click(eye());
+      const firstImage = panelImage();
+      expect(panel().getAttribute("data-attempt")).toBe("1");
+      fireEvent.error(firstImage);
+      expect(failedNote()).toBeTruthy();
+      rerender(<Harness image={`${IMAGE}?second`} />);
+      expect(panel().getAttribute("data-attempt")).toBe("2");
+      expect(screen.queryByTestId("card-preview-failed")).toBeNull();
+      const secondImage = panelImage();
+      expect(secondImage).not.toBe(firstImage);
+      fireEvent.load(secondImage);
+      expect(getComputedStyle(secondImage).visibility).toBe("visible");
+      // A's error arrives after B has loaded
+      firstImage.dispatchEvent(new Event("error"));
+      expect(screen.queryByTestId("card-preview-failed")).toBeNull();
+      expect(panelImage()).toBe(secondImage);
+      expect(getComputedStyle(secondImage).visibility).toBe("visible");
+    } finally {
+      addSpy.mockRestore();
+    }
+  });
+
   it("clamps the panel position to the 8px viewport inset and keeps focus on the eye", () => {
     render(<Harness />);
     eye().focus();

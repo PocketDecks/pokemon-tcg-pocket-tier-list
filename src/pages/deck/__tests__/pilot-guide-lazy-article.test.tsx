@@ -44,6 +44,11 @@ const BODY_MARKERS = [
 
 const expectArticleBody = async (): Promise<void> => {
   await waitFor(() => expect(screen.getByTestId("pilot-guide-article-table")).toBeTruthy());
+  // a role query, so replacing the table with a div that keeps the test id
+  // fails here instead of passing on structure the reader cannot use
+  expect(screen.getAllByRole("table").length).toBeGreaterThan(0);
+  expect(screen.getAllByRole("columnheader").length).toBeGreaterThan(0);
+  expect(screen.getAllByRole("cell").length).toBeGreaterThan(0);
   const article = screen.getByTestId("pilot-guide-article");
   const text = article.textContent ?? "";
   for (const marker of BODY_MARKERS) expect(text).toContain(marker);

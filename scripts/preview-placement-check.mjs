@@ -291,6 +291,11 @@ const panelBox = (page) =>
       height: r.height,
       maxWidth: panel.style.maxWidth,
       imageVisible: image ? image.getAttribute("data-visible") : null,
+      // the card's identity, so a checkpoint can prove the same card survived a
+      // resize rather than a same-sized placeholder arriving in its place
+      imageSrc: image
+        ? (image.getAttribute("src") ?? "").slice((image.getAttribute("src") ?? "").indexOf("/cards/"))
+        : null,
       imageBox: imageBox ? { w: imageBox.width, h: imageBox.height } : null,
       // the image's edges by position: a panel that clips its contents still
       // reports the full image size, so only the rectangle proves the card is
@@ -429,10 +434,36 @@ const eyeUncovered = async (page) =>
     if (!panel) return { uncovered: false, covered: null, panel: null, eye: eyeRect };
     const p = panel.getBoundingClientRect();
     const covered = p.left < e.right && p.right > e.left && p.top < e.bottom && p.bottom > e.top;
+    // the same read also answers whether the card survived: a checkpoint that
+    // records only geometry passes when the first resize has swapped the loaded
+    // card for a same-sized placeholder and the card returns at the final width
+    const image = panel.querySelector('[data-testid="card-preview-image"]');
+    const imageBox = image ? image.getBoundingClientRect() : null;
+    const painted = (element) => {
+      let opacity = 1;
+      for (let node = element; node && node !== document.documentElement; node = node.parentElement) {
+        const style = getComputedStyle(node);
+        if (style.visibility === "hidden" || style.visibility === "collapse") return false;
+        if (style.display === "none") return false;
+        opacity *= Number(style.opacity);
+        if (!(opacity > 0)) return false;
+      }
+      return true;
+    };
+    const pending = panel.querySelector('[data-testid="card-preview-loading"]');
     return {
       uncovered: !covered,
       covered,
       eye: eyeRect,
+      image: image
+        ? {
+            src: (image.getAttribute("src") ?? "").slice((image.getAttribute("src") ?? "").indexOf("/cards/")),
+            visible: image.getAttribute("data-visible"),
+            painted: painted(image),
+            box: imageBox ? { w: imageBox.width, h: imageBox.height } : null,
+          }
+        : null,
+      pendingShown: !!pending,
       panel: {
         docTop: p.top + scrollY,
         top: p.top,
@@ -1166,6 +1197,10 @@ const errorStates = async () => {
     await wait(900);
     const failed = await panelBox(page);
     const capCleared = failed && failed.maxWidth === "";
+    // the cap has to exist before the abort for its removal to mean anything:
+    // an uncapped pending frame followed by an uncapped error frame is not the
+    // transition this row claims
+    const capHeld = !!pending && pending.maxWidth !== "";
     await pressEye(page);
     const closedBox = await panelBox(page);
     page.holdImages("continue");
@@ -1174,7 +1209,7 @@ const errorStates = async () => {
     const reopened = await panelBox(page);
     check(
       "error-320x340-cap-clears-and-reopens",
-      pending && failed && capCleared && !closedBox && reopened && reopened.imageVisible === "true",
+      capHeld && failed && capCleared && !closedBox && reopened && reopened.imageVisible === "true",
       { pendingMaxWidth: pending?.maxWidth, failedMaxWidth: failed?.maxWidth, reopened: !!reopened }
     );
     await page.close();
@@ -1387,6 +1422,15 @@ const interactions = async (surface, route) => {
           ? `/cards/${cardHrefMatch[1].toLowerCase()}/${cardHrefMatch[2].padStart(3, "0")}.webp`
           : null;
       await pressEyeHandle(eyes[1]);
+      // the second panel's card must actually reach the screen: an image whose
+      // src matches but which CSS hides still passes an identity check alone
+      await touchPage
+        .waitForFunction(
+          () =>
+            document.querySelector('[data-testid="card-preview-image"]')?.getAttribute("data-visible") === "true",
+          { timeout: 5000 }
+        )
+        .catch(() => {});
       const second = await touchPage.evaluate(() => document.querySelectorAll('[data-testid="card-preview"]').length);
       ownership = await touchPage.evaluate((want) => {
         const panel = document.querySelector('[data-testid="card-preview"]');
@@ -1394,12 +1438,28 @@ const interactions = async (surface, route) => {
         const src = image ? image.getAttribute("src") ?? "" : "";
         const firstEye = document.querySelectorAll('[data-testid="card-preview-eye"]')[0];
         const trimmed = src.slice(src.indexOf("/cards/"));
+        // the card is visible only if nothing up the tree hides it: an ancestor
+        // opacity or visibility clamp reads visible on the image itself
+        const paints = (element) => {
+          let opacity = 1;
+          for (let node = element; node && node !== document.documentElement; node = node.parentElement) {
+            const style = getComputedStyle(node);
+            if (style.visibility === "hidden" || style.visibility === "collapse") return false;
+            if (style.display === "none") return false;
+            opacity *= Number(style.opacity);
+            if (!(opacity > 0)) return false;
+          }
+          return true;
+        };
         return {
           srcMatches: want ? trimmed.includes(want) : false,
           src: trimmed,
           alt: image ? image.getAttribute("alt") : null,
           panelLabel: panel ? panel.getAttribute("aria-label") : null,
           firstEyeOpen: firstEye ? firstEye.getAttribute("data-open") : null,
+          imageVisible: image ? image.getAttribute("data-visible") : null,
+          imagePainted: image ? paints(image) : false,
+          imageBox: image ? { w: image.getBoundingClientRect().width, h: image.getBoundingClientRect().height } : null,
         };
       }, expectedImage);
       // the panel must switch owners: a different card than the first activation showed
@@ -1408,6 +1468,11 @@ const interactions = async (surface, route) => {
         second === 1 &&
         ownership.firstEyeOpen === "false" &&
         ownership.src !== firstSrc &&
+        ownership.imageVisible === "true" &&
+        ownership.imagePainted === true &&
+        !!ownership.imageBox &&
+        ownership.imageBox.w > 0 &&
+        ownership.imageBox.h > 0 &&
         (expectedImage
           ? ownership.srcMatches
           : !!secondCardName && ownership.alt === secondCardName && ownership.panelLabel === secondCardName);
@@ -1833,7 +1898,19 @@ const placementChanges = async () => {
     const checkpoint = await eyeUncovered(page);
     const mid = checkpoint.panel;
     const midInset = mid ? insetOk(mid, intermediate.width, intermediate.height) : false;
-    const midOk = !!mid && midInset && checkpoint.uncovered;
+    // the card must survive the checkpoint, not just the frame: same src as
+    // before the resize, loaded, painted and a real box
+    const midImageOk =
+      !!checkpoint.image &&
+      !!before &&
+      checkpoint.image.src === (before.imageSrc ?? checkpoint.image.src) &&
+      checkpoint.image.visible === "true" &&
+      checkpoint.image.painted === true &&
+      !checkpoint.pendingShown &&
+      !!checkpoint.image.box &&
+      checkpoint.image.box.w > 0 &&
+      checkpoint.image.box.h > 0;
+    const midOk = !!mid && midInset && checkpoint.uncovered && midImageOk;
     await page.setViewport({ width: 320, height: 400 });
     await wait(900);
     const after = await panelBox(page);
@@ -1850,7 +1927,7 @@ const placementChanges = async () => {
         insetOk(after, 320, 400) &&
         !rectsOverlap(after, after.eyeBox) &&
         hit.hit,
-      { before, mid, midInset, checkpoint, after, hit: hit.hit }
+      { before, mid, midInset, midImageOk, checkpoint, after, hit: hit.hit }
     );
     await pressEyeReal(page);
     const closed = !(await panelBox(page));
@@ -1974,7 +2051,80 @@ const placementChanges = async () => {
       touchValues.hoverHover === false && touchValues.hoverNone === true && touchValues.fine === false && touchValues.coarse === true,
       touchValues
     );
+    // the eye is the only way to open a preview on a touch surface, so the
+    // pressable area must reach a thumb target there; the desktop hit area is
+    // measured on the same page type so a coarse-only rule cannot shrink it
+    const areaOf = (handle) =>
+      handle.evaluate((el) => {
+        const eye = el.getBoundingClientRect();
+        const style = getComputedStyle(el, "::after");
+        const grows = style.content !== "none" && style.position === "absolute";
+        const w = parseFloat(style.width) || 0;
+        const h = parseFloat(style.height) || 0;
+        return {
+          eye: { w: eye.width, h: eye.height },
+          pressable: grows && w > 0 && h > 0 ? { w, h } : { w: eye.width, h: eye.height },
+        };
+      });
+    const touchEye = await touchPage.$(`[data-testid="${EYE_TESTID}"]`);
+    await touchEye.evaluate((el) => el.scrollIntoView({ block: "center", behavior: "instant" }));
+    await wait(250);
+    const touchArea = await areaOf(touchEye);
+    // the pressable area is measured, not read off the declaration: scan a grid
+    // around the control and take the extent where the eye is the topmost hit.
+    // Chrome's touch-target adjustment only affects taps, never elementFromPoint,
+    // so a declared overlay that does not hit-test cannot pass this.
+    const hitExtent = await touchEye.evaluate((el) => {
+      const r = el.getBoundingClientRect();
+      const cx = r.left + r.width / 2;
+      const cy = r.top + r.height / 2;
+      const hits = (x, y) => {
+        const owner = document.elementFromPoint(x, y);
+        return !!owner && (owner === el || el.contains(owner));
+      };
+      if (!hits(cx, cy)) return null;
+      const reach = (dx, dy) => {
+        let n = 0;
+        for (let i = 1; i <= 30; i += 1) {
+          if (!hits(cx + dx * i, cy + dy * i)) break;
+          n = i;
+        }
+        return n;
+      };
+      const left = reach(-1, 0);
+      const right = reach(1, 0);
+      const up = reach(0, -1);
+      const down = reach(0, 1);
+      return { w: left + right + 1, h: up + down + 1 };
+    });
+    // a real tap below the glyph still opens the preview
+    const tapTarget = await touchEye.evaluate((el) => {
+      const r = el.getBoundingClientRect();
+      return { x: r.left + r.width / 2, y: r.bottom + r.height / 2 };
+    });
+    await touchPage.touchscreen.tap(tapTarget.x, tapTarget.y);
+    await wait(400);
+    const openedFromOverlay = !!(await panelBox(touchPage));
+    check(
+      "touch-eye-target-is-thumb-sized",
+      touchArea.pressable.w >= 44 &&
+        touchArea.pressable.h >= 44 &&
+        !!hitExtent &&
+        hitExtent.w >= 44 &&
+        hitExtent.h >= 44 &&
+        openedFromOverlay,
+      { ...touchArea, hitExtent, tapTarget, openedFromOverlay }
+    );
     await touchPage.close();
+    const mousePage = await openPage(GUIDE_ROUTE, 320, 568);
+    const mouseEye = await mousePage.$(`[data-testid="${EYE_TESTID}"]`);
+    const mouseArea = await areaOf(mouseEye);
+    check(
+      "fine-pointer-eye-target-stays-compact",
+      mouseArea.pressable.w < 44 || mouseArea.pressable.h < 44,
+      mouseArea
+    );
+    await mousePage.close();
   };
   await mediaSubscriptions();
 };
@@ -2046,6 +2196,8 @@ const REQUIRED_CHECKS = [
   "resize-midpoint-cover-hides-eye",
   "media-subscriptions-preserved",
   "media-pointer-touch-override",
+  "touch-eye-target-is-thumb-sized",
+  "fine-pointer-eye-target-stays-compact",
   "resize-growth-no-room-fits",
   "resize-growth-no-room-real-press-closes",
   ...["guide", "expansion"].flatMap((surface) => INTERACTION_CHECKS.map((name) => `interaction-${surface}-${name}`)),
@@ -2132,5 +2284,8 @@ try {
   if (outFile) writeFileSync(`${outFile.replace(/\.json$/, "")}-gate.json`, JSON.stringify(gateRows, null, 2));
   await browser?.close();
   server.close();
-  process.exit(passed === results.length && gateFailed.length === 0 ? 0 : 1);
+  // zero checks is never success: a failed launch or a --only that selects no
+  // group would otherwise report 0/0 and exit 0, hiding a runner that never ran
+  const ranNothing = results.length === 0 || !browser;
+  process.exit(!ranNothing && passed === results.length && gateFailed.length === 0 ? 0 : 1);
 }

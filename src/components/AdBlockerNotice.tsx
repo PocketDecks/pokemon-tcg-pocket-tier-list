@@ -166,7 +166,19 @@ const AdBlockerNotice = () => {
             {leader && (
               <Action
                 to={deckHref(leader.id, DEFAULT_WINDOW)}
-                onClick={() => {
+                onClick={(event) => {
+                  // a modified or middle click opens the leader in another tab or
+                  // window, so the originating tab keeps the window it is on;
+                  // only a plain activation in this tab switches the ranking
+                  if (
+                    event.button !== 0 ||
+                    event.metaKey ||
+                    event.ctrlKey ||
+                    event.shiftKey ||
+                    event.altKey
+                  ) {
+                    return;
+                  }
                   if (activeWindow !== DEFAULT_WINDOW) setWindow(DEFAULT_WINDOW);
                 }}
               >

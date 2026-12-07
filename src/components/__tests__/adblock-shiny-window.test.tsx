@@ -80,6 +80,13 @@ const DeckStub = () => {
   );
 };
 
+// the provider's current window, visible on every route: the claim under test
+// is that a modified click does not change it in this tab
+const WindowProbe = () => {
+  const { window } = useMetaWindow();
+  return <span data-testid="active-window">{window}</span>;
+};
+
 const harness = (initialWindow?: WindowId) => (
   <I18nextProvider i18n={i18n}>
     <QueryClientProvider
@@ -87,6 +94,7 @@ const harness = (initialWindow?: WindowId) => (
     >
       <MemoryRouter initialEntries={["/tier-list/"]}>
         <MetaWindowProvider initialWindow={initialWindow}>
+          <WindowProbe />
           <AdBlockerNotice />
           <Routes>
             <Route path="/tier-list/" element={<span>tier list</span>} />
@@ -133,6 +141,23 @@ describe("the shiny CTA opens the default feed's leader", () => {
     const windows = payload.fetchBestDecks.mock.calls.map(([window]) => window);
     expect(windows).toContain(DEFAULT_WINDOW);
     expect(windows.slice(windows.indexOf(DEFAULT_WINDOW))).not.toContain("10d");
+  });
+
+  it("leaves the current window alone when POKéMON opens another tab", async () => {
+    // React Router runs the element's own onClick before its modified-click
+    // guard, so without this the originating tab would switch to 20d even
+    // though the reader only asked for a new tab
+    render(harness("10d"));
+    const cta = await screen.findByRole("link", { name: "POKéMON" });
+    expect(cta).toHaveAttribute("href", `/deck/${leaderId}/`);
+    fireEvent.click(cta, { ctrlKey: true });
+    // the originating tab keeps its window, and the modified click opens
+    // nothing in this one
+    expect(screen.getByTestId("active-window")).toHaveTextContent("10d");
+    expect(screen.queryByTestId("deck-window")).toBeNull();
+    // a plain activation still switches: the guard is not a blanket refusal
+    fireEvent.click(cta);
+    expect(await screen.findByTestId("deck-window")).toHaveTextContent(DEFAULT_WINDOW);
   });
 
   it("keeps the default start unchanged", async () => {

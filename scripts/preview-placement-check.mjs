@@ -1639,6 +1639,76 @@ const placementChanges = async () => {
   };
   await resizeRoundtrip({ width: 390, height: 300 }, "width-390");
   await resizeRoundtrip({ width: 667, height: 280 }, "width-667");
+  // the onscreen midpoint: one trusted width change that leaves the eye inside
+  // the viewport, so reachability at the checkpoint can be answered by a real
+  // hit test rather than by the panel's cover state. Nothing scrolls or resizes
+  // between the change and the probe.
+  const resizeMidpointHit = async () => {
+    const page = await openPage(GUIDE_ROUTE, 667, 280, { hold: "hold" });
+    const eyeTopDoc = await page.evaluate(() => {
+      const eye = document.querySelector('[data-testid="card-preview-eye"]');
+      return eye.getBoundingClientRect().top + scrollY;
+    });
+    await page.evaluate((y) => window.scrollTo(0, y), eyeTopDoc - 40);
+    await wait(300);
+    await pressEye(page);
+    await wait(300);
+    await page.holdImages("continue");
+    await waitVisible(page);
+    const before = await panelBox(page);
+    // the 1 px width change reflows the article by a few px, far less than the
+    // 240 px of viewport below the eye: the checkpoint stays onscreen
+    await page.setViewport({ width: 668, height: 280 });
+    await wait(900);
+    const mid = await panelBox(page);
+    const midHit = await hitEyeReal(page);
+    const midInset = mid ? insetOk(mid, 668, 280) : false;
+    const midClear = mid ? !rectsOverlap(mid, mid.eyeBox) : false;
+    check(
+      "resize-midpoint-eye-is-hit-target",
+      !!before &&
+        before.viewportWidth === 667 &&
+        !!mid &&
+        mid.viewportWidth === 668 &&
+        midInset &&
+        midClear &&
+        midHit.hit &&
+        midHit.inViewport,
+      { before, mid, midInset, midClear, midHit }
+    );
+    // cover control: an overlay exactly on the eye's own rectangle, touching
+    // nothing else, must break the probe above while the panel's four edges are
+    // untouched — a row that passes with this in place is not testing the eye
+    const cover = await page.evaluate(() => {
+      const eye = document.querySelector('[data-testid="card-preview-eye"]');
+      const r = eye.getBoundingClientRect();
+      const layer = document.createElement("div");
+      layer.id = "midpoint-cover";
+      layer.style.cssText = `position:fixed;left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px;z-index:2147483647;background:rgba(255,0,0,0.4)`;
+      document.body.appendChild(layer);
+      return { left: r.left, top: r.top, width: r.width, height: r.height };
+    });
+    const coveredBox = await panelBox(page);
+    const coveredHit = await hitEyeReal(page);
+    const insetsUnchanged =
+      !!mid &&
+      !!coveredBox &&
+      Math.abs(mid.left - coveredBox.left) < 0.01 &&
+      Math.abs(mid.top - coveredBox.top) < 0.01 &&
+      Math.abs(mid.right - coveredBox.right) < 0.01 &&
+      Math.abs(mid.bottom - coveredBox.bottom) < 0.01;
+    await page.evaluate(() => document.getElementById("midpoint-cover")?.remove());
+    const restored = await hitEyeReal(page);
+    await pressEyeReal(page);
+    const closed = !(await panelBox(page));
+    check(
+      "resize-midpoint-cover-hides-eye",
+      insetsUnchanged && coveredHit.hit === false && restored.hit && closed,
+      { cover, insetsUnchanged, coveredHit: coveredHit.hit, restored: restored.hit, closed }
+    );
+    await page.close();
+  };
+  await resizeMidpointHit();
 };
 
 // the complete expected set: a row that is missing, skipped or duplicated
@@ -1700,6 +1770,8 @@ const REQUIRED_CHECKS = [
   "resize-roundtrip-width-390-real-press-closes",
   "resize-roundtrip-width-667-fits",
   "resize-roundtrip-width-667-real-press-closes",
+  "resize-midpoint-eye-is-hit-target",
+  "resize-midpoint-cover-hides-eye",
   "resize-growth-no-room-fits",
   "resize-growth-no-room-real-press-closes",
   ...["guide", "expansion"].flatMap((surface) => INTERACTION_CHECKS.map((name) => `interaction-${surface}-${name}`)),

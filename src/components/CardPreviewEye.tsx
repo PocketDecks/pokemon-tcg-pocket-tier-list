@@ -618,10 +618,12 @@ const CardPreviewEye = ({ image, alt, linkRef }: Props) => {
     };
   }, [linkRef, openTransient, scheduleClose]);
 
-  // Escape dismisses the transient preview where it stands: focus never moves.
-  // The reopen suppression only applies while the pointer is being held on the
-  // trigger surfaces, so a fresh deliberate hover from elsewhere reopens on
-  // its first enter; a pointer resting on the panel is not held on a trigger.
+  // Escape dismisses the preview wherever it stands, whether a hover opened it
+  // or the eye pinned it, and focus never moves: the reader stays on the
+  // control that opened it. The reopen suppression only applies while the
+  // pointer is being held on the trigger surfaces, so a fresh deliberate hover
+  // from elsewhere reopens on its first enter; a pointer resting on the panel
+  // is not held on a trigger.
   useEffect(() => {
     if (!open) return;
     const keydown = (event: KeyboardEvent) => {
@@ -637,11 +639,14 @@ const CardPreviewEye = ({ image, alt, linkRef }: Props) => {
       pointerInside.current = false;
       pointerOnPanel.current = false;
       setTransient(false);
-      if (!pinned) releasePreview(previewId);
+      // a pinned preview closes too: leaving it up strands a keyboard reader
+      // with the eye as the only exit
+      setPinned(false);
+      releasePreview(previewId);
     };
     window.addEventListener("keydown", keydown);
     return () => window.removeEventListener("keydown", keydown);
-  }, [open, pinned, previewId]);
+  }, [open, previewId]);
 
   // A pointer press or tap outside the preview's surfaces dismisses the
   // transient preview and leaves the pressed control's own action untouched:

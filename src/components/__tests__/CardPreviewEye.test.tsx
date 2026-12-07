@@ -324,13 +324,20 @@ describe("card preview eye", () => {
     expect(screen.queryByTestId("card-preview")).toBeNull();
   });
 
-  it("keeps a pinned preview open under Escape until the eye closes it", () => {
+  it("closes a pinned preview on Escape without moving focus off the eye", () => {
+    // a keyboard reader who pins the preview must be able to dismiss it without
+    // tabbing back to the eye: Escape closes either state and leaves focus put
     render(<Harness />);
+    eye().focus();
     fireEvent.click(eye());
-    fireEvent.keyDown(window, { key: "Escape" });
     expect(screen.getByTestId("card-preview")).toBeTruthy();
-    fireEvent.click(eye());
+    expect(document.activeElement).toBe(eye());
+    fireEvent.keyDown(window, { key: "Escape" });
     expect(screen.queryByTestId("card-preview")).toBeNull();
+    expect(document.activeElement).toBe(eye());
+    // the eye still works afterwards: the Escape did not leave a stale pin
+    fireEvent.click(eye());
+    expect(screen.getByTestId("card-preview")).toBeTruthy();
   });
 
   it("closes a shown preview on the eye press and keeps a held pointer from reopening it", () => {

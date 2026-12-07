@@ -278,7 +278,7 @@ describe("card reference eye previews", () => {
 
   it("renders one quiet eye per body card reference and plain links in the title and headings", async () => {
     await renderCharizard({ [`${CHARIZARD_DECK}::en`]: publishedRecord }, "en");
-    // the 157 audited card references render as links; the 148 body ones get
+    // the 161 audited card references render as links; the 152 body ones get
     // eyes while the title, heading and deck-identity links stay plain. The
     // generic "the opposing Mega" phrase is deliberately unlinked, so it is
     // no longer among the audited card references and its body slot lost its
@@ -286,9 +286,9 @@ describe("card reference eye previews", () => {
     const cardAnchors = screen
       .getAllByRole("link")
       .filter((anchor) => (anchor.getAttribute("href") ?? "").startsWith("https://pocket.limitlesstcg.com/cards/"));
-    expect(cardAnchors).toHaveLength(157);
+    expect(cardAnchors).toHaveLength(161);
     const toggles = screen.getAllByTestId("card-preview-toggle");
-    expect(toggles).toHaveLength(148);
+    expect(toggles).toHaveLength(152);
     for (const anchor of cardAnchors) {
       const hasEye = anchor.nextElementSibling?.getAttribute("data-testid") === "card-preview-toggle";
       expect(hasEye, anchor.getAttribute("href")!).toBe(!anchor.closest("h2, h3, h4"));
@@ -301,7 +301,7 @@ describe("card reference eye previews", () => {
     }
     // every body reference exposes a named control, not just a button element
     const namedEyes = screen.getAllByRole("button", { name: /Show card image \(/ });
-    expect(namedEyes).toHaveLength(148);
+    expect(namedEyes).toHaveLength(152);
     for (const button of namedEyes) {
       expect(button.getAttribute("data-testid")).toBe("card-preview-eye");
     }

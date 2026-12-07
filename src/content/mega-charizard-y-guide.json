@@ -436,7 +436,12 @@
         ],
         [
           {
-            "text": "Flame Patch is an Item (both copies can go in one turn, unless something locks Items, which "
+            "text": "Flame Patch",
+            "href": "https://pocket.limitlesstcg.com/cards/B1/217",
+            "external": true
+          },
+          {
+            "text": " is an Item (both copies can go in one turn, unless something locks Items, which "
           },
           {
             "text": "Chingling",
@@ -728,7 +733,15 @@
           "external": true
         },
         {
-          "text": " has to be sitting in that three. It is a better look at the top of the deck, never a guarantee. The second Flame Patch earns its slot when you expect the Active, Energy attached, to be knocked out; and when the hand is unusable, Research is the cycle. There were games where the draws refused to give up a Charmander tutor, and Serena over Research was the fix that found one: guaranteeing a Charmander for the Bench mattered more than raw cards. Bench a Charmander by turn three or the game turns grim fast, and you end up in awkward, close-to-conceded positions."
+          "text": " has to be sitting in that three. It is a better look at the top of the deck, never a guarantee. The second "
+        },
+        {
+          "text": "Flame Patch",
+          "href": "https://pocket.limitlesstcg.com/cards/B1/217",
+          "external": true
+        },
+        {
+          "text": " earns its slot when you expect the Active, Energy attached, to be knocked out; and when the hand is unusable, Research is the cycle. There were games where the draws refused to give up a Charmander tutor, and Serena over Research was the fix that found one: guaranteeing a Charmander for the Bench mattered more than raw cards. Bench a Charmander by turn three or the game turns grim fast, and you end up in awkward, close-to-conceded positions."
         }
       ]
     },
@@ -834,7 +847,15 @@
           "external": true
         },
         {
-          "text": ", both Flame Patch and "
+          "text": ", both "
+        },
+        {
+          "text": "Flame Patch",
+          "href": "https://pocket.limitlesstcg.com/cards/B1/217",
+          "external": true
+        },
+        {
+          "text": " and "
         },
         {
           "text": "Serena's Choice",
@@ -1416,7 +1437,15 @@
       "kind": "p",
       "segments": [
         {
-          "text": "The big one: Flame Patch does not synergise with "
+          "text": "The big one: "
+        },
+        {
+          "text": "Flame Patch",
+          "href": "https://pocket.limitlesstcg.com/cards/B1/217",
+          "external": true
+        },
+        {
+          "text": " does not synergise with "
         },
         {
           "text": "Flame Aura",

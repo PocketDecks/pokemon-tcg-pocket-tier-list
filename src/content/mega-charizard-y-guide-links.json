@@ -21,77 +21,77 @@
       "text": "Charmander",
       "href": "https://pocket.limitlesstcg.com/cards/B2b/7",
       "external": true,
-      "resolvesTo": "catalogue id from the Limitless href"
+      "resolvesTo": "b2b-007"
     },
     {
       "location": "block[2].table.r1c1",
       "text": "Charmeleon",
       "href": "https://pocket.limitlesstcg.com/cards/B2b/8",
       "external": true,
-      "resolvesTo": "catalogue id from the Limitless href"
+      "resolvesTo": "b2b-008"
     },
     {
       "location": "block[2].table.r2c1",
       "text": "Charizard",
       "href": "https://pocket.limitlesstcg.com/cards/C1/18",
       "external": true,
-      "resolvesTo": "catalogue id from the Limitless href"
+      "resolvesTo": "c1-018"
     },
     {
       "location": "block[2].table.r3c1",
       "text": "Mega Charizard Y ex",
       "href": "https://pocket.limitlesstcg.com/cards/B1a/14",
       "external": true,
-      "resolvesTo": "catalogue id from the Limitless href"
+      "resolvesTo": "b1a-014"
     },
     {
       "location": "block[2].table.r4c1",
       "text": "Entei ex",
       "href": "https://pocket.limitlesstcg.com/cards/A4a/10",
       "external": true,
-      "resolvesTo": "catalogue id from the Limitless href"
+      "resolvesTo": "a4a-010"
     },
     {
       "location": "block[2].table.r5c1",
       "text": "Professor's Research",
       "href": "https://pocket.limitlesstcg.com/cards/P-A/7",
       "external": true,
-      "resolvesTo": "catalogue id from the Limitless href"
+      "resolvesTo": "pa-007"
     },
     {
       "location": "block[2].table.r6c1",
       "text": "Serena's Choice",
       "href": "https://pocket.limitlesstcg.com/cards/C1/127",
       "external": true,
-      "resolvesTo": "catalogue id from the Limitless href"
+      "resolvesTo": "c1-127"
     },
     {
       "location": "block[2].table.r7c1",
       "text": "Blue's Provocation",
       "href": "https://pocket.limitlesstcg.com/cards/C1/126",
       "external": true,
-      "resolvesTo": "catalogue id from the Limitless href"
+      "resolvesTo": "c1-126"
     },
     {
       "location": "block[2].table.r8c1",
       "text": "Pokémon Center Lady",
       "href": "https://pocket.limitlesstcg.com/cards/A2b/70",
       "external": true,
-      "resolvesTo": "catalogue id from the Limitless href"
+      "resolvesTo": "a2b-070"
     },
     {
       "location": "block[2].table.r9c1",
       "text": "Poké Ball",
       "href": "https://pocket.limitlesstcg.com/cards/P-A/5",
       "external": true,
-      "resolvesTo": "catalogue id from the Limitless href"
+      "resolvesTo": "pa-005"
     },
     {
       "location": "block[2].table.r10c1",
       "text": "Flame Patch",
       "href": "https://pocket.limitlesstcg.com/cards/B1/217",
       "external": true,
-      "resolvesTo": "catalogue id from the Limitless href"
+      "resolvesTo": "b1-217"
     },
     {
       "location": "block[4].p",
@@ -532,7 +532,7 @@
       "text": "Safeguard",
       "href": "https://pocket.limitlesstcg.com/cards/A3/66",
       "external": true,
-      "resolvesTo": "catalogue id from the Limitless href"
+      "resolvesTo": "a3-066"
     },
     {
       "location": "block[24].p",

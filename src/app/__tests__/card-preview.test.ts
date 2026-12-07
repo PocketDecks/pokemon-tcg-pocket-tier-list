@@ -206,6 +206,23 @@ describe("published guide card references resolve to exact card images", () => {
     expect(publishedArticles.flatMap(cardHrefs)).toContain("https://pocket.limitlesstcg.com/cards/A1/89");
   });
 
+  it("derives every inventory destination from its own href", () => {
+    // resolvesTo is what the inventory claims the link points at. The href is
+    // the authority, so the assertion derives the id the same way the app does
+    // and compares: a placeholder or a wrong id cannot pass, and the rows that
+    // share one href must agree on it.
+    for (const entry of inventory.resolutions) {
+      const cardId = cardIdFromHref(entry.href);
+      if (cardId) {
+        expect(entry.resolvesTo, `${entry.location} ${entry.href}`).toBe(cardId);
+        continue;
+      }
+      const expansion = /^\/expansion-list\/([a-z0-9]+)\/$/.exec(entry.href);
+      expect(expansion, `${entry.location} ${entry.href} is neither a card nor an expansion href`).toBeTruthy();
+      expect(entry.resolvesTo, `${entry.location} ${entry.href}`).toBe(`expansion ${expansion![1]}`);
+    }
+  });
+
   it("binds each inventory occurrence to its own location, text and destination", () => {
     const deckIdentityHref = "/deck/mega-charizard-y-ex-b1a-014&charizard-c1-018/";
     const auditedHrefs = new Set(inventory.resolutions.map((entry) => entry.href));

@@ -454,6 +454,13 @@ const CardPreviewEye = ({ image, alt, linkRef }: Props) => {
       if (Math.abs(delta) > 1) {
         anchorDocRef.current = docTop;
         panel.style.top = `${Number.parseFloat(panel.style.top || "0") + delta}px`;
+        // the beside mode pins its placed document top: without the same
+        // translation a later re-place resolves the stored top against the
+        // moved anchor and snaps the panel back to where the drift began
+        const decision = placementRef.current;
+        if (decision) {
+          placementRef.current = { ...decision, besideDocTop: decision.besideDocTop + delta };
+        }
       }
       // The catch-up answers one thing: a box that grew after the placement
       // that sized it (a late image or font settle). Ordinary scroll moves the

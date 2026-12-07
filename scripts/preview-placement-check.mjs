@@ -22,6 +22,8 @@ import { fileURLToPath } from "node:url";
 
 const outIndex = process.argv.indexOf("--out");
 const outFile = outIndex >= 0 ? process.argv[outIndex + 1] : null;
+const onlyIndex = process.argv.indexOf("--only");
+const onlyArg = onlyIndex >= 0 ? process.argv[onlyIndex + 1] : null;
 const dist = resolve(process.cwd(), "dist");
 const mime = {
   ".html": "text/html",
@@ -150,30 +152,48 @@ const openPage = async (route, width, height, { touch = false, hold = null } = {
     Object.defineProperty(navigator, "language", { get: () => "en-US" });
     Object.defineProperty(navigator, "languages", { get: () => ["en-US", "en"] });
     const native = window.matchMedia.bind(window);
+    // Only the hover and pointer terms are overridden. Every other query keeps
+    // the browser's own MediaQueryList and its native change events, so a
+    // fixture that subscribes to (max-width: 900px) still sees the real
+    // transitions; a shim that answers matches but never fires is not a
+    // substitute for the object the app is subscribing to.
+    const overriddenTerms = (query) => {
+      const hover = /hover:\s*([a-z-]+)/i.exec(query);
+      const pointer = /pointer:\s*([a-z-]+)/i.exec(query);
+      return { hover: hover ? hover[1].toLowerCase() : null, pointer: pointer ? pointer[1].toLowerCase() : null };
+    };
     window.matchMedia = (query) => {
-      const media = native(query);
-      const shimmed = {
-        matches: media.matches,
-        media: media.media,
-        onchange: null,
-        addEventListener: () => {},
-        removeEventListener: () => {},
-        addListener: () => {},
-        removeListener: () => {},
-        dispatchEvent: () => false,
+      const terms = overriddenTerms(query);
+      if (terms.hover === null && terms.pointer === null) return native(query);
+      const want = { hover: touch ? "none" : "hover", pointer: touch ? "coarse" : "fine" };
+      const termsHold = (terms.hover === null || terms.hover === want.hover) &&
+        (terms.pointer === null || terms.pointer === want.pointer);
+      // the rest of the query is still the browser's to answer
+      const rest = query
+        .replace(/\(\s*(?:hover|pointer)\s*:\s*[a-z-]+\s*\)/gi, "")
+        .replace(/^\s*and\s+/i, "")
+        .replace(/\s+and\s*$/i, "")
+        .trim();
+      const base = native(rest === "" || rest === "all" ? "all" : rest);
+      // the override rides on the native list, so subscriptions keep firing on
+      // every resize that changes the rest of the query
+      return {
+        media: query,
+        get matches() {
+          return base.matches && termsHold;
+        },
+        get onchange() {
+          return base.onchange;
+        },
+        set onchange(handler) {
+          base.onchange = handler;
+        },
+        addEventListener: base.addEventListener.bind(base),
+        removeEventListener: base.removeEventListener.bind(base),
+        addListener: base.addListener ? base.addListener.bind(base) : () => {},
+        removeListener: base.removeListener ? base.removeListener.bind(base) : () => {},
+        dispatchEvent: (event) => base.dispatchEvent(event),
       };
-      const hoverHover = /hover:\s*hover/.test(query);
-      const noneHover = /hover:\s*none/.test(query);
-      const coarse = /pointer:\s*coarse/.test(query);
-      const fine = /pointer:\s*fine/.test(query);
-      if (touch) {
-        if (hoverHover || fine) shimmed.matches = false;
-        if (noneHover || coarse) shimmed.matches = true;
-      } else {
-        if (hoverHover || fine) shimmed.matches = true;
-        if (noneHover || coarse) shimmed.matches = false;
-      }
-      return shimmed;
     };
   }, touch);
   await page.goto(origin + route, { waitUntil: "domcontentloaded" });
@@ -288,6 +308,33 @@ const panelBox = (page) =>
           }
         : null,
       loadingBox: loadingBox ? { w: loadingBox.width, h: loadingBox.height } : null,
+      // the loading line must actually paint inside the frame: an opacity on
+      // the line or any ancestor, a hidden or collapsed line, or a box the
+      // panel clips all describe an unreadable pending frame
+      loadingClipped: pending
+        ? (() => {
+            const style = getComputedStyle(pending);
+            const hides = style.overflow === "hidden" || style.overflowY === "hidden" || style.overflowX === "hidden";
+            return hides && pending.scrollHeight > pending.clientHeight + 1;
+          })()
+        : null,
+      pendingPainted: pending && loadingBox
+        ? !failsToPaint(pending) &&
+          getComputedStyle(pending).display !== "none" &&
+          getComputedStyle(pending).visibility === "visible" &&
+          loadingBox.left >= r.left - 1 &&
+          loadingBox.right <= r.right + 1 &&
+          loadingBox.top >= r.top - 1 &&
+          loadingBox.bottom <= r.bottom + 1 &&
+          !(pending.scrollHeight > pending.clientHeight + 1 &&
+            ["hidden", "clip"].includes(getComputedStyle(pending).overflowY || getComputedStyle(pending).overflow))
+        : null,
+      // the held image is a real card only while it can be seen
+      imagePainted: image
+        ? !failsToPaint(image) &&
+          getComputedStyle(image).display !== "none" &&
+          getComputedStyle(image).visibility === "visible"
+        : null,
       failedText: failed ? failed.textContent : null,
       pendingText: pending ? pending.textContent : null,
       failedClipped,
@@ -340,21 +387,66 @@ const hitEyeReal = async (page) =>
     const el = document.elementFromPoint(x, y);
     return { hit: !!(el && (el === eye || eye.contains(el))), at: el ? el.tagName : null, inViewport, eyeTop: r.top };
   });
+/** The whole eye rectangle against the viewport, for the checkpoints where the
+ * row's precondition is "the trigger is offscreen": a centre-point test is not
+ * enough, because a tall viewport can hold the centre while an edge shows. The
+ * probe tags the node it sampled so every later sample can prove it measured
+ * the same element. */
+const eyeViewport = async (page, tag = false) =>
+  page.evaluate((tag_) => {
+    const eye = document.querySelector('[data-testid="card-preview-eye"]');
+    if (!eye) return null;
+    if (tag_) eye.dataset.qaProbe = "1";
+    const r = eye.getBoundingClientRect();
+    const vw = window.innerWidth;
+    const vh = window.innerHeight;
+    const off = r.bottom <= 0 || r.top >= vh || r.right <= 0 || r.left >= vw;
+    return {
+      top: r.top,
+      bottom: r.bottom,
+      left: r.left,
+      right: r.right,
+      vw,
+      vh,
+      off,
+      same: eye.dataset.qaProbe === "1",
+    };
+  }, tag);
 /** The same reachability answer for an eye the fixture has scrolled offscreen:
  * the panel's cover state at the intermediate width is decided without moving
  * the document, so the return leg still resolves against the anchor it had. */
-const eyeUncovered = async (page) => {
-  const eye = await page.evaluate(() => {
-    const el = document.querySelector('[data-testid="card-preview-eye"]');
-    if (!el) return null;
-    const r = el.getBoundingClientRect();
-    return { top: r.top, bottom: r.bottom, left: r.left, right: r.right };
+/** One DOM sample answers panel presence, eye clearance and the insets for a
+ * checkpoint. Reading them separately lets a checkpoint pass on a panel that
+ * was already gone (clearance from the eye, insets from an earlier read), so
+ * the same read has to produce all three. */
+const eyeUncovered = async (page) =>
+  page.evaluate(() => {
+    const eye = document.querySelector('[data-testid="card-preview-eye"]');
+    const panel = document.querySelector('[data-testid="card-preview"]');
+    if (!eye) return { uncovered: false, covered: null, panel: null, eye: null };
+    const e = eye.getBoundingClientRect();
+    const eyeRect = { top: e.top, bottom: e.bottom, left: e.left, right: e.right };
+    if (!panel) return { uncovered: false, covered: null, panel: null, eye: eyeRect };
+    const p = panel.getBoundingClientRect();
+    const covered = p.left < e.right && p.right > e.left && p.top < e.bottom && p.bottom > e.top;
+    return {
+      uncovered: !covered,
+      covered,
+      eye: eyeRect,
+      panel: {
+        docTop: p.top + scrollY,
+        top: p.top,
+        bottom: p.bottom,
+        left: p.left,
+        right: p.right,
+        width: p.width,
+        height: p.height,
+        maxWidth: panel.style.maxWidth,
+        viewportWidth: window.innerWidth,
+        viewportHeight: window.innerHeight,
+      },
+    };
   });
-  if (!eye) return { uncovered: false, covered: null };
-  const panel = await panelBox(page);
-  const covered = !!panel && rectsOverlap(panel, eye);
-  return { uncovered: !covered, covered, eyeTop: eye.top };
-};
 /** A real coordinate press at the eye's centre: the click lands where the hit
  * test does, so a frame covering the eye fails the press instead of the
  * assertion. */
@@ -422,7 +514,7 @@ const stationaryRelease = async () => {
       loadingRatio !== null && Math.abs(loadingRatio - NATURAL_RATIO) < 0.05;
     check(
       `release-${width}-pending-inset`,
-      pendingBox && pendingBox.pendingText && loadingShaped && insetOk(pendingBox, width, height),
+      pendingBox && pendingBox.pendingText && pendingBox.pendingPainted && !pendingBox.loadingClipped && loadingShaped && insetOk(pendingBox, width, height),
       pendingBox
         ? { box: pendingBox, loadingShaped, loadingRatio: loadingRatio === null ? null : r6(loadingRatio), insetOk: insetOk(pendingBox, width, height) }
         : "no panel"
@@ -432,12 +524,13 @@ const stationaryRelease = async () => {
     const loadedBox = await panelBox(page);
     check(
       `release-${width}-loaded-inset`,
-      loadedBox && loadedBox.imageVisible === "true" && insetOk(loadedBox, width, height),
+      loadedBox && loadedBox.imageVisible === "true" && loadedBox.imagePainted === true && insetOk(loadedBox, width, height),
       loadedBox ? { box: loadedBox, insetOk: insetOk(loadedBox, width, height) } : "no panel"
     );
     const whole =
       loadedBox &&
       loadedBox.imageBox &&
+      loadedBox.imagePainted === true &&
       Math.abs(loadedBox.imageBox.w / loadedBox.imageBox.h - NATURAL_RATIO) < 0.02 &&
       // the ratio alone survives a clipped frame: the visible edges must also
       // sit inside the panel's visible bounds, or 17px of card is hidden
@@ -450,6 +543,91 @@ const stationaryRelease = async () => {
     check(`release-${width}-eye-reaches-and-closes`, hit.hit && !closed, { hit: hit.hit, panelAfterPress: closed ? "open" : "closed" });
     await page.close();
   }
+};
+
+// --- Group 1b: the release rows' paint predicates, answered against injected
+// faults. Each lane uses the same panelBox fields the release rows require, so
+// a lane that stops rejecting its fault means the rows stopped testing paint.
+const releaseFaultLanes = async () => {
+  const page = await openPage(GUIDE_ROUTE, 667, 280);
+  page.holdImages("hold");
+  await page.evaluate(() => {
+    document.querySelector('[data-testid="pilot-guide-article"] [data-testid="card-preview-eye"]').scrollIntoView({ block: "center", behavior: "instant" });
+  });
+  await wait(250);
+  await pressEye(page);
+  await wait(300);
+  const clean = await panelBox(page);
+  const ownHidden = await (async () => {
+    await page.evaluate(() => {
+      document.querySelector('[data-testid="card-preview-loading"]').style.opacity = "0";
+    });
+    return panelBox(page);
+  })();
+  const ancestorHidden = await (async () => {
+    await page.evaluate(() => {
+      const line = document.querySelector('[data-testid="card-preview-loading"]');
+      line.style.opacity = "";
+      line.parentElement.style.opacity = "0";
+    });
+    return panelBox(page);
+  })();
+  const clipped = await (async () => {
+    await page.evaluate(() => {
+      const line = document.querySelector('[data-testid="card-preview-loading"]');
+      line.parentElement.style.opacity = "";
+      const box = line.getBoundingClientRect();
+      // clip the text while the panel keeps its outer size: a fixed box with a
+      // taller line box overflows, which is the QA `height:4px` + overflow case
+      // without collapsing the frame
+      line.style.boxSizing = "border-box";
+      line.style.height = `${box.height}px`;
+      line.style.lineHeight = `${box.height * 2}px`;
+      line.style.overflow = "hidden";
+    });
+    return panelBox(page);
+  })();
+  check(
+    "release-hidden-loading-lane",
+    clean.pendingPainted === true && ownHidden.pendingPainted === false && ancestorHidden.pendingPainted === false,
+    { clean: clean.pendingPainted, own: ownHidden.pendingPainted, ancestor: ancestorHidden.pendingPainted }
+  );
+  check(
+    "release-clipped-loading-lane",
+    clipped.pendingPainted === false &&
+      clipped.loadingClipped === true &&
+      Math.abs(clipped.width - clean.width) < 1 &&
+      Math.abs(clipped.height - clean.height) < 1,
+    { painted: clipped.pendingPainted, clipped: clipped.loadingClipped, width: clipped.width, height: clipped.height, cleanWidth: clean.width, cleanHeight: clean.height }
+  );
+  await page.evaluate(() => {
+    const line = document.querySelector('[data-testid="card-preview-loading"]');
+    line.style.maxHeight = "";
+    line.style.overflow = "";
+  });
+  page.holdImages("continue");
+  await waitVisible(page);
+  const loaded = await panelBox(page);
+  const imageHidden = await (async () => {
+    await page.evaluate(() => {
+      document.querySelector('[data-testid="card-preview-image"]').style.opacity = "0";
+    });
+    return panelBox(page);
+  })();
+  const imageAncestorHidden = await (async () => {
+    await page.evaluate(() => {
+      const image = document.querySelector('[data-testid="card-preview-image"]');
+      image.style.opacity = "";
+      image.parentElement.style.opacity = "0";
+    });
+    return panelBox(page);
+  })();
+  check(
+    "release-hidden-image-lane",
+    loaded.imagePainted === true && imageHidden.imagePainted === false && imageAncestorHidden.imagePainted === false,
+    { clean: loaded.imagePainted, own: imageHidden.imagePainted, ancestor: imageAncestorHidden.imagePainted }
+  );
+  await page.close();
 };
 
 // --- Group 2: the placement decisions and the scroll anchors.
@@ -571,6 +749,8 @@ const placements = async () => {
     await wait(250);
     await pressEye(page);
     await waitVisible(page);
+    const beforeShift = await panelBox(page);
+    const eyeDocBefore = await eyeDocRect(page);
     await page.evaluate(() => {
       const wrap = document.querySelector('[data-testid="pilot-guide-article"] [data-testid="card-preview-toggle"]');
       const spacer = document.createElement("div");
@@ -579,14 +759,19 @@ const placements = async () => {
     });
     await wait(900);
     const after = await panelBox(page);
-    const eyeDocBottom = await page.evaluate(() => {
-      const eye = document.querySelector('[data-testid="pilot-guide-article"] [data-testid="card-preview-eye"]');
-      return eye.getBoundingClientRect().bottom + scrollY;
-    });
+    const eyeDocAfter = await eyeDocRect(page);
+    // the spacer must actually lay out: a hidden spacer moves nothing, and a
+    // row that only compares the panel with a static expected top passes on it
+    const eyeMoved = !!(eyeDocBefore && eyeDocAfter) && eyeDocAfter.bottom - eyeDocBefore.bottom;
+    const panelMoved = !!(beforeShift && after) && after.docTop - beforeShift.docTop;
     check(
       "placement-follows-trigger-shift",
-      after && Math.abs(after.docTop - (eyeDocBottom + 6)) < 2,
-      { panelDocTop: after ? after.docTop : null, eyeDocBottom, expected: eyeDocBottom + 6 }
+      !!after &&
+        !!eyeDocAfter &&
+        eyeMoved >= 100 &&
+        Math.abs(panelMoved - eyeMoved) < 2 &&
+        Math.abs(after.docTop - (eyeDocAfter.bottom + 6)) < 2,
+      { panelDocTop: after ? after.docTop : null, panelBefore: beforeShift ? beforeShift.docTop : null, eyeDocBottom: eyeDocAfter ? eyeDocAfter.bottom : null, eyeMoved, panelMoved, expected: eyeDocAfter ? eyeDocAfter.bottom + 6 : null }
     );
     await page.close();
   }
@@ -780,6 +965,7 @@ const placements = async () => {
     await scrollToEye(-400);
     const off = await panelBox(page);
     const offHit = await hitEyeReal(page);
+    const offEye = await eyeViewport(page, true);
     const drift = 300;
     await page.evaluate((by) => {
       const article = document.querySelector('[data-testid="pilot-guide-article"]');
@@ -799,11 +985,14 @@ const placements = async () => {
     const shifted = await panelBox(page);
     const shiftedEyeDoc = await eyeDoc();
     const shiftedHit = await hitEyeReal(page);
+    // just before the resize, the whole rectangle must still be outside
+    const shiftedEye = await eyeViewport(page);
     // one trusted resize while the eye is still offscreen
     await page.setViewport({ width: 668, height: 280 });
     await wait(800);
     const resized = await panelBox(page);
     const resizedEyeDoc = await eyeDoc();
+    const resizedEye = await eyeViewport(page);
     // a plain scroll brings the eye back into view; the frame must still be
     // beside it and must not have drifted away from the article
     await scrollToEye(60);
@@ -839,6 +1028,12 @@ const placements = async () => {
       back.imageRect.fits &&
       !offHit.hit &&
       !shiftedHit.hit &&
+      offEye.off &&
+      shiftedEye.off &&
+      resizedEye.off &&
+      offEye.same &&
+      shiftedEye.same &&
+      resizedEye.same &&
       !rectsOverlap(back, back.eyeBox) &&
       backHit.hit &&
       insetOk(back, 668, 280);
@@ -859,6 +1054,30 @@ const placements = async () => {
       eyeTop: back?.eyeBox?.top,
     });
     check("drift-then-resize-beside-real-press-closes", closed, { closed });
+    // the precondition's own control: an eye that is onscreen but covered is
+    // reachable-by-nothing, and must still be rejected as "not offscreen"
+    const lanePage = await openPage(GUIDE_ROUTE, 667, 280);
+    await lanePage.evaluate(() => {
+      const eye = document.querySelector('[data-testid="card-preview-eye"]');
+      eye.scrollIntoView({ block: "center", behavior: "instant" });
+    });
+    await wait(300);
+    await lanePage.evaluate(() => {
+      const eye = document.querySelector('[data-testid="card-preview-eye"]');
+      const r = eye.getBoundingClientRect();
+      const cover = document.createElement("div");
+      cover.id = "offscreen-lane-cover";
+      cover.style.cssText = `position:fixed;left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px;z-index:2147483647`;
+      document.body.appendChild(cover);
+    });
+    const laneHit = await hitEyeReal(lanePage);
+    const laneEye = await eyeViewport(lanePage);
+    check(
+      "drift-offscreen-precondition-lane",
+      laneEye !== null && laneEye.off === false && laneHit.hit === false,
+      { off: laneEye ? laneEye.off : null, eyeTop: laneEye ? laneEye.top : null, hit: laneHit.hit, inViewport: laneHit.inViewport }
+    );
+    await lanePage.close();
     await page.close();
   }
   // a harmless 2 px trigger shift must not fail the anchors: the baseline is
@@ -1604,16 +1823,17 @@ const placementChanges = async () => {
     // one trusted event per transition; nothing else runs between them
     await page.setViewport({ width: intermediate.width, height: intermediate.height });
     await wait(700);
-    const mid = await panelBox(page);
     // the intermediate placement must respect that viewport's insets too: a
     // frame that pokes past an edge mid-sequence is not survived
-    const midInset = mid ? insetOk(mid, intermediate.width, intermediate.height) : false;
     // the narrower article reflows the eye far above this viewport, so the
     // reachability answer is the panel's cover state at the checkpoint rather
     // than a hit test: scrolling here would move the anchor the return leg
-    // resolves against
-    const midUncovered = await eyeUncovered(page);
-    const midOk = midInset && midUncovered.uncovered;
+    // resolves against. Presence, clearance and insets come from one read, so
+    // a panel that is missing here fails even if the return leg restores it.
+    const checkpoint = await eyeUncovered(page);
+    const mid = checkpoint.panel;
+    const midInset = mid ? insetOk(mid, intermediate.width, intermediate.height) : false;
+    const midOk = !!mid && midInset && checkpoint.uncovered;
     await page.setViewport({ width: 320, height: 400 });
     await wait(900);
     const after = await panelBox(page);
@@ -1630,7 +1850,7 @@ const placementChanges = async () => {
         insetOk(after, 320, 400) &&
         !rectsOverlap(after, after.eyeBox) &&
         hit.hit,
-      { before, mid, midInset, midUncovered, after, hit: hit.hit }
+      { before, mid, midInset, checkpoint, after, hit: hit.hit }
     );
     await pressEyeReal(page);
     const closed = !(await panelBox(page));
@@ -1709,6 +1929,54 @@ const placementChanges = async () => {
     await page.close();
   };
   await resizeMidpointHit();
+  // the shim overrides hover and pointer only: every other query is the
+  // browser's own list, so its subscriptions keep firing across real resizes
+  const mediaSubscriptions = async () => {
+    const page = await openPage(GUIDE_ROUTE, 320, 568);
+    await page.evaluate(() => {
+      const list = matchMedia("(max-width: 900px)");
+      const record = { initial: list.matches, events: [] };
+      window.__mediaRecord = record;
+      list.addEventListener("change", (event) => record.events.push(event.matches));
+    });
+    await page.setViewport({ width: 1280, height: 800 });
+    await wait(500);
+    await page.setViewport({ width: 320, height: 568 });
+    await wait(500);
+    const mouse = await page.evaluate(() => {
+      const record = window.__mediaRecord;
+      const value = (query) => matchMedia(query).matches;
+      return {
+        initial: record.initial,
+        events: record.events,
+        hoverHover: value("(hover: hover)"),
+        hoverNone: value("(hover: none)"),
+        fine: value("(pointer: fine)"),
+        coarse: value("(pointer: coarse)"),
+        wide: matchMedia("(min-width: 1000px)").matches,
+      };
+    });
+    const twoChanges = JSON.stringify(mouse.events) === JSON.stringify([false, true]);
+    check(
+      "media-subscriptions-preserved",
+      mouse.initial === true && twoChanges && mouse.hoverHover === true && mouse.hoverNone === false &&
+        mouse.fine === true && mouse.coarse === false && mouse.wide === false,
+      mouse
+    );
+    await page.close();
+    const touchPage = await openPage(GUIDE_ROUTE, 320, 568, { touch: true });
+    const touchValues = await touchPage.evaluate(() => {
+      const value = (query) => matchMedia(query).matches;
+      return { hoverHover: value("(hover: hover)"), hoverNone: value("(hover: none)"), fine: value("(pointer: fine)"), coarse: value("(pointer: coarse)") };
+    });
+    check(
+      "media-pointer-touch-override",
+      touchValues.hoverHover === false && touchValues.hoverNone === true && touchValues.fine === false && touchValues.coarse === true,
+      touchValues
+    );
+    await touchPage.close();
+  };
+  await mediaSubscriptions();
 };
 
 // the complete expected set: a row that is missing, skipped or duplicated
@@ -1734,6 +2002,9 @@ const REQUIRED_CHECKS = [
     `release-${w}-card-whole-undistorted`,
     `release-${w}-eye-reaches-and-closes`,
   ]),
+  "release-hidden-loading-lane",
+  "release-clipped-loading-lane",
+  "release-hidden-image-lane",
   ...["320x280", "390x300", "320x340"].flatMap((s) => [
     `error-${s}-full-message`,
     `error-${s}-inset`,
@@ -1757,6 +2028,7 @@ const REQUIRED_CHECKS = [
   "scroll-excursion-600-real-press-closes",
   "drift-then-resize-beside-anchored",
   "drift-then-resize-beside-real-press-closes",
+  "drift-offscreen-precondition-lane",
   "trigger-shift-2px-anchor",
   "trigger-shift-2px-gap-to-eye",
   "scroll-ride-200px",
@@ -1772,6 +2044,8 @@ const REQUIRED_CHECKS = [
   "resize-roundtrip-width-667-real-press-closes",
   "resize-midpoint-eye-is-hit-target",
   "resize-midpoint-cover-hides-eye",
+  "media-subscriptions-preserved",
+  "media-pointer-touch-override",
   "resize-growth-no-room-fits",
   "resize-growth-no-room-real-press-closes",
   ...["guide", "expansion"].flatMap((surface) => INTERACTION_CHECKS.map((name) => `interaction-${surface}-${name}`)),
@@ -1799,6 +2073,7 @@ try {
   if (browser) {
   const groups = [
     ["stationary-release", stationaryRelease],
+    ["release-fault-lanes", releaseFaultLanes],
     ["placements", placements],
     ["error-states", errorStates],
     ["scroll-ride", scrollRide],
@@ -1806,7 +2081,9 @@ try {
     ["interactions-guide", () => interactions("guide", GUIDE_ROUTE)],
     ["interactions-expansion", () => interactions("expansion", EXPANSION_ROUTE)],
   ];
+  const only = onlyArg;
   for (const [name, group] of groups) {
+    if (only && !name.includes(only)) continue;
     try {
       await group();
     } catch (error) {
@@ -1818,7 +2095,9 @@ try {
 } finally {
   // completeness: every expected scenario id exactly once; a required row
   // that is missing, duplicated or skipped is a gate diagnostic, not a
-  // scenario row
+  // scenario row. A --only run is a diagnostic, never a gate: the set
+  // diagnostics are skipped and the exit code still reflects the rows run.
+  if (!onlyArg) {
   for (const id of REQUIRED_CHECKS) {
     const count = seenCounts.get(id) ?? 0;
     if (count !== 1) gateRow(`required-${id}`, false, `expected exactly once, found ${count}`);
@@ -1839,6 +2118,7 @@ try {
     if (rows.length === 1 && !rows[0].pass) {
       gateRow(`required-${id}`, false, "recorded exactly once but not passing");
     }
+  }
   }
   const passed = results.filter((r) => r.pass).length;
   const gateFailed = gateRows.filter((r) => !r.pass);

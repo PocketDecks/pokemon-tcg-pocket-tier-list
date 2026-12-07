@@ -376,3 +376,25 @@ describe("panel position", () => {
     expect(landscapePhone.width).toBe(667 - 16);
   });
 });
+
+describe("the growth row separates a beside placement from a short panel parked above", () => {
+  // the browser row's own settled geometry at 320x400: the eye near the bottom
+  // edge, the capped frame short enough to fit above it, the grown frame too
+  // tall to. A row that cannot tell these apart passes on a panel parked above
+  // the eye that is inset, reachable and still the wrong side.
+  const anchor = { top: 260.390625, bottom: 277.046875, left: 191.78125, right: 208.4375 };
+  const viewport320 = { width: 320, height: 400, scrollY: 0 };
+  const capped = { width: 174.78125, height: 241.453125 };
+  const grown = { width: 182.78125, height: 252.625 };
+  const roomAbove = anchor.top - 8 - 6;
+
+  it("places the capped frame above, which is why the capped size alone cannot judge the case", () => {
+    expect(capped.height).toBeLessThanOrEqual(roomAbove);
+    expect(resolvePlacement(null, anchor, viewport320, capped, 6).decision.mode).toBe("above");
+  });
+
+  it("resolves beside once the grown frame is judged", () => {
+    expect(grown.height).toBeGreaterThan(roomAbove);
+    expect(resolvePlacement(null, anchor, viewport320, capped, 6, grown).decision.mode).toBe("beside");
+  });
+});

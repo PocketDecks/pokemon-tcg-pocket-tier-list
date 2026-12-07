@@ -65,9 +65,9 @@
     "message3": "Não te julgamos por bloqueares um anúncio. Podia ter sido pior. Há quem <em>descarregue</em> carros…",
     "ctaShare": "Era fixe se partilhavas este site com os teus amigos",
     "ctaKofi": "Temos agora uma <link>página de donativos no Ko-fi</link>, caso precises",
-    "ctaPlaceholder1": "Esta frase devia ser um call-to-action, mas fiquei sem ideias. Gosta, partilha, subscreve, ou algo assim.",
-    "ctaPlaceholder2": "# TODO: Escrever um call-to-action convincente e auto-consciente. Sem erros.",
-    "ctaShiny": "Uma SHINY✨ apelo à ação selvagem apareceu! O que é que VÃO fazer?"
+    "ctaPlaceholder1": "Esta frase devia ser um apelo à ação, mas fiquei sem ideias. Gosta, partilha, subscreve, ou algo assim.",
+    "ctaPlaceholder2": "# TODO: Escrever um apelo à ação convincente e auto-consciente. Sem erros.",
+    "ctaShiny": "Um SHINY✨ apelo à ação selvagem apareceu! O que é que VÃO fazer?"
   },
   "userAccount": {
     "title": "Conta de Usuário",

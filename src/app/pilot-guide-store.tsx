@@ -63,9 +63,6 @@ export const hasPublishedGuide = (
   return PUBLISHED_ENTRIES.get(key)?.approved === true;
 };
 
-export const usePublishedGuide = (deckId: string, locale: string): PilotGuideRecord | null =>
-  publishedGuideFor(useContext(PilotGuideContext), deckId, locale);
-
 /** The existence decision a list page applies once per rendered deck. */
 export const usePublishedGuideLookup = (locale: string): ((deckId: string) => boolean) => {
   const registry = useContext(PilotGuideContext);

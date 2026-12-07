@@ -272,6 +272,21 @@ const panelBox = (page) =>
       maxWidth: panel.style.maxWidth,
       imageVisible: image ? image.getAttribute("data-visible") : null,
       imageBox: imageBox ? { w: imageBox.width, h: imageBox.height } : null,
+      // the image's edges by position: a panel that clips its contents still
+      // reports the full image size, so only the rectangle proves the card is
+      // wholly inside what the panel shows
+      imageRect: imageBox
+        ? {
+            top: imageBox.top,
+            bottom: imageBox.bottom,
+            left: imageBox.left,
+            right: imageBox.right,
+            fits: imageBox.top >= r.top - 1 &&
+              imageBox.bottom <= r.bottom + 1 &&
+              imageBox.left >= r.left - 1 &&
+              imageBox.right <= r.right + 1,
+          }
+        : null,
       loadingBox: loadingBox ? { w: loadingBox.width, h: loadingBox.height } : null,
       failedText: failed ? failed.textContent : null,
       pendingText: pending ? pending.textContent : null,
@@ -309,6 +324,37 @@ const hitEye = async (page) =>
   });
 const rectsOverlap = (a, b) =>
   !!a && !!b && a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top;
+/** The exact eye at its own centre must be the native hit target, and that
+ * point must lie inside the viewport: a cover left in place by a resize or an
+ * eye scrolled out of view both fail, and the row cannot be satisfied by a
+ * fixture whose eye is not onscreen. */
+const hitEyeReal = async (page) =>
+  page.evaluate(() => {
+    const eye = document.querySelector('[data-testid="card-preview-eye"]');
+    if (!eye) return { hit: false, at: null, inViewport: false };
+    const r = eye.getBoundingClientRect();
+    const x = r.left + r.width / 2;
+    const y = r.top + r.height / 2;
+    const inViewport = x >= 0 && x < window.innerWidth && y >= 0 && y < window.innerHeight;
+    if (!inViewport) return { hit: false, at: null, inViewport, eyeTop: r.top };
+    const el = document.elementFromPoint(x, y);
+    return { hit: !!(el && (el === eye || eye.contains(el))), at: el ? el.tagName : null, inViewport, eyeTop: r.top };
+  });
+/** The same reachability answer for an eye the fixture has scrolled offscreen:
+ * the panel's cover state at the intermediate width is decided without moving
+ * the document, so the return leg still resolves against the anchor it had. */
+const eyeUncovered = async (page) => {
+  const eye = await page.evaluate(() => {
+    const el = document.querySelector('[data-testid="card-preview-eye"]');
+    if (!el) return null;
+    const r = el.getBoundingClientRect();
+    return { top: r.top, bottom: r.bottom, left: r.left, right: r.right };
+  });
+  if (!eye) return { uncovered: false, covered: null };
+  const panel = await panelBox(page);
+  const covered = !!panel && rectsOverlap(panel, eye);
+  return { uncovered: !covered, covered, eyeTop: eye.top };
+};
 /** A real coordinate press at the eye's centre: the click lands where the hit
  * test does, so a frame covering the eye fails the press instead of the
  * assertion. */
@@ -393,9 +439,11 @@ const stationaryRelease = async () => {
       loadedBox &&
       loadedBox.imageBox &&
       Math.abs(loadedBox.imageBox.w / loadedBox.imageBox.h - NATURAL_RATIO) < 0.02 &&
-      loadedBox.imageBox.w <= loadedBox.width + 0.5 &&
-      loadedBox.imageBox.h <= loadedBox.height + 0.5;
-    check(`release-${width}-card-whole-undistorted`, whole, loadedBox ? { imageBox: loadedBox.imageBox, ratio: NATURAL_RATIO } : "no panel");
+      // the ratio alone survives a clipped frame: the visible edges must also
+      // sit inside the panel's visible bounds, or 17px of card is hidden
+      loadedBox.imageRect !== null &&
+      loadedBox.imageRect.fits;
+    check(`release-${width}-card-whole-undistorted`, whole, loadedBox ? { imageBox: loadedBox.imageBox, imageRect: loadedBox.imageRect, ratio: NATURAL_RATIO } : "no panel");
     const hit = await hitEye(page);
     await pressEye(page);
     const closed = await panelBox(page);
@@ -690,6 +738,127 @@ const placements = async () => {
     await pressEyeReal(page);
     const closed = !(await panelBox(page));
     check("scroll-excursion-600-real-press-closes", closed, { closed });
+    await page.close();
+  }
+  // a loaded beside frame must survive content drift followed by a resize: the
+  // interval translates the panel when the article moves, and the stored
+  // decision must carry that translation or the next re-place snaps the frame
+  // back to where the drift began
+  {
+    const page = await openPage(GUIDE_ROUTE, 667, 280, { hold: "hold" });
+    // the fixture owns the drift: overflow-anchor none stops Chrome silently
+    // compensating the scroll when content is inserted above the article
+    await page.evaluate(() => {
+      document.documentElement.style.overflowAnchor = "none";
+      document.body.style.overflowAnchor = "none";
+    });
+    const eyeDoc = () =>
+      page.evaluate(() => {
+        const eye = document.querySelector('[data-testid="card-preview-eye"]');
+        return eye ? eye.getBoundingClientRect().top + scrollY : null;
+      });
+    // scroll by document position, not by wheel deltas: the sign convention
+    // and the article's length would otherwise decide where the eye lands
+    const scrollToEye = async (rectTop) => {
+      const top = await eyeDoc();
+      if (top === null) return null;
+      await page.evaluate((y) => window.scrollTo(0, y), top - rectTop);
+      await wait(400);
+      return top;
+    };
+    await pressEye(page);
+    await wait(300);
+    await page.holdImages("continue");
+    await waitVisible(page);
+    const initial = await panelBox(page);
+    const initialEyeDoc = await eyeDoc();
+    await page.mouse.move(4, 4);
+    await wait(200);
+    // the eye must still be above the viewport AFTER the 300px insert, or a
+    // visible trigger demotes beside to a fresh viewport placement and the
+    // parked-document path this row is about never runs
+    await scrollToEye(-400);
+    const off = await panelBox(page);
+    const offHit = await hitEyeReal(page);
+    const drift = 300;
+    await page.evaluate((by) => {
+      const article = document.querySelector('[data-testid="pilot-guide-article"]');
+      const spacer = document.createElement("div");
+      spacer.style.height = `${by}px`;
+      article.parentNode.insertBefore(spacer, article);
+    }, drift);
+    // the drift tick is a 250ms interval and a headless page may throttle it,
+    // so the translation is awaited rather than assumed: the row still fails if
+    // the frame never reaches the shifted document top
+    const expectedShiftedTop = initial ? initial.docTop + drift : null;
+    for (let i = 0; i < 40; i += 1) {
+      const probe = await panelBox(page);
+      if (probe && expectedShiftedTop !== null && Math.abs(probe.docTop - expectedShiftedTop) < 2) break;
+      await wait(100);
+    }
+    const shifted = await panelBox(page);
+    const shiftedEyeDoc = await eyeDoc();
+    const shiftedHit = await hitEyeReal(page);
+    // one trusted resize while the eye is still offscreen
+    await page.setViewport({ width: 668, height: 280 });
+    await wait(800);
+    const resized = await panelBox(page);
+    const resizedEyeDoc = await eyeDoc();
+    // a plain scroll brings the eye back into view; the frame must still be
+    // beside it and must not have drifted away from the article
+    await scrollToEye(60);
+    await wait(600);
+    const back = await panelBox(page);
+    const backEyeDoc = await eyeDoc();
+    const backHit = await hitEyeReal(page);
+    // the panel's document top tracks the eye's own move — a drift of any size
+    // and the resize's reflow both have to carry — while the image stays the
+    // same card, the return leaves the frame clear of the eye, and the first
+    // real press closes it
+    // while the trigger is offscreen the frame is parked beside it, so its
+    // document top must move by exactly the article's shift — that is the
+    // translation the stored decision has to carry. A width change reflows the
+    // article, so the resize leg is judged by the frame following the eye's own
+    // reflow rather than by the nominal 300px.
+    const followsEye = (a, aEye, b, bEye) =>
+      !!a && !!b && aEye !== null && bEye !== null && Math.abs(a.docTop - b.docTop - (aEye - bEye)) < 2;
+    const anchored =
+      !!initial &&
+      !!off &&
+      !!shifted &&
+      !!resized &&
+      !!back &&
+      Math.abs(off.docTop - initial.docTop) < 1 &&
+      Math.abs(shifted.docTop - (initial.docTop + drift)) < 2 &&
+      followsEye(resized, resizedEyeDoc, shifted, shiftedEyeDoc) &&
+      shiftedEyeDoc - initialEyeDoc >= drift &&
+      shifted.imageVisible === "true" &&
+      resized.imageVisible === "true" &&
+      back.imageVisible === "true" &&
+      back.imageRect !== null &&
+      back.imageRect.fits &&
+      !offHit.hit &&
+      !shiftedHit.hit &&
+      !rectsOverlap(back, back.eyeBox) &&
+      backHit.hit &&
+      insetOk(back, 668, 280);
+    await pressEyeReal(page);
+    const closed = !(await panelBox(page));
+    check("drift-then-resize-beside-anchored", anchored, {
+      initial: initial?.docTop,
+      off: off?.docTop,
+      shifted: shifted?.docTop,
+      resized: resized?.docTop,
+      back: back?.docTop,
+      drift,
+      eyeDocs: [initialEyeDoc, shiftedEyeDoc, resizedEyeDoc, backEyeDoc],
+      offHit: offHit.hit,
+      shiftedHit: shiftedHit.hit,
+      backHit: backHit.hit,
+      backTop: back?.top,
+      eyeTop: back?.eyeBox?.top,
+    });
+    check("drift-then-resize-beside-real-press-closes", closed, { closed });
     await page.close();
   }
   // a harmless 2 px trigger shift must not fail the anchors: the baseline is
@@ -1439,6 +1608,12 @@ const placementChanges = async () => {
     // the intermediate placement must respect that viewport's insets too: a
     // frame that pokes past an edge mid-sequence is not survived
     const midInset = mid ? insetOk(mid, intermediate.width, intermediate.height) : false;
+    // the narrower article reflows the eye far above this viewport, so the
+    // reachability answer is the panel's cover state at the checkpoint rather
+    // than a hit test: scrolling here would move the anchor the return leg
+    // resolves against
+    const midUncovered = await eyeUncovered(page);
+    const midOk = midInset && midUncovered.uncovered;
     await page.setViewport({ width: 320, height: 400 });
     await wait(900);
     const after = await panelBox(page);
@@ -1448,13 +1623,14 @@ const placementChanges = async () => {
       before && before.maxWidth !== "" &&
         mid &&
         midInset &&
+        midOk &&
         after &&
         after.viewportWidth === 320 &&
         after.viewportHeight === 400 &&
         insetOk(after, 320, 400) &&
         !rectsOverlap(after, after.eyeBox) &&
         hit.hit,
-      { before, mid, midInset, after, hit: hit.hit }
+      { before, mid, midInset, midUncovered, after, hit: hit.hit }
     );
     await pressEyeReal(page);
     const closed = !(await panelBox(page));
@@ -1509,6 +1685,8 @@ const REQUIRED_CHECKS = [
   "scroll-excursion-600-release-below-fold",
   "scroll-excursion-600-anchor",
   "scroll-excursion-600-real-press-closes",
+  "drift-then-resize-beside-anchored",
+  "drift-then-resize-beside-real-press-closes",
   "trigger-shift-2px-anchor",
   "trigger-shift-2px-gap-to-eye",
   "scroll-ride-200px",

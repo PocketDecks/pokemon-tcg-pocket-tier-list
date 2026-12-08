@@ -1,12 +1,18 @@
-import { useEffect, useMemo, useState } from 'react';
-import type { ReactNode } from 'react';
+import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { ENTITLEMENT_COLLECTION, entitlementStatus, grantsAccess } from '../../scripts/entitlement-contract.mjs';
-import type { DecodedEntitlement } from '../../scripts/entitlement-contract.mjs';
+import {
+  ENTITLEMENT_COLLECTION,
+  entitlementStatus,
+  grantsAccess,
+  type DecodedEntitlement,
+} from "../../scripts/entitlement-contract.mjs";
 import { entitlementKey } from "../app/query-keys";
 import { useAuth } from "./AuthContext";
-import { EntitlementContext } from './entitlement-state';
-import type { EntitlementStatus, EntitlementValue } from './entitlement-state';
+import {
+  EntitlementContext,
+  type EntitlementStatus,
+  type EntitlementValue,
+} from "./entitlement-state";
 
 export { useEntitlement } from "./entitlement-state";
 

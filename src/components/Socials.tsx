@@ -1,6 +1,5 @@
 import styled from "styled-components";
-import { SOCIALS } from '../app/constants';
-import type { SocialName } from '../app/constants';
+import { SOCIALS, type SocialName } from "../app/constants";
 
 const Container = styled.div`
   display: flex;

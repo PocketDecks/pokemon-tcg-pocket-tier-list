@@ -1,6 +1,5 @@
 import type { UIOptions } from "@c15t/ui/theme";
-import { themeTokens } from '../styles/theme-tokens';
-import type { ThemeName } from '../styles/theme-tokens';
+import { themeTokens, type ThemeName } from "../styles/theme-tokens";
 
 const palette = (theme: ThemeName) => ({
   primary: themeTokens[theme].a,

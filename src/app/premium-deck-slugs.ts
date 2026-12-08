@@ -1,6 +1,5 @@
 import slugs from "../data/premium-deck-slugs.json";
-import { isPremiumWindow } from '../types/meta-windows';
-import type { WindowId } from '../types/meta-windows';
+import { isPremiumWindow, type WindowId } from "../types/meta-windows";
 import { parseMetaWindow } from "./meta-window";
 
 export const PREMIUM_DECK_SLUGS: Record<string, readonly string[]> = slugs;

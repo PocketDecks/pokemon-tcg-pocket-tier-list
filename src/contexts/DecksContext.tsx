@@ -21,10 +21,12 @@ import {
   loadMetaShare,
   sanitiseMatchupData,
 } from "../app/deck-payload";
-import { getScoreBaseline } from '../app/score-baseline';
-import type { ScoreBaseline } from '../app/score-baseline';
-import { DEFAULT_WINDOW, isPremiumWindow } from '../types/meta-windows';
-import type { WindowId } from '../types/meta-windows';
+import { getScoreBaseline, type ScoreBaseline } from "../app/score-baseline";
+import {
+  DEFAULT_WINDOW,
+  isPremiumWindow,
+  type WindowId,
+} from "../types/meta-windows";
 import type { ArtefactTier } from "../app/meta-window";
 import { PremiumAccessError } from "../app/premium-data";
 import { decksKey, matchupsKey, metaShareKey } from "../app/query-keys";

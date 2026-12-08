@@ -1,5 +1,4 @@
-import { isPremiumWindow } from '../types/meta-windows';
-import type { WindowId } from '../types/meta-windows';
+import { isPremiumWindow, type WindowId } from "../types/meta-windows";
 import type { ArtefactTier } from "./meta-window";
 
 // Everything that belongs to the signed-in account lives under this one key

@@ -1,7 +1,6 @@
 import styled from "styled-components";
 import { buildTiers, TIER_COUNT } from "../app/tier-helper";
-import React from 'react';
-import type { ReactNode } from 'react';
+import React, { type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 
 const Page = styled.div`

@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { chartChrome, themeTokens } from '../theme-tokens';
-import type { ThemeName } from '../theme-tokens';
+import { chartChrome, themeTokens, type ThemeName } from "../theme-tokens";
 
 type Rgb = [number, number, number];
 

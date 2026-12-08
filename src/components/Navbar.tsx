@@ -3,8 +3,7 @@ import { LocaleNavLink as NavLink } from "../app/locale-link";
 import { useTranslation } from "react-i18next";
 import { useUI } from "../contexts/UIContext";
 import useIsMobile from "../ads/useIsMobile";
-import NavIcon from './NavIcon';
-import type { NavIconName } from './NavIcon';
+import NavIcon, { type NavIconName } from "./NavIcon";
 
 const Nav = styled.nav<{ $open: boolean }>`
   width: 100%;

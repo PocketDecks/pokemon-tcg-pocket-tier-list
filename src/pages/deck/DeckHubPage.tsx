@@ -17,8 +17,7 @@ import { MIN_MATCHUP_GAMES } from "../../app/config";
 import { newestCoveredExpansion } from "../../app/expansion-feed.mjs";
 import { ALL_EXPANSIONS } from "../../app/constants";
 import SeoContent from "../../components/SeoContent";
-import DeckHubHeadTags from './DeckHubHeadTags';
-import type { HubHeadStatus } from './DeckHubHeadTags';
+import DeckHubHeadTags, { type HubHeadStatus } from "./DeckHubHeadTags";
 import NotFoundPage from "../not-found/NotFoundPage";
 import {
   coreCardsOf,

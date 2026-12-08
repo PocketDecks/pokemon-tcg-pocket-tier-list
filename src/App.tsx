@@ -1,8 +1,6 @@
-import { Suspense } from 'react';
-import type { ReactNode } from 'react';
+import { Suspense, type ReactNode } from "react";
 import { lazyRoute as lazy } from "./app/lazy-route";
-import { PAGE_ROUTES } from '../scripts/routes.mjs';
-import type { PageElement } from '../scripts/routes.mjs';
+import { PAGE_ROUTES, type PageElement } from "../scripts/routes.mjs";
 import { Outlet, Route, Routes, useLocation } from "react-router";
 import styled from "styled-components";
 import { useTranslation } from "react-i18next";

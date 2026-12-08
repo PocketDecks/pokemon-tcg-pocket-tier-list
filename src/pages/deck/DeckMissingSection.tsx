@@ -7,8 +7,11 @@ import styled from "styled-components";
 import { useTranslation } from "react-i18next";
 import { CARDS_BY_ID } from "../../app/cards-api";
 import useMissing from "../../app/use-missing";
-import { acquisitionText, loadAcquisition } from '../../app/acquisition-api';
-import type { AcquisitionMap } from '../../app/acquisition-api';
+import {
+  acquisitionText,
+  loadAcquisition,
+  type AcquisitionMap,
+} from "../../app/acquisition-api";
 
 interface Props {
   /** The ids on the currently rendered list, one entry per copy. */

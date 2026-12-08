@@ -1,5 +1,4 @@
-import { forwardRef } from 'react';
-import type { ComponentProps, ReactNode } from 'react';
+import { forwardRef, type ComponentProps, type ReactNode } from "react";
 import { Link, NavLink, useLocation } from "react-router";
 import { localeRoute, routePath, splitLocale } from "./locale-route";
 

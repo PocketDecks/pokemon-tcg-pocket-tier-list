@@ -1,7 +1,5 @@
-import { useMemo, useState } from 'react';
-import type { ReactNode } from 'react';
-import { DEFAULT_WINDOW } from '../types/meta-windows';
-import type { WindowId } from '../types/meta-windows';
+import { useMemo, useState, type ReactNode } from "react";
+import { DEFAULT_WINDOW, type WindowId } from "../types/meta-windows";
 import { parseMetaWindow } from "../app/meta-window";
 import { MetaWindowContext } from "./meta-window-state";
 

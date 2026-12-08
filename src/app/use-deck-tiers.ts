@@ -1,8 +1,7 @@
 import { useMemo } from "react";
 import { buildTiers } from "./tier-helper";
 import type { FullDeckType } from "./deck-types";
-import { rankedDecks } from './ranked-deck';
-import type { RankedDeck } from './ranked-deck';
+import { rankedDecks, type RankedDeck } from "./ranked-deck";
 
 export interface DeckTier {
   label: string;

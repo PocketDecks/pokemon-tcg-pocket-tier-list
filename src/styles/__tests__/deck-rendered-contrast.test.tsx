@@ -9,8 +9,7 @@ import {
   SwapLabel,
   SwapSide,
 } from "../../pages/deck/deck-page.styles";
-import { themeTokens } from '../theme-tokens';
-import type { ThemeName } from '../theme-tokens';
+import { themeTokens, type ThemeName } from "../theme-tokens";
 
 type Rgb = [number, number, number];
 

@@ -1,6 +1,14 @@
 import { describe, expect, it, vi, afterEach } from "vitest";
-import { DRAW_BOUNDS, RANGE, drawCta, drawForRouteVisit, drawIn, drawMessage, resetPageDraw } from '../adblock-draw';
-import type { Random32 } from '../adblock-draw';
+import {
+  DRAW_BOUNDS,
+  RANGE,
+  drawCta,
+  drawForRouteVisit,
+  drawIn,
+  drawMessage,
+  resetPageDraw,
+  type Random32,
+} from "../adblock-draw";
 
 const sequence = (values: number[]): Random32 => {
   let index = 0;

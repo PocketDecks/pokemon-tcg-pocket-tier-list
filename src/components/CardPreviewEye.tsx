@@ -8,13 +8,24 @@
  * viewport around its trigger, and scrolls away and back with the article.
  */
 
-import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react';
-import type { RefObject } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useId,
+  useLayoutEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+  type RefObject,
+} from "react";
 import { createPortal } from "react-dom";
 import styled from "styled-components";
 import { useTranslation } from "react-i18next";
-import { resolvePlacement } from './preview-position';
-import type { PlacementDecision, PlacementGrowth } from './preview-position';
+import {
+  resolvePlacement,
+  type PlacementDecision,
+  type PlacementGrowth,
+} from "./preview-position";
 import {
   activePreview,
   claimPreview,

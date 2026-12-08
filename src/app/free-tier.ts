@@ -1,5 +1,4 @@
-import { sortByPowerScore } from './score-baseline';
-import type { PowerScoredDeck } from './score-baseline';
+import { sortByPowerScore, type PowerScoredDeck } from "./score-baseline";
 
 export const FREE_DECK_LIMIT = 10;
 

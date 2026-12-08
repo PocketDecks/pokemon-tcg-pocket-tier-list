@@ -5,8 +5,7 @@ import {
   premiumVersion,
   sha256Hex,
 } from "../utils/premium-artefacts";
-import { checkPremiumVersion } from '../utils/premium-verify';
-import type { PremiumSnapshot } from '../utils/premium-verify';
+import { checkPremiumVersion, type PremiumSnapshot } from "../utils/premium-verify";
 import { planPremiumUpload } from "../utils/premium-upload";
 
 const files = (): Record<string, string> =>

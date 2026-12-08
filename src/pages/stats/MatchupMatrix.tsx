@@ -2,8 +2,7 @@ import styled from "styled-components";
 import { deckDisplayName, formatArchetypeId } from "../../app/deck-display";
 import type { FullDeckType, MatchupType } from "../../app/deck-types";
 import DeckArt from "../../components/DeckArt";
-import { matrixScale } from '../../styles/theme-tokens';
-import type { MatrixScale } from '../../styles/theme-tokens';
+import { matrixScale, type MatrixScale } from "../../styles/theme-tokens";
 import { useTheme } from "../../app/use-theme";
 
 const MatrixWrapper = styled.div`

@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { resolveDeckRoute } from '../resolve-deck-route';
-import type { DeckRouteInput } from '../resolve-deck-route';
+import { resolveDeckRoute, type DeckRouteInput } from "../resolve-deck-route";
 
 const DECK = "garchomp-a2-123";
 const PREMIUM_ONLY = "mega-altaria-ex-b1-102&bonsly-b3-078";

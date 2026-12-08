@@ -3,8 +3,12 @@ import os from "node:os";
 import path from "node:path";
 
 import { loadPremiumSnapshotForVersion, PREMIUM_DIR, premiumVersionSnapshotDir } from "../src/utils/premium-artefacts";
-import { defaultGitRunner, inspectMainPremiumVersion, resolveCanonicalMainRef } from '../src/utils/premium-files';
-import type { PremiumGitRunner } from '../src/utils/premium-files';
+import {
+  defaultGitRunner,
+  inspectMainPremiumVersion,
+  resolveCanonicalMainRef,
+  type PremiumGitRunner,
+} from "../src/utils/premium-files";
 import {
   REFRESH_WINDOWS,
   validateRefresh,

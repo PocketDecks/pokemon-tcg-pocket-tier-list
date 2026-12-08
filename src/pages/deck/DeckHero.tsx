@@ -1,7 +1,6 @@
 import styled from "styled-components";
 import type { ReactNode } from "react";
-import { deckDisplayName } from '../../app/deck-display';
-import type { NamedDeck } from '../../app/deck-display';
+import { deckDisplayName, type NamedDeck } from "../../app/deck-display";
 import DeckArt from "../../components/DeckArt";
 
 const Hero = styled.div`

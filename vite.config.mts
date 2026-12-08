@@ -3,8 +3,7 @@ import { replaceManropePreload } from "./scripts/manrope-preload.mjs";
 import { buildConsentPendingData, consentPendingScript } from "./src/consent/consent-pending.mjs";
 import fs from "node:fs";
 import path from "node:path";
-import { defineConfig } from 'vite';
-import type { Plugin } from 'vite';
+import { defineConfig, type Plugin } from "vite";
 import react from "@vitejs/plugin-react";
 
 const MANROPE_PRELOAD = "__MANROPE_LATIN_PRELOAD__";

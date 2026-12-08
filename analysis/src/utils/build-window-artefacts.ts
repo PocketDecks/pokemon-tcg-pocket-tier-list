@@ -12,8 +12,11 @@ import { isUnmatchedDeck } from "./get-deck-name";
 import getId from "./get-id";
 import { tallyCards } from "./tally-cards";
 import { Deck } from "./types";
-import { WINDOW_IDS, WINDOW_LENGTH_DAYS } from '../../../src/types/meta-windows';
-import type { WindowId } from '../../../src/types/meta-windows';
+import {
+  WINDOW_IDS,
+  WINDOW_LENGTH_DAYS,
+  type WindowId,
+} from "../../../src/types/meta-windows";
 import {
   MIN_ARCHETYPE_QUALIFIED_GAMES,
   MIN_WINRATE_THRESHOLD,

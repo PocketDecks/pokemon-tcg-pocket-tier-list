@@ -5,10 +5,12 @@ import type {
   PipelinePartialDeck,
 } from "../types/pipeline-data";
 import type { MatchupType } from "./deck-types";
-import { windowDataFile } from '../types/meta-windows';
-import type { WindowId } from '../types/meta-windows';
-import { loadTieredArtefact, loadWindowArtefact } from './meta-window';
-import type { ArtefactTier } from './meta-window';
+import { windowDataFile, type WindowId } from "../types/meta-windows";
+import {
+  loadTieredArtefact,
+  loadWindowArtefact,
+  type ArtefactTier,
+} from "./meta-window";
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   value !== null && typeof value === "object" && !Array.isArray(value);

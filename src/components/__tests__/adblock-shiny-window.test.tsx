@@ -17,8 +17,7 @@ import { MetaWindowProvider } from "../../contexts/MetaWindowContext";
 import { useMetaWindow } from "../../contexts/meta-window-state";
 import { decksKey } from "../../app/query-keys";
 import { fetchBestDecks, parseBestDecks } from "../../app/deck-payload";
-import { DEFAULT_WINDOW, WINDOW_LENGTH_DAYS } from '../../types/meta-windows';
-import type { WindowId } from '../../types/meta-windows';
+import { DEFAULT_WINDOW, WINDOW_LENGTH_DAYS, type WindowId } from "../../types/meta-windows";
 import i18n from "../../i18n";
 import { resetPageDraw } from "../../ads/adblock-draw";
 

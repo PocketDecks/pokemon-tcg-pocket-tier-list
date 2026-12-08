@@ -1,4 +1,4 @@
-import crypto from "crypto";
+import crypto from "node:crypto";
 import { Deck } from "./types";
 
 // Hashes a deck's card list to a stable id, ignoring card order.

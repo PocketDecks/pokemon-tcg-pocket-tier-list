@@ -4,8 +4,8 @@
 // payload. Task 4 will replace the runtime parse in cards-api.ts with a
 // fetch of this file; the build-time export keeps the 1.19 MiB payload out
 // of the frontend bundle.
-import fs from "fs";
-import path from "path";
+import fs from "node:fs";
+import path from "node:path";
 import { createRequire } from "node:module";
 
 const require = createRequire(import.meta.url);

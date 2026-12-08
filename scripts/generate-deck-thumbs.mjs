@@ -1,6 +1,6 @@
-import fs from "fs";
-import path from "path";
-import { randomUUID } from "crypto";
+import fs from "node:fs";
+import path from "node:path";
+import { randomUUID } from "node:crypto";
 import { isMainModule } from "./is-main-module.mjs";
 import sharp from "sharp";
 import { deckNameToIconIds } from "./deck-name.mjs";

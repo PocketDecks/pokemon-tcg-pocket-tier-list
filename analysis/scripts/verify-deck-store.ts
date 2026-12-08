@@ -1,4 +1,4 @@
-import fs from "fs";
+import fs from "node:fs";
 import { readManifest, verifyStore } from "../src/utils/deck-store";
 import { decksDir, processedFile } from "../src/utils/data-paths";
 

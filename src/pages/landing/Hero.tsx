@@ -10,7 +10,7 @@ import NavIcon from "../../components/NavIcon";
 
 const PREVIEW_DECKS = 5;
 const PREVIEW_DECKS_MOBILE = 3;
-const PREVIEW_TIERS = ["S", "A", "F"];
+const PREVIEW_TIERS = new Set(["S", "A", "F"]);
 
 const StyledHero = styled.div`
   width: 100%;
@@ -221,7 +221,7 @@ const EMPTY_PREVIEW_IMAGE = "/assets/hero/tier-list.webp";
 const Hero = () => {
   const { t } = useTranslation();
   const { decks, metaShareBySlug } = useDecks();
-  const tiers = useDeckTiers(decks).filter((tier) => PREVIEW_TIERS.includes(tier.label));
+  const tiers = useDeckTiers(decks).filter((tier) => PREVIEW_TIERS.has(tier.label));
   const hasDecks = tiers.some((tier) => tier.decks.length > 0);
   const hasResolvedEmptyState = decks !== null && !hasDecks;
 

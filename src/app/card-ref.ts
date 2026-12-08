@@ -17,7 +17,7 @@ export const parseDeckListRef = (ref: string): CardRef => {
   const [count, id] = ref.split(":");
   return {
     id,
-    count: parseInt(count),
+    count: Number.parseInt(count),
     set: id ? id.split("-")[0] : "",
   };
 };
@@ -28,7 +28,7 @@ export const parseScoreRef = (ref: string): CardRef => {
   const set = setCode(parts[parts.length - 2]);
   return {
     id: `${set}-${parts[parts.length - 1].padStart(3, "0")}`,
-    count: parseInt(parts[0] ?? "0"),
+    count: Number.parseInt(parts[0] ?? "0"),
     set,
   };
 };

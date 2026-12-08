@@ -1,5 +1,5 @@
 import { getTournaments } from "../utils/get-tournaments";
-import fs from "fs";
+import fs from "node:fs";
 import { vi } from "vitest";
 
 vi.mock("fs");

@@ -1,6 +1,6 @@
-import fs from "fs";
-import os from "os";
-import path from "path";
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
 import { vi } from "vitest";
 import { BATCH_SIZE, CONCURRENCY, downloadDecks, lockDelays, parseArgs, parseSince, readProcessed } from "../download-decks";
 import { EXPANSION_RELEASE_DATE } from "../settings";
@@ -477,7 +477,7 @@ describe("downloadDecks", () => {
     it("keeps a write from the other run that lands between two batches of one run", async () => {
       const first = tournaments(BATCH_SIZE + 2);
       const second = [tournament(BATCH_SIZE), tournament(BATCH_SIZE + 3)];
-      const secondBatchOfFirst = first.slice(BATCH_SIZE);
+      const secondBatchOfFirst = new Set(first.slice(BATCH_SIZE));
       let releaseFirst: () => void = () => undefined;
       let releaseSecond: () => void = () => undefined;
       const firstGate = new Promise<void>((resolve) => {
@@ -489,7 +489,7 @@ describe("downloadDecks", () => {
       getTournaments.mockResolvedValueOnce(first).mockResolvedValueOnce(second);
       getTournamentDecks.mockImplementation(async (t: { id: string }) => {
         if (second.includes(t as (typeof second)[number])) await secondGate;
-        if (secondBatchOfFirst.includes(t as (typeof first)[number])) await firstGate;
+        if (secondBatchOfFirst.has(t as (typeof first)[number])) await firstGate;
         return [deck(`${t.id}-player`)];
       });
       const runs = [downloadDecks(), downloadDecks()];

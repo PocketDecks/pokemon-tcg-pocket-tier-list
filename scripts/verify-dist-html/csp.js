@@ -1,6 +1,6 @@
 // scripts/verify-dist-html/csp.js
 // External script and Content-Security-Policy checks.
-const fs = require("fs");
+const fs = require("node:fs");
 const { inlineScriptHashes, parsePolicy, enforcedPolicy } = require("../content-security-policy");
 const { FIREBASE_CONFIG_PATH, SITE_HOST } = require("./shared");
 

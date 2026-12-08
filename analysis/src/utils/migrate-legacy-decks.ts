@@ -1,4 +1,4 @@
-import fs from "fs";
+import fs from "node:fs";
 import { planDeckWrites, readManifest, StoreProblem, verifyStore } from "./deck-store";
 import { writeArtefacts } from "./write-artifacts";
 import { Deck } from "./types";

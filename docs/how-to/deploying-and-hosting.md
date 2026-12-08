@@ -10,7 +10,8 @@ only when testing the build path locally, which this guide also covers.
 
 1. Typecheck. `yarn typecheck` runs `tsc --noEmit` and
    `tsc --noEmit -p tsconfig.node.json`.
-2. Lint. `yarn lint` runs ESLint with `--max-warnings 0`.
+2. Lint. `yarn lint` runs Oxlint with the `@cloudflare/oxlint-config` preset
+   and `--deny-warnings`.
 3. Deck archive. `node --env-file-if-exists=.env scripts/build-deck-archive.mjs`
    rebuilds the archived deck data.
 4. Deck hub slugs. `node scripts/generate-deck-hub-slugs.mjs` rebuilds the hub

@@ -1,6 +1,6 @@
 // scripts/prerender-decks.js
-const fs = require("fs");
-const path = require("path");
+const fs = require("node:fs");
+const path = require("node:path");
 const { stampHead, escapeXml } = require("./meta-stamp");
 const {
   captureDocument,
@@ -143,7 +143,7 @@ const writeDeckPage = (job, html, locale = DEFAULT_LOCALE) => {
 };
 
 const premiumShellHtml = (templateHtml, locale = DEFAULT_LOCALE) =>
-  stampHead(templateHtml.replace(/<link\b[^>]*\brel=["']canonical["'][^>]*>/gi, ""), {
+  stampHead(templateHtml.replaceAll(/<link\b[^>]*\brel=["']canonical["'][^>]*>/gi, ""), {
     robots: "noindex",
     lang: locale,
     alternates: [],

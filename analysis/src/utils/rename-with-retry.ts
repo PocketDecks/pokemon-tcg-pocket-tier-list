@@ -1,4 +1,4 @@
-import fs from "fs";
+import fs from "node:fs";
 
 // Windows keeps EPERM-locked targets for as long as a reader holds them, so
 // short retries cover transient locks before the direct-write fallback.

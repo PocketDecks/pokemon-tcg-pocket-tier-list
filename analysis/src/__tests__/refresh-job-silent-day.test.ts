@@ -5,7 +5,7 @@ import type { CommandResult, CommandSpec } from "../../scripts/refresh-job";
 import { commandText, harness, ok } from "./refresh-job-fixture";
 
 describe("refresh job silent-day decisions with a fake runner", () => {
-  const autoCommit = `aaa1111\x1fAutomation\x1fbot@example.invalid\x1f${REFRESH_SUBJECT}\n`;
+  const autoCommit = `aaa1111\u001fAutomation\u001fbot@example.invalid\u001f${REFRESH_SUBJECT}\n`;
 
   it("stops for a person when a silent day hides an unpublished commit", async () => {
     const h = harness((c) => {
@@ -118,7 +118,7 @@ describe("refresh job silent-day decisions with a fake runner", () => {
     expect(outcome.firstErrorLines.join(" ")).toContain("no open pull request");
   });
 
-  const remoteCommit = `bbb2222\x1fAutomation\x1fbot@example.invalid\x1f${REFRESH_SUBJECT}\n`;
+  const remoteCommit = `bbb2222\u001fAutomation\u001fbot@example.invalid\u001f${REFRESH_SUBJECT}\n`;
 
   const silentWithRemoteCommit = async (pr?: CommandResult): Promise<Awaited<ReturnType<typeof runJob>>> => {
     const h = harness((c) => {
@@ -230,7 +230,7 @@ describe("refresh job silent-day decisions with a fake runner", () => {
   });
 
   it("names a commit shared by the local and remote logs once", async () => {
-    const shared = `ccc3333\x1fAutomation\x1fbot@example.invalid\x1f${REFRESH_SUBJECT}\n`;
+    const shared = `ccc3333\u001fAutomation\u001fbot@example.invalid\u001f${REFRESH_SUBJECT}\n`;
     const h = harness((c) => {
       const text = commandText(c);
       if (text.startsWith("log --format")) {

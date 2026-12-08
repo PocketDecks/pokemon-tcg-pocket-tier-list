@@ -1,7 +1,7 @@
-import { randomUUID } from "crypto";
-import fs from "fs";
-import path from "path";
-import { isMainThread } from "worker_threads";
+import { randomUUID } from "node:crypto";
+import fs from "node:fs";
+import path from "node:path";
+import { isMainThread } from "node:worker_threads";
 
 export const lockFileFor = (dir: string): string => `${path.resolve(dir)}.lock`;
 
@@ -423,8 +423,8 @@ export const withStoreLock = <T>(dir: string, fn: () => T & SyncResult<T>): T =>
   try {
     result = fn();
     if (isThenable(result)) {
-      Promise.resolve(result).catch((rejection: unknown) => {
-        console.error(`Store lock callback returned a promise that later rejected: ${errorMessage(rejection)}`);
+      Promise.resolve(result).catch((error: unknown) => {
+        console.error(`Store lock callback returned a promise that later rejected: ${errorMessage(error)}`);
       });
       throw new TypeError("store lock callback must be synchronous, but it returned a promise");
     }

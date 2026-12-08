@@ -1,8 +1,8 @@
-import fs from "fs";
-import os from "os";
-import path from "path";
-import http from "http";
-import { AddressInfo } from "net";
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import http from "node:http";
+import { AddressInfo } from "node:net";
 import { createCanvas } from "canvas";
 import { stageOgImages } from "../utils/generate-og-images";
 import { renameWithRetry } from "../utils/rename-with-retry";

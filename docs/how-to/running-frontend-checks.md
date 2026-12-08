@@ -12,8 +12,9 @@ yarn typecheck
 yarn lint
 yarn test:ci
 ```
-`yarn typecheck` runs `tsc --noEmit` over `src/`. `yarn lint` runs ESLint with
-`--max-warnings 0`, so a warning fails the run exactly as an error does.
+`yarn typecheck` runs `tsc --noEmit` over `src/`. `yarn lint` runs Oxlint with
+the `@cloudflare/oxlint-config` preset and `--deny-warnings`, so a warning fails
+the run exactly as an error does.
 `yarn test:ci` runs the Vitest suites once instead of staying in watch mode.
 
 Use `yarn test` while you are working. It watches your files and re-runs only
@@ -105,5 +106,5 @@ should no longer diverge: `yarn build` runs the same `tsc --noEmit` first.
 If you still see a difference, check for a stray `tsconfig` override.
 
 **Lint passes locally but the deploy fails.** Check that you ran `yarn lint`
-and not just the editor's ESLint integration. The `--max-warnings 0` flag is
+and not just the editor's Oxlint integration. The `--deny-warnings` flag is
 what makes warnings fatal.

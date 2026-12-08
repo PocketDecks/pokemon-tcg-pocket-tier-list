@@ -40,7 +40,7 @@ describe("feedback copy", () => {
     expect(data.feedback).not.toHaveProperty("contactLabel");
   });
 
-  const pluralLocales = ["en", "de", "es", "fr", "it", "pt", "ro"];
+  const pluralLocales = new Set(["en", "de", "es", "fr", "it", "pt", "ro"]);
 
   it.each(Object.entries(locales))("%s uses the right rate limit keys", (path, data) => {
     const locale = path.replace(/^.*\//, "").replace(/_translation\.json$/, "");
@@ -48,7 +48,7 @@ describe("feedback copy", () => {
     expect(feedback).not.toHaveProperty("rateLimited");
 
     const keys = Object.keys(feedback).filter((key) => key.startsWith("rateLimitedFor"));
-    const expected = pluralLocales.includes(locale)
+    const expected = pluralLocales.has(locale)
       ? locale === "ro"
         ? ["rateLimitedFor_few", "rateLimitedFor_one", "rateLimitedFor_other"]
         : ["rateLimitedFor_one", "rateLimitedFor_other"]

@@ -1226,7 +1226,7 @@ const placements = async () => {
       const cover = document.createElement("div");
       cover.id = "offscreen-lane-cover";
       cover.style.cssText = `position:fixed;left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px;z-index:2147483647`;
-      document.body.appendChild(cover);
+      document.body.append(cover);
     });
     const laneHit = await hitEyeReal(lanePage);
     const laneEye = await eyeViewport(lanePage);
@@ -2159,7 +2159,7 @@ const placementChanges = async () => {
       const layer = document.createElement("div");
       layer.id = "midpoint-cover";
       layer.style.cssText = `position:fixed;left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px;z-index:2147483647;background:rgba(255,0,0,0.4)`;
-      document.body.appendChild(layer);
+      document.body.append(layer);
       return { left: r.left, top: r.top, width: r.width, height: r.height };
     });
     const coveredBox = await panelBox(page);
@@ -2236,8 +2236,8 @@ const placementChanges = async () => {
         const eye = el.getBoundingClientRect();
         const style = getComputedStyle(el, "::after");
         const grows = style.content !== "none" && style.position === "absolute";
-        const w = parseFloat(style.width) || 0;
-        const h = parseFloat(style.height) || 0;
+        const w = Number.parseFloat(style.width) || 0;
+        const h = Number.parseFloat(style.height) || 0;
         return {
           eye: { w: eye.width, h: eye.height },
           pressable: grows && w > 0 && h > 0 ? { w, h } : { w: eye.width, h: eye.height },
@@ -2310,9 +2310,9 @@ const placementChanges = async () => {
       const linkRect = link.getBoundingClientRect();
       const eyeRect = eye.getBoundingClientRect();
       const style = getComputedStyle(eye, "::after");
-      const overlayWidth = parseFloat(style.width) || eyeRect.width;
+      const overlayWidth = Number.parseFloat(style.width) || eyeRect.width;
       const overlayLeft = eyeRect.left + eyeRect.width / 2 - overlayWidth / 2;
-      const overlayTop = eyeRect.top + eyeRect.height / 2 - (parseFloat(style.height) || eyeRect.height) / 2;
+      const overlayTop = eyeRect.top + eyeRect.height / 2 - (Number.parseFloat(style.height) || eyeRect.height) / 2;
       const probeY = linkRect.top + linkRect.height / 2;
       // only sample where the overlay actually exists: below it the link keeps
       // its own hit area, which is not the regression
@@ -2450,7 +2450,7 @@ const placementChanges = async () => {
           eyeSpread: spread(withEye),
           controlSpread: spread(without),
           nearestEye: Number.isFinite(nearest) ? +nearest.toFixed(1) : null,
-          overlayHeight: parseFloat(overlay.height) || null,
+          overlayHeight: Number.parseFloat(overlay.height) || null,
         };
       });
       await page.close();

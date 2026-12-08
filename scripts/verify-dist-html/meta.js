@@ -1,6 +1,6 @@
 // scripts/verify-dist-html/meta.js
 // Title, canonical, Open Graph and shell page checks.
-const path = require("path");
+const path = require("node:path");
 const { CANONICAL_TAG, SITE_HOST, decodeXmlEntities, posixEntry, premiumDeckSlugList, premiumShellEntries } = require("./shared");
 
 const openGraphIssues = (dist) =>

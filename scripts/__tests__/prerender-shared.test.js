@@ -403,7 +403,7 @@ test("a retry without a new document keeps errors from its earlier attempt", asy
 test("readiness keeps prior errors when its retry does not load a new document", async () => {
   const pageErrors = [];
   const route = "/same/";
-  let currentUrl = `http://127.0.0.1:4173${route}`;
+  const currentUrl = `http://127.0.0.1:4173${route}`;
   const page = makeFakePage(currentUrl);
   page.url = () => currentUrl;
   await createPrerenderPage({ newPage: async () => page }, pageErrors);

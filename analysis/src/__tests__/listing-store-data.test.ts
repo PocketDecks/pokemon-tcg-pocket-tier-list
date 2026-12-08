@@ -1,5 +1,5 @@
-import { readFileSync } from "fs";
-import path from "path";
+import { readFileSync } from "node:fs";
+import path from "node:path";
 import getDeckName from "../utils/get-deck-name";
 import { canonSet, cardKey, SET_CODES } from "../utils/set-codes";
 import { resolveSlug } from "../utils/slug-cards";

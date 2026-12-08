@@ -65,20 +65,13 @@ const EyeWrapper = styled.span`
   position: relative;
   display: inline-flex;
   align-items: center;
-
-  /* the 44px touch target needs a row tall enough to hold it: without this the
-     eye's own overlay would overlap the neighbouring row's eye, and a tap at
-     the boundary would open the wrong card */
-  @media (pointer: coarse) {
-    min-height: 44px;
-  }
 `;
 
 const EyeButton = styled.button`
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  margin-left: 0.3rem;
+  margin-inline-start: 0.4rem;
   padding: 0.1rem;
   border: 0;
   background: none;
@@ -93,18 +86,14 @@ const EyeButton = styled.button`
   }
 
   /* a touch surface has no hover to fall back on: the eye is the only way to
-     open a preview there. The glyph and the line box keep their exact size; an
-     invisible overlay extends the pressable area. It is anchored upward
-     because the eye sits inline in a table row, and the row below paints over
-     anything that overhangs downward */
+     open a preview there. The overlay is a fixed 24px square, the WCAG 2.5.8
+     AA minimum, centred on the glyph; it is positioned, so it never changes
+     the line box, and the one 0.4rem start margin above keeps the same gap
+     between the eye and the preceding word on every pointer type. Rows hold
+     eyes 27.2px apart, so two overlays cannot overlap. */
   @media (pointer: coarse) {
     position: relative;
     z-index: 1;
-    /* the overlay's half-width is what the row has to reserve beside the eye,
-       so a narrow overlay buys the tight spacing: 24px wide against a 16.66px
-       glyph leaves 3.67px overhang, and this margin keeps 0.33px between that
-       edge and the end of the preceding card link */
-    margin-inline-start: 0.4rem;
 
     &::after {
       content: "";
@@ -112,7 +101,7 @@ const EyeButton = styled.button`
       top: 50%;
       left: 50%;
       width: 24px;
-      height: 44px;
+      height: 24px;
       transform: translate(-50%, -50%);
     }
   }

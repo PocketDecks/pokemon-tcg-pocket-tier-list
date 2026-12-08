@@ -3,11 +3,9 @@
 //
 // Serves the built dist/ locally and drives the pilot-guide and expansion-list
 // surfaces with real browser input. Every control is a named assertion; the
-// runner exits 1 when any of them fails and prints a JSON summary. Run after
-// `yarn build:site`:
-//
-//   yarn build:site && yarn check:preview-placement
-//
+// runner prints a text summary, writes JSON only when `--out` names a file, and
+// exits 1 when any assertion fails. The invocation lives in
+// docs/how-to/running-frontend-checks.md.
 // The controls are regression-tied: the stationary-release group rejects the
 // loaded frame clipping past a viewport edge (the beside placement losing its
 // stored position), the scroll-anchor groups reject an ordinary scroll or a
@@ -476,7 +474,16 @@ const eyeUncovered = async (page) =>
             src: (image.getAttribute("src") ?? "").slice((image.getAttribute("src") ?? "").indexOf("/cards/")),
             visible: image.getAttribute("data-visible"),
             painted: painted(image),
-            box: imageBox ? { w: imageBox.width, h: imageBox.height } : null,
+            box: imageBox
+              ? {
+                  w: imageBox.width,
+                  h: imageBox.height,
+                  top: imageBox.top,
+                  bottom: imageBox.bottom,
+                  left: imageBox.left,
+                  right: imageBox.right,
+                }
+              : null,
           }
         : null,
       pendingShown: !!pending,
@@ -806,9 +813,10 @@ const placements = async () => {
     );
     await page.close();
   }
-  // the panel follows a genuine document shift of its trigger
+  // the panel follows a genuine document shift of its trigger: in a
+  // viewport tall enough to hold it, the frame rides the shift exactly
   {
-    const page = await openPage(GUIDE_ROUTE, 1280, 800);
+    const page = await openPage(GUIDE_ROUTE, 1280, 1000);
     await page.evaluate(() => {
       document.querySelector('[data-testid="pilot-guide-article"] [data-testid="card-preview-eye"]').scrollIntoView({ block: "center", behavior: "instant" });
     });
@@ -838,6 +846,44 @@ const placements = async () => {
         Math.abs(panelMoved - eyeMoved) < 2 &&
         Math.abs(after.docTop - (eyeDocAfter.bottom + 6)) < 2,
       { panelDocTop: after ? after.docTop : null, panelBefore: beforeShift ? beforeShift.docTop : null, eyeDocBottom: eyeDocAfter ? eyeDocAfter.bottom : null, eyeMoved, panelMoved, expected: eyeDocAfter ? eyeDocAfter.bottom + 6 : null }
+    );
+    await page.close();
+  }
+  // the same shift in a shorter viewport carries the unchanged frame below the
+  // fold: its placed size never changed, so only the clipping correction can
+  // bring it back on screen
+  {
+    const page = await openPage(GUIDE_ROUTE, 1280, 800);
+    await page.evaluate(() => {
+      document.querySelector('[data-testid="pilot-guide-article"] [data-testid="card-preview-eye"]').scrollIntoView({ block: "center", behavior: "instant" });
+    });
+    await wait(250);
+    await pressEye(page);
+    await waitVisible(page);
+    const beforeShift = await panelBox(page);
+    const eyeDocBefore = await eyeDocRect(page);
+    await page.evaluate(() => {
+      const wrap = document.querySelector('[data-testid="pilot-guide-article"] [data-testid="card-preview-toggle"]');
+      const spacer = document.createElement("div");
+      spacer.style.height = "120px";
+      wrap.parentNode.insertBefore(spacer, wrap);
+    });
+    await wait(900);
+    const after = await panelBox(page);
+    const eyeDocAfter = await eyeDocRect(page);
+    const eyeMoved = !!(eyeDocBefore && eyeDocAfter) && eyeDocAfter.bottom - eyeDocBefore.bottom;
+    // the ride alone would leave the frame hanging past the lower edge, and the
+    // box kept its placed size, so the row is red on the ride: the correction
+    // must both leave the ride and land wholly inside the viewport
+    const rodeOnly = !!(beforeShift && after) && Math.abs(after.docTop - (beforeShift.docTop + eyeMoved)) < 2;
+    check(
+      "placement-corrects-shift-below-the-fold",
+      !!after &&
+        eyeMoved >= 100 &&
+        !rodeOnly &&
+        insetOk(after, 1280, 800) &&
+        !rectsOverlap(after, after.eyeBox),
+      { panelDocTop: after ? after.docTop : null, panelBefore: beforeShift ? beforeShift.docTop : null, eyeDocBottom: eyeDocAfter ? eyeDocAfter.bottom : null, eyeMoved, rodeOnly, inside: after ? insetOk(after, 1280, 800) : null }
     );
     await page.close();
   }
@@ -1713,13 +1759,25 @@ const scrollRide = async () => {
   await eye.evaluate((el) => el.click());
   await waitVisible(page);
   const before = await panelBox(page);
+  const scrolledFrom = await page.evaluate(() => window.scrollY);
   await page.evaluate(() => window.scrollBy(0, 200));
   await wait(350);
+  const scrolledTo = await page.evaluate(() => window.scrollY);
   const after = await panelBox(page);
+  // the distance is asserted on its own, and the ride is judged against the
+  // scroll the page actually made: a page that moves 180px and a panel that
+  // jumps another 20px would otherwise pass as a 200px ride
+  const moved = scrolledTo - scrolledFrom;
   check(
     "scroll-ride-200px",
-    before && after && Math.abs(before.top - 200 - after.top) < 1.5,
-    { drift: before && after ? r6(before.top - 200 - after.top) : null }
+    before && after && moved === 200 &&
+      Math.abs(after.docTop - before.docTop) < 1.5 &&
+      Math.abs(before.top - moved - after.top) < 1.5,
+    {
+      scrolled: moved,
+      docShift: before && after ? r6(after.docTop - before.docTop) : null,
+      drift: before && after ? r6(before.top - moved - after.top) : null,
+    }
   );
   await page.close();
 };
@@ -2005,7 +2063,17 @@ const placementChanges = async () => {
       !!checkpoint.image.box &&
       checkpoint.image.box.w > 0 &&
       checkpoint.image.box.h > 0;
-    const midOk = !!mid && midInset && checkpoint.uncovered && midImageOk;
+    // the card must be wholly inside the frame at the checkpoint, not merely a
+    // box of the right size: an overflow-clipping panel shows a cropped card
+    // that keeps its src, width, height and paint flags
+    const fitsInside = (box, frame) =>
+      !!box && !!frame &&
+      box.top >= frame.top - 1 &&
+      box.bottom <= frame.bottom + 1 &&
+      box.left >= frame.left - 1 &&
+      box.right <= frame.right + 1;
+    const midImageFits = fitsInside(checkpoint.image?.box, mid);
+    const midOk = !!mid && midInset && checkpoint.uncovered && midImageOk && midImageFits;
     await page.setViewport({ width: 320, height: 400 });
     await wait(900);
     const after = await panelBox(page);
@@ -2032,10 +2100,11 @@ const placementChanges = async () => {
         after.viewportWidth === 320 &&
         after.viewportHeight === 400 &&
         afterImageOk &&
+        after.imageRect.fits &&
         insetOk(after, 320, 400) &&
         !rectsOverlap(after, after.eyeBox) &&
         hit.hit,
-      { before, mid, midInset, midImageOk, checkpoint, after, afterImageOk, hit: hit.hit }
+      { before, mid, midInset, midImageOk, midImageFits, checkpoint, after, afterImageOk, hit: hit.hit }
     );
     await pressEyeReal(page);
     const closed = !(await panelBox(page));
@@ -2479,6 +2548,7 @@ const REQUIRED_CHECKS = [
   "placement-clean-below-1280",
   "placement-beside-667-eye-clear",
   "placement-follows-trigger-shift",
+  "placement-corrects-shift-below-the-fold",
   "placement-narrow-fallback-cap-scoped",
   "resize-667-to-320x568-fit-and-close",
   "scroll-loaded-anchor",

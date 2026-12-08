@@ -64,18 +64,16 @@ const run = async (): Promise<void> => {
   const plan = planPremiumGrant({ ...request, email });
   const { data } = plan;
 
+  const payload: Record<string, unknown> = {
+    premium: data.premium,
+    source: data.source,
+    expiresAt: data.expiresAt ? Timestamp.fromDate(data.expiresAt) : null,
+    updatedAt: Timestamp.fromDate(data.updatedAt),
+  };
+  if (data.email) payload.email = data.email;
   await getFirestore()
     .doc(plan.path)
-    .set(
-      {
-        premium: data.premium,
-        source: data.source,
-        expiresAt: data.expiresAt ? Timestamp.fromDate(data.expiresAt) : null,
-        updatedAt: Timestamp.fromDate(data.updatedAt),
-        email: data.email || undefined,
-      },
-      { merge: true }
-    );
+    .set(payload, { merge: true });
   const emailLine = data.email ? `  email: ${data.email}` : "  email: unchanged";
   console.log(`Done\n${summarise(plan, verb, projectId, emailLine)}`);
 };

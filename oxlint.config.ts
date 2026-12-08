@@ -1,7 +1,7 @@
 import cloudflare from "@cloudflare/oxlint-config";
 import { defineConfig } from "oxlint";
 
-const testFiles = ["**/__tests__/**/*.{ts,tsx}", "**/*.{test,spec}.{ts,tsx}"];
+const testFiles = ["**/__tests__/**/*.{ts,tsx,js,cjs,mjs}", "**/*.{test,spec}.{ts,tsx,js,cjs,mjs}"];
 const pageFiles = ["src/pages/**/*.{ts,tsx}"];
 const appPureFiles = ["src/app/**/*.ts"];
 const scriptFiles = ["scripts/**/*.{js,mjs}", "vite.config.mts"];
@@ -203,7 +203,7 @@ export default defineConfig({
   ],
   rules: {
     ...jsxA11yRules,
-    "eslint/eqeqeq": ["error", "smart"],
+    "eslint/eqeqeq": ["error", "always", { "null": "ignore" }],
     "eslint/no-promise-executor-return": "error",
     "oxc/approx-constant": "error",
     "quality/no-conditional-empty-object-spread": "error",

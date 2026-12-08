@@ -236,7 +236,7 @@ const TierListPage = () => {
               i18nKey="tierList.expansionLink"
               ns="seo"
               values={{ name: bestListNewest.name }}
-              components={[<LocaleLink to={`/expansion-list/${bestListNewest.id}`} />]}
+              components={[<LocaleLink key="expansion" to={`/expansion-list/${bestListNewest.id}`} />]}
             />
           </p>
         )}

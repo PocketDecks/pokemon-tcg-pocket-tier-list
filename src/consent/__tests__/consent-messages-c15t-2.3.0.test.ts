@@ -36,7 +36,7 @@ type Leaves = Record<string, string>;
 const flatten = (value: unknown, path = ""): Leaves => {
   if (value !== null && typeof value === "object") {
     return Object.entries(value).reduce<Leaves>(
-      (leaves, [key, child]) => ({ ...leaves, ...flatten(child, path ? `${path}.${key}` : key) }),
+      (leaves, [key, child]) => Object.assign(leaves, flatten(child, path ? `${path}.${key}` : key)),
       {}
     );
   }

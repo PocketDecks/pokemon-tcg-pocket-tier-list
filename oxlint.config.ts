@@ -5,8 +5,10 @@ const testFiles = ["**/__tests__/**/*.{ts,tsx}", "**/*.{test,spec}.{ts,tsx}"];
 const pageFiles = ["src/pages/**/*.{ts,tsx}"];
 const scriptFiles = ["scripts/**/*.{js,mjs}", "vite.config.mts"];
 
+// The preset enables jsx-a11y/alt-text and nothing else from the plugin, and
+// Oxlint's category defaults are off, so every other rule the project used to
+// run under the ESLint recommended set is listed here.
 const jsxA11yRules = {
-  "jsx-a11y/alt-text": "error",
   "jsx-a11y/anchor-has-content": "error",
   "jsx-a11y/anchor-is-valid": "error",
   "jsx-a11y/aria-activedescendant-has-tabindex": "error",
@@ -40,13 +42,10 @@ const jsxA11yRules = {
   "jsx-a11y/tabindex-no-positive": "error",
 } as const;
 
-// Rules the preset enables that the project had not adopted before the
-// migration. Each one is evaluated in its own commit; a rule that stays here
-// carries the reason for it in the pull request.
-const pendingRules = {
-  // Rules the preset enables that the project has not adopted yet. Each one
-  // is evaluated in its own commit; a rule that stays here carries its reason
-  // in the pull request.
+// Rules the preset enables that this project has not adopted. Each one is
+// evaluated in its own commit; a rule that stays here carries its reason in the
+// pull request.
+const disabledRules = {
     "@nkzw/no-instanceof": "off",
     "@nkzw/require-use-effect-arguments": "off",
     "eslint/array-callback-return": "off",
@@ -54,7 +53,6 @@ const pendingRules = {
     "eslint/eqeqeq": "off",
     "eslint/no-console": "off",
     "eslint/no-promise-executor-return": "off",
-    "eslint/prefer-const": "error",
     "eslint/prefer-object-has-own": "off",
     "import/consistent-type-specifier-style": "off",
     "oxc/approx-constant": "off",
@@ -87,25 +85,17 @@ const pendingRules = {
     "typescript/no-unsafe-return": "off",
     "typescript/no-unsafe-type-assertion": "off",
     "typescript/require-array-sort-compare": "off",
-    "typescript/unbound-method": "error",
     "typescript/use-unknown-in-catch-callback-variable": "off",
-    "unicorn/catch-error-name": "error",
     "unicorn/consistent-function-scoping": "off",
-    "unicorn/no-hex-escape": "error",
     "unicorn/no-useless-spread": "off",
     "unicorn/numeric-separators-style": "off",
     "unicorn/prefer-at": "off",
-    "unicorn/prefer-dom-node-append": "error",
     "unicorn/prefer-import-meta-properties": "off",
     "unicorn/prefer-native-coercion-functions": "off",
-    "unicorn/prefer-node-protocol": "error",
-    "unicorn/prefer-number-properties": "error",
-    "unicorn/prefer-set-has": "error",
     "unicorn/prefer-single-call": "off",
     "unicorn/prefer-string-raw": "off",
     "unicorn/prefer-string-replace-all": "off",
     "unicorn/prefer-top-level-await": "off",
-    "unicorn/text-encoding-identifier-case": "error",
 } as const;
 
 export default defineConfig({
@@ -124,13 +114,11 @@ export default defineConfig({
     "private/**",
     "coverage/**",
     "workers/kofi/**",
-    "workers/kofi/.wrangler/**",
-    "workers/kofi/dist-dry/**",
   ],
   overrides: [
     {
       files: ["**/*"],
-      rules: pendingRules,
+      rules: disabledRules,
     },
     {
       files: testFiles,
@@ -147,10 +135,6 @@ export default defineConfig({
         "typescript/no-require-imports": "off",
         "no-undef": "off",
       },
-    },
-    {
-      files: ["workers/kofi/**/*.ts"],
-      env: { ...cloudflare.env, node: true, serviceworker: true },
     },
     {
       files: [

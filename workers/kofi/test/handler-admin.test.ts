@@ -254,10 +254,14 @@ describe("POST /admin/grant", () => {
     vi.spyOn(console, "error").mockImplementation(() => undefined);
     const { call, google, env } = prepare();
     const texts: string[] = [];
-    texts.push(await (await call({ payment: PAYMENT, email: EMAIL, dryRun: true })).text());
-    texts.push(await (await call({ payment: PAYMENT, email: EMAIL })).text());
-    texts.push(await (await call({ payment: PAYMENT, email: EMAIL })).text());
-    texts.push(await (await call({ payment: PAYMENT, email: "nobody@example.com" })).text());
+    for (const request of [
+      { payment: PAYMENT, email: EMAIL, dryRun: true },
+      { payment: PAYMENT, email: EMAIL },
+      { payment: PAYMENT, email: EMAIL },
+      { payment: PAYMENT, email: "nobody@example.com" },
+    ]) {
+      texts.push(await (await call(request)).text());
+    }
     texts.push(await (await call({ payment: PAYMENT, uid: UID }, { token: "wrong-token" })).text());
     google.failCommits(500);
     google.seed("kofiPayments/other-1", { status: "unmatched", months: 2 });

@@ -423,6 +423,20 @@
       "resolvesTo": "b1-217"
     },
     {
+      "location": "block[16].p",
+      "text": "Research",
+      "href": "https://pocket.limitlesstcg.com/cards/P-A/7",
+      "external": true,
+      "resolvesTo": "pa-007"
+    },
+    {
+      "location": "block[16].p",
+      "text": "Serena",
+      "href": "https://pocket.limitlesstcg.com/cards/C1/127",
+      "external": true,
+      "resolvesTo": "c1-127"
+    },
+    {
       "location": "block[18].p",
       "text": "the 60 HP Ember one",
       "href": "https://pocket.limitlesstcg.com/cards/A1/33",

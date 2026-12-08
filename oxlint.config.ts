@@ -55,7 +55,6 @@ const disabledRules = {
   "eslint/prefer-object-has-own": "off",
   "import/consistent-type-specifier-style": "off",
   "oxc/approx-constant": "off",
-  "oxc/no-accumulating-spread": "off",
   "quality/no-array-filter-map": "off",
   "quality/no-chained-type-assertions": "off",
   "quality/no-conditional-empty-object-spread": "off",

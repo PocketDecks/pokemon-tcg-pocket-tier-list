@@ -136,7 +136,7 @@ describe("consent banner beside an open popup", () => {
     view.rerender(<Scene withBanner />);
 
     const card = await screen.findByRole("dialog", { name: "We value your privacy" });
-    await new Promise((resolve) => setTimeout(resolve, 0));
+    await new Promise((resolve) => { setTimeout(resolve, 0); });
     expect(card.closest("[inert]")).toBeNull();
     for (const control of bannerControls(card)) {
       expect(control.closest("[inert]")).toBeNull();

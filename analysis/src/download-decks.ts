@@ -26,7 +26,7 @@ const MAX_LOCK_DELAY_MS = 5_000;
 export const lockDelays = ({ retries, delayMs }: LockWait): number[] =>
   Array.from({ length: retries }, (_, retry) => Math.min(delayMs * 2 ** retry, MAX_LOCK_DELAY_MS));
 
-const sleep = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
+const sleep = (ms: number) => new Promise<void>((resolve) => { setTimeout(resolve, ms); });
 
 const withStoreLockWaiting = async <T>(wait: LockWait, fn: () => T & SyncResult<T>): Promise<T> => {
   const delays = lockDelays(wait);

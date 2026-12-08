@@ -383,7 +383,7 @@ describe("adblocker notice messages and CTAs", () => {
     expect(fetchBestDecks).not.toHaveBeenCalled();
     expect(screen.queryByRole("link", { name: "POKéMON" })).toBeNull();
     await act(async () => {
-      await new Promise((resolve) => setTimeout(resolve, 100));
+      await new Promise((resolve) => { setTimeout(resolve, 100); });
     });
     expect(fetchBestDecks).not.toHaveBeenCalled();
     expect(screen.getByTestId("adblock-notice")).toBeTruthy();

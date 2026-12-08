@@ -225,7 +225,7 @@ describe("downloadDecks", () => {
 
       try {
         const run = downloadDecks({ lockWait: { retries: 12, delayMs: 5 } });
-        await new Promise((resolve) => setTimeout(resolve, 40));
+        await new Promise((resolve) => { setTimeout(resolve, 40); });
         expect(getTournamentDecks).not.toHaveBeenCalled();
         await run;
       } finally {

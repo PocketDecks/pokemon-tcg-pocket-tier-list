@@ -25,7 +25,7 @@ const Probe = () => {
   const { signInFailed, signInWithGoogle } = useAuth();
   return (
     <>
-      <button onClick={() => signInWithGoogle()}>sign in</button>
+      <button type="button" onClick={() => signInWithGoogle()}>sign in</button>
       <output data-testid="failed">{String(signInFailed)}</output>
     </>
   );
@@ -104,8 +104,8 @@ describe("sign-in failure state", () => {
     let rejectFirst: (error: Error) => void = () => {};
     let rejectSecond: (error: Error) => void = () => {};
     vi.mocked(signInWithPopup)
-      .mockReturnValueOnce(new Promise((_resolve, reject) => (rejectFirst = reject)))
-      .mockReturnValueOnce(new Promise((_resolve, reject) => (rejectSecond = reject)));
+      .mockReturnValueOnce(new Promise((_resolve, reject) => { (rejectFirst = reject); }))
+      .mockReturnValueOnce(new Promise((_resolve, reject) => { (rejectSecond = reject); }));
     const user = userEvent.setup();
     renderProbe();
 
@@ -122,7 +122,7 @@ describe("sign-in failure state", () => {
 
   it("drops a failure from a pending attempt once another tab has signed in", async () => {
     let rejectPending: (error: Error) => void = () => {};
-    vi.mocked(signInWithPopup).mockReturnValueOnce(new Promise((_resolve, reject) => (rejectPending = reject)));
+    vi.mocked(signInWithPopup).mockReturnValueOnce(new Promise((_resolve, reject) => { (rejectPending = reject); }));
     const user = userEvent.setup();
     renderProbe();
     await user.click(screen.getByRole("button", { name: "sign in" }));
@@ -137,7 +137,7 @@ describe("sign-in failure state", () => {
   it("ignores a failure from an attempt that a newer click has replaced", async () => {
     let rejectFirst: (error: Error) => void = () => {};
     vi.mocked(signInWithPopup)
-      .mockReturnValueOnce(new Promise((_resolve, reject) => (rejectFirst = reject)))
+      .mockReturnValueOnce(new Promise((_resolve, reject) => { (rejectFirst = reject); }))
       .mockReturnValueOnce(new Promise(() => {}));
     const user = userEvent.setup();
     renderProbe();

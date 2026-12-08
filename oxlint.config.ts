@@ -51,7 +51,6 @@ const disabledRules = {
   "eslint/array-callback-return": "off",
   "eslint/curly": "off",
   "eslint/no-console": "off",
-  "eslint/no-promise-executor-return": "off",
   "eslint/prefer-object-has-own": "off",
   "import/consistent-type-specifier-style": "off",
   "oxc/approx-constant": "off",
@@ -206,6 +205,7 @@ export default defineConfig({
   rules: {
     ...jsxA11yRules,
     "eslint/eqeqeq": ["error", "smart"],
+    "eslint/no-promise-executor-return": "error",
     "react/refs": "off",
     "react/set-state-in-effect": "off",
   },

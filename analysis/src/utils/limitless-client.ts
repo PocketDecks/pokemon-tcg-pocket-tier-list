@@ -26,7 +26,7 @@ export interface ClientDeps {
 }
 
 const defaultSleep = (ms: number): Promise<void> =>
-  new Promise((resolve) => setTimeout(resolve, ms));
+  new Promise((resolve) => { setTimeout(resolve, ms); });
 
 const withAuth = (
   path: string,

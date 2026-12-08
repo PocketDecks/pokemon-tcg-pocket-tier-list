@@ -54,7 +54,7 @@ test("maps every item with no more lanes running than the concurrency", async ()
   await mapWithConcurrency([1, 2, 3, 4, 5, 6, 7], 3, async (item) => {
     active += 1;
     peak = Math.max(peak, active);
-    await new Promise((resolve) => setTimeout(resolve, 5));
+    await new Promise((resolve) => { setTimeout(resolve, 5); });
     seen.push(item);
     active -= 1;
   });
@@ -68,7 +68,7 @@ test("rethrows the first failure and starts no further items", async () => {
     mapWithConcurrency([1, 2, 3, 4, 5, 6], 2, async (item) => {
       started.push(item);
       if (item === 2) throw new Error("deck 2 broke");
-      await new Promise((resolve) => setTimeout(resolve, 10));
+      await new Promise((resolve) => { setTimeout(resolve, 10); });
     }),
     /deck 2 broke/
   );

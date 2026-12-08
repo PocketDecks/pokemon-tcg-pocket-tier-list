@@ -38,14 +38,14 @@ describe("stageOgImages", () => {
       response.writeHead(200, { "Content-Type": "image/png" });
       response.end(ONE_PIXEL_PNG);
     });
-    await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
+    await new Promise<void>((resolve) => { server.listen(0, "127.0.0.1", resolve); });
     const base = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
     fixtureUrl = `${base}/card.png`;
     missingUrl = `${base}/missing.png`;
   });
 
   afterAll(async () => {
-    await new Promise<void>((resolve) => server.close(() => resolve()));
+    await new Promise<void>((resolve) => { server.close(() => resolve()); });
   });
 
   beforeEach(() => {

@@ -22,7 +22,7 @@ let useAdsStateMock: typeof import("../../ads/useAdsState").default;
 let fetchMock: ReturnType<typeof vi.fn>;
 
 const settle = () =>
-  act(() => new Promise<void>((resolve) => setTimeout(resolve, 0)));
+  act(() => new Promise<void>((resolve) => { setTimeout(resolve, 0); }));
 
 const hangUntilAborted = (_url: string, init?: RequestInit) =>
   new Promise<Response>((_resolve, reject) => {

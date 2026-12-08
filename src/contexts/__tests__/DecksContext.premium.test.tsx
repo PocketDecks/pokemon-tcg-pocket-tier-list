@@ -119,7 +119,7 @@ describe("premium window queries", () => {
         </>
       ));
 
-      await new Promise((resolve) => setTimeout(resolve, 50));
+      await new Promise((resolve) => { setTimeout(resolve, 50); });
 
       expect(premium.loadPremiumArtefact).not.toHaveBeenCalled();
       expect(requestedUrls.some((url) => /-(30d|all)\.json$/.test(url))).toBe(false);
@@ -130,7 +130,7 @@ describe("premium window queries", () => {
     premium.isPremium = null;
     renderOn("30d", <StateProbe />);
 
-    await new Promise((resolve) => setTimeout(resolve, 20));
+    await new Promise((resolve) => { setTimeout(resolve, 20); });
 
     expect(screen.getByTestId("state")).toHaveTextContent(
       JSON.stringify({ loading: true, hasDecks: false, error: null })
@@ -197,7 +197,7 @@ describe("premium access failure", () => {
     renderOn("30d");
 
     await waitFor(() => expect(premium.loadPremiumArtefact).toHaveBeenCalled());
-    await new Promise((resolve) => setTimeout(resolve, 20));
+    await new Promise((resolve) => { setTimeout(resolve, 20); });
 
     expect(screen.getByTestId("window")).toHaveTextContent("30d");
   });

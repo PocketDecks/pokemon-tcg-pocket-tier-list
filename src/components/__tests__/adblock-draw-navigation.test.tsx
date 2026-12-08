@@ -146,7 +146,7 @@ describe("the notice's draw survives uncommitted and repeated renders", () => {
     // suspended transition to commit, which the real browser never does.
     const clickWithoutAct = async (element: HTMLElement) => {
       element.click();
-      await new Promise((resolve) => setTimeout(resolve, 120));
+      await new Promise((resolve) => { setTimeout(resolve, 120); });
     };
     await clickWithoutAct(screen.getByText("to the tier list"));
     expect(drawOf()).toBe("0:shiny");
@@ -185,7 +185,7 @@ describe("the notice's draw survives uncommitted and repeated renders", () => {
     // a return is a new page visit: it draws once and shows that draw's copy
     fireEvent.click(screen.getByText("back to the deck"));
     await act(async () => {
-      await new Promise((resolve) => setTimeout(resolve, 100));
+      await new Promise((resolve) => { setTimeout(resolve, 100); });
     });
     expect(randomCalls.length).toBe(afterNav + 2);
     const returned = drawOf();

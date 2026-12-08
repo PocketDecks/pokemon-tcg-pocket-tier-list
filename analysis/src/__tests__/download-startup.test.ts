@@ -180,7 +180,7 @@ describe("downloadDecks startup", () => {
       const reachedLock = await Promise.race([
         lockPoll,
         run.then(() => "settled" as const),
-        new Promise<"timeout">((resolve) => setTimeout(() => resolve("timeout"), 2000)),
+        new Promise<"timeout">((resolve) => { setTimeout(() => resolve("timeout"), 2000); }),
       ]).finally(stopPolling);
       const requestsBeforeRelease = fetchMock.mock.calls.length;
       const released = waitForMessage(writer, "released");

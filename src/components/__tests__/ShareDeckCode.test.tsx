@@ -77,7 +77,7 @@ describe("ShareDeckCode", () => {
     await userEvent.click(screen.getByRole("button", { name: /copy/i }));
     rerender(<ShareDeckCode deckName="race-deck" code={CODE + "A"} energyCount={1} />);
     resolveWrite();
-    await new Promise((r) => setTimeout(r));
+    await new Promise((r) => { setTimeout(r); });
     expect(screen.queryByRole("button", { name: /copied/i })).not.toBeInTheDocument();
   });
 

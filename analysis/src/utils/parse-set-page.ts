@@ -16,7 +16,7 @@ const decksUrl = (set: string): string =>
 const readCount = (row: string): number | null => {
   const cells = [...row.matchAll(/<td[^>]*>(.*?)<\/td>/gs)];
   const cell = cells[COUNT_CELL_INDEX]?.[1] ?? "";
-  const digits = cell.replace(/<[^>]+>/g, "").replace(/,/g, "").trim();
+  const digits = cell.replaceAll(/<[^>]+>/g, "").replaceAll(',', "").trim();
   const value = Number(digits);
   return digits !== "" && Number.isFinite(value) ? value : null;
 };

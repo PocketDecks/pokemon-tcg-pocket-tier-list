@@ -32,7 +32,7 @@ const renderToggle = () =>
   );
 
 const option = (name: string) =>
-  screen.getByRole("button", { name: new RegExp(`^${name.replace(/\./g, "\\.")} ?(\\(Premium\\))?$`) });
+  screen.getByRole("button", { name: new RegExp(`^${name.replaceAll('.', "\\.")} ?(\\(Premium\\))?$`) });
 
 beforeEach(() => {
   premium.value = false;

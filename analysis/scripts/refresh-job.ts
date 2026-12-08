@@ -201,7 +201,7 @@ export const buildPrBody = (input: PublishingValues): string =>
   ].join("\n");
 
 export const commandSpecFor = (execPath: string, npmExecPath: string, args: string[], cwd?: string): CommandSpec => {
-  const yarnScript = npmExecPath.replace(/\\/g, "/");
+  const yarnScript = npmExecPath.replaceAll('\\', "/");
   if (!/(^|\/)yarn\.(js|cjs)$/.test(yarnScript)) {
     throw new Error(`npm_execpath must point at yarn.js or yarn.cjs, got ${npmExecPath}`);
   }

@@ -6,11 +6,11 @@ const SITE_URL = "https://pocketdecks.top";
 
 const escapeXml = (s) =>
   String(s)
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;")
-    .replace(/'/g, "&apos;");
+    .replaceAll('&', "&amp;")
+    .replaceAll('<', "&lt;")
+    .replaceAll('>', "&gt;")
+    .replaceAll('"', "&quot;")
+    .replaceAll('\'', "&apos;");
 
 const stampHead = (
   html,
@@ -28,16 +28,16 @@ const stampHead = (
   if (title) {
     out = out.replace(/<head\b[^>]*>[\s\S]*?<\/head>/i, (head) =>
       head
-        .replace(/<title\b[^>]*>[\s\S]*?<\/title>/gi, "")
+        .replaceAll(/<title\b[^>]*>[\s\S]*?<\/title>/gi, "")
         .replace(/<\/head>/i, `  <title>${escapeXml(title)}</title>\n  </head>`)
     );
   }
   if (description) {
-    out = out.replace(/<meta[^>]+name="description"[^>]*>/gi, "");
+    out = out.replaceAll(/<meta[^>]+name="description"[^>]*>/gi, "");
     out = out.replace(/<\/head>/i, `  <meta name="description" content="${escapeXml(description)}">\n  </head>`);
   }
   if (robots) {
-    out = out.replace(/<meta[^>]+name="robots"[^>]*>/gi, "");
+    out = out.replaceAll(/<meta[^>]+name="robots"[^>]*>/gi, "");
     out = out.replace(/<\/head>/i, `  <meta name="robots" content="${escapeXml(robots)}">\n  </head>`);
   }
   if (metas) {
@@ -52,7 +52,7 @@ const stampHead = (
       "twitter:image",
       "twitter:card",
     ]) {
-      out = out.replace(
+      out = out.replaceAll(
         new RegExp(`<meta[^>]+(?:property|name)="${attr}"[^>]*>`, "gi"),
         ""
       );
@@ -61,11 +61,11 @@ const stampHead = (
     out = out.replace(/<\/head>/i, `${metaLines}\n  </head>`);
   }
   if (canonical) {
-    out = out.replace(/<link[^>]+rel="canonical"[^>]*>/gi, "");
+    out = out.replaceAll(/<link[^>]+rel="canonical"[^>]*>/gi, "");
     out = out.replace(/<\/head>/i, `  <link rel="canonical" href="${escapeXml(canonical)}">\n  </head>`);
   }
   if (alternates) {
-    out = out.replace(/<link\s[^>]*>/gi, (tag) =>
+    out = out.replaceAll(/<link\s[^>]*>/gi, (tag) =>
       /rel=["']alternate["']/i.test(tag) && /hreflang=/i.test(tag) ? "" : tag
     );
     const lines = alternates
@@ -81,9 +81,9 @@ const stampHead = (
     // Angle brackets and ampersands ARE escaped so a value containing "</script>"
     // cannot close the block early.
     const json = JSON.stringify(jsonLd)
-      .replace(/&/g, "\\u0026")
-      .replace(/</g, "\\u003c")
-      .replace(/>/g, "\\u003e");
+      .replaceAll('&', "\\u0026")
+      .replaceAll('<', "\\u003c")
+      .replaceAll('>', "\\u003e");
     const block = `  <script type="application/ld+json">${json}</script>\n  </head>`;
     out = out.replace(/<\/head>/i, block);
   }

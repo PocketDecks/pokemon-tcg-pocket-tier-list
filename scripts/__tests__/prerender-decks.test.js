@@ -86,7 +86,7 @@ test("a Japanese deck breadcrumb links and labels in Japanese", () => {
   );
   const blocks = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)];
   assert.strictEqual(blocks.length, 1);
-  const jsonLd = JSON.parse(blocks[0][1].replace(/\u0026/g, "&").replace(/\u003c/g, "<").replace(/\u003e/g, ">"));
+  const jsonLd = JSON.parse(blocks[0][1].replaceAll('&', "&").replaceAll('<', "<").replaceAll('>', ">"));
   const [home, tierList, deck] = jsonLd.itemListElement;
   assert.strictEqual(jsonLd["@type"], "BreadcrumbList");
   assert.strictEqual(home.name, "ホーム");

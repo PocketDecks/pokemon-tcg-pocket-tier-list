@@ -133,7 +133,7 @@ describe("analysis/src/ import layering", () => {
     const offenders: string[] = [];
 
     for (const file of tsFiles) {
-      const rel = relative(analysisDir, file).replace(/\\/g, "/");
+      const rel = relative(analysisDir, file).replaceAll('\\', "/");
       const permitted = PERMITTED_CROSSINGS[rel];
 
       const source = readFileSync(file, "utf8");
@@ -162,7 +162,7 @@ describe("analysis/src/ import layering", () => {
   it("names a reason for every permitted crossing", () => {
     for (const [file, { reason }] of Object.entries(PERMITTED_CROSSINGS)) {
       expect(reason.length).toBeGreaterThan(20);
-      expect(tsFiles.some((f) => relative(analysisDir, f).replace(/\\/g, "/") === file))
+      expect(tsFiles.some((f) => relative(analysisDir, f).replaceAll('\\', "/") === file))
         .toBe(true);
     }
   });

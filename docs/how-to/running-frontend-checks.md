@@ -47,6 +47,19 @@ Third-party actions are pinned to full commit SHAs with version comments.
 Dependabot reads those comments, so apply its updates without changing the
 comment format.
 
+## Checking preview placement
+
+`yarn check:preview-placement` drives a real Chromium against the built site and
+asserts where the card preview lands on the pilot-guide and expansion-list
+surfaces. It needs the build first, because it serves `dist/`:
+```bash
+yarn build:site
+yarn check:preview-placement
+```
+The default run prints a text summary and exits 1 when any named assertion
+fails. Pass `--out results.json` for the machine-readable form, and `--only
+<group>` to run one group while you are working on it.
+
 ## Upgrading packages
 
 The root and analysis npm entry targets `main` for version updates. Its `allow`

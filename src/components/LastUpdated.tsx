@@ -1,5 +1,7 @@
+import { useState } from "react";
 import styled, { keyframes } from "styled-components";
 import { LAST_UPDATED } from "../app/last-updated";
+import { freshnessColor } from "../app/ranking-freshness";
 import { useTranslation } from "react-i18next";
 import { formatRankingsTimestamp } from "../app/format-rankings-date";
 
@@ -51,18 +53,8 @@ const PulseRing = styled.div<{ color: string }>`
 const LastUpdated = () => {
   const { t, i18n } = useTranslation();
 
-  const now = new Date();
-  const timeDiff = now.getTime() - LAST_UPDATED.getTime();
-  const daysDiff = timeDiff / (1000 * 3600 * 24);
-
-  let dotColor: string;
-  if (daysDiff <= 2) {
-    dotColor = "var(--status-green)"; // Green
-  } else if (daysDiff <= 7) {
-    dotColor = "var(--status-orange)"; // Orange
-  } else {
-    dotColor = "var(--status-red)"; // Red
-  }
+  const [mountedAt] = useState(() => Date.now());
+  const dotColor = freshnessColor(LAST_UPDATED, mountedAt);
 
   return (
     <StyledLastUpdated>

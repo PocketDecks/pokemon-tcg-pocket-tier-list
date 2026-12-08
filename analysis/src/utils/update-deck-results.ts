@@ -1,7 +1,7 @@
 import { Deck } from "./types";
 
 const convertToNames = (ids: string[], idToName: Record<string, string>) => {
-  return ids.map((id) => idToName[id]).filter((name) => name);
+  return ids.map((id) => idToName[id]).filter(Boolean);
 };
 
 // Resolves each deck's win and loss ids to names.

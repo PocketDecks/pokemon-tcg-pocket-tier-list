@@ -2645,7 +2645,7 @@ try {
   // whatever it is called — a required- prefix earns no exemption, because a
   // scenario id outside the expected set escapes the run's meaning entirely.
   // Gate diagnostics never enter seenCounts, so this walk is finite
-  for (const [id, count] of [...seenCounts]) {
+  for (const [id, count] of seenCounts) {
     if (!REQUIRED_CHECKS.includes(id)) {
       gateRow(`required-unexpected-${id}`, false, `not in the required set (found ${count})`);
     }

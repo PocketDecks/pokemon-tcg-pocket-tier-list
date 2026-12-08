@@ -100,7 +100,7 @@ const pendingRules = {
     "unicorn/prefer-native-coercion-functions": "off",
     "unicorn/prefer-node-protocol": "error",
     "unicorn/prefer-number-properties": "error",
-    "unicorn/prefer-set-has": "off",
+    "unicorn/prefer-set-has": "error",
     "unicorn/prefer-single-call": "off",
     "unicorn/prefer-string-raw": "off",
     "unicorn/prefer-string-replace-all": "error",

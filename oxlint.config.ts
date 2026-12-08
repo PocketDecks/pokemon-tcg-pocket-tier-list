@@ -49,20 +49,15 @@ const disabledRules = {
   "@nkzw/no-instanceof": "off",
   "eslint/curly": "off",
   "eslint/no-console": "off",
-  "eslint/prefer-object-has-own": "off",
   "import/consistent-type-specifier-style": "off",
   "quality/no-array-filter-map": "off",
   "quality/no-chained-type-assertions": "off",
   "quality/no-known-value-widening": "off",
   "quality/no-object-parameters": "off",
-  "quality/no-reflect-get": "off",
   "quality/no-unknown-returns": "off",
   "quality/no-unsafe-dictionary-type": "off",
-  "typescript/array-type": "off",
-  "typescript/await-thenable": "off",
   "typescript/consistent-type-imports": "off",
   "typescript/no-floating-promises": "off",
-  "typescript/no-import-type-side-effects": "off",
   "typescript/no-misused-promises": "off",
   "typescript/no-misused-spread": "off",
   "typescript/no-non-null-assertion": "off",
@@ -79,9 +74,6 @@ const disabledRules = {
   "unicorn/consistent-function-scoping": "off",
   "unicorn/numeric-separators-style": "off",
   "unicorn/prefer-at": "off",
-  "unicorn/prefer-import-meta-properties": "off",
-  "unicorn/prefer-single-call": "off",
-  "unicorn/prefer-string-raw": "off",
   "unicorn/prefer-string-replace-all": "off",
   "unicorn/prefer-top-level-await": "off",} as const;
 
@@ -119,6 +111,12 @@ export default defineConfig({
     {
       files: ["analysis/**/*.{ts,cjs}", ...scriptFiles],
       env: { ...cloudflare.env, node: true },
+    },
+    {
+      files: ["analysis/**/*.{ts,cjs}"],
+      rules: {
+        "eslint/prefer-object-has-own": "off",
+      },
     },
     {
       files: scriptFiles,
@@ -196,6 +194,14 @@ export default defineConfig({
   ],
   rules: {
     ...jsxA11yRules,
+    "eslint/prefer-object-has-own": "error",
+    "quality/no-reflect-get": "error",
+    "typescript/array-type": "error",
+    "typescript/await-thenable": "error",
+    "typescript/no-import-type-side-effects": "error",
+    "unicorn/prefer-import-meta-properties": "error",
+    "unicorn/prefer-single-call": "error",
+    "unicorn/prefer-string-raw": "error",
     "eslint/eqeqeq": ["error", "always", { "null": "ignore" }],
     "eslint/no-promise-executor-return": "error",
     "oxc/approx-constant": "error",

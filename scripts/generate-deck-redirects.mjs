@@ -4,9 +4,8 @@ import { deckSlug } from "./deck-slug.mjs";
 import { loadPremiumDeckSlugs } from "./premium-deck-slugs.mjs";
 import { writeFileAtomic } from "./atomic-write.mjs";
 import { isMainModule } from "./is-main-module.mjs";
-import { fileURLToPath } from "node:url";
 
-const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
+const ROOT = path.join(import.meta.dirname, "..");
 const ARCHIVE_FILE = path.join(ROOT, "public", "data", "deck-archive.json");
 const CONFIG_FILE = path.join(ROOT, "firebase.json");
 const PREFIXES = ["", "/ja"];

@@ -122,7 +122,7 @@ test("shared setup action reads .nvmrc and caches the install lockfiles", () => 
     runWorkflowCommand({
       command: install.run,
       commandShims: {
-        yarn: 'printf "%s\\n" "$*" >> "$GH_LOG"',
+        yarn: String.raw`printf "%s\n" "$*" >> "$GH_LOG"`,
       },
       env: { WORKSPACE: workspace },
     });

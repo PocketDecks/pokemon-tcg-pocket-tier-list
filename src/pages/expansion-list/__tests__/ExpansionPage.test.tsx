@@ -211,7 +211,7 @@ describe("ExpansionPage", () => {
 
   it("shows one shrug and sentence instead of both sections when no set card is in a top deck", () => {
     renderPage("/expansion-list/b4a");
-    expect(screen.getByText("¯\\_(ツ)_/¯")).toBeInTheDocument();
+    expect(screen.getByText(String.raw`¯\_(ツ)_/¯`)).toBeInTheDocument();
     const message = screen.getByText(/None of the Team Rocket's Ambition cards are in a top deck right now\./);
     expect(message).toHaveTextContent("None of the Team Rocket's Ambition cards are in a top deck right now.That's unfortunate. :(");
     expect(message.querySelector("br")).not.toBeNull();
@@ -295,7 +295,7 @@ describe("ExpansionPage settled data", () => {
 
   it("renders the shrug empty state for a successful empty card dataset", () => {
     renderPage("/expansion-list/c1", []);
-    expect(screen.getByText("¯\\_(ツ)_/¯")).toBeInTheDocument();
+    expect(screen.getByText(String.raw`¯\_(ツ)_/¯`)).toBeInTheDocument();
     expect(screen.getByText(/None of the Dual Fusion cards are in a top deck right now\./)).toBeInTheDocument();
   });
 

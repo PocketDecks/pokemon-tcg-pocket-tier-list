@@ -77,7 +77,7 @@ test("JSON-LD values cannot close the script tag early", () => {
   // The escape sequences are valid JSON string escapes, so the payload still
   // parses to the original value after decode.
   assert.ok(!out.includes("</script><script>alert"));
-  assert.ok(out.includes("\\u003c/script\\u003e\\u003cscript\\u003e"));
+  assert.ok(out.includes(String.raw`\u003c/script\u003e\u003cscript\u003e`));
 });
 
 test("robots replaces the template robots tag with the given directive", () => {

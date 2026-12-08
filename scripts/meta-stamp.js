@@ -81,9 +81,9 @@ const stampHead = (
     // Angle brackets and ampersands ARE escaped so a value containing "</script>"
     // cannot close the block early.
     const json = JSON.stringify(jsonLd)
-      .replace(/&/g, "\\u0026")
-      .replace(/</g, "\\u003c")
-      .replace(/>/g, "\\u003e");
+      .replace(/&/g, String.raw`\u0026`)
+      .replace(/</g, String.raw`\u003c`)
+      .replace(/>/g, String.raw`\u003e`);
     const block = `  <script type="application/ld+json">${json}</script>\n  </head>`;
     out = out.replace(/<\/head>/i, block);
   }

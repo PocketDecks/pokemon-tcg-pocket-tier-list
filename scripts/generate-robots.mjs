@@ -1,11 +1,10 @@
 import fs from "node:fs";
 import path from "node:path";
-import { fileURLToPath } from "node:url";
 import { writeFileAtomic } from "./atomic-write.mjs";
 import { isMainModule } from "./is-main-module.mjs";
 import { ALLOW_GROUP, NEVER_LISTED } from "./robots-policy.mjs";
 
-const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
+const ROOT = path.join(import.meta.dirname, "..");
 export const ROBOTS_FILE = path.join(ROOT, "public", "robots.txt");
 export const UPSTREAM_FILE = path.join(ROOT, "scripts", "data", "robots-upstream.json");
 export const SOURCE_FILE = path.join(ROOT, "scripts", "data", "robots-upstream.source.json");

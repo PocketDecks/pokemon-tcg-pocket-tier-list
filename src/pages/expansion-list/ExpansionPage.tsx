@@ -214,7 +214,7 @@ const ExpansionPage = () => {
         <Meta>{t("expansionPage.loadError")}</Meta>
       ) : data && data.cards.length === 0 ? (
         <EmptyState>
-          <Shrug aria-hidden="true">{"¯\\_(ツ)_/¯"}</Shrug>
+          <Shrug aria-hidden="true">{String.raw`¯\_(ツ)_/¯`}</Shrug>
           <Meta>
             {packName
               ? t("expansionPage.emptyPack", { pack: packName })

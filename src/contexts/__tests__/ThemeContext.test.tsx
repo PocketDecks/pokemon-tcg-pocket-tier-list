@@ -11,7 +11,7 @@ const Probe = () => {
   );
 };
 
-const mediaListeners: Array<(event: MediaQueryListEvent) => void> = [];
+const mediaListeners: ((event: MediaQueryListEvent) => void)[] = [];
 let systemMatches = false;
 
 beforeEach(() => {

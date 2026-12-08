@@ -1,9 +1,8 @@
 import fs from "node:fs";
 import path from "node:path";
-import { fileURLToPath } from "node:url";
 import { isMainModule } from "./is-main-module.mjs";
 
-const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
+const ROOT = path.join(import.meta.dirname, "..");
 export const ARCHIVE_FILE = path.join(ROOT, "public", "data", "deck-archive.json");
 export const OUT_FILE = path.join(ROOT, "src", "data", "deck-hub-slugs.json");
 

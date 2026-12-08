@@ -69,13 +69,13 @@ describe("CardsListPage", () => {
 
     const combobox = screen.getByRole("combobox");
     let absoluteAncestorCount = 0;
-    let element = Reflect.get(combobox, "parentElement") as HTMLElement | null;
+    let element = combobox.parentElement;
 
     while (element) {
       if (getComputedStyle(element).position === "absolute") {
         absoluteAncestorCount += 1;
       }
-      element = Reflect.get(element, "parentElement") as HTMLElement | null;
+      element = element.parentElement;
     }
 
     expect(absoluteAncestorCount).toBe(1);

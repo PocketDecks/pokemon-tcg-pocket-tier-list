@@ -261,7 +261,9 @@ describe("ExpansionPage card preview eyes", () => {
     expect(screen.getByRole("button", { name: /Show card image \(/ }).closest("li")).toBe(gengarItem);
     expect(gengarItem.querySelector("a")).toHaveAttribute("href", "/deck/gengar-ex/");
     const lowerItem = screen.getByText("Lower").closest("li")!;
-    expect(within(lowerItem).queryByRole("button", { name: /Show card image \(/ })).toBeNull();
+    // any button at all: a preview control that lost its accessible name
+    // would slip past a name-scoped query
+    expect(within(lowerItem).queryByRole("button")).toBeNull();
   });
 
   it("previews the exact expansion card print from the eye", () => {

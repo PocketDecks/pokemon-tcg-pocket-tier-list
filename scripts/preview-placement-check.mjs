@@ -734,10 +734,13 @@ const placements = async () => {
     fresh.holdImages("continue");
     await waitVisible(fresh);
     const loadedAbove = await panelBox(fresh);
+    // the row is only the growth case if the frame really grew: two frames of
+    // equal height would let a preview that never adjusts its top pass
+    const grewAbove = !!(pendingAbove && loadedAbove && loadedAbove.height > pendingAbove.height + 1);
     check(
       "above-growth-keeps-edge-nearest-eye",
-      loadedAbove && Math.abs(loadedAbove.docTop + loadedAbove.height - (eyeTopDoc - 6)) < 1,
-      loadedAbove ? { box: loadedAbove, eyeTopDoc } : "no panel"
+      grewAbove && Math.abs(loadedAbove.docTop + loadedAbove.height - (eyeTopDoc - 6)) < 1,
+      loadedAbove ? { box: loadedAbove, pendingAbove, eyeTopDoc, grewAbove } : "no panel"
     );
     await fresh.close();
     await page.close();
@@ -771,6 +774,10 @@ const placements = async () => {
     const capped = narrow && narrow.maxWidth !== "";
     await page.setViewport({ width: 1280, height: 800 });
     await wait(600);
+    // the width belongs to the resize alone: scrolling the trigger back into
+    // view first would let a frame that only regrows on scroll pass for one
+    // the resize widened
+    const wideAtResize = await panelBox(page);
     await page.evaluate(() => {
       document.querySelector('[data-testid="pilot-guide-article"] [data-testid="card-preview-eye"]').scrollIntoView({ block: "center", behavior: "instant" });
     });
@@ -778,11 +785,11 @@ const placements = async () => {
     const wide = await panelBox(page);
     // the wide frame must actually grow: a frozen width with the cap removed
     // would pass the cap and inset assertions while the layout stays narrow
-    const widthGrew = !!(narrow && wide && wide.width > narrow.width + 1);
+    const widthGrew = !!(narrow && wideAtResize && wideAtResize.width > narrow.width + 1);
     check(
       "placement-narrow-fallback-cap-scoped",
-      narrow && wide && capped && insetOk(narrow, 320, 568) && wide.maxWidth === "" && widthGrew && insetOk(wide, 1280, 800),
-      { narrow, wide, widthGrew, narrowWidth: narrow?.width, wideWidth: wide?.width }
+      narrow && wide && wideAtResize && capped && insetOk(narrow, 320, 568) && wideAtResize.maxWidth === "" && widthGrew && insetOk(wide, 1280, 800),
+      { narrow, wideAtResize, wide, widthGrew, narrowWidth: narrow?.width, wideWidth: wideAtResize?.width }
     );
     await page.close();
   }
@@ -2223,6 +2230,59 @@ const placementChanges = async () => {
       clearance
     );
     await clearancePage.close();
+    // the mirror case: a card link that starts immediately after an eye owns
+    // its own first letters even where that eye's overlay reaches under them
+    const followerPage = await openPage(GUIDE_ROUTE, 320, 568, { touch: true });
+    const followerDoc = await followerPage.evaluate(() => {
+      const eyes = [...document.querySelectorAll('[data-testid="card-preview-eye"]')];
+      const links = [...document.querySelectorAll("a[href]")];
+      for (const eye of eyes) {
+        const box = eye.getBoundingClientRect();
+        for (const link of links) {
+          if (link.contains(eye) || eye.contains(link)) continue;
+          const rect = link.getBoundingClientRect();
+          const sameLine = rect.bottom > box.top && rect.top < box.bottom;
+          if (sameLine && rect.left - box.right >= -1 && rect.left - box.right < 4) {
+            return box.top + window.scrollY;
+          }
+        }
+      }
+      return null;
+    });
+    await followerPage.evaluate((top) => {
+      window.scrollTo(0, Math.max(0, top - 120));
+    }, followerDoc ?? 0);
+    await wait(300);
+    const follower = await followerPage.evaluate(() => {
+      const eyes = [...document.querySelectorAll('[data-testid="card-preview-eye"]')];
+      const links = [...document.querySelectorAll("a[href]")];
+      for (const eye of eyes) {
+        const box = eye.getBoundingClientRect();
+        if (box.top < 8 || box.bottom > window.innerHeight - 8) continue;
+        for (const link of links) {
+          if (link.contains(eye) || eye.contains(link)) continue;
+          const rect = link.getBoundingClientRect();
+          const sameLine = rect.bottom > box.top && rect.top < box.bottom;
+          const dx = rect.left - box.right;
+          if (!sameLine || dx < -1 || dx >= 4) continue;
+          // the first letter of the link, at the link's own line height
+          const owner = document.elementFromPoint(rect.left + 1, rect.top + rect.height / 2);
+          return {
+            dx: Math.round(dx * 100) / 100,
+            text: (link.textContent || "").slice(0, 16),
+            ownerIsLink: !!owner && (owner === link || link.contains(owner)),
+            ownerIsEye: !!owner && (owner === eye || eye.contains(owner)),
+          };
+        }
+      }
+      return null;
+    });
+    check(
+      "touch-eye-overlay-clears-following-link",
+      !!follower && follower.ownerIsLink && !follower.ownerIsEye,
+      follower
+    );
+    await followerPage.close();
     const mousePage = await openPage(GUIDE_ROUTE, 320, 568);
     const mouseEye = await mousePage.$(`[data-testid="${EYE_TESTID}"]`);
     const mouseArea = await areaOf(mouseEye);
@@ -2304,6 +2364,7 @@ const REQUIRED_CHECKS = [
   "media-subscriptions-preserved",
   "media-pointer-touch-override",
   "touch-eye-overlay-clears-preceding-link",
+  "touch-eye-overlay-clears-following-link",
   "touch-eye-target-is-thumb-sized",
   "fine-pointer-eye-target-stays-compact",
   "resize-growth-no-room-fits",

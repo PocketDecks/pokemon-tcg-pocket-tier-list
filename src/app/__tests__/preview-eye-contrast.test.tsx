@@ -162,9 +162,19 @@ const glyphPaintChain = (element: Element): number[] => {
   return values;
 };
 
+/** The colour the glyph actually paints: every stroke and fill in the icon
+ * inherits through `currentColor`, so the SVG's own computed colour is the
+ * painted one. Reading the button instead would keep passing while an
+ * SVG-level colour repainted the outline and pupil invisible. */
+const glyphColour = (resolve: (value: string) => string): string => {
+  const svg = eyeButton().querySelector("svg");
+  if (!svg) throw new Error("the eye has no glyph");
+  return resolve(getComputedStyle(svg).color);
+};
+
 const eyeRatio = (theme: "dark" | "light"): number => {
   const resolve = resolverFor(theme);
-  const colour = resolve(getComputedStyle(eyeButton()).color);
+  const colour = glyphColour(resolve);
   // the ratio is only meaningful for a fully painted glyph: any sub-1 opacity
   // on the paint chain fails the claim outright
   expect(glyphPaintChain(eyeButton())).toEqual([]);
@@ -217,6 +227,18 @@ describe("card preview eye idle contrast", () => {
     } finally {
       fault.remove();
     }
+  });
+
+  it("fails when only the glyph is painted in the background colour", () => {
+    renderEye(themeTokens.dark.bg);
+    expect(eyeRatio("dark")).toBeGreaterThanOrEqual(3);
+    // the fault changes nothing but the glyph's own paint colour: the button's
+    // colour, background and opacity chain stay intact, so only a check that
+    // reads the painted glyph can see it
+    const svg = eyeButton().querySelector("svg");
+    expect(svg).toBeTruthy();
+    svg!.setAttribute("style", `color: ${themeTokens.dark.bg}`);
+    expect(eyeRatio("dark")).toBeLessThan(3);
   });
 
   it("documents why the previous white-82 styling failed on light", () => {

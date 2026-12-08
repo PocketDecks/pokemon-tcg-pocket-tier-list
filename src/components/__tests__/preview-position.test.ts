@@ -266,31 +266,31 @@ describe("placement decision", () => {
     expect(rejudged.placement.left + rejudged.placement.width).toBeLessThanOrEqual(191.78);
   });
 
-  it("demotes a stored beside decision to the grown above with a real gap", () => {
-    // the stored beside decision at unchanged geometry where the grown box
-    // does fit above: the stored side hands over and the placement is
-    // computed from the grown height, not from the pending height it replaces
-    const anchor = { top: 200.39, bottom: 217.05, left: 188.78, right: 208.44 };
+  it("keeps a stored beside decision when a producible growth still fits neither side", () => {
+    // The component only sends a growth taller than the frame it replaces, so
+    // a grown box can never fit a vertical side that the capped one missed.
+    // The stored beside therefore holds instead of demoting to an above
+    // placement that would cover the eye — the same geometry, only the panel
+    // height changes, so the stored decision is what is being re-judged.
+    const anchor = { top: 271.39, bottom: 288.05, left: 188.78, right: 208.44 };
     const held = resolvePlacement(
       null,
       anchor,
       { width: 320, height: 400, scrollY: 6002 },
-      { width: 174.78, height: 204.79 },
+      { width: 174.78, height: 283.61 },
       6
     );
     expect(held.decision.mode).toBe("beside");
-    const demoted = resolvePlacement(
+    const rejudged = resolvePlacement(
       held.decision,
       anchor,
       { width: 320, height: 400, scrollY: 6002 },
       { width: 174.78, height: 241.45 },
       6,
-      { width: 205, height: 180 }
+      { width: 205, height: 283.61 }
     );
-    expect(demoted.decision.mode).toBe("above");
-    expect(demoted.placement.maxWidthCap).toBeUndefined();
-    expect(demoted.placement.top).toBeCloseTo(200.39 - 6 - 180, 3);
-    expect(demoted.placement.top + 180).toBeLessThanOrEqual(200.39 - 6 + 0.01);
+    expect(rejudged.decision.mode).toBe("beside");
+    expect(rejudged.unchanged).toBe(true);
   });
 });
 

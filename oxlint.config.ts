@@ -50,7 +50,6 @@ const disabledRules = {
   "@nkzw/require-use-effect-arguments": "off",
   "eslint/array-callback-return": "off",
   "eslint/curly": "off",
-  "eslint/eqeqeq": "off",
   "eslint/no-console": "off",
   "eslint/no-promise-executor-return": "off",
   "eslint/prefer-object-has-own": "off",
@@ -206,6 +205,7 @@ export default defineConfig({
   ],
   rules: {
     ...jsxA11yRules,
+    "eslint/eqeqeq": ["error", "smart"],
     "react/refs": "off",
     "react/set-state-in-effect": "off",
   },

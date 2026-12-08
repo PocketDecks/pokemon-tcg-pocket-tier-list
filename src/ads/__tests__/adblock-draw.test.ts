@@ -3,7 +3,7 @@ import {
   DRAW_BOUNDS,
   RANGE,
   drawCta,
-  drawForThisPageVisit,
+  drawForRouteVisit,
   drawIn,
   drawMessage,
   resetPageDraw,
@@ -76,12 +76,12 @@ describe("adblock draw probabilities", () => {
 
   it("keeps one draw stable across rerenders and redraws only after a page reset", () => {
     resetPageDraw();
-    const first = drawForThisPageVisit(sequence([2, 60]));
+    const first = drawForRouteVisit("/tier-list/", sequence([2, 60]));
     expect(first).toEqual({ message: 2, cta: "placeholder1" });
-    const again = drawForThisPageVisit(sequence([0, 0]));
+    const again = drawForRouteVisit("/tier-list/", sequence([0, 0]));
     expect(again).toBe(first); // same object: stable during rerenders
     resetPageDraw();
-    const nextVisit = drawForThisPageVisit(sequence([3, 60]));
+    const nextVisit = drawForRouteVisit("/tier-list/", sequence([3, 60]));
     expect(nextVisit).toEqual({ message: 3, cta: "placeholder1" });
   });
 
@@ -89,7 +89,7 @@ describe("adblock draw probabilities", () => {
     const setItem = vi.spyOn(Storage.prototype, "setItem");
     const getItem = vi.spyOn(Storage.prototype, "getItem");
     resetPageDraw();
-    drawForThisPageVisit(sequence([0, 0]));
+    drawForRouteVisit("/tier-list/", sequence([0, 0]));
     expect(setItem).not.toHaveBeenCalled();
     expect(getItem).not.toHaveBeenCalled();
   });

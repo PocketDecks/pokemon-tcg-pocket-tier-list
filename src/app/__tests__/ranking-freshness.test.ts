@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { freshnessColor } from "../last-updated";
+import { freshnessColor } from "../ranking-freshness";
 
 const at = (iso: string) => new Date(iso).getTime();
 const lastUpdated = new Date("2026-11-29T06:01:50.703Z");

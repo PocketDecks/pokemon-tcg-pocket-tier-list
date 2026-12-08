@@ -3,8 +3,7 @@ import { render, screen } from "@testing-library/react";
 import i18n from "../../i18n";
 import LastUpdated from "../LastUpdated";
 
-vi.mock("../../app/last-updated", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("../../app/last-updated")>()),
+vi.mock("../../app/last-updated", () => ({
   LAST_UPDATED: new Date("2026-10-06T18:56:00.000Z"),
 }));
 

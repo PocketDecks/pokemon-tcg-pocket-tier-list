@@ -1,6 +1,7 @@
 import { useState } from "react";
 import styled, { keyframes } from "styled-components";
-import { freshnessColor, LAST_UPDATED } from "../app/last-updated";
+import { LAST_UPDATED } from "../app/last-updated";
+import { freshnessColor } from "../app/ranking-freshness";
 import { useTranslation } from "react-i18next";
 import { formatRankingsTimestamp } from "../app/format-rankings-date";
 

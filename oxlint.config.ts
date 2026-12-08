@@ -91,7 +91,7 @@ const pendingRules = {
     "typescript/use-unknown-in-catch-callback-variable": "off",
     "unicorn/catch-error-name": "off",
     "unicorn/consistent-function-scoping": "off",
-    "unicorn/no-hex-escape": "off",
+    "unicorn/no-hex-escape": "error",
     "unicorn/no-useless-spread": "off",
     "unicorn/numeric-separators-style": "off",
     "unicorn/prefer-at": "off",

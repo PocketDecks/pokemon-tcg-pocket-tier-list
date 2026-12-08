@@ -94,7 +94,7 @@ export const humanCommits = (log: string, automationEmail: string): string[] =>
     .split(/\r?\n/)
     .filter((line) => line.length > 0)
     .filter((line) => {
-      const fields = line.split("\x1f");
+      const fields = line.split("\u001f");
       if (fields.length < 4) return true;
       return !(fields[3] === REFRESH_SUBJECT && fields[2] === automationEmail);
     });
@@ -117,7 +117,7 @@ const commitSummaries = (log: string): string[] =>
   log
     .split(/\r?\n/)
     .filter((line) => line.length > 0)
-    .map((line) => line.split("\x1f").join(" "));
+    .map((line) => line.split("\u001f").join(" "));
 
 export const parseScratchPath = (beginOutput: string): string | null => {
   const line = beginOutput

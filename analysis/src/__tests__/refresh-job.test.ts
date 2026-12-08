@@ -85,8 +85,8 @@ describe("refresh job decisions with a fake runner", () => {
 
   it("reads human commits with field separators", () => {
     const log = [
-      `aaa\x1fJane Doe\x1fjane@example.com\x1fAdd a feature`,
-      `bbb\x1fAutomation\x1fbot@example.invalid\x1f${REFRESH_SUBJECT}`,
+      `aaa\u001fJane Doe\u001fjane@example.com\u001fAdd a feature`,
+      `bbb\u001fAutomation\u001fbot@example.invalid\u001f${REFRESH_SUBJECT}`,
     ].join("\n");
     expect(humanCommits(log, "bot@example.invalid")).toEqual([log.split("\n")[0]]);
   });
@@ -183,7 +183,7 @@ describe("refresh job decisions with a fake runner", () => {
   });
 
   it("stops for a person on a human commit", async () => {
-    const h = harness((c) => (commandText(c).startsWith("log --format") ? ok("aaa\x1fJane Doe\x1fjane@example.com\x1fAdd a feature\n") : undefined));
+    const h = harness((c) => (commandText(c).startsWith("log --format") ? ok("aaa\u001fJane Doe\u001fjane@example.com\u001fAdd a feature\n") : undefined));
     const outcome = await runJob({ root: h.root, runner: h.runner, date: "2026-11-23" });
     expect(outcome.status).toBe("needs-person");
     expect(outcome.step).toBe("step 2");

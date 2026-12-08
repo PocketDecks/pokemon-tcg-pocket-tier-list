@@ -57,8 +57,8 @@ const WindowSwitch = () => {
   return (
     <div>
       <p data-testid="window">{window}</p>
-      <button onClick={() => setWindow("10d")}>to-10d</button>
-      <button onClick={() => setWindow("20d")}>to-20d</button>
+      <button type="button" onClick={() => setWindow("10d")}>to-10d</button>
+      <button type="button" onClick={() => setWindow("20d")}>to-20d</button>
     </div>
   );
 };

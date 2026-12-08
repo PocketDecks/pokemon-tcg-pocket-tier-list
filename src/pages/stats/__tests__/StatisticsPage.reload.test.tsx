@@ -36,7 +36,7 @@ vi.mock("../TrendChart", () => ({
     pinnedSeries: string | null;
     onPin: (name: string) => void;
   }) => (
-    <button aria-pressed={pinnedSeries === "test-deck"} onClick={() => onPin("test-deck")}>
+    <button type="button" aria-pressed={pinnedSeries === "test-deck"} onClick={() => onPin("test-deck")}>
       pin
     </button>
   ),

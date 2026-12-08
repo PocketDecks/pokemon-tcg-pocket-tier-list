@@ -14,7 +14,7 @@ describe("TierGrid", () => {
       getScore: (item: { score: number }) => item.score,
       getKey: (item: { id: string }) => item.id,
       renderItem: () => <span>card row</span>,
-      filters: <button>Filter</button>,
+      filters: <button type="button">Filter</button>,
       footer: <span>Updated</span>,
     };
     const { rerender } = render(<TierGrid {...props} error={<div role="alert">Retry cards</div>} />);

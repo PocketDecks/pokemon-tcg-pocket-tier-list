@@ -31,7 +31,7 @@ const UIProbe = () => {
 
 const NavOpener = () => {
   const { toggleNav } = useUI();
-  return <button onClick={toggleNav}>Open navigation</button>;
+  return <button type="button" onClick={toggleNav}>Open navigation</button>;
 };
 
 const renderNavbar = ({ path = "/" }: { path?: string } = {}) =>

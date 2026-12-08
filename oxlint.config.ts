@@ -88,7 +88,6 @@ const disabledRules = {
   "typescript/use-unknown-in-catch-callback-variable": "off",
   "unicorn/catch-error-name": "off",
   "unicorn/consistent-function-scoping": "off",
-  "unicorn/no-useless-spread": "off",
   "unicorn/numeric-separators-style": "off",
   "unicorn/prefer-at": "off",
   "unicorn/prefer-import-meta-properties": "off",

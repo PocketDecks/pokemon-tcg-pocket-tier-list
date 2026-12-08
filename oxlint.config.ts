@@ -98,7 +98,7 @@ const pendingRules = {
     "unicorn/prefer-dom-node-append": "off",
     "unicorn/prefer-import-meta-properties": "off",
     "unicorn/prefer-native-coercion-functions": "off",
-    "unicorn/prefer-node-protocol": "off",
+    "unicorn/prefer-node-protocol": "error",
     "unicorn/prefer-number-properties": "off",
     "unicorn/prefer-set-has": "off",
     "unicorn/prefer-single-call": "off",

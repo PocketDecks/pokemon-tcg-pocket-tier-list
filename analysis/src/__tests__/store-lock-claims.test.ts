@@ -1,12 +1,12 @@
-import { randomUUID } from "crypto";
-import fs from "fs";
-import path from "path";
+import { randomUUID } from "node:crypto";
+import fs from "node:fs";
+import path from "node:path";
 import { vi } from "vitest";
 import { withStoreLock } from "../utils/store-lock";
 import { useStoreLockFixture, deadPid, liveForeignPid, backdate, thrownError, thrownMessage } from "./store-lock-fixture";
 
 vi.mock("crypto", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("crypto")>();
+  const actual = await importOriginal<typeof import("node:crypto")>();
   return { ...actual, randomUUID: vi.fn(actual.randomUUID) };
 });
 

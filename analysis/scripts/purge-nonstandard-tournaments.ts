@@ -3,8 +3,8 @@
 // tournaments stay in processed-tournaments.json, so the downloader never
 // fetches them again and this is the only way to clear the stored ones.
 import "../src/load-env-side-effect";
-import fs from "fs";
-import path from "path";
+import fs from "node:fs";
+import path from "node:path";
 import {
   MANIFEST_FILE,
   Manifest,

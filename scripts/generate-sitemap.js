@@ -5,8 +5,8 @@
 // dist/ automatically. Firebase Hosting serves static files under public/
 // ahead of the SPA rewrite rule (firebase.json's "**" -> /index.html), so
 // this is reachable at /sitemap.xml with no hosting config change.
-const fs = require("fs");
-const path = require("path");
+const fs = require("node:fs");
+const path = require("node:path");
 
 const { deckSlug } = require("./deck-slug.mjs");
 const { escapeXml, SITE_URL } = require("./meta-stamp");

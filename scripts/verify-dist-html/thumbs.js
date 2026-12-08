@@ -1,7 +1,7 @@
 // scripts/verify-dist-html/thumbs.js
 // Deck and card thumbnail and deck page image checks.
-const fs = require("fs");
-const path = require("path");
+const fs = require("node:fs");
+const path = require("node:path");
 const { deckNameToIconIds } = require("../deck-name.mjs");
 const { deckSlug } = require("../deck-slug.mjs");
 const { CARD_THUMB_WIDTHS, DECK_THUMB_SIZES, DECK_THUMB_VERSION, deckListCardIds } = require("../deck-thumbs.mjs");

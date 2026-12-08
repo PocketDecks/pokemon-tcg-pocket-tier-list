@@ -1,7 +1,7 @@
-import { fork, ChildProcess } from "child_process";
-import fs from "fs";
-import os from "os";
-import path from "path";
+import { fork, ChildProcess } from "node:child_process";
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
 import { vi } from "vitest";
 import { downloadDecks } from "../download-decks";
 import { readDecks } from "../utils/deck-store";

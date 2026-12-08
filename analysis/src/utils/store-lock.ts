@@ -1,7 +1,7 @@
-import { randomUUID } from "crypto";
-import fs from "fs";
-import path from "path";
-import { isMainThread } from "worker_threads";
+import { randomUUID } from "node:crypto";
+import fs from "node:fs";
+import path from "node:path";
+import { isMainThread } from "node:worker_threads";
 
 export const lockFileFor = (dir: string): string => `${path.resolve(dir)}.lock`;
 

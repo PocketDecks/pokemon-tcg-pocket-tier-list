@@ -5,8 +5,8 @@
 // Hosting's rewrite rule serves to crawlers. Replaces react-snap, which is
 // unmaintained and cannot parse Vite's <script type="module"> markup.
 // Deck detail pages are stamped separately by prerender-decks.js.
-const fs = require("fs");
-const path = require("path");
+const fs = require("node:fs");
+const path = require("node:path");
 const { stampHead, escapeXml } = require("./meta-stamp");
 const {
   captureDocument,

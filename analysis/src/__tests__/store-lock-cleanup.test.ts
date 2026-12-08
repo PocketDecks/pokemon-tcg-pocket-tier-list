@@ -1,5 +1,5 @@
-import fs from "fs";
-import path from "path";
+import fs from "node:fs";
+import path from "node:path";
 import { vi } from "vitest";
 import { withStoreLock } from "../utils/store-lock";
 import { useStoreLockFixture, deadPid, liveForeignPid, thrownError } from "./store-lock-fixture";

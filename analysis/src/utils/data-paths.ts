@@ -1,4 +1,4 @@
-import path from "path";
+import path from "node:path";
 
 export const dataDir = (): string => process.env.ANALYSIS_DATA_DIR || "./data";
 

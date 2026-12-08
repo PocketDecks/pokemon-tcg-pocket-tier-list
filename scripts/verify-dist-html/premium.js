@@ -1,6 +1,6 @@
 // scripts/verify-dist-html/premium.js
 // Premium data files and premium deck shell checks.
-const path = require("path");
+const path = require("node:path");
 const { deckSlug } = require("../deck-slug.mjs");
 const { PREMIUM_BASES, PREMIUM_WINDOWS, windowArtefactName } = require("../meta-windows.mjs");
 const { CANONICAL_TAG, EMPTY_ROOT, deckDetailEntries, deckPageEntries, loadArchive, loadDecks, posixEntry, premiumDeckSlugList, premiumShellEntries } = require("./shared");

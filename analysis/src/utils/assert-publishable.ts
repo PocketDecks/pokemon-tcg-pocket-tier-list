@@ -1,5 +1,5 @@
 import { type WindowId } from "../../../src/types/meta-windows";
-import fs from "fs";
+import fs from "node:fs";
 import { PipelinePartialDeck } from "../../../src/types/pipeline-data";
 import {
   FLOOR_RAMP_DAYS,

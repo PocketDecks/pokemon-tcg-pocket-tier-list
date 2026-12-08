@@ -1,6 +1,6 @@
 // scripts/verify-dist-html/routes.js
 // App routes resolved against firebase.json and the built files.
-const fs = require("fs");
+const fs = require("node:fs");
 const { LOCALE_PREFIXES } = require("../locale-route.mjs");
 const { resolveHosting } = require("../firebase-hosting");
 const { PAGE_ROUTES } = require("../routes.mjs");

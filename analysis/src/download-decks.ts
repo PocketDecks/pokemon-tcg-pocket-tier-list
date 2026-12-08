@@ -1,6 +1,6 @@
 import "./load-env-side-effect";
-import fs from "fs";
-import path from "path";
+import fs from "node:fs";
+import path from "node:path";
 import { EXPANSION_RELEASE_DATE } from "./settings";
 import { getTournaments } from "./utils/get-tournaments";
 import getTournamentDecks from "./utils/get-tournament-decks";

@@ -1,7 +1,7 @@
 // scripts/verify-dist-html/shared.js
 // Paths, loaders and DOM helpers shared by the verifier checks.
-const fs = require("fs");
-const path = require("path");
+const fs = require("node:fs");
+const path = require("node:path");
 const { deckSlug } = require("../deck-slug.mjs");
 const { loadPremiumDeckSlugs } = require("../premium-deck-slugs.mjs");
 const { localeRoute, ROUTE_LOCALES } = require("../locale-route.mjs");

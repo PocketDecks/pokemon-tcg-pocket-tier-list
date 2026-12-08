@@ -1,5 +1,5 @@
-import fs from "fs";
-import path from "path";
+import fs from "node:fs";
+import path from "node:path";
 import { vi } from "vitest";
 import { LOCK_CONTENT_GRACE_MS, withStoreLock } from "../utils/store-lock";
 import { useStoreLockFixture, deadPid, liveForeignPid, backdate, thrownMessage } from "./store-lock-fixture";

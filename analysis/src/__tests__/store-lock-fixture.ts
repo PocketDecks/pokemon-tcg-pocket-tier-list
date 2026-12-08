@@ -1,10 +1,10 @@
-import { spawnSync } from "child_process";
-import fs from "fs";
-import os from "os";
-import path from "path";
-import { pathToFileURL } from "url";
+import { spawnSync } from "node:child_process";
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import { pathToFileURL } from "node:url";
 import { vi } from "vitest";
-import { Worker } from "worker_threads";
+import { Worker } from "node:worker_threads";
 import { LOCK_CONTENT_GRACE_MS, lockFileFor } from "../utils/store-lock";
 
 export const deadPid = (): number => {

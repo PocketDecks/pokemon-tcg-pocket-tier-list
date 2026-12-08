@@ -46,7 +46,7 @@ const namesAtCommit = (commit) => {
 };
 
 const readJsonFromText = (text) => JSON.parse(text);
-const oldSlug = (name) => name.toLowerCase().replaceAll(/\s/g, "-");
+const oldSlug = (name) => name.toLowerCase().replace(/\s/g, "-");
 
 const snapshotNames = (commit) => {
   const names = namesAtCommit(commit);
@@ -103,7 +103,7 @@ const legacyCardId = (card) => {
   const { count, set, number } = card;
   if (!Number.isInteger(count) || count < 1 || typeof set !== "string" || typeof number !== "string") return null;
   if (!/^\d+$/.test(number)) return null;
-  const code = set.toLowerCase().replaceAll(/[^a-z0-9]/g, "");
+  const code = set.toLowerCase().replace(/[^a-z0-9]/g, "");
   return code ? `${count}:${code}-${number.padStart(3, "0")}` : null;
 };
 

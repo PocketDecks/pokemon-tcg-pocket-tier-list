@@ -129,7 +129,7 @@ const drawOf = () => screen.getByTestId("adblock-notice").getAttribute("data-dra
 
 const copyOf = () => screen.getByTestId("adblock-notice").textContent ?? "";
 const adblocker = (await import("../../locales/en_translation.json")).default.adblocker as Record<string, string>;
-const plain = (value: string): string => value.replaceAll(/<\/?em>/g, "").replaceAll(/<\/?link>/g, "");
+const plain = (value: string): string => value.replace(/<\/?em>/g, "").replace(/<\/?link>/g, "");
 
 describe("the notice's draw survives uncommitted and repeated renders", () => {
   it("keeps the draw through an abandoned lazy navigation and a same-route rerender", async () => {

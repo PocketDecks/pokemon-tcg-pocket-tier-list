@@ -103,7 +103,7 @@ const pendingRules = {
     "unicorn/prefer-set-has": "error",
     "unicorn/prefer-single-call": "off",
     "unicorn/prefer-string-raw": "off",
-    "unicorn/prefer-string-replace-all": "error",
+    "unicorn/prefer-string-replace-all": "off",
     "unicorn/prefer-top-level-await": "off",
     "unicorn/text-encoding-identifier-case": "error",
 } as const;

@@ -143,7 +143,7 @@ const writeDeckPage = (job, html, locale = DEFAULT_LOCALE) => {
 };
 
 const premiumShellHtml = (templateHtml, locale = DEFAULT_LOCALE) =>
-  stampHead(templateHtml.replaceAll(/<link\b[^>]*\brel=["']canonical["'][^>]*>/gi, ""), {
+  stampHead(templateHtml.replace(/<link\b[^>]*\brel=["']canonical["'][^>]*>/gi, ""), {
     robots: "noindex",
     lang: locale,
     alternates: [],

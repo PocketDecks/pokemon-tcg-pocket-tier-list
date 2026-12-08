@@ -1,10 +1,10 @@
 export const deckSlug = (name) =>
   name
-    .replaceAll('♀', "-f")
-    .replaceAll('♂', "-m")
+    .replace(/♀/g, "-f")
+    .replace(/♂/g, "-m")
     .normalize("NFKD")
-    .replaceAll(/\p{M}/gu, "")
+    .replace(/\p{M}/gu, "")
     .toLowerCase()
-    .replaceAll(/[^a-z0-9&\s-]/g, "")
-    .replaceAll(/\s/g, "-")
-    .replaceAll(/-+/g, "-");
+    .replace(/[^a-z0-9&\s-]/g, "")
+    .replace(/\s/g, "-")
+    .replace(/-+/g, "-");

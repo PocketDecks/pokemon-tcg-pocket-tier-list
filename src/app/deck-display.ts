@@ -10,7 +10,7 @@ export interface NamedDeck {
 
 /** "mega-lucario-ex-b3-081" -> "Mega Lucario Ex B3 081". */
 export const formatArchetypeId = (id: string): string =>
-  id.replaceAll('-', " ").replaceAll(/\b\w/g, (char) => char.toUpperCase());
+  id.replace(/-/g, " ").replace(/\b\w/g, (char) => char.toUpperCase());
 
 /**
  * The name to show a user for a deck. Falls back to the formatted archetype id

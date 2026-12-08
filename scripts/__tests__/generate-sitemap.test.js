@@ -42,7 +42,7 @@ test("current names retain their existing slugs", () => {
   );
   for (const deck of decks) {
     const slug = deckSlug(deck.name);
-    const existing = deck.name.toLowerCase().replaceAll(/\s/g, "-");
+    const existing = deck.name.toLowerCase().replace(/\s/g, "-");
     if (/^[a-z0-9&-]+$/.test(existing)) assert.strictEqual(slug, existing, deck.name);
     assert.match(slug, /^[a-z0-9&]+(-[a-z0-9&]+)*$/, deck.name);
   }

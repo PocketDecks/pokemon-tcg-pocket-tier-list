@@ -443,7 +443,7 @@ test("only same-repository human pull requests can deploy a preview", () => {
     step.uses?.startsWith("FirebaseExtended/action-hosting-deploy@")
   );
   const evaluate = (condition, context) => {
-    const expression = condition.replaceAll(/^\$\{\{\s*|\s*\}\}$/g, "").trim();
+    const expression = condition.replace(/^\$\{\{\s*|\s*\}\}$/g, "").trim();
     return expression.split(/\s*&&\s*/).every((term) => {
       const match = term.match(/^([a-zA-Z0-9_.]+)\s*(==|!=)\s*([a-zA-Z0-9_.]+|'[^']*')$/);
       assert.ok(match, `Unsupported condition term: ${term}`);
@@ -630,7 +630,7 @@ test("the paired golden regenerates after the scrape and before the full checks"
 });
 
 const asChainSegment = (step) => {
-  const body = step.run.trim().replaceAll(/\n\s*/g, " && ");
+  const body = step.run.trim().replace(/\n\s*/g, " && ");
   return step["working-directory"] === "analysis" ? `cd "$ROOT_DIR/analysis" && ${body}` : `cd "$ROOT_DIR" && ${body}`;
 };
 
@@ -700,7 +700,7 @@ if [ "$1" = pr ] && [ "$2" = list ]; then printf '%s\\n' "$MOCK_PRS"; fi`,
 const jqBinary = spawnSync("sh", ["-c", "command -v jq"], { encoding: "utf8" }).stdout.trim();
 
 const evaluateCondition = (condition, context) => {
-  const expression = condition.replaceAll(/^\$\{\{\s*|\s*\}\}$/g, "").trim();
+  const expression = condition.replace(/^\$\{\{\s*|\s*\}\}$/g, "").trim();
   return expression.split(/\s*&&\s*/).every((term) => {
     const match = term.match(/^([a-zA-Z0-9_.]+)\s*(==|!=)\s*([a-zA-Z0-9_.]+|'[^']*')$/);
     assert.ok(match, `Unsupported condition term: ${term}`);
@@ -710,7 +710,7 @@ const evaluateCondition = (condition, context) => {
 };
 
 const resolveExpression = (value, context) =>
-  String(value).replaceAll(/\$\{\{\s*([^}]+?)\s*\}\}/g, (_, key) => context[key.trim()] ?? "");
+  String(value).replace(/\$\{\{\s*([^}]+?)\s*\}\}/g, (_, key) => context[key.trim()] ?? "");
 
 const runSyncDispatchProbe = (step, { workflowFail = false } = {}) =>
   runWorkflowCommand({

@@ -182,7 +182,7 @@ const openPage = async (route, width, height, { touch = false, hold = null } = {
         (terms.pointer === null || terms.pointer === want.pointer);
       // the rest of the query is still the browser's to answer
       const rest = query
-        .replaceAll(/\(\s*(?:hover|pointer)\s*:\s*[a-z-]+\s*\)/gi, "")
+        .replace(/\(\s*(?:hover|pointer)\s*:\s*[a-z-]+\s*\)/gi, "")
         .replace(/^\s*and\s+/i, "")
         .replace(/\s+and\s*$/i, "")
         .trim();

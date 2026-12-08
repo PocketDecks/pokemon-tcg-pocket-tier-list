@@ -502,12 +502,22 @@ const CardPreviewEye = ({ image, alt, linkRef }: Props) => {
       const grew =
         Math.abs(rect.width - placedSize.current.w) > 0.01 ||
         Math.abs(rect.height - placedSize.current.h) > 0.01;
+      const clipped =
+        rect.top < 8 ||
+        rect.bottom > window.innerHeight - 8 ||
+        rect.right > window.innerWidth - 8 ||
+        rect.left < 8;
+      // A content shift can carry an unchanged box below the fold: the
+      // translated panel follows its eye down and the card it holds no longer
+      // fits, while the box itself kept its placed size. Only the lower and
+      // right edges earn a re-place here: a shift that also moves the scroll
+      // position can leave the frame above the viewport, and chasing that would
+      // turn a scroll into a re-place. Plain scrolling moves both together,
+      // leaves delta at zero and never re-places, so the document anchor stays
+      // where it was.
+      const pushedOut = rect.bottom > window.innerHeight - 8 || rect.right > window.innerWidth - 8;
       if (
-        grew &&
-        (rect.top < 8 ||
-          rect.bottom > window.innerHeight - 8 ||
-          rect.right > window.innerWidth - 8 ||
-          rect.left < 8) &&
+        ((grew && clipped) || (Math.abs(delta) > 1 && pushedOut)) &&
         wrapRect.bottom >= 0 &&
         wrapRect.top <= window.innerHeight
       ) {
@@ -543,7 +553,7 @@ const CardPreviewEye = ({ image, alt, linkRef }: Props) => {
     if (pinned) return;
     // The preview stays while the pointer is still over its trigger surfaces
     // (the link, the eye wrapper or the panel), even when focus has moved on.
-    if (pointerInside.current) return;
+    if (pointerInside.current || pointerOnPanel.current) return;
     // A focus-opened preview stays while keyboard focus sits on the anchor or
     // anywhere in the eye's wrapper, even when the pointer departs.
     const active = document.activeElement;
@@ -641,14 +651,14 @@ const CardPreviewEye = ({ image, alt, linkRef }: Props) => {
     const keydown = (event: KeyboardEvent) => {
       if (event.key !== "Escape") return;
       window.clearTimeout(closeTimer.current);
-      if (pointerInside.current && !pointerOnPanel.current) {
+      if (pointerInside.current) {
         suppressHover.current = true;
         suppressAtMoveCount.current = pointerMoveCount;
       }
-      // the hold survives only while the panel it was set on exists: Escape
-      // removes that panel, so a hold set on it (or on its trigger) must not
-      // keep a later focus-opened panel pinned over a pointer that left
-      pointerInside.current = false;
+      // the panel hold dies with the panel Escape removes: the pointer was over
+      // a surface that no longer exists. A hold on the link or the eye is a
+      // fact about where the pointer still is, so it survives the dismissal and
+      // a later focus-opened panel is not closed under a resting pointer.
       pointerOnPanel.current = false;
       setTransient(false);
       // a pinned preview closes too: leaving it up strands a keyboard reader
@@ -685,12 +695,10 @@ const CardPreviewEye = ({ image, alt, linkRef }: Props) => {
     const panel = panelRef.current;
     if (!panel) return;
     const enter = () => {
-      pointerInside.current = true;
       pointerOnPanel.current = true;
       openTransient();
     };
     const leave = () => {
-      pointerInside.current = false;
       pointerOnPanel.current = false;
       scheduleClose();
     };

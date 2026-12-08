@@ -423,8 +423,8 @@ export const withStoreLock = <T>(dir: string, fn: () => T & SyncResult<T>): T =>
   try {
     result = fn();
     if (isThenable(result)) {
-      Promise.resolve(result).catch((rejection: unknown) => {
-        console.error(`Store lock callback returned a promise that later rejected: ${errorMessage(rejection)}`);
+      Promise.resolve(result).catch((error: unknown) => {
+        console.error(`Store lock callback returned a promise that later rejected: ${errorMessage(error)}`);
       });
       throw new TypeError("store lock callback must be synchronous, but it returned a promise");
     }

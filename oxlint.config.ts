@@ -89,7 +89,7 @@ const pendingRules = {
     "typescript/require-array-sort-compare": "off",
     "typescript/unbound-method": "off",
     "typescript/use-unknown-in-catch-callback-variable": "off",
-    "unicorn/catch-error-name": "off",
+    "unicorn/catch-error-name": "error",
     "unicorn/consistent-function-scoping": "off",
     "unicorn/no-hex-escape": "error",
     "unicorn/no-useless-spread": "off",

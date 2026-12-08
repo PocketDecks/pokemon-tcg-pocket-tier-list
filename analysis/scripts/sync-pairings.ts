@@ -81,10 +81,10 @@ export const main = async (options: SyncOptions = {}): Promise<SyncRunState> => 
     let page: ParsedSetPage;
     try {
       page = await fetchSetPage(set, fetchImpl);
-    } catch (err) {
+    } catch (error) {
       // One bad page must not discard the run; the previous snapshot for this
       // set stays in memory and is written back unchanged.
-      failures.push(`${set}: ${messageOf(err)}`);
+      failures.push(`${set}: ${messageOf(error)}`);
       process.stdout.write(`${set}! `);
       continue;
     }
@@ -159,8 +159,8 @@ if (require.main === module) {
     .then((state) => {
       process.exitCode = exitCodeFor(state);
     })
-    .catch((err) => {
-      console.error(`sync-pairings failed: ${messageOf(err)}`);
+    .catch((error) => {
+      console.error(`sync-pairings failed: ${messageOf(error)}`);
       process.exit(1);
     });
 }

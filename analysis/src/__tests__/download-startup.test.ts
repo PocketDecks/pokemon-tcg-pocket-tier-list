@@ -93,7 +93,7 @@ describe("downloadDecks startup", () => {
     const fetchMock = vi.fn().mockResolvedValue(response([]));
     vi.stubGlobal("fetch", fetchMock);
 
-    const error = await downloadDecks().catch((thrown: Error) => thrown);
+    const error = await downloadDecks().catch((error_: Error) => error_);
 
     expect(error).toBeInstanceOf(Error);
     expect((error as Error).message).toContain(`${processed}.tmp`);
@@ -113,7 +113,7 @@ describe("downloadDecks startup", () => {
     const fetchMock = vi.fn().mockResolvedValue(response([]));
     vi.stubGlobal("fetch", fetchMock);
 
-    const error = await downloadDecks().catch((thrown: Error) => thrown);
+    const error = await downloadDecks().catch((error_: Error) => error_);
 
     expect((error as Error).message).toContain(`${manifest}.bak`);
     expect((error as Error).message).toContain("commit completion is unknown");

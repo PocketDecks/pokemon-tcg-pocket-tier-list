@@ -143,7 +143,7 @@ const writeDeckPage = (job, html, locale = DEFAULT_LOCALE) => {
 };
 
 const premiumShellHtml = (templateHtml, locale = DEFAULT_LOCALE) =>
-  stampHead(templateHtml.replace(/<link\b[^>]*\brel=["']canonical["'][^>]*>/gi, ""), {
+  stampHead(templateHtml.replaceAll(/<link\b[^>]*\brel=["']canonical["'][^>]*>/gi, ""), {
     robots: "noindex",
     lang: locale,
     alternates: [],
@@ -198,8 +198,8 @@ const main = async () => {
         for (const locale of ROUTE_LOCALES) {
           writeDeckPage(job, await renderDeckPage(pages[lane], job, template, locale), locale);
         }
-      } catch (error) {
-        throw new Error(`Deck ${job.slug} failed to render: ${error.message}`, { cause: error });
+      } catch (err) {
+        throw new Error(`Deck ${job.slug} failed to render: ${err.message}`, { cause: err });
       }
     });
   } finally {
@@ -216,8 +216,8 @@ const main = async () => {
 };
 
 if (require.main === module) {
-  main().catch((error) => {
-    console.error(error.message);
+  main().catch((err) => {
+    console.error(err.message);
     process.exit(1);
   });
 }

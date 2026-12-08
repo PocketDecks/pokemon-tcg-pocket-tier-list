@@ -72,7 +72,7 @@ const run = async (): Promise<void> => {
         source: data.source,
         expiresAt: data.expiresAt ? Timestamp.fromDate(data.expiresAt) : null,
         updatedAt: Timestamp.fromDate(data.updatedAt),
-        ...(data.email ? { email: data.email } : {}),
+        email: data.email || undefined,
       },
       { merge: true }
     );

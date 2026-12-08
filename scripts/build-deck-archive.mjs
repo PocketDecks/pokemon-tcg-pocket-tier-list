@@ -68,7 +68,7 @@ const seedArchive = () => {
         name,
         firstSeen: existing?.firstSeen ?? date,
         lastSeen: date,
-        ...(legacySlugs.size > 0 ? { legacySlugs: [...legacySlugs].sort() } : {}),
+        legacySlugs: legacySlugs.size > 0 ? [...legacySlugs].sort() : undefined,
       });
     }
   }
@@ -87,7 +87,7 @@ const mergeCurrent = (archive) => {
       name: deck.name,
       firstSeen: previous?.firstSeen ?? date,
       lastSeen: date,
-      ...(previous?.legacySlugs ? { legacySlugs: previous.legacySlugs } : {}),
+      legacySlugs: previous?.legacySlugs ?? undefined,
     });
   }
   const clamped = [...byVariant.values()].map((entry) =>

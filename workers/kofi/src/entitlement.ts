@@ -38,5 +38,5 @@ export const entitlementWrite = (
 ): DocumentWrite => ({
   kind: "merge",
   path: entitlementPath(uid),
-  fields: { premium: true, source, expiresAt, updatedAt: now, ...(email ? { email } : {}) },
+  fields: { premium: true, source, expiresAt, updatedAt: now, email: email || undefined },
 });

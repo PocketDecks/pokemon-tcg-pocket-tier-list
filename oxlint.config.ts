@@ -87,7 +87,7 @@ const pendingRules = {
     "typescript/no-unsafe-return": "off",
     "typescript/no-unsafe-type-assertion": "off",
     "typescript/require-array-sort-compare": "off",
-    "typescript/unbound-method": "off",
+    "typescript/unbound-method": "error",
     "typescript/use-unknown-in-catch-callback-variable": "off",
     "unicorn/catch-error-name": "error",
     "unicorn/consistent-function-scoping": "off",
@@ -151,6 +151,20 @@ export default defineConfig({
     {
       files: ["workers/kofi/**/*.ts"],
       env: { ...cloudflare.env, node: true, serviceworker: true },
+    },
+    {
+      files: [
+        "analysis/scripts/verify-premium.ts",
+        "analysis/src/__tests__/store-lock-reclaim.test.ts",
+        "src/components/__tests__/Popup.keyboard.test.tsx",
+        "src/consent/__tests__/ConsentProvider.test.tsx",
+        "src/pages/deck/__tests__/DeckMissingSection.test.tsx",
+      ],
+      rules: {
+        // each one captures a method reference before stubbing it and calls it
+        // through the same receiver
+        "typescript/unbound-method": "off",
+      },
     },
     {
       files: ["src/pages/stats/MovementSection.tsx"],

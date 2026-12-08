@@ -104,12 +104,13 @@ describe("DeckDetailPage with a cut card", () => {
       const url = String(input);
       if (url.endsWith("best-decks.json")) return jsonResponse(decks);
       if (url.endsWith("matchup-data.json")) return jsonResponse({});
-      if (url.endsWith("meta-share.json"))
+      if (url.endsWith("meta-share.json")) {
         return jsonResponse({
           generatedAt: "2026-08-24T00:00:00Z",
           windowDays: 7,
           decks: [],
         });
+      }
       return jsonResponse(rawCards);
     });
   });
@@ -123,10 +124,12 @@ describe("DeckDetailPage with a cut card", () => {
     vi.spyOn(global, "fetch").mockImplementation((input) => {
       const url = String(input);
       if (url.endsWith("best-decks.json")) return jsonResponse(decks);
-      if (url.endsWith("matchup-data.json"))
+      if (url.endsWith("matchup-data.json")) {
         return new Promise((resolve) => { resolveMatchups = resolve; });
-      if (url.endsWith("meta-share.json"))
+      }
+      if (url.endsWith("meta-share.json")) {
         return jsonResponse({ generatedAt: "2026-08-24T00:00:00Z", windowDays: 7, decks: [] });
+      }
       return jsonResponse(rawCards);
     });
     renderDetailPage();
@@ -150,8 +153,9 @@ describe("DeckDetailPage with a cut card", () => {
       const url = String(input);
       if (url.endsWith("best-decks.json")) return jsonResponse(decks);
       if (url.endsWith("matchup-data.json")) return Promise.reject(new Error("network down"));
-      if (url.endsWith("meta-share.json"))
+      if (url.endsWith("meta-share.json")) {
         return jsonResponse({ generatedAt: "2026-08-24T00:00:00Z", windowDays: 7, decks: [] });
+      }
       return jsonResponse(rawCards);
     });
     renderDetailPage();

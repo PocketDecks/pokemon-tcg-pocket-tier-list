@@ -109,7 +109,7 @@ const TierListPage = () => {
   const ready = decksState.status === "ready" && decksState.decks.length > 0;
   useMarkContentReady(ready);
 
-  if (decksState.status === "error")
+  if (decksState.status === "error") {
     return (
       <>
         <WindowToggleCorner>
@@ -118,6 +118,7 @@ const TierListPage = () => {
         <div>{t("common.loadError", { message: decksState.error.message })}</div>
       </>
     );
+  }
 
   const filters = isPremium ? (
         <>

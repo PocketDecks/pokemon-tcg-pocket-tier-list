@@ -134,12 +134,13 @@ describe("DecksProvider with a drifted card id", () => {
       const url = String(input);
       if (url.endsWith("best-decks.json")) return jsonResponse(decks);
 
-      if (url.endsWith("meta-share.json"))
+      if (url.endsWith("meta-share.json")) {
         return jsonResponse({
           generatedAt: "2026-08-24T00:00:00Z",
           windowDays: 7,
           decks: [],
         });
+      }
       return jsonResponse(rawCards);
     });
   });
@@ -188,11 +189,13 @@ describe("DecksProvider with a drifted card id", () => {
     const unpairedDeck = GOOD_DECK.replace("&", "/");
     vi.spyOn(global, "fetch").mockImplementation((input) => {
       const url = String(input);
-      if (url.endsWith("best-decks.json"))
+      if (url.endsWith("best-decks.json")) {
         return jsonResponse([{ ...decks[0], name: unpairedDeck }]);
+      }
 
-      if (url.endsWith("meta-share.json"))
+      if (url.endsWith("meta-share.json")) {
         return jsonResponse({ generatedAt: "2026-08-24T00:00:00Z", windowDays: 7, decks: [] });
+      }
       return jsonResponse(rawCards);
     });
 
@@ -253,8 +256,9 @@ describe("DecksProvider with a drifted card id", () => {
       const url = String(input);
       if (url.endsWith("best-decks.json")) return jsonResponse(decks);
 
-      if (url.endsWith("meta-share.json"))
+      if (url.endsWith("meta-share.json")) {
         return jsonResponse({ generatedAt: "nope" }); // missing decks array
+      }
       return jsonResponse(rawCards);
     });
 
@@ -388,15 +392,17 @@ describe("DecksProvider with every deck at zero popularity", () => {
     ];
     vi.spyOn(global, "fetch").mockImplementation((input) => {
       const url = String(input);
-      if (url.endsWith("best-decks.json"))
+      if (url.endsWith("best-decks.json")) {
         return jsonResponse(zeroPopularityDecks);
+      }
 
-      if (url.endsWith("meta-share.json"))
+      if (url.endsWith("meta-share.json")) {
         return jsonResponse({
           generatedAt: "2026-08-24T00:00:00Z",
           windowDays: 7,
           decks: [],
         });
+      }
       return jsonResponse(rawCards);
     });
 
@@ -504,8 +510,9 @@ const renderMetaShareProbe = (metaShareDecks: unknown[]) => {
   vi.spyOn(global, "fetch").mockImplementation((input) => {
     const url = String(input);
     if (url.endsWith("best-decks.json")) return jsonResponse(decks);
-    if (url.endsWith("meta-share.json"))
+    if (url.endsWith("meta-share.json")) {
       return jsonResponse({ generatedAt: "2026-08-24T00:00:00Z", windowDays: 20, decks: metaShareDecks });
+    }
     return jsonResponse(rawCards);
   });
   return render(

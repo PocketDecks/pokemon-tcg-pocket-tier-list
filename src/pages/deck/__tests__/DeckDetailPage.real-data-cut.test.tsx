@@ -56,12 +56,13 @@ beforeEach(() => {
     const url = String(input);
     if (url.endsWith("best-decks.json")) return jsonResponse(realDecks);
     if (url.endsWith("matchup-data.json")) return jsonResponse({});
-    if (url.endsWith("meta-share.json"))
+    if (url.endsWith("meta-share.json")) {
       return jsonResponse({
         generatedAt: "2026-08-24T00:00:00Z",
         windowDays: 7,
         decks: [],
       });
+    }
     return jsonResponse(rawCards);
   });
 });

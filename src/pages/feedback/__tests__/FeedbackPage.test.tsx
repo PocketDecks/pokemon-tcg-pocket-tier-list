@@ -126,7 +126,7 @@ describe("FeedbackPage", () => {
     renderPage();
     typeMessage("  The matchup matrix is empty on Safari.  ");
     agree();
-    await submit();
+    submit();
     await waitFor(() => expect(screen.getByRole("alert")).toHaveTextContent("feedback.rateLimitedFor_other 50"));
     expect(screen.getByRole("alert")).toHaveTextContent("50");
     expect(screen.getByLabelText("feedback.messageLabel")).toHaveValue("  The matchup matrix is empty on Safari.  ");
@@ -138,7 +138,7 @@ describe("FeedbackPage", () => {
     renderPage();
     typeMessage("The matchup matrix is empty on Safari.");
     agree();
-    await submit();
+    submit();
     await waitFor(() => expect(screen.getByRole("alert")).toHaveTextContent("feedback.rateLimitedFor_one 1"));
     expect(submitFeedback).not.toHaveBeenCalled();
   });
@@ -165,7 +165,7 @@ describe("FeedbackPage", () => {
     renderPage();
     typeMessage("The matchup matrix is empty on Safari.");
     agree();
-    await submit();
+    submit();
     await waitFor(() => expect(screen.getByRole("alert")).toHaveTextContent("feedback.error"));
     expect(screen.queryByText("feedback.rateLimitedFor")).not.toBeInTheDocument();
     expect(screen.getByLabelText("feedback.messageLabel")).toHaveValue("The matchup matrix is empty on Safari.");

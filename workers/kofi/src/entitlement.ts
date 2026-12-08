@@ -4,7 +4,7 @@ import {
   isSafeUid,
 } from "../../../scripts/entitlement-contract.mjs";
 import type { ExistingEntitlement } from "./decision";
-import type { DocumentWrite } from "./firestore";
+import type { DocumentWrite, FieldValue } from "./firestore";
 
 export { entitlementStatus, isSafeUid };
 
@@ -35,8 +35,13 @@ export const entitlementWrite = (
   source: string,
   now: Date,
   email: string | null = null,
-): DocumentWrite => ({
-  kind: "merge",
-  path: entitlementPath(uid),
-  fields: { premium: true, source, expiresAt, updatedAt: now, email: email || undefined },
-});
+): DocumentWrite => {
+  const fields: Record<string, FieldValue> = {
+    premium: true,
+    source,
+    expiresAt,
+    updatedAt: now,
+  };
+  if (email) fields.email = email;
+  return { kind: "merge", path: entitlementPath(uid), fields };
+};

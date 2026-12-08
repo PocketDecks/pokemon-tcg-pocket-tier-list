@@ -3,6 +3,7 @@ import { defineConfig } from "oxlint";
 
 const testFiles = ["**/__tests__/**/*.{ts,tsx}", "**/*.{test,spec}.{ts,tsx}"];
 const pageFiles = ["src/pages/**/*.{ts,tsx}"];
+const appPureFiles = ["src/app/**/*.ts"];
 const scriptFiles = ["scripts/**/*.{js,mjs}", "vite.config.mts"];
 
 // The jsx-a11y rules the ESLint recommended set ran; the preset enables
@@ -112,7 +113,9 @@ export default defineConfig({
     ".hermes/**",
     "private/**",
     "coverage/**",
-    "workers/kofi/**",
+    "workers/kofi/node_modules/**",
+    "workers/kofi/.wrangler/**",
+    "workers/kofi/dist-dry/**",
   ],
   overrides: [
     {
@@ -169,6 +172,31 @@ export default defineConfig({
                 group: ["**/contexts/*"],
                 message:
                   "Pages must not reach into src/contexts/ directly. Depend on src/app/ instead, so page code stays testable without a provider tree.",
+              },
+            ],
+          },
+        ],
+      },
+    },
+    {
+      files: appPureFiles,
+      excludeFiles: ["src/app/use-*.ts", "**/__tests__/**"],
+      rules: {
+        "no-restricted-imports": [
+          "error",
+          {
+            paths: [
+              {
+                name: "react",
+                message:
+                  "src/app/ holds pure helpers. React belongs in hooks (src/app/use-*.ts) and in components.",
+              },
+            ],
+            patterns: [
+              {
+                group: ["**/components/*", "**/contexts/*"],
+                message:
+                  "App pure layer must depend only on types from src/types/. No component or context imports.",
               },
             ],
           },

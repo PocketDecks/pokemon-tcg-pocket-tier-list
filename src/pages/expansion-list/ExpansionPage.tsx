@@ -78,6 +78,10 @@ const CardLink = styled(LocaleLink)`
   color: inherit;
   text-decoration: none;
   border-radius: 0.6rem;
+  /* the card link keeps its own letters hit-testable where the eye's touch
+     overlay reaches under them; the preview panel is portalled above both */
+  position: relative;
+  z-index: 2;
 
   &:hover ${CardImage},
   &:focus-visible ${CardImage} {

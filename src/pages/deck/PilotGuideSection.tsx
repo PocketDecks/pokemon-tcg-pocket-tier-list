@@ -64,6 +64,12 @@ const ArticleBody = styled.div`
   a {
     color: var(--link);
     text-decoration: underline;
+    /* The eye's touch overlay is wider than its glyph and sits one layer
+       down. A card link owns its own letters even where that overlay
+       reaches under them, so a tap on the last or first letters of a name
+       follows the link and only the eye's own area opens the preview. */
+    position: relative;
+    z-index: 2;
   }
 `;
 

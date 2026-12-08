@@ -12,40 +12,40 @@
   resolved "https://registry.yarnpkg.com/@cloudflare/unenv-preset/-/unenv-preset-2.16.2.tgz#73444ac5a3e6c78cd498477d8b013dd026b6ecea"
   integrity sha512-JBP1+Z7ZSNG/d4mRP+y8VC5dka3tZVMLEZRvS+rzQ4DGV1EoxRFQckcJTTkXbHSQiTj0DtNI01Zwb/V2fX0mvQ==
 
-"@cloudflare/workerd-darwin-64@1.20261127.1":
-  version "1.20261127.1"
-  resolved "https://registry.yarnpkg.com/@cloudflare/workerd-darwin-64/-/workerd-darwin-64-1.20261127.1.tgz#a23126fa6eb7c044bfa63aca254f7082cc2b605f"
-  integrity sha512-7kDdqYmmWX8S/P9pE6ae9BFU807UjivLqtF2dzUGXIQVYEenY+S8zQcKtaRm9wzhkmq8ZYyIjm0XYW5SEc8kMg==
+"@cloudflare/workerd-darwin-64@1.20261201.1":
+  version "1.20261201.1"
+  resolved "https://registry.yarnpkg.com/@cloudflare/workerd-darwin-64/-/workerd-darwin-64-1.20261201.1.tgz#d72dfa6c01edb6ba9c02543155aa4e73ca66e77c"
+  integrity sha512-3zYOvrvOa2sPrNygPEsrODlvGwq20znmw2pWndOSKPWg2cepdBZfmty90/GhWJJXxmZk6ZSNORFsUEqGTjIBjQ==
 
-"@cloudflare/workerd-darwin-arm64@1.20261127.1":
-  version "1.20261127.1"
-  resolved "https://registry.yarnpkg.com/@cloudflare/workerd-darwin-arm64/-/workerd-darwin-arm64-1.20261127.1.tgz#a74a7e80a93db6354457fe6b1f7af972cac084d2"
-  integrity sha512-mSgMwlIlMsfLfzWTUi3ngrahDb8P+TKTbtic4nvEJOnnYM1KtZNf8EfYQHtB2GVoXau79uK0UEdS+kAN0WItAg==
+"@cloudflare/workerd-darwin-arm64@1.20261201.1":
+  version "1.20261201.1"
+  resolved "https://registry.yarnpkg.com/@cloudflare/workerd-darwin-arm64/-/workerd-darwin-arm64-1.20261201.1.tgz#97561c14317deff623d849f31f1131a81cc9abef"
+  integrity sha512-oc6uK56CE/VktpEU+cCIKg/o25GwWXPgJjzab7kKUss23Gu3Xqw1y5XKoXnozx40rDmceF4dPXslFGH4dTEtRw==
 
-"@cloudflare/workerd-linux-64@1.20261127.1":
-  version "1.20261127.1"
-  resolved "https://registry.yarnpkg.com/@cloudflare/workerd-linux-64/-/workerd-linux-64-1.20261127.1.tgz#30d49cb5ec18b10f85f1041079869896fc45b0b4"
-  integrity sha512-/7c3pJfyn9tg38nXEzLqdZPTwWolhlVOVyBv85FoWSmMPC23eQsFunRQAgsWi1Os/h1a6n3505MAChgqYrpq7w==
+"@cloudflare/workerd-linux-64@1.20261201.1":
+  version "1.20261201.1"
+  resolved "https://registry.yarnpkg.com/@cloudflare/workerd-linux-64/-/workerd-linux-64-1.20261201.1.tgz#a82d314f45c2718e0c0b3b390f5a1c2f7aff6ef0"
+  integrity sha512-Y+ON1Pd7EFHZXu82kSHC+8/+tcBuSxGPEW0jGU6YC0xk4iY3iieHcDYe9vQDD/NulBZDNqN4eOKJHj8SVR5plQ==
 
-"@cloudflare/workerd-linux-arm64@1.20261127.1":
-  version "1.20261127.1"
-  resolved "https://registry.yarnpkg.com/@cloudflare/workerd-linux-arm64/-/workerd-linux-arm64-1.20261127.1.tgz#defea1690c03644fab28773c176847e8224ffa1b"
-  integrity sha512-x/MJ8Vd+Q9VamNtj3pFRJZdZc9r3HcSqOpU6XfhcOTFuQEpA9t/0/DWdP27NrzxKNdHV5139XYxUw+x/oGY/Kw==
+"@cloudflare/workerd-linux-arm64@1.20261201.1":
+  version "1.20261201.1"
+  resolved "https://registry.yarnpkg.com/@cloudflare/workerd-linux-arm64/-/workerd-linux-arm64-1.20261201.1.tgz#acbf46057d38d303f1652bc2bb3717670bc93093"
+  integrity sha512-9uTVy8ArDk4hvSUlNv03tZP5la9pXPJUw50STbT2UOT40OmDEN8m/ZGAqyOB0Kki7bJwrJGBzZnTyL0x5gGFRQ==
 
-"@cloudflare/workerd-windows-64@1.20261127.1":
-  version "1.20261127.1"
-  resolved "https://registry.yarnpkg.com/@cloudflare/workerd-windows-64/-/workerd-windows-64-1.20261127.1.tgz#99aeb5ef29c4f8f7819c45bd767ac251d4c61f5d"
-  integrity sha512-ebko9XaZy6iqDHLr4WH2dC01Hf8L8xQe2GxBwqdsUfAmhMPGbnk33GtvR5FFaae+CPCPiU/H2TY1WeJ8cNSKdQ==
+"@cloudflare/workerd-windows-64@1.20261201.1":
+  version "1.20261201.1"
+  resolved "https://registry.yarnpkg.com/@cloudflare/workerd-windows-64/-/workerd-windows-64-1.20261201.1.tgz#ac2ee8c8449c4f9f4509f5e5860e9225185c2214"
+  integrity sha512-Vbvb6HttqEwIoB2SNhDfySyubnD+R8aTGv9lqEfg/AFhyqzm6llmRFUuqlCCPp3pNgRGSI1DUhqUVked0A6Pag==
 
-"@cloudflare/workers-types@5.20261128.1":
-  version "5.20261128.1"
-  resolved "https://registry.yarnpkg.com/@cloudflare/workers-types/-/workers-types-5.20261128.1.tgz#12bc8b71bb9d8edacb094da8d599d20740ce7d91"
-  integrity sha512-1GwY0jj8lJU7QjaAq0JMETVcJL868XetjLpH05a1RcL+ggROf5KTWTlDuVdxljU2mPBcjY5KlA5snCbB6d31jg==
+"@cloudflare/workers-types@5.20261203.1":
+  version "5.20261203.1"
+  resolved "https://registry.yarnpkg.com/@cloudflare/workers-types/-/workers-types-5.20261203.1.tgz#aeaa23d70e6b1dcc64f90e154e673f284c1de165"
+  integrity sha512-eGUKXCBOnUGtTbDp+9KgyGOjVsJzxA3tRVUOy9NPgrBc7r/uI8PVXwigRgO9jVXFlY2lp9UWpyIQKj0pT7wkmQ==
 
-"@cloudflare/workers-utils@0.58.0":
-  version "0.58.0"
-  resolved "https://registry.yarnpkg.com/@cloudflare/workers-utils/-/workers-utils-0.58.0.tgz#22003d60a7d96180cd6ab5b0008dba4370761f41"
-  integrity sha512-Mib8I2ijrBIm7mEykEYq369kOHtJvHIwhUh4n6w+RSuOL8LeXCHRXTKt8luE8irRM9d35kYlG+crDKjE7PQj6g==
+"@cloudflare/workers-utils@0.61.0":
+  version "0.61.0"
+  resolved "https://registry.yarnpkg.com/@cloudflare/workers-utils/-/workers-utils-0.61.0.tgz#35fc7c03eaa1a26eef8f291985a30d5ef31ddb44"
+  integrity sha512-xJaWBTrLAn/umnvegxIrGemY8wUnKQecmHlPKOcvOHMiLrpKklipTK1XbOk2Qzivpx5yZsiDIjAv9uU8TTIJ6Q==
   dependencies:
     "@cspotcode/source-map-support" "0.8.1"
     chalk "5.3.0"
@@ -1059,16 +1059,16 @@ mime-types@^2.1.35:
   dependencies:
     mime-db "1.52.0"
 
-miniflare@5.20261127.0-beta:
-  version "5.20261127.0-beta"
-  resolved "https://registry.yarnpkg.com/miniflare/-/miniflare-5.20261127.0-beta.tgz#a7aa744f849c0553805e7eb9f27bf6b16cd8d70b"
-  integrity sha512-Q1i2itrbIALM7mScS//+oLSUJVdmG8UFK74VkHWpU+/Gg8h+1ZCySHAvyXvehNBMdSMKoPSnhgv9WAnzz0EYeQ==
+miniflare@5.20261201.0-beta:
+  version "5.20261201.0-beta"
+  resolved "https://registry.yarnpkg.com/miniflare/-/miniflare-5.20261201.0-beta.tgz#987dc86f8a2f916503cfdc94a51b5bbdf4aa4d2b"
+  integrity sha512-fzuDddbIUf8kSsip5APBAoA3zniIrSdSiiIycXRBFB06B4zC8/++0NEeXu9JelO8ezcKsJpViM8BsL7CzNFNpQ==
   dependencies:
     "@cspotcode/source-map-support" "0.8.1"
     sharp "0.35.5"
     undici "7.30.2"
-    workerd "1.20261127.1"
-    ws "8.21.0"
+    workerd "1.20261201.1"
+    ws "8.23.1"
     youch "4.1.0-beta.10"
 
 ms@^2.0.0:
@@ -1123,7 +1123,7 @@ picomatch@^4.0.4, picomatch@^4.0.7:
   resolved "https://registry.yarnpkg.com/picomatch/-/picomatch-4.0.7.tgz#6313360034ccb36b3dc61ecbdff78121f90fe21f"
   integrity sha512-qcJu88Q2IWqJsDD529JKMdwGm/dvInW4HvQnRwiH9JtihJvzGOscDtHE3x1pBKeUOTysQ8kVmLnJ2kJu7yhcGA==
 
-postcss@^8.5.33:
+postcss@^8.5.34:
   version "8.5.34"
   resolved "https://registry.yarnpkg.com/postcss/-/postcss-8.5.34.tgz#2c831942dc7c6896aa87e891e6e38c8f56f02c3f"
   integrity sha512-P1Qzj0XXZjMda74C7qiVnBG90UKNbyNUAOeQRBW8X63RsIMV57gevRqjnkELdwtZ/S2/uQFksJhmwuN8xShLPw==
@@ -1132,7 +1132,7 @@ postcss@^8.5.33:
     picocolors "^1.1.1"
     source-map-js "^1.2.4"
 
-rolldown@~1.3.2:
+rolldown@~1.3.4:
   version "1.3.4"
   resolved "https://registry.yarnpkg.com/rolldown/-/rolldown-1.3.4.tgz#56e84ee6af56e29d01f005f6f6154d104defb3b1"
   integrity sha512-p2rq4bfBmF0M6yaR8+A89fbkBQynZI2fxUW4G07eq9kpctAkpo7q5BZ4X4Mo4XZ7HHROu33cX9PeopUFN6u+2Q==
@@ -1302,15 +1302,15 @@ unenv@2.0.0-rc.24:
   dependencies:
     pathe "^2.0.3"
 
-vite@8.4.0:
-  version "8.4.0"
-  resolved "https://registry.yarnpkg.com/vite/-/vite-8.4.0.tgz#ede4d65df5a10ce98cebf1a6526073f2337c7cc7"
-  integrity sha512-X2nUJg+9cutlz3hzqyO6p+WTwk9H257DjwAEf9EQYUFrQbDItmetadi9gYmb+l7VDy4r3VXLUnmLTwuPmzejDw==
+vite@8.4.1:
+  version "8.4.1"
+  resolved "https://registry.yarnpkg.com/vite/-/vite-8.4.1.tgz#f0a2420d6965e21b7876d3076132ca93ac7d9e82"
+  integrity sha512-2bl8n3+GkKBKQQR8CZC+t+3NvjWCBNh9S0Dbfu7hr7+Jjeg71jcZk7uKF6mo8GZXjIws+Nl6jhvAfHUO320VuQ==
   dependencies:
     lightningcss "^1.33.0"
     picomatch "^4.0.7"
-    postcss "^8.5.33"
-    rolldown "~1.3.2"
+    postcss "^8.5.34"
+    rolldown "~1.3.4"
     tinyglobby "^0.2.17"
   optionalDependencies:
     fsevents "~2.3.3"
@@ -1358,42 +1358,42 @@ why-is-node-running@3.2.1:
   resolved "https://registry.yarnpkg.com/why-is-node-running/-/why-is-node-running-3.2.1.tgz#f66f0d61f861e4d3965a7ad63645a953f550830c"
   integrity sha512-Tb2FUhB4vUsGQlfSquQLYkApkuPAFQXGFzxWKHHumVz2dK+X1RUm/HnID4+TfIGYJ1kTcwOaCk/buYCEJr6YjQ==
 
-workerd@1.20261127.1:
-  version "1.20261127.1"
-  resolved "https://registry.yarnpkg.com/workerd/-/workerd-1.20261127.1.tgz#17b93b4497abd3f0298baab1d525c1a7167ec6a1"
-  integrity sha512-0iiH4PRpbGnXCh9MWYczOWciw6d0ddFZ1W/I/W8qCRS2oZSNv6swptZ/n1U5pJRyrYaO9Eh6oo3Kc7+iPix4hg==
+workerd@1.20261201.1:
+  version "1.20261201.1"
+  resolved "https://registry.yarnpkg.com/workerd/-/workerd-1.20261201.1.tgz#62fae8ff5f86e6d7843c3d3be5f3e0415801efe7"
+  integrity sha512-HbaelaaUD7TvytkuIadqsHyHIV95bIdP9GCFKhcPFc1hsvBXNOAhC97cpgl9YLlWuql2AGBFzchyjxmjQv5Biw==
   optionalDependencies:
-    "@cloudflare/workerd-darwin-64" "1.20261127.1"
-    "@cloudflare/workerd-darwin-arm64" "1.20261127.1"
-    "@cloudflare/workerd-linux-64" "1.20261127.1"
-    "@cloudflare/workerd-linux-arm64" "1.20261127.1"
-    "@cloudflare/workerd-windows-64" "1.20261127.1"
+    "@cloudflare/workerd-darwin-64" "1.20261201.1"
+    "@cloudflare/workerd-darwin-arm64" "1.20261201.1"
+    "@cloudflare/workerd-linux-64" "1.20261201.1"
+    "@cloudflare/workerd-linux-arm64" "1.20261201.1"
+    "@cloudflare/workerd-windows-64" "1.20261201.1"
 
-wrangler@4.169.0:
-  version "4.169.0"
-  resolved "https://registry.yarnpkg.com/wrangler/-/wrangler-4.169.0.tgz#aa8a77b0485c6a100b6e3860cb4ec189177cec93"
-  integrity sha512-xzbNeNBbfUn2Y9KLGQ+no60g8xr+2pwckSLAAPFg1pzgBqDUVYvkBs3GImhQVqkW6rq4pX+T8UdApTFZ/yIMPQ==
+wrangler@4.171.0:
+  version "4.171.0"
+  resolved "https://registry.yarnpkg.com/wrangler/-/wrangler-4.171.0.tgz#4b25f6096d5625a65f5629c5825a41ae60bfb62a"
+  integrity sha512-pXilcA3/5anwhJxMXvkI+FAG6s4zReAMdIVqprK14duLgAoV6/CLBsg1Zl30nUuflUCMiIWJzDvAUiFSNJDi3w==
   dependencies:
     "@cloudflare/kv-asset-handler" "0.5.1"
     "@cloudflare/unenv-preset" "2.16.2"
-    "@cloudflare/workers-utils" "0.58.0"
+    "@cloudflare/workers-utils" "0.61.0"
     "@cspotcode/source-map-support" "0.8.1"
     "@types/yargs" "17.0.24"
     cloudflare "5.2.0"
     devtools-protocol "0.0.1182435"
     esbuild "0.28.2"
-    miniflare "5.20261127.0-beta"
+    miniflare "5.20261201.0-beta"
     path-to-regexp "6.3.0"
     undici "7.30.2"
     unenv "2.0.0-rc.24"
-    workerd "1.20261127.1"
+    workerd "1.20261201.1"
   optionalDependencies:
     fsevents "2.3.3"
 
-ws@8.21.0:
-  version "8.21.0"
-  resolved "https://registry.yarnpkg.com/ws/-/ws-8.21.0.tgz#012e413fc07429945121b0c153158c4343086951"
-  integrity sha512-Vsp28b7DRcimFQvrqu2Wek3z1iYxDCWqHYB8Qsnk/S4RfaCQzPGPyBNuVjJV3cd6UiKtUtp6sNM77gWvzcCH+g==
+ws@8.23.1:
+  version "8.23.1"
+  resolved "https://registry.yarnpkg.com/ws/-/ws-8.23.1.tgz#7e32c1948f0a77872fa2fd0580970683986b5fdc"
+  integrity sha512-1rzWDSN0NOi3tpwgHsQExjWRoKUGtjCkJ2gZRaaRtzhYLboMytOI9pj9PU7yCgY37auqdd4OyLofZDbkeuZmPA==
 
 youch-core@^0.3.3:
   version "0.3.3"

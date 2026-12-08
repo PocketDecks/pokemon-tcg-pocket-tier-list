@@ -55,7 +55,7 @@ test("an empty set page shows the shrug, stays noindex and renders no card thumb
     .map((entry) => entry.name);
   if (!emptySet) return t.skip("every set page has covered cards");
   const html = fs.readFileSync(path.join(DIST_DIR, "expansion-list", emptySet, "index.html"), "utf8");
-  assert.ok(html.includes("¯\\_(ツ)_/¯"), `${emptySet}: shrug missing`);
+  assert.ok(html.includes(String.raw`¯\_(ツ)_/¯`), `${emptySet}: shrug missing`);
   assert.match(html, /<meta name="robots" content="noindex, follow"/);
   assert.strictEqual((html.match(/\/thumbs\/v3\/cards\//g) ?? []).length, 0, `${emptySet}: card thumbnails rendered`);
 });

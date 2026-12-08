@@ -126,11 +126,11 @@ test("matches Firebase negated globs, negative extglobs and regular-expression s
     cacheRule("!/@(js|css)/**", "outside js and css"),
     cacheRule("!(main|other).js", "negative extglob"),
     {
-      regex: "^/app\\.js$",
+      regex: String.raw`^/app\.js$`,
       headers: [{ key: "Cache-Control", value: "regex exact" }],
     },
     {
-      regex: "^/style\\.css$",
+      regex: String.raw`^/style\.css$`,
       headers: [{ key: "Cache-Control", value: "regex unrelated" }],
     },
   ];

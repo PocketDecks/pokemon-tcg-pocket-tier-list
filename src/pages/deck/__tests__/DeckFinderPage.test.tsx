@@ -255,7 +255,7 @@ describe("DeckFinderPage", () => {
     // Removing one of its two copies makes the only deck unaffordable.
     fireEvent.click(venusaur);
 
-    expect(await screen.findByText("¯\\_(ツ)_/¯")).toBeInTheDocument();
+    expect(await screen.findByText(String.raw`¯\_(ツ)_/¯`)).toBeInTheDocument();
 
     const undo = await screen.findByRole("button", { name: "Undo" });
     expect(undo).toBeEnabled();
@@ -263,6 +263,6 @@ describe("DeckFinderPage", () => {
     fireEvent.click(undo);
 
     expect(await screen.findByAltText("Venusaur ex")).toBeInTheDocument();
-    expect(screen.queryByText("¯\\_(ツ)_/¯")).not.toBeInTheDocument();
+    expect(screen.queryByText(String.raw`¯\_(ツ)_/¯`)).not.toBeInTheDocument();
   });
 });

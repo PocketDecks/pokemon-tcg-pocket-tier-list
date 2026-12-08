@@ -75,7 +75,6 @@ const disabledRules = {
   "unicorn/numeric-separators-style": "off",
   "unicorn/prefer-at": "off",
   "unicorn/prefer-import-meta-properties": "off",
-  "unicorn/prefer-string-raw": "off",
   "unicorn/prefer-string-replace-all": "off",
   "unicorn/prefer-top-level-await": "off",} as const;
 
@@ -202,6 +201,7 @@ export default defineConfig({
     "typescript/await-thenable": "error",
     "typescript/no-import-type-side-effects": "error",
     "unicorn/prefer-single-call": "error",
+    "unicorn/prefer-string-raw": "error",
     "eslint/eqeqeq": ["error", "always", { "null": "ignore" }],
     "eslint/no-promise-executor-return": "error",
     "oxc/approx-constant": "error",

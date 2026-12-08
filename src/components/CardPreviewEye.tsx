@@ -94,23 +94,24 @@ const EyeButton = styled.button`
 
   /* a touch surface has no hover to fall back on: the eye is the only way to
      open a preview there. The glyph and the line box keep their exact size; an
-     invisible 44px overlay extends the pressable area. It is anchored upward
+     invisible overlay extends the pressable area. It is anchored upward
      because the eye sits inline in a table row, and the row below paints over
      anything that overhangs downward */
   @media (pointer: coarse) {
     position: relative;
     z-index: 1;
-    /* the 44px overlay reaches 13.7px left of the button's own edge, so the row
-       needs at least that much room before it or a tap on the last letters of a
-       preceding card link lands on the overlay instead of the link */
-    margin-inline-start: 1.4rem;
+    /* the overlay's half-width is what the row has to reserve beside the eye,
+       so a narrow overlay buys the tight spacing: 24px wide against a 16.66px
+       glyph leaves 3.67px overhang, and this margin keeps 0.33px between that
+       edge and the end of the preceding card link */
+    margin-inline-start: 0.4rem;
 
     &::after {
       content: "";
       position: absolute;
       top: 50%;
       left: 50%;
-      width: 44px;
+      width: 24px;
       height: 44px;
       transform: translate(-50%, -50%);
     }

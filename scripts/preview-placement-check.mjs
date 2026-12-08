@@ -2172,10 +2172,14 @@ const placementChanges = async () => {
     const openedFromOverlay = !!(await panelBox(touchPage));
     check(
       "touch-eye-target-is-thumb-sized",
-      touchArea.pressable.w >= 44 &&
+      // the width is the WCAG 2.5.8 minimum (24px): every pixel of extra width
+      // is a pixel the row must reserve beside the eye, and that reserve is the
+      // visible gap. The height keeps the full 44px, so the target stays tall
+      // enough for a thumb while the glyph sits close to the card name.
+      touchArea.pressable.w >= 24 &&
         touchArea.pressable.h >= 44 &&
         !!hitExtent &&
-        hitExtent.w >= 44 &&
+        hitExtent.w >= 24 &&
         hitExtent.h >= 44 &&
         openedFromOverlay,
       { ...touchArea, hitExtent, tapTarget, openedFromOverlay }

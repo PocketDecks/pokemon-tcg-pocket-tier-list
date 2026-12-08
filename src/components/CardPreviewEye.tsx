@@ -100,6 +100,10 @@ const EyeButton = styled.button`
   @media (pointer: coarse) {
     position: relative;
     z-index: 1;
+    /* the 44px overlay reaches 13.7px left of the button's own edge, so the row
+       needs at least that much room before it or a tap on the last letters of a
+       preceding card link lands on the overlay instead of the link */
+    margin-inline-start: 1.4rem;
 
     &::after {
       content: "";
@@ -266,7 +270,6 @@ const CardPreviewEye = ({ image, alt, linkRef }: Props) => {
     // back as the next bound and the panel regrows when room returns
     const wrapRect = wrap.getBoundingClientRect();
     const panelRect = panel.getBoundingClientRect();
-    const estimated = Math.min(window.innerHeight * 0.72, PANEL_WIDTH / CARD_RATIO);
     // the panel's natural width is deterministic: the image at its own caps
     // plus the frame's padding and border. A measured width here would feed a
     // transient mid-relayout box back into the placement.
@@ -280,8 +283,8 @@ const CardPreviewEye = ({ image, alt, linkRef }: Props) => {
     const sticky = stickyWidth.current;
     const viewportChanged = !sticky || sticky.vw !== window.innerWidth || sticky.vh !== window.innerHeight;
     const size = !viewportChanged && sticky
-      ? { width: sticky.width, height: panelRect.height > 4 ? panelRect.height : estimated }
-      : { width: naturalWidth, height: panelRect.height > 4 ? panelRect.height : estimated };
+      ? { width: sticky.width, height: panelRect.height > 4 ? panelRect.height : heightLimit }
+      : { width: naturalWidth, height: panelRect.height > 4 ? panelRect.height : heightLimit };
     // a capped, loaded panel grows once the cap clears: the image renders at
     // its natural width and the frame gets taller. The placement must know
     // that box before it chooses, so the growth is measured directly — the
@@ -326,9 +329,7 @@ const CardPreviewEye = ({ image, alt, linkRef }: Props) => {
     panel.style.maxWidth = cap ? `${cap}px` : "";
     stickyWidth.current = { vw: window.innerWidth, vh: window.innerHeight, width: placement.width, cap };
     // the panel is absolute in the body, so it carries document coordinates:
-    // scrolling moves it with the article and back to the same reference, and
-    // an anchor that left the viewport parks the panel beside itself instead
-    // of clamping it back onto the screen
+    // scrolling moves it with the article and back to the same reference
     // an anchor that left the viewport parks the panel beside itself instead
     // of clamping it back onto the screen — but only on an opening, where no
     // stored decision exists yet: a re-place honours the stored mode's
@@ -392,6 +393,7 @@ const CardPreviewEye = ({ image, alt, linkRef }: Props) => {
           );
           placementRef.current = fresh.decision;
           top = fresh.placement.top;
+          left = fresh.placement.left;
           panel.style.maxWidth = fresh.placement.maxWidthCap ? `${fresh.placement.maxWidthCap}px` : "";
           stickyWidth.current = {
             vw: window.innerWidth,

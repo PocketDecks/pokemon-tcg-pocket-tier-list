@@ -17,7 +17,7 @@
 
 import puppeteer from "puppeteer";
 import { readFileSync, statSync, writeFileSync } from "node:fs";
-import { resolve, extname, dirname } from "node:path";
+import { resolve, extname, dirname, relative, isAbsolute } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const outIndex = process.argv.indexOf("--out");
@@ -39,7 +39,10 @@ const mime = {
 const server = (await import("node:http")).createServer((req, res) => {
   try {
     let file = resolve(dist, `.${decodeURIComponent(new URL(req.url, "http://localhost").pathname)}`);
-    if (!file.startsWith(dist + "/") && file !== dist) throw new Error("path traversal");
+    // relative() is the platform's own answer: a prefix comparison fails on
+    // Windows, where resolve() returns backslashes and `${dist}/` never matches
+    const inside = relative(dist, file);
+    if (inside.startsWith("..") || isAbsolute(inside)) throw new Error("path traversal");
     if (statSync(file, { throwIfNoEntry: false })?.isDirectory()) file = resolve(file, "index.html");
     if (!statSync(file, { throwIfNoEntry: false })) file = resolve(dist, "index.html");
     res.setHeader("content-type", mime[extname(file)] ?? "application/octet-stream");
@@ -257,14 +260,15 @@ const panelBox = (page) =>
     const loadingBox = pending ? pending.getBoundingClientRect() : null;
     const failedStyle = failed ? getComputedStyle(failed) : null;
     const failedBox = failed ? failed.getBoundingClientRect() : null;
-    // the message element must not clip its own text: a hidden overflow with
-    // content taller than the client box hides the line while the box still
-    // "paints" — the QA `height:4px` + `overflow:hidden` override case
+    // the message element must not clip its own text on either axis, and
+    // `clip` hides the line exactly as `hidden` does: the QA `height:4px` case
+    // with an unchanged textContent has to read as clipped, not as painted
     const failedClipped = failed
       ? (() => {
           const style = getComputedStyle(failed);
-          const hides = style.overflow === "hidden" || style.overflowY === "hidden" || style.overflowX === "hidden";
-          return hides && failed.scrollHeight > failed.clientHeight + 1;
+          const clips = (value) => value === "hidden" || value === "clip" || value === "auto" || value === "scroll";
+          const hides = clips(style.overflow) || clips(style.overflowX) || clips(style.overflowY);
+          return hides && (failed.scrollHeight > failed.clientHeight + 1 || failed.scrollWidth > failed.clientWidth + 1);
         })()
       : null;
     // an ancestor's opacity or visibility hides the line while the message's own style reads visible
@@ -319,8 +323,9 @@ const panelBox = (page) =>
       loadingClipped: pending
         ? (() => {
             const style = getComputedStyle(pending);
-            const hides = style.overflow === "hidden" || style.overflowY === "hidden" || style.overflowX === "hidden";
-            return hides && pending.scrollHeight > pending.clientHeight + 1;
+            const clips = (value) => value === "hidden" || value === "clip" || value === "auto" || value === "scroll";
+            const hides = clips(style.overflow) || clips(style.overflowX) || clips(style.overflowY);
+            return hides && (pending.scrollHeight > pending.clientHeight + 1 || pending.scrollWidth > pending.clientWidth + 1);
           })()
         : null,
       pendingPainted: pending && loadingBox
@@ -502,6 +507,16 @@ const eyeDocRect = (page) =>
     const r = eye.getBoundingClientRect();
     return { top: r.top + scrollY, bottom: r.bottom + scrollY, height: r.height };
   });
+/** Scrolls so the eye sits `rectTop` px below the viewport top, returning the
+ * offset actually reached. A fixed offset breaks whenever content above the
+ * guide moves the eye, so every scroll scenario derives its own. */
+const scrollEyeTo = async (page, rectTop) => {
+  const eye = await eyeDocRect(page);
+  if (!eye) return null;
+  await page.evaluate((y) => window.scrollTo(0, y), Math.max(0, eye.top - rectTop));
+  await wait(250);
+  return page.evaluate(() => scrollY);
+};
 const waitVisible = async (page) => {
   await page.waitForFunction(
     () => {
@@ -833,8 +848,11 @@ const placements = async () => {
   // eye is asserted separately against the measured eye rectangle
   {
     const page = await openPage(GUIDE_ROUTE, 1280, 800);
-    await page.evaluate((y) => window.scrollTo(0, y), 2712);
-    await wait(250);
+    // the opening offset is measured from the eye: a constant assumes the
+    // guide always starts at the same document position, and a page that grew
+    // above it would leave the eye below the fold while the DOM press still
+    // opened the panel, failing a correctly placed frame
+    const openScrollY = await scrollEyeTo(page, 300);
     const eyeDoc = await eyeDocRect(page);
     await pressEye(page);
     await waitVisible(page);
@@ -857,11 +875,12 @@ const placements = async () => {
         up &&
         back &&
         baseline !== null &&
-        upScrollY < 2712 - 150 &&
-        Math.abs(backScrollY - 2712) <= 4 &&
+        openScrollY !== null &&
+        upScrollY < openScrollY - 150 &&
+        Math.abs(backScrollY - openScrollY) <= 4 &&
         Math.abs(up.docTop - baseline) < 1 &&
         Math.abs(back.docTop - baseline) < 1,
-      { baseline, upScrollY, backScrollY, up: up?.docTop, back: back?.docTop }
+      { baseline, openScrollY, upScrollY, backScrollY, up: up?.docTop, back: back?.docTop }
     );
     check(
       "scroll-loaded-gap-to-eye",
@@ -875,8 +894,7 @@ const placements = async () => {
   {
     const page = await openPage(GUIDE_ROUTE, 1280, 800);
     page.holdImages("hold");
-    await page.evaluate((y) => window.scrollTo(0, y), 2712);
-    await wait(250);
+    const openScrollY = await scrollEyeTo(page, 300);
     const eyeDoc = await eyeDocRect(page);
     await pressEye(page);
     await wait(300);
@@ -901,11 +919,27 @@ const placements = async () => {
         loadedUp &&
         back &&
         baseline !== null &&
-        upScrollY < 2712 - 150 &&
-        Math.abs(backScrollY - 2712) <= 4 &&
+        openScrollY !== null &&
+        // the scenario is only meaningful if the panel really was pending when
+        // the scroll started: a preloaded image would pass the anchor check
+        // without ever testing a load completing mid-scroll
+        pendingOpen.imageVisible !== "true" &&
+        pendingOpen.pendingPainted === true &&
+        loadedUp.imageVisible === "true" &&
+        upScrollY < openScrollY - 150 &&
+        Math.abs(backScrollY - openScrollY) <= 4 &&
         Math.abs(loadedUp.docTop - baseline) < 1 &&
         Math.abs(back.docTop - baseline) < 1,
-      { baseline, upScrollY, backScrollY, loadedUp: loadedUp?.docTop, back: back?.docTop }
+      {
+        baseline,
+        openScrollY,
+        upScrollY,
+        backScrollY,
+        pendingImage: pendingOpen?.imageVisible,
+        pendingLoading: pendingOpen?.pendingPainted,
+        loadedUp: loadedUp?.docTop,
+        back: back?.docTop,
+      }
     );
     check(
       "scroll-held-request-gap-to-eye",
@@ -920,8 +954,7 @@ const placements = async () => {
   {
     const page = await openPage(GUIDE_ROUTE, 1280, 800);
     page.holdImages("hold");
-    await page.evaluate((y) => window.scrollTo(0, y), 2712);
-    await wait(250);
+    await scrollEyeTo(page, 300);
     await pressEye(page);
     await wait(300);
     const pendingOpen = await panelBox(page);
@@ -982,6 +1015,10 @@ const placements = async () => {
       await wait(400);
       return top;
     };
+    // open with the eye inside the viewport: an eye that starts fully outside
+    // is parked above the fold and stores that side, so the beside placement
+    // this row is named for would never be decided
+    await scrollToEye(140);
     await pressEye(page);
     await wait(300);
     await page.holdImages("continue");
@@ -1025,8 +1062,12 @@ const placements = async () => {
     const resizedEyeDoc = await eyeDoc();
     const resizedEye = await eyeViewport(page);
     // a plain scroll brings the eye back into view; the frame must still be
-    // beside it and must not have drifted away from the article
-    await scrollToEye(60);
+    // beside it and must not have drifted away from the article. A beside frame
+    // keeps its stored document top, so the eye is parked far enough down that
+    // the frame's whole box is on screen too: at a higher scroll the pinned
+    // frame would sit above the fold and the inset claim would be about the
+    // scroll rather than about drift
+    await scrollToEye(155);
     await wait(600);
     const back = await panelBox(page);
     const backEyeDoc = await eyeDoc();
@@ -1050,7 +1091,11 @@ const placements = async () => {
       !!back &&
       Math.abs(off.docTop - initial.docTop) < 1 &&
       Math.abs(shifted.docTop - (initial.docTop + drift)) < 2 &&
-      followsEye(resized, resizedEyeDoc, shifted, shiftedEyeDoc) &&
+      // a width change reflows the article, and a parked frame holds the stored
+      // document top rather than chasing the reflow: the eye's own move is
+      // recorded in the detail, and the frame is held to no drift at all
+      Math.abs(resized.docTop - shifted.docTop) < 1 &&
+      Math.abs(resizedEyeDoc - shiftedEyeDoc) < 12 &&
       shiftedEyeDoc - initialEyeDoc >= drift &&
       shifted.imageVisible === "true" &&
       resized.imageVisible === "true" &&
@@ -1066,6 +1111,17 @@ const placements = async () => {
       shiftedEye.same &&
       resizedEye.same &&
       !rectsOverlap(back, back.eyeBox) &&
+      // the row is named for the beside side: a frame that re-placed itself
+      // below or above would satisfy the clearance checks while never running
+      // the stored beside placement the scenario is about
+      back.eyeBox !== null &&
+      back.left >= back.eyeBox.right - 1 &&
+      initial.eyeBox !== null &&
+      initial.left >= initial.eyeBox.right - 1 &&
+      // and after the final scroll the frame must sit where the resize left it:
+      // a panel that drifted 20px from its trigger still fits beside the eye
+      // and still passes a hit test, so only the document top catches it
+      followsEye(resized, resizedEyeDoc, back, backEyeDoc) &&
       backHit.hit &&
       insetOk(back, 668, 280);
     await pressEyeReal(page);
@@ -1081,6 +1137,11 @@ const placements = async () => {
       offHit: offHit.hit,
       shiftedHit: shiftedHit.hit,
       backHit: backHit.hit,
+      beside: {
+        initial: initial && initial.eyeBox ? initial.left >= initial.eyeBox.right - 1 : null,
+        back: back && back.eyeBox ? back.left >= back.eyeBox.right - 1 : null,
+      },
+      resizedToBack: resized && back ? back.docTop - resized.docTop : null,
       backTop: back?.top,
       eyeTop: back?.eyeBox?.top,
     });
@@ -1117,8 +1178,7 @@ const placements = async () => {
   // genuine drift of the frame goes red
   {
     const page = await openPage(GUIDE_ROUTE, 1280, 800);
-    await page.evaluate((y) => window.scrollTo(0, y), 2712);
-    await wait(250);
+    await scrollEyeTo(page, 300);
     const beforeShift = await eyeDocRect(page);
     await page.evaluate(() => {
       const article = document.querySelector('[data-testid="pilot-guide-article"]');
@@ -1516,6 +1576,11 @@ const interactions = async (surface, route) => {
       });
       await session.send("Runtime.runIfWaitingForDebugger").catch(() => {});
     });
+    // the link must be reachable, not overlapped: the previous case leaves its
+    // panel open, and a panel over the link would send the press at the link
+    // through the panel instead. Escape closes either state.
+    await touchPage.keyboard.press("Escape");
+    await wait(300);
     const linkInfo = await touchPage.evaluate(() => {
       const scope = document.querySelector('[data-testid="expansion-decks"], main');
       const toggle = scope ? scope.querySelector('[data-testid="card-preview-toggle"]') : null;
@@ -2116,6 +2181,44 @@ const placementChanges = async () => {
       { ...touchArea, hitExtent, tapTarget, openedFromOverlay }
     );
     await touchPage.close();
+    // the overlay must not take taps from the card link it sits after: a tap
+    // on the last letters of that link has to reach the link, not the eye
+    const clearancePage = await openPage(GUIDE_ROUTE, 320, 568, { touch: true });
+    const clearance = await clearancePage.evaluate(() => {
+      const eye = document.querySelector('[data-testid="card-preview-eye"]');
+      // the card link is a sibling in the table cell, not inside the eye's
+      // wrapper, so the cell is the container that holds both
+      const cell = eye ? eye.closest("td") : null;
+      const link = cell ? cell.querySelector("a[href]") : null;
+      if (!eye || !link) return null;
+      eye.scrollIntoView({ block: "center", behavior: "instant" });
+      const linkRect = link.getBoundingClientRect();
+      const eyeRect = eye.getBoundingClientRect();
+      const style = getComputedStyle(eye, "::after");
+      const overlayWidth = parseFloat(style.width) || eyeRect.width;
+      const overlayLeft = eyeRect.left + eyeRect.width / 2 - overlayWidth / 2;
+      const overlayTop = eyeRect.top + eyeRect.height / 2 - (parseFloat(style.height) || eyeRect.height) / 2;
+      const probeY = linkRect.top + linkRect.height / 2;
+      // only sample where the overlay actually exists: below it the link keeps
+      // its own hit area, which is not the regression
+      const overlapX = Math.min(linkRect.right - 2, overlayLeft + overlayWidth - 1);
+      const overlapY = Math.max(probeY, overlayTop + 1);
+      const owner = document.elementFromPoint(overlapX, overlapY);
+      return {
+        gap: Math.round((overlayLeft - linkRect.right) * 100) / 100,
+        overlayLeft: Math.round(overlayLeft * 100) / 100,
+        overlayTop: Math.round(overlayTop * 100) / 100,
+        linkRight: Math.round(linkRect.right * 100) / 100,
+        ownerIsLink: !!owner && (link === owner || link.contains(owner)),
+        ownerIsEye: !!owner && (owner === eye || eye.contains(owner)),
+      };
+    });
+    check(
+      "touch-eye-overlay-clears-preceding-link",
+      !!(clearance && clearance.gap >= 0 && clearance.ownerIsLink && !clearance.ownerIsEye),
+      clearance
+    );
+    await clearancePage.close();
     const mousePage = await openPage(GUIDE_ROUTE, 320, 568);
     const mouseEye = await mousePage.$(`[data-testid="${EYE_TESTID}"]`);
     const mouseArea = await areaOf(mouseEye);
@@ -2196,6 +2299,7 @@ const REQUIRED_CHECKS = [
   "resize-midpoint-cover-hides-eye",
   "media-subscriptions-preserved",
   "media-pointer-touch-override",
+  "touch-eye-overlay-clears-preceding-link",
   "touch-eye-target-is-thumb-sized",
   "fine-pointer-eye-target-stays-compact",
   "resize-growth-no-room-fits",

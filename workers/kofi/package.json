@@ -15,12 +15,12 @@
     "grant": "tsx scripts/grant.ts"
   },
   "devDependencies": {
-    "@cloudflare/workers-types": "5.20261128.1",
+    "@cloudflare/workers-types": "5.20261203.1",
     "@types/node": "24.19.4",
     "tsx": "4.23.15",
     "typescript": "7.0.2",
-    "vite": "8.4.0",
+    "vite": "8.4.1",
     "vitest": "5.1.2",
-    "wrangler": "4.169.0"
+    "wrangler": "4.171.0"
   }
 }

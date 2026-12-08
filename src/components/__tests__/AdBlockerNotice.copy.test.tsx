@@ -130,6 +130,7 @@ const leaderDeck = (
 });
 
 beforeEach(() => {
+  vi.clearAllMocks();
   state.useReal = true;
   state.blocked = true;
   state.window = "20d";
@@ -239,6 +240,46 @@ describe("adblocker notice messages and CTAs", () => {
     );
   });
 
+  it("settles on the new route's draw in one commit without spending a second draw", async () => {
+    const pairs = [
+      [0, DRAW_BOUNDS.kofi[0]],
+      [1, DRAW_BOUNDS.share[0]],
+    ];
+    let call = 0;
+    vi.spyOn(globalThis.crypto, "getRandomValues").mockImplementation((array) => {
+      const [message, cta] = pairs[Math.min(Math.floor(call / 2), pairs.length - 1)];
+      const view = array as Uint32Array;
+      view.set([call % 2 === 0 ? message : cta]);
+      call += 1;
+      return view;
+    });
+    await i18n.changeLanguage("en");
+    if (!i18n.isInitialized) await i18n.init();
+    await i18n.loadNamespaces("translation");
+    render(
+      <MemoryRouter initialEntries={["/deck/mega-charizard-y-ex-b1a-014&charizard-c1-018/"]}>
+        <QueryClientProvider client={queryClient}>
+          <div>
+            <AdBlockerNotice />
+            <Link to="/tier-list/">to the tier list</Link>
+          </div>
+        </QueryClientProvider>
+      </MemoryRouter>
+    );
+    await screen.findByTestId("adblock-notice");
+    expect(screen.getByTestId("adblock-notice").getAttribute("data-draw")).toBe("0:kofi");
+    expect(call).toBe(2);
+    fireEvent.click(screen.getByText("to the tier list"));
+    await waitFor(() => expect(screen.getByTestId("adblock-notice").getAttribute("data-draw")).toBe("1:share"));
+    // the redraw happens in the commit, so the route change spends exactly one
+    // draw and the settled copy is the new route's alone
+    expect(call).toBe(4);
+    const notice = screen.getByTestId("adblock-notice");
+    expect(notice.textContent).toContain(strip(enAdblocker.ctaShare));
+    expect(notice.textContent).not.toContain(strip(enAdblocker.ctaKofi));
+    expect(notice.textContent).toContain(strip(enAdblocker.message1));
+  });
+
   it("draws once per route and keeps the settled variant through a language prefix change", async () => {
     // three draws are available: the visit's first route, the route it moves
     // to, and a third that only a stray redraw could reach
@@ -338,7 +379,6 @@ describe("adblocker notice messages and CTAs", () => {
     ];
     forceDraw(1, DRAW_BOUNDS.share[0]); // share, not shiny
     const { fetchBestDecks } = await import("../../app/deck-payload");
-    vi.mocked(fetchBestDecks).mockClear();
     const view = await renderNotice("en");
     expect(fetchBestDecks).not.toHaveBeenCalled();
     expect(screen.queryByRole("link", { name: "POKéMON" })).toBeNull();

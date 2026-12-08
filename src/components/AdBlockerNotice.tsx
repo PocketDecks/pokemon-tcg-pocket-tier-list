@@ -1,7 +1,7 @@
 /** Adblocker notice: same gates as before (ads state, blocked probe), new copy.
  * One message and one CTA are drawn per route; the shiny CTA carries the
  * game-style actions, with POKéMON resolving the live public default leader. */
-import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { useLayoutEffect, useMemo, useState, type ReactNode } from "react";
 import { useLocation } from "react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
@@ -128,7 +128,12 @@ const AdBlockerNotice = () => {
   // must not spend the visit's draw, and a same-route rerender must keep it.
   const route = splitLocale(location.pathname).rest;
   const [draw, setDraw] = useState(() => drawForRouteVisit(route));
-  useEffect(() => {
+  // a layout effect, not a passive one: the state update lands before the
+  // browser paints, so a route change never paints the previous route's message,
+  // CTA or shiny gate. It still runs only in the commit phase, which a suspended
+  // transition never reaches, so a lazy navigation that never commits spends no
+  // draw. Deriving the draw during render would fail that second condition.
+  useLayoutEffect(() => {
     setDraw(drawForRouteVisit(route));
   }, [route]);
   const expansions = useExpansions();

@@ -72,7 +72,7 @@ const checkBodyItem = (item, index, file, push) => {
     push(`${file}: ${where} is not a mapping`);
     return;
   }
-  if (!Object.prototype.hasOwnProperty.call(ATTRIBUTE_KEYS, item.type)) {
+  if (!Object.hasOwn(ATTRIBUTE_KEYS, item.type)) {
     push(`${file}: ${where} has an invalid type ${JSON.stringify(item.type)}`);
     return;
   }

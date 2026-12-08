@@ -49,7 +49,6 @@ const disabledRules = {
   "@nkzw/no-instanceof": "off",
   "eslint/curly": "off",
   "eslint/no-console": "off",
-  "eslint/prefer-object-has-own": "off",
   "import/consistent-type-specifier-style": "off",
   "quality/no-array-filter-map": "off",
   "quality/no-chained-type-assertions": "off",
@@ -117,6 +116,12 @@ export default defineConfig({
     {
       files: ["analysis/**/*.{ts,cjs}", ...scriptFiles],
       env: { ...cloudflare.env, node: true },
+    },
+    {
+      files: ["analysis/**/*.{ts,cjs}"],
+      rules: {
+        "eslint/prefer-object-has-own": "off",
+      },
     },
     {
       files: scriptFiles,
@@ -194,6 +199,7 @@ export default defineConfig({
   ],
   rules: {
     ...jsxA11yRules,
+    "eslint/prefer-object-has-own": "error",
     "quality/no-reflect-get": "error",
     "typescript/no-import-type-side-effects": "error",
     "eslint/eqeqeq": ["error", "always", { "null": "ignore" }],

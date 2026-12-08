@@ -79,7 +79,6 @@ const pendingRules = {
     "typescript/no-misused-promises": "off",
     "typescript/no-misused-spread": "off",
     "typescript/no-non-null-assertion": "off",
-    "typescript/no-require-imports": "off",
     "typescript/no-unnecessary-type-assertion": "off",
     "typescript/no-unsafe-argument": "off",
     "typescript/no-unsafe-assignment": "off",
@@ -140,6 +139,14 @@ export default defineConfig({
     {
       files: ["analysis/**/*.{ts,cjs}", ...scriptFiles],
       env: { ...cloudflare.env, node: true },
+    },
+    {
+      files: scriptFiles,
+      rules: {
+        // the build scripts are CommonJS and load their plugins with require
+        "typescript/no-require-imports": "off",
+        "no-undef": "off",
+      },
     },
     {
       files: ["workers/kofi/**/*.ts"],

@@ -180,7 +180,7 @@ describe("buildWindowArtefacts across windows", () => {
 
       expect(artefacts.bestDecks.length).toBeGreaterThan(0);
       for (const deck of artefacts.bestDecks) {
-        expect(Number.isFinite(deck.powerScore ?? NaN)).toBe(true);
+        expect(Number.isFinite(deck.powerScore ?? Number.NaN)).toBe(true);
         expect(deck.freqScore).toBeGreaterThan(0);
         expect(deck.expectedWinRate).toBeGreaterThan(0);
       }

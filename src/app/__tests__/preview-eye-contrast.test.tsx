@@ -28,7 +28,7 @@ const blend = (fg: [number, number, number, number], bg: [number, number, number
 const parse = (value: string): [number, number, number, number] => {
   const trimmed = value.trim();
   const hex = HEX.exec(trimmed);
-  if (hex) return [parseInt(hex[1], 16), parseInt(hex[2], 16), parseInt(hex[3], 16), 1];
+  if (hex) return [Number.parseInt(hex[1], 16), Number.parseInt(hex[2], 16), Number.parseInt(hex[3], 16), 1];
   const match = CHANNEL.exec(trimmed);
   if (!match) throw new Error(`not an rgba colour: ${value}`);
   return [Number(match[1]), Number(match[2]), Number(match[3]), match[4] === undefined ? 1 : Number(match[4])];

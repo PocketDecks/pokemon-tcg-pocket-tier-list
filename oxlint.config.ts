@@ -47,7 +47,6 @@ const jsxA11yRules = {
 // pull request.
 const disabledRules = {
   "@nkzw/no-instanceof": "off",
-  "eslint/curly": "off",
   "eslint/no-console": "off",
   "import/consistent-type-specifier-style": "off",
   "quality/no-array-filter-map": "off",
@@ -194,6 +193,7 @@ export default defineConfig({
   ],
   rules: {
     ...jsxA11yRules,
+    "eslint/curly": ["error", "multi-line"],
     "eslint/prefer-object-has-own": "error",
     "quality/no-reflect-get": "error",
     "typescript/array-type": "error",

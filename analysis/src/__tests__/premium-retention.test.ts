@@ -116,9 +116,11 @@ const successfulFetch = (calls: { url: string; auth: string | null; cacheControl
   if (url.origin === "https://pocketdecks.top") return response({ premium: versions.deployed });
   if (url.origin !== "https://api.github.com") throw new Error("unexpected host");
   if (url.pathname === `/repos/${canonicalRepository}/pulls` || /^\/repositories\/\d+\/pulls$/.test(url.pathname)) {
-    if (url.searchParams.get("page") === "2" || url.pathname.startsWith("/repositories/")) return response([
-      pull("another/fork", "5".repeat(40)),
-    ]);
+    if (url.searchParams.get("page") === "2" || url.pathname.startsWith("/repositories/")) {
+      return response([
+        pull("another/fork", "5".repeat(40)),
+      ]);
+    }
     return response(pullPages(), 200, `<${nextPage}>; rel = "next"`);
   }
   if (url.pathname.endsWith("/contents/public/data/data-version.json")) {

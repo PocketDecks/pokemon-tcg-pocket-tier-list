@@ -113,8 +113,9 @@ beforeEach(() => {
     requested.push(url);
     if (url.endsWith("best-decks.json")) return jsonResponse([deck(DEFAULT_ONLY)]);
     if (url.endsWith("matchup-data.json")) return jsonResponse({});
-    if (url.endsWith("meta-share.json"))
+    if (url.endsWith("meta-share.json")) {
       return jsonResponse({ generatedAt: "2026-08-24T00:00:00Z", windowDays: 20, decks: [] });
+    }
     return jsonResponse(rawCards);
   });
 });

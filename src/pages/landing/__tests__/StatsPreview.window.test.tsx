@@ -33,8 +33,9 @@ const renderWithWindow = (metaShareDecks: unknown[]) => {
   vi.spyOn(global, "fetch").mockImplementation((input) => {
     const url = String(input);
     if (url.endsWith("best-decks.json")) return jsonResponse(decks);
-    if (url.endsWith("meta-share.json"))
+    if (url.endsWith("meta-share.json")) {
       return jsonResponse({ generatedAt: "2026-08-24T00:00:00Z", windowDays: 20, decks: metaShareDecks });
+    }
     return jsonResponse(rawCards);
   });
   return render(

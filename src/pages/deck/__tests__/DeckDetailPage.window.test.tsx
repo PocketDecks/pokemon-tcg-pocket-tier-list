@@ -86,8 +86,9 @@ describe("DeckDetailPage window parameter", () => {
       const url = String(input);
       if (/best-decks(-10d)?\.json$/.test(url)) return jsonResponse(decks);
       if (/matchup-data(-10d)?\.json$/.test(url)) return jsonResponse({});
-      if (/meta-share(-10d)?\.json$/.test(url))
+      if (/meta-share(-10d)?\.json$/.test(url)) {
         return jsonResponse({ generatedAt: "2026-08-24T00:00:00Z", windowDays: 10, decks: [] });
+      }
       return jsonResponse(rawCards);
     });
   });

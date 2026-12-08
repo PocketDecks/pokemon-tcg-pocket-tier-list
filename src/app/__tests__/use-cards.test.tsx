@@ -16,29 +16,33 @@ const selectionScores = [
 const wrapperWithSelection = () => {
   const queryClient = new QueryClient({ defaultOptions: { queries: { staleTime: Infinity } } });
   queryClient.setQueryData(["card-scores"], selectionScores);
-  return ({ children }: { children: ReactNode }) => (
-    <QueryClientProvider client={queryClient}>
-      <MissingContext.Provider
-        value={{ missing: [], missingCounts: {}, addMissing: () => {}, canUndo: false, undoMissing: () => {}, lastRemovedId: null }}
-      >
-        {children}
-      </MissingContext.Provider>
-    </QueryClientProvider>
-  );
+  return function SelectionWrapper({ children }: { children: ReactNode }) {
+    return (
+      <QueryClientProvider client={queryClient}>
+        <MissingContext.Provider
+          value={{ missing: [], missingCounts: {}, addMissing: () => {}, canUndo: false, undoMissing: () => {}, lastRemovedId: null }}
+        >
+          {children}
+        </MissingContext.Provider>
+      </QueryClientProvider>
+    );
+  };
 };
 
 const wrapperWith = (marks: string[], rows: typeof scores = scores) => {
   const queryClient = new QueryClient({ defaultOptions: { queries: { staleTime: Infinity } } });
   queryClient.setQueryData(["card-scores"], rows);
-  return ({ children }: { children: ReactNode }) => (
-    <QueryClientProvider client={queryClient}>
-      <MissingContext.Provider
-        value={{ missing: marks, missingCounts: {}, addMissing: () => {}, canUndo: false, undoMissing: () => {}, lastRemovedId: null }}
-      >
-        {children}
-      </MissingContext.Provider>
-    </QueryClientProvider>
-  );
+  return function MarksWrapper({ children }: { children: ReactNode }) {
+    return (
+      <QueryClientProvider client={queryClient}>
+        <MissingContext.Provider
+          value={{ missing: marks, missingCounts: {}, addMissing: () => {}, canUndo: false, undoMissing: () => {}, lastRemovedId: null }}
+        >
+          {children}
+        </MissingContext.Provider>
+      </QueryClientProvider>
+    );
+  };
 };
 
 describe("useCards with cards marked by a visitor", () => {

@@ -53,7 +53,6 @@ const disabledRules = {
   "eslint/no-console": "off",
   "eslint/prefer-object-has-own": "off",
   "import/consistent-type-specifier-style": "off",
-  "oxc/approx-constant": "off",
   "oxc/no-accumulating-spread": "off",
   "quality/no-array-filter-map": "off",
   "quality/no-chained-type-assertions": "off",
@@ -120,6 +119,9 @@ export default defineConfig({
     {
       files: testFiles,
       env: { ...cloudflare.env, node: true },
+      rules: {
+        "oxc/approx-constant": "off",
+      },
     },
     {
       files: ["analysis/**/*.{ts,cjs}", ...scriptFiles],
@@ -203,6 +205,7 @@ export default defineConfig({
     ...jsxA11yRules,
     "eslint/eqeqeq": ["error", "smart"],
     "eslint/no-promise-executor-return": "error",
+    "oxc/approx-constant": "error",
     "quality/no-conditional-empty-object-spread": "error",
     "react/button-has-type": "error",
     "react/display-name": "error",

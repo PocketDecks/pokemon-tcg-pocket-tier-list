@@ -324,6 +324,18 @@ describe("card preview eye", () => {
     expect(screen.queryByTestId("card-preview")).toBeNull();
   });
 
+  it("lets a fresh keyboard focus reopen a preview dismissed while the pointer rested on it", () => {
+    // Escape suppresses the stationary pointer, not the keyboard: tabbing onto
+    // the link without moving the mouse is a deliberate new intent
+    render(<Harness />);
+    fireEvent.mouseEnter(link());
+    expect(screen.getByTestId("card-preview")).toBeTruthy();
+    fireEvent.keyDown(window, { key: "Escape" });
+    expect(screen.queryByTestId("card-preview")).toBeNull();
+    fireEvent.focus(link());
+    expect(screen.getByTestId("card-preview")).toBeTruthy();
+  });
+
   it("closes a pinned preview on Escape without moving focus off the eye", () => {
     // a keyboard reader who pins the preview must be able to dismiss it without
     // tabbing back to the eye: Escape closes either state and leaves focus put
@@ -376,8 +388,11 @@ describe("card preview eye", () => {
     expect(screen.getByTestId("card-preview")).toBeTruthy();
     fireEvent.keyDown(window, { key: "Escape" });
     expect(screen.queryByTestId("card-preview")).toBeNull();
-    // synthesized re-enters with no pointer movement do not reopen
+    // a synthesized link re-enter with no pointer movement does not reopen;
+    // the assertion sits before the wrapper entry so a wrapper that opens
+    // nothing cannot mask a link that reopened
     fireEvent.mouseEnter(link());
+    expect(screen.queryByTestId("card-preview")).toBeNull();
     fireEvent.mouseEnter(wrapper());
     expect(screen.queryByTestId("card-preview")).toBeNull();
     // a real deliberate hover carries movement, so the first enter opens

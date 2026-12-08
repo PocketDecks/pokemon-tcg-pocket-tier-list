@@ -271,6 +271,15 @@ const CardPreviewEye = ({ image, alt, linkRef }: Props) => {
     // back as the next bound and the panel regrows when room returns
     const wrapRect = wrap.getBoundingClientRect();
     const panelRect = panel.getBoundingClientRect();
+    // A panel placed above the eye must clear whatever sits above it inside
+    // the same card: on an expansion page the hub link carries the card image
+    // and name in the row above the eye, so an anchor that stops at the eye
+    // opens the panel over that link and swallows its clicks. A link that ends
+    // above the eye is that block; a link on the eye's own line ends beside or
+    // below it and leaves the anchor exactly where it was.
+    const linkRect = linkRef.current?.getBoundingClientRect();
+    const anchorTop =
+      linkRect && linkRect.bottom <= wrapRect.top + 1 ? linkRect.top : wrapRect.top;
     // the panel's natural width is deterministic: the image at its own caps
     // plus the frame's padding and border. A measured width here would feed a
     // transient mid-relayout box back into the placement.
@@ -314,7 +323,7 @@ const CardPreviewEye = ({ image, alt, linkRef }: Props) => {
     const placedBottom = placedTop + placedHeight;
     const resolved = resolvePlacement(
       placementRef.current,
-      { top: wrapRect.top, bottom: wrapRect.bottom, left: wrapRect.left, right: wrapRect.right },
+      { top: anchorTop, bottom: wrapRect.bottom, left: wrapRect.left, right: wrapRect.right },
       { width: window.innerWidth, height: window.innerHeight, scrollY: window.scrollY },
       size,
       GAP,
@@ -386,7 +395,7 @@ const CardPreviewEye = ({ image, alt, linkRef }: Props) => {
         if (top !== placement.top && top < wrapRect.bottom && top + written.height > wrapRect.top) {
           const fresh = resolvePlacement(
             null,
-            { top: wrapRect.top, bottom: wrapRect.bottom, left: wrapRect.left, right: wrapRect.right },
+            { top: anchorTop, bottom: wrapRect.bottom, left: wrapRect.left, right: wrapRect.right },
             { width: window.innerWidth, height: window.innerHeight, scrollY: window.scrollY },
             size,
             GAP,
@@ -411,7 +420,7 @@ const CardPreviewEye = ({ image, alt, linkRef }: Props) => {
       placedSize.current = { w: written.width, h: written.height };
     }
     anchorDocRef.current = wrapRect.top + window.scrollY;
-  }, []);
+  }, [linkRef]);
 
   const placeAndSettle = useCallback(() => {
     place();
@@ -520,6 +529,13 @@ const CardPreviewEye = ({ image, alt, linkRef }: Props) => {
     return () => window.clearInterval(timer);
   }, [open, placeAndSettle]);
 
+  // The guard-free opener. Keyboard focus is a fresh intent even while the
+  // pointer rests on the trigger, so it must not pass the pointer suppression.
+  const showTransient = useCallback(() => {
+    claimPreview(previewId);
+    setTransient(true);
+  }, [previewId]);
+
   const openTransient = useCallback(() => {
     window.clearTimeout(closeTimer.current);
     if (suppressHover.current) {
@@ -528,9 +544,8 @@ const CardPreviewEye = ({ image, alt, linkRef }: Props) => {
       if (pointerMoveCount <= suppressAtMoveCount.current) return;
       suppressHover.current = false;
     }
-    claimPreview(previewId);
-    setTransient(true);
-  }, [previewId]);
+    showTransient();
+  }, [showTransient]);
 
   const scheduleClose = useCallback(() => {
     // Leaving the link, eye or panel lifts the unpin/Escape suppression: the
@@ -573,7 +588,12 @@ const CardPreviewEye = ({ image, alt, linkRef }: Props) => {
     };
     const focus = () => {
       if (Date.now() - pointerDownAt.current < POINTER_FOCUS_WINDOW) return;
-      openTransient();
+      // a keyboard arrival after Escape is a deliberate new intent: the
+      // stationary-pointer suppression governs pointer entry only, so focus
+      // lifts it instead of being rejected by it
+      suppressHover.current = false;
+      window.clearTimeout(closeTimer.current);
+      showTransient();
     };
     // focusout bubbles from the link and from the eye, so a keyboard move
     // inside the wrapper keeps the preview and a move out of it closes later
@@ -619,7 +639,7 @@ const CardPreviewEye = ({ image, alt, linkRef }: Props) => {
       wrap.removeEventListener("mouseenter", enterWrap);
       wrap.removeEventListener("mouseleave", leaveWrap);
     };
-  }, [linkRef, openTransient, scheduleClose]);
+  }, [linkRef, openTransient, scheduleClose, showTransient]);
 
   // Escape dismisses the preview wherever it stands, whether a hover opened it
   // or the eye pinned it, and focus never moves: the reader stays on the

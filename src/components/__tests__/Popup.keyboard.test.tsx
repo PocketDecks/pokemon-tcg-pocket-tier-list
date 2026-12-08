@@ -238,7 +238,7 @@ describe("Popup keyboard accessibility", () => {
     await openPanel(user);
     const outside = document.createElement("button");
     outside.textContent = "Added after opening";
-    document.body.appendChild(outside);
+    document.body.append(outside);
     outside.focus();
 
     expect(screen.getByRole("dialog", { name: "Panel title" })).toContainElement(
@@ -479,7 +479,7 @@ describe("Popup keyboard accessibility", () => {
 
     const added = document.createElement("button");
     added.textContent = "Added after opening";
-    document.body.appendChild(added);
+    document.body.append(added);
     await waitFor(() => expect(added).toHaveAttribute("inert"));
 
     await user.keyboard("{Escape}");
@@ -527,7 +527,7 @@ describe("Popup keyboard accessibility", () => {
 
     const transient = document.createElement("button");
     transient.textContent = "Transient";
-    document.body.appendChild(transient);
+    document.body.append(transient);
     await waitFor(() => expect(heldInertCount()).toBe(baseline + 1));
 
     transient.remove();

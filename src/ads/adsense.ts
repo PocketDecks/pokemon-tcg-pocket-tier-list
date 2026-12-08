@@ -28,7 +28,7 @@ export const ensureAdSenseScript = (client: string): void => {
   script.src = `https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${client}`;
   script.async = true;
   script.crossOrigin = "anonymous";
-  document.head.appendChild(script);
+  document.head.append(script);
 };
 
 // Requests an ad for the most recently rendered <ins> slot. Wrapped so an ad

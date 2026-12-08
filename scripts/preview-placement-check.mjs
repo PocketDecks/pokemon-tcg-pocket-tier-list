@@ -1226,7 +1226,7 @@ const placements = async () => {
       const cover = document.createElement("div");
       cover.id = "offscreen-lane-cover";
       cover.style.cssText = `position:fixed;left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px;z-index:2147483647`;
-      document.body.appendChild(cover);
+      document.body.append(cover);
     });
     const laneHit = await hitEyeReal(lanePage);
     const laneEye = await eyeViewport(lanePage);
@@ -2159,7 +2159,7 @@ const placementChanges = async () => {
       const layer = document.createElement("div");
       layer.id = "midpoint-cover";
       layer.style.cssText = `position:fixed;left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px;z-index:2147483647;background:rgba(255,0,0,0.4)`;
-      document.body.appendChild(layer);
+      document.body.append(layer);
       return { left: r.left, top: r.top, width: r.width, height: r.height };
     });
     const coveredBox = await panelBox(page);

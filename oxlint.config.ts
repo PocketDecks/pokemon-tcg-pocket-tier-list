@@ -95,7 +95,7 @@ const pendingRules = {
     "unicorn/no-useless-spread": "off",
     "unicorn/numeric-separators-style": "off",
     "unicorn/prefer-at": "off",
-    "unicorn/prefer-dom-node-append": "off",
+    "unicorn/prefer-dom-node-append": "error",
     "unicorn/prefer-import-meta-properties": "off",
     "unicorn/prefer-native-coercion-functions": "off",
     "unicorn/prefer-node-protocol": "error",

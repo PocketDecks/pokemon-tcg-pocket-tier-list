@@ -328,6 +328,21 @@ describe("link annotations in headings, titles and expansion routes", () => {
     expect(isPublished(annotated)).toBe(true);
   });
 
+  it("rejects a heading whose segments would render blank", () => {
+    const empty = articleRecord({
+      blocks: [{ kind: "h2", text: "When Entei stays in front", segments: [] }],
+    });
+    expect(isPublished(empty)).toBe(false);
+    const blank = articleRecord({
+      blocks: [{ kind: "h2", text: "When Entei stays in front", segments: [{ text: " " }] }],
+    });
+    expect(isPublished(blank)).toBe(false);
+    // the plain-text heading stays publishable: the check is on supplied
+    // segments, not on the presence of the annotation array
+    const plain = articleRecord({ blocks: [{ kind: "h2", text: "When Entei stays in front" }] });
+    expect(isPublished(plain)).toBe(true);
+  });
+
   it("accepts annotated title segments next to the plain SEO title", () => {
     const annotated = articleRecord({
       titleSegments: [

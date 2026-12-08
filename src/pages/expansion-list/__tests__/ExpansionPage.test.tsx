@@ -258,7 +258,9 @@ describe("ExpansionPage card preview eyes", () => {
   it("gives each linked card an accessible eye button and none to unlinked cards", () => {
     renderPage();
     const gengarItem = screen.getByRole("link", { name: "Gengar ex" }).closest("li")!;
-    expect(screen.getByRole("button", { name: /Show card image \(/ }).closest("li")).toBe(gengarItem);
+    // the label names the card the eye previews: a wrong alt beside the right
+    // image would still match a bare "Show card image (" prefix
+    expect(screen.getByRole("button", { name: "Show card image (Gengar ex)" }).closest("li")).toBe(gengarItem);
     expect(gengarItem.querySelector("a")).toHaveAttribute("href", "/deck/gengar-ex/");
     const lowerItem = screen.getByText("Lower").closest("li")!;
     // any button at all: a preview control that lost its accessible name
@@ -272,7 +274,7 @@ describe("ExpansionPage card preview eyes", () => {
     // same press a close
     renderPage();
     const gengarItem = screen.getByRole("link", { name: "Gengar ex" }).closest("li")!;
-    fireEvent.click(within(gengarItem).getByRole("button", { name: /Show card image \(/ }));
+    fireEvent.click(within(gengarItem).getByRole("button", { name: "Show card image (Gengar ex)" }));
     expect(screen.getByTestId("card-preview-image").getAttribute("src")).toBe("/cards/c1-010.webp");
     // the hub destination survives the interaction
     expect(gengarItem.querySelector("a")).toHaveAttribute("href", "/deck/gengar-ex/");

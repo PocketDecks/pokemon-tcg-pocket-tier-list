@@ -154,6 +154,19 @@ const glyphPaintChain = (element: Element): number[] => {
   collect(element);
   const svg = element.querySelector("svg");
   if (svg) collect(svg);
+  // a shape can vanish without touching any element opacity: stroke and fill
+  // each carry their own paint opacity, so the glyph's own geometry is read too
+  for (const shape of svg ? [...svg.querySelectorAll("*")] : []) {
+    const style = getComputedStyle(shape);
+    if (style.stroke && style.stroke !== "none") {
+      const strokeOpacity = Number(style.strokeOpacity);
+      if (Number.isFinite(strokeOpacity) && strokeOpacity < 1) values.push(strokeOpacity);
+    }
+    if (style.fill && style.fill !== "none") {
+      const fillOpacity = Number(style.fillOpacity);
+      if (Number.isFinite(fillOpacity) && fillOpacity < 1) values.push(fillOpacity);
+    }
+  }
   let current: Element | null = element;
   while (current) {
     collect(current);
@@ -195,15 +208,14 @@ describe("card preview eye idle contrast", () => {
   // The rendered eye must keep the muted token at opacity 1; the math below
   // reads the eye's own computed colour and the background actually painted
   // behind it, not an assumed page background.
-  it("styles the production eye with var(--text-muted) and no opacity reduction", () => {
+  it("styles the production eye with a muted token and no opacity reduction", () => {
     renderEye(themeTokens.dark.bg);
     const css = injectedDeclarations();
-    expect(css).toContain("color: var(--text-muted)");
+    // the rule may name any token whose value still clears 3:1 below; pinning
+    // the historical token value here would reject a higher-contrast palette
+    expect(css).toMatch(/color: var\(--/);
     expect(css).not.toMatch(/opacity: 0(\.\d+)?/);
     expect(getComputedStyle(eyeButton()).opacity).toBe("1");
-    // the var must resolve to the tokens this file does the contrast math with
-    expect(themeTokens.dark["text-muted"]).toBe("rgba(255, 255, 255, 0.64)");
-    expect(themeTokens.light["text-muted"]).toBe("#5F5B52");
   });
 
   it.each([
@@ -245,6 +257,23 @@ describe("card preview eye idle contrast", () => {
     // The reproduced finding: the light theme's white-82 is dark ink at 0.82
     // alpha, and the old 0.5 element opacity compounded it to 0.41 effective.
     expect(contrast("rgba(26, 26, 23, 0.41)", themeTokens.light.bg)).toBeLessThan(3);
+  });
+
+  it("rejects a glyph whose own stroke and fill paint are transparent", () => {
+    renderEye(themeTokens.dark.bg);
+    expect(eyeRatio("dark")).toBeGreaterThanOrEqual(3);
+    // the fault leaves the SVG colour, the button opacity and the SVG opacity
+    // exactly as they were, and hides the outline and pupil in their own paint
+    // opacity: only a guard that reads the shapes can see it
+    const fault = document.createElement("style");
+    fault.textContent =
+      '[data-testid="card-preview-eye"] svg * { stroke-opacity: 0; fill-opacity: 0; }';
+    document.head.append(fault);
+    try {
+      expect(() => eyeRatio("dark")).toThrow();
+    } finally {
+      fault.remove();
+    }
   });
 
   it("rejects an invisible glyph even when its colour ratio would pass", () => {

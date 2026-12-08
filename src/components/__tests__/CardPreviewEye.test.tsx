@@ -352,6 +352,22 @@ describe("card preview eye", () => {
     expect(screen.getByTestId("card-preview")).toBeTruthy();
   });
 
+  it("keeps a link's pointer hold when Escape removes the panel that hover opened", () => {
+    // the reader hovers the link, dismisses with Escape and then reaches the
+    // link with the keyboard while the pointer has not moved: the pointer is
+    // still on the link, so a focus-opened panel must not be closed under it
+    render(<Harness />);
+    fireEvent.mouseEnter(link());
+    expect(screen.getByTestId("card-preview")).toBeTruthy();
+    fireEvent.keyDown(window, { key: "Escape" });
+    expect(screen.queryByTestId("card-preview")).toBeNull();
+    fireEvent.focus(link());
+    expect(screen.getByTestId("card-preview")).toBeTruthy();
+    fireEvent.blur(link());
+    act(() => vi.advanceTimersByTime(1000));
+    expect(screen.getByTestId("card-preview")).toBeTruthy();
+  });
+
   it("closes a shown preview on the eye press and keeps a held pointer from reopening it", () => {
     render(<Harness />);
     // the pointer approaches over the card link, which shows the preview,
@@ -362,9 +378,13 @@ describe("card preview eye", () => {
     // the eye reads "Hide card image": the press closes, whatever opened it
     fireEvent.click(eye());
     expect(screen.queryByTestId("card-preview")).toBeNull();
-    fireEvent.mouseEnter(wrapper()); // the held pointer's next enter is consumed
+    // the pointer never left the link, so the held pointer's next link enter is
+    // the one that must be consumed: dispatching on the wrapper would assert
+    // nothing, because the wrapper's enter never opens a preview
+    fireEvent.mouseEnter(link());
     expect(screen.queryByTestId("card-preview")).toBeNull();
-    fireEvent.mouseLeave(wrapper());
+    fireEvent.mouseLeave(link());
+    fireEvent.mouseMove(window); // a real hover carries pointer movement
     fireEvent.mouseEnter(link()); // a fresh deliberate hover opens again
     expect(screen.getByTestId("card-preview")).toBeTruthy();
   });
@@ -1133,6 +1153,7 @@ describe("card preview eye", () => {
     render(<Harness />);
     fireEvent.mouseEnter(link());
     fireEvent.mouseEnter(panel()); // the pointer reached the portal image
+    fireEvent.mouseLeave(link()); // and so left the link, as a browser delivers
     fireEvent.keyDown(window, { key: "Escape" });
     expect(screen.queryByTestId("card-preview")).toBeNull();
     // the pointer was never held on a trigger, so its first deliberate enter
@@ -1145,6 +1166,7 @@ describe("card preview eye", () => {
     render(<Harness />);
     fireEvent.mouseEnter(link());
     fireEvent.mouseEnter(panel()); // the hold was set while the pointer sat on the panel
+    fireEvent.mouseLeave(link()); // the pointer left the link to reach it
     fireEvent.keyDown(window, { key: "Escape" });
     expect(screen.queryByTestId("card-preview")).toBeNull();
     // focus reopens away from the mouse: no pointer enter fires on the way

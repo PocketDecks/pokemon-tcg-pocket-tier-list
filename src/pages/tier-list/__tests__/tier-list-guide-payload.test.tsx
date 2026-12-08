@@ -10,10 +10,13 @@ import { MemoryRouter } from "react-router";
 import i18n from "../../../i18n";
 import TierListPage from "../TierListPage";
 
-// any attempt to import the article payload module fails this file loudly:
-// a passing run here is the proof the tier list never fetches it
+// every attempt to import the article payload module is recorded, so a
+// preload that swallows the rejection cannot hide the fetch from this test
+const payloadImports = vi.hoisted(() => ({ count: 0 }));
+
 vi.mock("../../../content/pilot-guides", () => {
-  throw new Error("the tier list must not import the guide article payload");
+  payloadImports.count += 1;
+  return { pilotGuides: [], pilotGuideByDeckId: new Map() };
 });
 
 const decks = vi.hoisted(() => ({ value: [] as unknown[] }));
@@ -67,7 +70,7 @@ beforeAll(async () => {
 });
 
 describe("tier list keeps the guide article out of its payload", () => {
-  it("renders its guide badge without importing the article payload module", () => {
+  it("renders its guide badge without importing the article payload module", async () => {
     // the published guide's deck is on the feed, so the manifest-backed badge
     // decision has something to fire on
     decks.value = [
@@ -82,7 +85,9 @@ describe("tier list keeps the guide article out of its payload", () => {
     // the manifest-backed badge decision fires for the published deck only
     const badges = screen.getAllByTitle("Guide available");
     expect(badges.length).toBe(1);
-    // and reaching this assertion means the content module was never
-    // imported, because its mock factory throws on any such import
+    // let any deferred import settle, then prove the module was never asked
+    // for: a preload that swallowed its own rejection still counts here
+    await new Promise((resolve) => setTimeout(resolve, 50));
+    expect(payloadImports.count).toBe(0);
   });
 });

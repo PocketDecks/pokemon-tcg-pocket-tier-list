@@ -62,7 +62,6 @@ const disabledRules = {
   "typescript/await-thenable": "off",
   "typescript/consistent-type-imports": "off",
   "typescript/no-floating-promises": "off",
-  "typescript/no-import-type-side-effects": "off",
   "typescript/no-misused-promises": "off",
   "typescript/no-misused-spread": "off",
   "typescript/no-non-null-assertion": "off",
@@ -196,6 +195,7 @@ export default defineConfig({
   ],
   rules: {
     ...jsxA11yRules,
+    "typescript/no-import-type-side-effects": "error",
     "eslint/eqeqeq": ["error", "always", { "null": "ignore" }],
     "eslint/no-promise-executor-return": "error",
     "oxc/approx-constant": "error",

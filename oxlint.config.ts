@@ -92,11 +92,11 @@ const disabledRules = {
   "unicorn/numeric-separators-style": "off",
   "unicorn/prefer-at": "off",
   "unicorn/prefer-import-meta-properties": "off",
-  "unicorn/prefer-native-coercion-functions": "off",
   "unicorn/prefer-single-call": "off",
   "unicorn/prefer-string-raw": "off",
   "unicorn/prefer-string-replace-all": "off",
-  "unicorn/prefer-top-level-await": "off",} as const;
+  "unicorn/prefer-top-level-await": "off",
+} as const;
 
 export default defineConfig({
   extends: [cloudflare],

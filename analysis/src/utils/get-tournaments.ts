@@ -8,7 +8,7 @@ import { isStandardListing } from "./tournament-format";
 const GAME = "POCKET";
 
 const readProcessedFile = (): Tournament[] =>
-  JSON.parse(fs.readFileSync(processedFile(), "utf-8"));
+  JSON.parse(fs.readFileSync(processedFile(), "utf8"));
 
 const readProcessedTournaments = (): Tournament[] => {
   if (!fs.existsSync(processedFile())) return [];

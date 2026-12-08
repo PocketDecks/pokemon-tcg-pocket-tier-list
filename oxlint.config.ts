@@ -55,7 +55,6 @@ const disabledRules = {
   "quality/no-chained-type-assertions": "off",
   "quality/no-known-value-widening": "off",
   "quality/no-object-parameters": "off",
-  "quality/no-reflect-get": "off",
   "quality/no-unknown-returns": "off",
   "quality/no-unsafe-dictionary-type": "off",
   "typescript/array-type": "off",
@@ -195,6 +194,7 @@ export default defineConfig({
   ],
   rules: {
     ...jsxA11yRules,
+    "quality/no-reflect-get": "error",
     "typescript/no-import-type-side-effects": "error",
     "eslint/eqeqeq": ["error", "always", { "null": "ignore" }],
     "eslint/no-promise-executor-return": "error",

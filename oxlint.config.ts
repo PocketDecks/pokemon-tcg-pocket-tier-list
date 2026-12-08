@@ -66,7 +66,6 @@ const disabledRules = {
   "quality/no-unsafe-dictionary-type": "off",
   "react/button-has-type": "off",
   "react/display-name": "off",
-  "react/jsx-key": "off",
   "react/purity": "off",
   "typescript/array-type": "off",
   "typescript/await-thenable": "off",

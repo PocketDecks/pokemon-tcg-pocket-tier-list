@@ -4,6 +4,7 @@ import {
   isPublished,
   validGuideRecord,
   validSubstitution,
+  type PilotGuideArticle,
   type PilotGuideRecord,
   type Substitution,
 } from "../pilot-guide-contract";
@@ -267,5 +268,124 @@ describe("pilot guide legality from real source list", () => {
     const basics = result!.filter((card) => card.id === "a4a-010");
     expect(basics).toEqual([{ id: "a4a-010", count: 1 }]);
     expect(validSubstitution(keepsBasic)).toBe(true);
+  });
+});
+
+describe("link annotations in headings, titles and expansion routes", () => {
+  // typed against the record shape: a misspelt key such as titleSegmants
+  // fails the typecheck instead of silently passing the test
+  const articleRecord = (overrides: Partial<PilotGuideArticle>): PilotGuideRecord => {
+    const base = {
+      ...record(),
+      gamePlan: [],
+      substitutions: [],
+      matchupNotes: [],
+      article: {
+        title: "Heading title",
+        citations: ["Pinned gameplay export v5.5.2"],
+        blocks: [
+          {
+            kind: "p",
+            segments: [{ text: "Plain body." }],
+          },
+        ],
+      } satisfies PilotGuideArticle,
+    };
+    return { ...base, article: { ...base.article, ...overrides } } as PilotGuideRecord;
+  };
+
+  it("accepts an expansion-list route as an internal segment destination", () => {
+    const annotated = articleRecord({
+      blocks: [
+        {
+          kind: "p",
+          segments: [
+            { text: "Set mention: " },
+            { text: "Crimson Blaze", href: "/expansion-list/b1a/" },
+            { text: "." },
+          ],
+        },
+      ],
+    });
+    expect(isPublished(annotated)).toBe(true);
+  });
+
+  it("accepts a heading with link segments alongside its plain text", () => {
+    const annotated = articleRecord({
+      blocks: [
+        {
+          kind: "h2",
+          text: "When Entei stays in front",
+          segments: [
+            { text: "When " },
+            { text: "Entei", href: "https://pocket.limitlesstcg.com/cards/A4a/10", external: true },
+            { text: " stays in front" },
+          ],
+        },
+        { kind: "p", segments: [{ text: "Plain body." }] },
+      ],
+    });
+    expect(isPublished(annotated)).toBe(true);
+  });
+
+  it("rejects a heading whose segments would render blank", () => {
+    const empty = articleRecord({
+      blocks: [{ kind: "h2", text: "When Entei stays in front", segments: [] }],
+    });
+    expect(isPublished(empty)).toBe(false);
+    const blank = articleRecord({
+      blocks: [{ kind: "h2", text: "When Entei stays in front", segments: [{ text: " " }] }],
+    });
+    expect(isPublished(blank)).toBe(false);
+    // the plain-text heading stays publishable: the check is on supplied
+    // segments, not on the presence of the annotation array
+    const plain = articleRecord({ blocks: [{ kind: "h2", text: "When Entei stays in front" }] });
+    expect(isPublished(plain)).toBe(true);
+  });
+
+  it("accepts annotated title segments next to the plain SEO title", () => {
+    const annotated = articleRecord({
+      titleSegments: [
+        { text: "Mega Charizard Y ex", href: "https://pocket.limitlesstcg.com/cards/B1a/14", external: true },
+        { text: " title" },
+      ],
+    });
+    expect(isPublished(annotated)).toBe(true);
+  });
+
+  it("validates the supplied title segments rather than a default", () => {
+    // a supplied segments array with an empty-text member must reach the
+    // decision: the record is rejected because of what the fixture supplied,
+    // not because some fallback decided for it
+    const bad = articleRecord({
+      titleSegments: [{ text: "" }, { text: " title" }],
+    });
+    expect(isPublished(bad)).toBe(false);
+  });
+
+  it("rejects an empty title segment array that would render a blank heading", () => {
+    const annotated = articleRecord({ titleSegments: [] });
+    expect(isPublished(annotated)).toBe(false);
+  });
+
+  it("keeps a legacy record without title segments publishable", () => {
+    const legacy = articleRecord({ titleSegments: undefined });
+    expect(isPublished(legacy)).toBe(true);
+  });
+
+  it("still rejects an internal link outside deck and expansion routes", () => {
+    const annotated = articleRecord({
+      blocks: [{ kind: "p", segments: [{ text: "Bad link", href: "/card/b1a-014" }] }],
+    });
+    expect(isPublished(annotated)).toBe(false);
+  });
+
+  it("rejects an empty segment that annotation merging might leave behind", () => {
+    const annotated = articleRecord({
+      blocks: [
+        { kind: "p", segments: [{ text: " " }, { text: "Next" }] },
+      ],
+    });
+    expect(isPublished(annotated)).toBe(false);
   });
 });

@@ -59,11 +59,15 @@
     "close": "Fermer"
   },
   "adblocker": {
-    "lead": "Votre bloqueur de publicités",
-    "respect": "respecte-t-il",
-    "middle": "votre vie privée ? Si vous n'êtes pas sûr, moi et beaucoup d'autres pouvons recommander",
-    "recommend": "uBlock Origin de Raymond Hill",
-    "footer": "Évidemment non sponsorisé. Juste une préoccupation sincère d'une personne partageant les mêmes idées."
+    "message0": "Nous savons que vous utilisez un bloqueur de publicités, et nous n'allons absolument rien faire à ce sujet. 🤷‍♀️",
+    "message1": "Cette publicité a été bloquée avec succès. Félicitations ! À la prochaine page 🫡",
+    "message2": "Nous garderons cette activité de blocage de pub comme notre <em>petit</em> secret, d'accord ?",
+    "message3": "On ne vous juge pas pour avoir bloqué une pub. Ça aurait pu être pire. Certaines personnes <em>téléchargent</em> des voitures…",
+    "ctaShare": "Ce serait cool que vous partagiez ce site avec vos amis",
+    "ctaKofi": "Nous avons maintenant une <link>page de dons Ko-fi</link>, juste au cas où",
+    "ctaPlaceholder1": "Cette phrase était censée être un appel à l'action, mais je suis à court d'idées. Likez, partagez, abonnez-vous, ou quelque chose.",
+    "ctaPlaceholder2": "# TODO : Écrire un appel à l'action convaincant et conscient de lui-même. Ne faites pas d'erreurs.",
+    "ctaShiny": "Un SHINY✨ appel à l'action sauvage est apparu ! Que ferez-VOUS ?"
   },
   "userAccount": {
     "title": "Compte utilisateur",
@@ -130,7 +134,6 @@
     "viaTrade": "par échange",
     "acquisitionUnknown": "aucune donnée d'obtention dans le catalogue",
     "swapSacrifice": "Chaque échange vaut moins que la carte remplacée ; il n'aide que si la carte ajoutée est dans votre collection.",
-    "swapOwned": "carte ajoutée dans votre collection",
     "swapMissing": "carte ajoutée manquante ×{{count}}",
     "missingOtherMarks_one": "{{count}} autre marque sur des cartes hors de cette liste",
     "missingOtherMarks_other": "{{count}} autres marques sur des cartes hors de cette liste",
@@ -301,7 +304,8 @@
     }
   },
   "tierList": {
-    "metaShare": "Part du méta"
+    "metaShare": "Part du méta",
+    "guideAvailable": "Guide disponible"
   },
   "notFound": {
     "title": "Page introuvable",
@@ -455,6 +459,10 @@
     "window": "Période {{window}}",
     "data": "Données {{data}}",
     "swap": "Échange",
-    "scenarioLabel": "Scénario hypothétique."
+    "scenarioLabel": "Scénario hypothétique.",
+    "previewOpen": "Afficher l'image de la carte",
+    "previewClose": "Masquer l'image de la carte",
+    "previewError": "Impossible de charger l'image de la carte.",
+    "previewLoading": "Chargement de l'image de la carte…"
   }
 }

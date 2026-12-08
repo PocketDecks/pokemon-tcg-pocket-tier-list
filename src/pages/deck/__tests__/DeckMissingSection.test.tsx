@@ -11,11 +11,26 @@ import DeckMissingSection from "../DeckMissingSection";
 import SwapCollectionTag, { addedCardAffordable } from "../SwapCollectionTag";
 import { resetAcquisitionCache, loadAcquisition } from "../../../app/acquisition-api";
 import i18n from "../../../i18n";
+import { SwapLabel, SwapName } from "../deck-page.styles";
 
 const CHARMANDER = "a1-033";
 const CHARMANDER_ALT = "b2b-007";
 const HOOPA = "b4-103";
 const NO_DATA = "zz-999";
+
+/** The styled-components declarations emitted for an element's classes. */
+const rulesFor = (className: string): string => {
+  const classes = className.split(/\s+/);
+  const rules: string[] = [];
+  for (const sheet of document.styleSheets) {
+    for (const rule of sheet.cssRules) {
+      if (rule instanceof CSSStyleRule && classes.some((name) => rule.selectorText?.includes(`.${name}`))) {
+        rules.push(rule.style.cssText);
+      }
+    }
+  }
+  return rules.join("\n");
+};
 
 const MarkOnMount = ({ ids }: { ids: readonly string[] }) => {
   const { addMissing } = useContext(MissingContext);
@@ -55,6 +70,30 @@ const i18nReady = async () => {
 };
 
 describe("deck missing section (T06)", () => {
+  it("declares a wrapping, untruncated card name beside the warning label", () => {
+    // the 320px fault: an ellipsis name starves to "C…" next to the label;
+    // the style must wrap and keep the name floor, never clip. jsdom has no
+    // layout, so this guard reads the declarations; the rendered width and
+    // line count are measured in the browser probe.
+    const view = render(
+      <SwapLabel>
+        <SwapName>Copycat</SwapName>
+      </SwapLabel>
+    );
+    const name = view.getByText("Copycat");
+    const nameDeclarations = rulesFor(name.className);
+    expect(nameDeclarations).toContain("min-width: 8rem");
+    expect(nameDeclarations).not.toContain("white-space: nowrap");
+    expect(nameDeclarations).not.toContain("text-overflow: ellipsis");
+    // a height cap or hidden overflow would clip a wrapped name silently
+    expect(nameDeclarations).not.toMatch(/max-height:/);
+    expect(nameDeclarations).not.toMatch(/-webkit-line-clamp/);
+    expect(nameDeclarations).not.toMatch(/overflow:\s*hidden/);
+    const labelDeclarations = rulesFor((name.parentElement as HTMLElement).className);
+    expect(labelDeclarations).toContain("flex-wrap: wrap");
+    expect(labelDeclarations).not.toMatch(/overflow:\s*hidden/);
+  });
+
   beforeEach(async () => {
     window.localStorage.clear();
     resetAcquisitionCache();
@@ -432,27 +471,27 @@ describe("deck missing section (T06)", () => {
     if (send) expect(send).not.toHaveBeenCalled();
   }, 30000);
 
-  it("tags a swap as affordable when one mark leaves the required copy", () => {
-    // one a2-150-style mark: two copies minus one mark leaves one available
-    // copy, which satisfies a one-copy requirement
-    renderTag([CHARMANDER], [CHARMANDER]);
-    const tag = screen.getByTestId("swap-collection-tag");
-    expect(tag.getAttribute("data-owned")).toBe("true");
-    expect(tag.textContent).toContain("added card in your collection");
+  it("labels no swap without marks: an empty map is not an ownership claim", () => {
+    renderTag([], [CHARMANDER]);
+    expect(screen.queryByTestId("swap-collection-tag")).toBeNull();
   });
 
-  it("tags a swap as blocked when the marks exceed the available copies", () => {
+  it("stays unlabelled while the marks still leave the required copies", () => {
+    // one mark leaves one available copy, which satisfies the requirement
+    renderTag([CHARMANDER], [CHARMANDER]);
+    expect(screen.queryByTestId("swap-collection-tag")).toBeNull();
+  });
+
+  it("warns when the marks exceed the available copies", () => {
     // two marks leave zero copies: a genuinely insufficient control
     renderTag([CHARMANDER, CHARMANDER], [CHARMANDER]);
     const tag = screen.getByTestId("swap-collection-tag");
-    expect(tag.getAttribute("data-owned")).toBe("false");
     expect(tag.textContent).toContain("added card marked missing ×1");
   });
 
-  it("tags a two-copy requirement as blocked by a single mark", () => {
+  it("warns when a single mark blocks a two-copy requirement", () => {
     renderTag([CHARMANDER], [CHARMANDER, CHARMANDER]);
     const tag = screen.getByTestId("swap-collection-tag");
-    expect(tag.getAttribute("data-owned")).toBe("false");
     expect(tag.textContent).toContain("added card marked missing ×1");
   });
 

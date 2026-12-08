@@ -1,10 +1,16 @@
+/** The probe and gate behaviour the notice had before the copy change. The
+ * rendered-copy, CTA, locale, RNG and leader coverage lives in
+ * AdBlockerNotice.copy.test.tsx, which mocks the probe instead of racing it. */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act, render, screen } from "@testing-library/react";
+import { MemoryRouter } from "react-router";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 
 vi.mock("react-i18next", () => ({
   useTranslation: () => ({
     t: (key: string, fallback?: string) => fallback ?? key,
   }),
+  Trans: ({ children }: { children?: React.ReactNode }) => <>{children}</>,
 }));
 
 vi.mock("../../ads/useAdsState", () => ({
@@ -33,6 +39,17 @@ const withRealAds = (useReal: boolean) =>
     reserved: useReal,
   });
 
+const mount = () => {
+  const queryClient = new QueryClient({ defaultOptions: { queries: { staleTime: Infinity, retry: false } } });
+  return render(
+    <MemoryRouter initialEntries={["/en"]}>
+      <QueryClientProvider client={queryClient}>
+        <AdBlockerNotice />
+      </QueryClientProvider>
+    </MemoryRouter>
+  );
+};
+
 beforeEach(async () => {
   vi.resetModules();
   ({ default: AdBlockerNotice } = await import("../AdBlockerNotice"));
@@ -50,36 +67,38 @@ afterEach(() => {
 describe("AdBlockerNotice", () => {
   it("neither probes nor shows the notice without marketing consent", async () => {
     withRealAds(false);
-    render(<AdBlockerNotice />);
+    mount();
     await settle();
 
     expect(fetchMock).not.toHaveBeenCalled();
     expect(document.querySelector('script[src*="adsbygoogle.js"]')).toBeNull();
-    expect(screen.queryByText(/Does your ad blocker/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/^adblocker\.message[0-3]/)).toBeNull();
   });
 
   it("shows the notice when the probe is rejected", async () => {
     withRealAds(true);
     fetchMock.mockRejectedValue(new TypeError("Failed to fetch"));
-    render(<AdBlockerNotice />);
+    mount();
 
-    expect(await screen.findByText(/Does your ad blocker/)).toBeInTheDocument();
+    // the drawn message is one of four, so the assertion names the set and
+    // checks the element that renders it is visible, not the hook it sits in
+    expect(await screen.findByText(/^adblocker\.message[0-3]/)).toBeVisible();
   });
 
   it("hides the notice when the probe resolves", async () => {
     withRealAds(true);
-    render(<AdBlockerNotice />);
+    mount();
     await settle();
 
     expect(fetchMock).toHaveBeenCalledTimes(1);
-    expect(screen.queryByText(/Does your ad blocker/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/^adblocker\.message[0-3]/)).toBeNull();
   });
 
   it("hides the notice when the probe times out", async () => {
     vi.useFakeTimers();
     withRealAds(true);
     fetchMock.mockImplementation(hangUntilAborted);
-    render(<AdBlockerNotice />);
+    mount();
     const signal: AbortSignal = fetchMock.mock.calls[0][1].signal;
 
     await act(() => vi.advanceTimersByTimeAsync(2499));
@@ -89,6 +108,6 @@ describe("AdBlockerNotice", () => {
     expect(signal.aborted).toBe(true);
 
     expect(fetchMock).toHaveBeenCalledTimes(1);
-    expect(screen.queryByText(/Does your ad blocker/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/^adblocker\.message[0-3]/)).toBeNull();
   });
 });

@@ -59,11 +59,15 @@
     "close": "Chiudi"
   },
   "adblocker": {
-    "lead": "Il tuo ad blocker",
-    "respect": "rispetta",
-    "middle": "la tua privacy? Se non ne sei sicuro, io e molti altri possiamo consigliare",
-    "recommend": "uBlock Origin di Raymond Hill",
-    "footer": "Ovviamente non sponsorizzato. Solo una genuina preoccupazione da parte di un individuo affine."
+    "message0": "Sappiamo che stai usando un blocco annunci, e non faremo esattamente niente al riguardo. 🤷‍♀️",
+    "message1": "Questo annuncio è stato bloccato con successo. Congratulazioni! Ci vediamo alla prossima pagina 🫡",
+    "message2": "Manterremo questa attività di blocco degli annunci come nostro <em>piccolo</em> segreto, ok?",
+    "message3": "Non ti giudichiamo per aver bloccato un annuncio. Poteva andare peggio. C'è chi <em>scarica</em> auto…",
+    "ctaShare": "Sarebbe figo se condividessi questo sito con i tuoi amici",
+    "ctaKofi": "Ora abbiamo una <link>pagina donazioni su Ko-fi</link>, giusto per sapere",
+    "ctaPlaceholder1": "Questa frase doveva essere un invito all'azione, ma ho finito le idee. Metti like, condividi, iscriviti o qualcosa del genere.",
+    "ctaPlaceholder2": "# TODO: Scrivi un invito all'azione convincente e consapevole. Non fare errori.",
+    "ctaShiny": "Un SHINY✨ invito all'azione selvatico è apparso! Cosa farai TU?"
   },
   "userAccount": {
     "title": "Account Utente",
@@ -130,7 +134,6 @@
     "viaTrade": "via scambio",
     "acquisitionUnknown": "nessun dato di acquisizione nel catalogo",
     "swapSacrifice": "Ogni scambio vale meno della carta che sostituisce; aiuta solo se la carta aggiunta è nella tua collezione.",
-    "swapOwned": "carta aggiunta nella tua collezione",
     "swapMissing": "carta aggiunta mancante ×{{count}}",
     "missingOtherMarks_one": "{{count}} altro contrassegno su carte fuori da questa lista",
     "missingOtherMarks_other": "{{count}} altri contrassegni su carte fuori da questa lista",
@@ -301,7 +304,8 @@
     }
   },
   "tierList": {
-    "metaShare": "Condivisione nel Meta"
+    "metaShare": "Condivisione nel Meta",
+    "guideAvailable": "Guida disponibile"
   },
   "notFound": {
     "title": "Pagina non trovata",
@@ -455,6 +459,10 @@
     "window": "Finestra {{window}}",
     "data": "Dati {{data}}",
     "swap": "Scambio",
-    "scenarioLabel": "Scenario ipotetico."
+    "scenarioLabel": "Scenario ipotetico.",
+    "previewOpen": "Mostra l'immagine della carta",
+    "previewClose": "Nascondi l'immagine della carta",
+    "previewError": "Impossibile caricare l'immagine della carta.",
+    "previewLoading": "Caricamento dell'immagine della carta…"
   }
 }

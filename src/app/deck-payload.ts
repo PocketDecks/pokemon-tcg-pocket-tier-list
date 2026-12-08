@@ -25,6 +25,12 @@ const isDeckList = (list: unknown): boolean =>
   isFiniteNumber(list.score) &&
   isFiniteNumber(list.strength);
 
+/** A Power score the ranking may use: a finite number, or null for unranked.
+ * A missing field, a numeric string and Infinity all describe no score, so
+ * they normalise to null at the feed boundary rather than reaching a selector
+ * that would treat them as ranked. 0 is a real score. */
+const toPowerScore = (value: unknown): number | null => (isFiniteNumber(value) ? value : null);
+
 const isPartialDeck = (deck: unknown): deck is PipelinePartialDeck =>
   isRecord(deck) &&
   typeof deck.name === "string" &&
@@ -40,7 +46,7 @@ export const parseBestDecks = (
   if (!Array.isArray(data) || !data.every(isPartialDeck)) {
     throw new Error(`${file} has an unexpected shape`);
   }
-  return data;
+  return data.map((deck) => ({ ...deck, powerScore: toPowerScore(deck.powerScore) }));
 };
 
 export const fetchBestDecks = async (

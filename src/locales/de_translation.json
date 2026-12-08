@@ -59,11 +59,15 @@
     "close": "Schließen"
   },
   "adblocker": {
-    "lead": "Respektiert dein Werbeblocker",
-    "respect": "wirklich",
-    "middle": "deine Privatsphäre? Wenn du dir nicht sicher bist, können ich und viele andere",
-    "recommend": "uBlock Origin von Raymond Hill empfehlen",
-    "footer": "Offensichtlich nicht gesponsert. Nur ein echtes Anliegen von einem Gleichgesinnten."
+    "message0": "Wir wissen, dass du einen Adblocker benutzt, und wir werden genau nichts dagegen unternehmen. 🤷‍♀️",
+    "message1": "Diese Werbung wurde erfolgreich blockiert. Herzlichen Glückwunsch! Bis zur nächsten Seite 🫡",
+    "message2": "Wir halten diese Werbeblocker-Aktivität als unser <em>kleines</em> Geheimnis, okay?",
+    "message3": "Wir verurteilen dich nicht fürs Blockieren einer Werbung. Es könnte schlimmer sein. Manche <em>laden</em> Autos herunter…",
+    "ctaShare": "Es wäre cool, wenn du diese Website mit deinen Freunden teilen würdest",
+    "ctaKofi": "Wir haben jetzt eine <link>Ko-fi-Spendenseite</link>, nur für den Fall",
+    "ctaPlaceholder1": "Dieser Satz sollte eine Handlungsaufforderung sein, aber mir fielen keine Ideen mehr ein. Liken, teilen, abonnieren oder so.",
+    "ctaPlaceholder2": "# TODO: Eine überzeugende selbstbewusste Handlungsaufforderung schreiben. Keine Fehler machen.",
+    "ctaShiny": "Eine wilde SHINY✨ Handlungsaufforderung ist erschienen! Was wirst DU tun?"
   },
   "userAccount": {
     "title": "Benutzerkonto",
@@ -130,7 +134,6 @@
     "viaTrade": "per Tausch",
     "acquisitionUnknown": "keine Bezugsdaten im Katalog",
     "swapSacrifice": "Jeder Tausch ist weniger wert als die ersetzte Karte; er hilft nur, solange die hinzugefügte Karte in deiner Sammlung ist.",
-    "swapOwned": "hinzugefügte Karte in deiner Sammlung",
     "swapMissing": "hinzugefügte Karte fehlt ×{{count}}",
     "missingOtherMarks_one": "{{count}} weitere Markierung auf Karten außerhalb dieser Liste",
     "missingOtherMarks_other": "{{count}} weitere Markierungen auf Karten außerhalb dieser Liste",
@@ -301,7 +304,8 @@
     }
   },
   "tierList": {
-    "metaShare": "Meta-Anteil"
+    "metaShare": "Meta-Anteil",
+    "guideAvailable": "Guide verfügbar"
   },
   "notFound": {
     "title": "Seite nicht gefunden",
@@ -455,6 +459,10 @@
     "window": "Zeitraum {{window}}",
     "data": "Daten {{data}}",
     "swap": "Tausch",
-    "scenarioLabel": "Hypothetisches Szenario."
+    "scenarioLabel": "Hypothetisches Szenario.",
+    "previewOpen": "Kartenbild anzeigen",
+    "previewClose": "Kartenbild ausblenden",
+    "previewError": "Kartenbild konnte nicht geladen werden.",
+    "previewLoading": "Kartenbild wird geladen…"
   }
 }

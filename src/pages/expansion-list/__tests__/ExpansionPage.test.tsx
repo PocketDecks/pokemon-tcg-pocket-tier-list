@@ -9,7 +9,7 @@ const i18nReady = vi.hoisted(async () => {
   });
 });
 
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, within } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { MemoryRouter, Route, Routes } from "react-router";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -251,6 +251,33 @@ describe("ExpansionPage", () => {
   it("lists each live deck as a row with its name beside the card", () => {
     renderPage();
     expect(screen.getByText("Mega Lucario ex").closest("li")).not.toBeNull();
+  });
+});
+
+describe("ExpansionPage card preview eyes", () => {
+  it("gives each linked card an accessible eye button and none to unlinked cards", () => {
+    renderPage();
+    const gengarItem = screen.getByRole("link", { name: "Gengar ex" }).closest("li")!;
+    // the label names the card the eye previews: a wrong alt beside the right
+    // image would still match a bare "Show card image (" prefix
+    expect(screen.getByRole("button", { name: "Show card image (Gengar ex)" }).closest("li")).toBe(gengarItem);
+    expect(gengarItem.querySelector("a")).toHaveAttribute("href", "/deck/gengar-ex/");
+    const lowerItem = screen.getByText("Lower").closest("li")!;
+    // any button at all: a preview control that lost its accessible name
+    // would slip past a name-scoped query
+    expect(within(lowerItem).queryByRole("button")).toBeNull();
+  });
+
+  it("previews the exact expansion card print from the eye", () => {
+    // a keyboard-activated press carries no pointer move, so it opens the
+    // pinned preview; a pointer approach would hover-open first and make the
+    // same press a close
+    renderPage();
+    const gengarItem = screen.getByRole("link", { name: "Gengar ex" }).closest("li")!;
+    fireEvent.click(within(gengarItem).getByRole("button", { name: "Show card image (Gengar ex)" }));
+    expect(screen.getByTestId("card-preview-image").getAttribute("src")).toBe("/cards/c1-010.webp");
+    // the hub destination survives the interaction
+    expect(gengarItem.querySelector("a")).toHaveAttribute("href", "/deck/gengar-ex/");
   });
 });
 

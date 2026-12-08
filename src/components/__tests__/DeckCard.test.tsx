@@ -1,6 +1,7 @@
-import { fireEvent, render, screen, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { MemoryRouter } from "react-router";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import DeckCard from "../DeckCard";
 import type { FullDeckType } from "../../contexts/DecksContext";
 import type { MetaShareEntry } from "../../types/pipeline-data";
@@ -331,6 +332,80 @@ describe("DeckCard name label geometry", () => {
     expect(screen.queryByText("Card One")).not.toBeInTheDocument();
   });
 });
+describe("DeckCard guide badge", () => {
+  // earlier describes in this file leave their renders mounted
+  beforeEach(() => {
+    cleanup();
+  });
+
+  afterEach(() => {
+    cleanup();
+  });
+
+  const pairDeck: FullDeckType = {
+    ...deck,
+    iconSecondary: { ...card, id: "card-3", name: "Greninja" },
+  };
+
+  it("shows the guide sign beside the share badge when a guide label is supplied", () => {
+    render(
+      <MemoryRouter>
+        <DeckCard deck={pairDeck} metaShare={metaShare} metaShareLabel="Meta share" guideLabel="Guide available" />
+      </MemoryRouter>
+    );
+    const badge = screen.getByTestId("deck-card-guide-badge");
+    expect(badge.getAttribute("title")).toBe("Guide available");
+    expect(badge.querySelector("svg")).toBeTruthy();
+    // the rendered sign sits clear of the layout flow and never intercepts
+    // the pointer: the tile beneath it stays the hit target
+    expect(getComputedStyle(badge).position).toBe("absolute");
+    expect(getComputedStyle(badge).pointerEvents).toBe("none");
+    // the badge is not focusable, so the tile gains no extra tab stop
+    expect(badge.getAttribute("tabindex")).toBeNull();
+    expect(badge.querySelector("a, button")).toBeNull();
+    // the share badge, the secondary art and the deck link stay intact, and
+    // the guide availability rides the focused link's accessible name
+    expect(screen.getByTitle("Meta share")).toBeTruthy();
+    expect(
+      screen.getByRole("link", { name: "Card One / Greninja, Meta share 10.0%, Guide available" })
+    ).toBeInTheDocument();
+    expect(screen.getAllByRole("link")).toHaveLength(1);
+    // the sign itself is never a tab stop
+    expect(badge.hasAttribute("tabindex")).toBe(false);
+  });
+
+  it("keeps the guide sign out of the tab order under real traversal with secondary art", async () => {
+    const user = userEvent.setup();
+    render(
+      <MemoryRouter>
+        <DeckCard deck={pairDeck} metaShare={metaShare} metaShareLabel="Meta share" guideLabel="Guide available" />
+      </MemoryRouter>
+    );
+    const tile = screen.getByTestId("deck-card-tile");
+    await user.tab();
+    // the deck link is the card's only tab stop and it announces the guide
+    expect(document.activeElement).toBe(screen.getByRole("link", { name: "Card One / Greninja, Meta share 10.0%, Guide available" }));
+    await user.tab();
+    // the next stop has left the whole tile: neither the secondary art nor the
+    // sign may catch it
+    expect(tile.contains(document.activeElement as Node)).toBe(false);
+  });
+
+  it("shows no guide sign without a guide label and adds no tab stop", () => {
+    render(
+      <MemoryRouter>
+        <DeckCard deck={deck} />
+      </MemoryRouter>
+    );
+    // the badge itself, by its own selector: asserting only its title would
+    // pass for a badge rendered without one
+    expect(screen.queryByTestId("deck-card-guide-badge")).toBeNull();
+    expect(document.querySelector('[title="Guide available"]')).toBeNull();
+    expect(screen.getAllByRole("link")).toHaveLength(1);
+    expect(document.querySelectorAll("[tabindex]").length).toBe(0);
+  });
+});
+
 describe("DeckCard meta share for a window", () => {
   const allNew = (name: string, share: number): MetaShareEntry => ({
     name,

@@ -222,7 +222,7 @@ export const createFakeGoogle = (options: FakeGoogleOptions) => {
     return json(200, {
       users: matches.map((user) => ({
         localId: user.uid,
-        ...(user.email === null ? {} : { email: user.email }),
+        email: user.email ?? undefined,
         emailVerified: user.emailVerified,
         disabled: user.disabled,
       })),

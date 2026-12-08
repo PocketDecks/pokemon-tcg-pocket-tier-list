@@ -46,7 +46,7 @@ describe("withStoreLock", () => {
     process.on("unhandledRejection", unhandled);
     try {
       expect(() => withStoreLock(fixture.store, lateCallback)).toThrow(TypeError);
-      await new Promise((resolve) => setImmediate(resolve));
+      await new Promise((resolve) => { setImmediate(resolve); });
     } finally {
       process.off("unhandledRejection", unhandled);
     }

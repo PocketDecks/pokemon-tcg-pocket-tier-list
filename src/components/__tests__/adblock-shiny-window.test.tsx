@@ -184,7 +184,7 @@ describe("the shiny CTA opens the default feed's leader", () => {
     // a destination added after that resolve would otherwise slip past
     await waitFor(() => expect(payload.fetchBestDecks).toHaveBeenCalledWith(DEFAULT_WINDOW));
     await act(async () => {
-      await new Promise((resolve) => setTimeout(resolve, 50));
+      await new Promise((resolve) => { setTimeout(resolve, 50); });
     });
     expect(screen.queryByRole("link", { name: "POKéMON" })).toBeNull();
   });

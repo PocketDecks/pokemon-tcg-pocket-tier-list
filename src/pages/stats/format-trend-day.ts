@@ -6,6 +6,6 @@ export const formatTrendDay = (value: string, language: string): string => {
     : date.toLocaleDateString(language, {
         day: "numeric",
         month: "short",
-        ...(dateOnly ? { timeZone: "UTC" } : {}),
+        timeZone: dateOnly ? "UTC" : undefined,
       });
 };

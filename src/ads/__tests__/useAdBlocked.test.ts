@@ -5,7 +5,7 @@ import { ADSENSE_SCRIPT_URL } from "../adsConfig";
 type UseAdBlocked = (enabled: boolean) => boolean;
 
 const settle = () =>
-  act(() => new Promise<void>((resolve) => setTimeout(resolve, 0)));
+  act(() => new Promise<void>((resolve) => { setTimeout(resolve, 0); }));
 
 const hangUntilAborted = (_url: string, init?: RequestInit) =>
   new Promise<Response>((_resolve, reject) => {

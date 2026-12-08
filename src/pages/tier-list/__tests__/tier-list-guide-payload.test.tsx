@@ -98,7 +98,7 @@ describe("tier list keeps the guide article out of its payload", () => {
     expect(badges.length).toBe(1);
     // let any deferred import settle, then prove the module was never asked
     // for: a preload that swallowed its own rejection still counts here
-    await new Promise((resolve) => setTimeout(resolve, 50));
+    await new Promise((resolve) => { setTimeout(resolve, 50); });
     expect(payloadImports.count).toBe(0);
   });
 });

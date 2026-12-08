@@ -50,7 +50,7 @@ const server = (await import("node:http")).createServer((req, res) => {
     res.end();
   }
 });
-await new Promise((resolve_) => server.listen(0, "127.0.0.1", resolve_));
+await new Promise((resolve_) => { server.listen(0, "127.0.0.1", resolve_); });
 const origin = `http://127.0.0.1:${server.address().port}`;
 
 const GUIDE_ROUTE = "/deck/mega-charizard-y-ex-b1a-014&charizard-c1-018/";
@@ -75,7 +75,7 @@ const gateRow = (name, pass, detail) => {
   if (outFile) writeFileSync(`${outFile.replace(/\.json$/, "")}-gate.json`, JSON.stringify(gateRows, null, 2));
   console.log(`${pass ? "GATE PASS" : "GATE FAIL"} ${name}${detail === undefined ? "" : ` ${JSON.stringify(detail).slice(0, 220)}`}`);
 };
-const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+const wait = (ms) => new Promise((r) => { setTimeout(r, ms); });
 const r6 = (v) => Math.round(v * 1e6) / 1e6;
 
 /** The four-edge inset assertion: every panel edge keeps the 8 px viewport

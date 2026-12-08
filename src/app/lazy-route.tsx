@@ -6,5 +6,6 @@ export const lazyRoute = <Props extends object>(load: () => Promise<{ default: C
     throw error;
   }));
   let Page = create();
-  return (props: Props) => <Page {...props} />;
+  const Route = (props: Props) => <Page {...props} />;
+  return Route;
 };

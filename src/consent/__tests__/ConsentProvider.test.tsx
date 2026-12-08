@@ -76,11 +76,13 @@ const loadProvider = async () => {
   const { ThemeProvider: FreshThemeProvider } = await import("../../contexts/ThemeContext");
   const module = await import("../ConsentProvider");
   const FreshConsentProvider = module.default;
-  return ({ children }: { children: ReactNode }) => (
-    <FreshThemeProvider>
-      <FreshConsentProvider>{children}</FreshConsentProvider>
-    </FreshThemeProvider>
-  );
+  return function FreshConsentWrapper({ children }: { children: ReactNode }) {
+    return (
+      <FreshThemeProvider>
+        <FreshConsentProvider>{children}</FreshConsentProvider>
+      </FreshThemeProvider>
+    );
+  };
 };
 
 describe("ConsentProvider region policy", () => {

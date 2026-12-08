@@ -1,7 +1,7 @@
 import cloudflare from "@cloudflare/oxlint-config";
 import { defineConfig } from "oxlint";
 
-const testFiles = ["**/__tests__/**/*.{ts,tsx}", "**/*.{test,spec}.{ts,tsx}"];
+const testFiles = ["**/__tests__/**/*.{ts,tsx,js,cjs,mjs}", "**/*.{test,spec}.{ts,tsx,js,cjs,mjs}"];
 const pageFiles = ["src/pages/**/*.{ts,tsx}"];
 const appPureFiles = ["src/app/**/*.ts"];
 const scriptFiles = ["scripts/**/*.{js,mjs}", "vite.config.mts"];
@@ -48,22 +48,16 @@ const jsxA11yRules = {
 const disabledRules = {
   "@nkzw/no-instanceof": "off",
   "eslint/curly": "off",
-  "eslint/eqeqeq": "off",
   "eslint/no-console": "off",
-  "eslint/no-promise-executor-return": "off",
   "eslint/prefer-object-has-own": "off",
   "import/consistent-type-specifier-style": "off",
-  "oxc/approx-constant": "off",
   "quality/no-array-filter-map": "off",
   "quality/no-chained-type-assertions": "off",
-  "quality/no-conditional-empty-object-spread": "off",
   "quality/no-known-value-widening": "off",
   "quality/no-object-parameters": "off",
   "quality/no-reflect-get": "off",
   "quality/no-unknown-returns": "off",
   "quality/no-unsafe-dictionary-type": "off",
-  "react/button-has-type": "off",
-  "react/display-name": "off",
   "typescript/array-type": "off",
   "typescript/await-thenable": "off",
   "typescript/consistent-type-imports": "off",
@@ -118,6 +112,9 @@ export default defineConfig({
     {
       files: testFiles,
       env: { ...cloudflare.env, node: true },
+      rules: {
+        "oxc/approx-constant": "off",
+      },
     },
     {
       files: ["analysis/**/*.{ts,cjs}", ...scriptFiles],
@@ -199,6 +196,12 @@ export default defineConfig({
   ],
   rules: {
     ...jsxA11yRules,
+    "eslint/eqeqeq": ["error", "always", { "null": "ignore" }],
+    "eslint/no-promise-executor-return": "error",
+    "oxc/approx-constant": "error",
+    "quality/no-conditional-empty-object-spread": "error",
+    "react/button-has-type": "error",
+    "react/display-name": "error",
     "react/refs": "off",
     "react/set-state-in-effect": "off",
   },

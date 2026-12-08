@@ -36,7 +36,7 @@ describe("i18n backend", () => {
         if (!error) throw new Error("callback threw");
       });
 
-      await new Promise((resolve) => setTimeout(resolve, 200));
+      await new Promise((resolve) => { setTimeout(resolve, 200); });
       expect(calls).toHaveLength(1);
     } finally {
       process.off("unhandledRejection", swallow);

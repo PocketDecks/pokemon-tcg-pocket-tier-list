@@ -40,7 +40,7 @@ const ReadyCrashPage = () => {
     fault.reached();
     throw new Error("same path render crash");
   }
-  return <button onClick={() => setCrash(true)}>crash route</button>;
+  return <button type="button" onClick={() => setCrash(true)}>crash route</button>;
 };
 
 const HealthyPage = () => {

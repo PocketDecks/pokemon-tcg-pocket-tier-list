@@ -68,7 +68,7 @@ const withRecord = async (
     expect(loaded.publishedPilotGuides[KEY], "the fixture must reach the module the section imports").toBe(mutated);
     renderSection();
     await act(async () => {
-      await new Promise((resolve) => setTimeout(resolve, 50));
+      await new Promise((resolve) => { setTimeout(resolve, 50); });
     });
     await assert();
   } finally {
@@ -123,7 +123,7 @@ describe("deck route loads the published article lazily", () => {
       </I18nextProvider>
     );
     await act(async () => {
-      await new Promise((resolve) => setTimeout(resolve, 200));
+      await new Promise((resolve) => { setTimeout(resolve, 200); });
     });
     expect(publishedPilotGuides[KEY].approved).toBe(true);
     expect(screen.queryByTestId("pilot-guide")).toBeNull();
@@ -155,7 +155,7 @@ describe("deck route loads the published article lazily", () => {
       expect(isPublished(publishedPilotGuides[unlistedKey])).toBe(true);
       renderSection(unlisted);
       await act(async () => {
-        await new Promise((resolve) => setTimeout(resolve, 300));
+        await new Promise((resolve) => { setTimeout(resolve, 300); });
       });
       expect(screen.queryByTestId("pilot-guide")).toBeNull();
       expect(screen.queryByTestId("pilot-guide-article")).toBeNull();

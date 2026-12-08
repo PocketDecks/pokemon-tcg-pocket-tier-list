@@ -142,7 +142,7 @@ describe("mapWithConcurrency", () => {
     const result = await mapWithConcurrency([1, 2, 3, 4, 5, 6], 2, async (value) => {
       active += 1;
       peak = Math.max(peak, active);
-      await new Promise((resolve) => setTimeout(resolve, 5));
+      await new Promise((resolve) => { setTimeout(resolve, 5); });
       active -= 1;
       return value * 2;
     });
@@ -156,7 +156,7 @@ describe("mapWithConcurrency", () => {
     const run = mapWithConcurrency([1, 2, 3, 4, 5], 2, async (value) => {
       started.push(value);
       if (value === 3) throw new Error("boom 3");
-      await new Promise((resolve) => setTimeout(resolve, 5));
+      await new Promise((resolve) => { setTimeout(resolve, 5); });
       return value;
     });
 

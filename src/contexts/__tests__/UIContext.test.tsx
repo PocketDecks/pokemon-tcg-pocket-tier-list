@@ -8,7 +8,7 @@ const Consumer = () => {
   return (
     <div>
       <span data-testid="navopen">{String(isNavOpen)}</span>
-      <button onClick={toggleNav}>toggle-nav</button>
+      <button type="button" onClick={toggleNav}>toggle-nav</button>
     </div>
   );
 };

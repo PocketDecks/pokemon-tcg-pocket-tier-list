@@ -117,7 +117,7 @@ describe("entitlement document", () => {
     firestore.getDoc.mockReturnValue(new Promise(() => {}));
     renderProbe();
     await vi.waitFor(() => expect(firestore.getDoc).toHaveBeenCalled());
-    await new Promise((resolve) => setTimeout(resolve, 20));
+    await new Promise((resolve) => { setTimeout(resolve, 20); });
     expect(screen.getByText("pending")).toBeInTheDocument();
   });
 

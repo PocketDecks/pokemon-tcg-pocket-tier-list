@@ -203,10 +203,13 @@ const PREMIUM_LOAD_ATTEMPTS = 3;
 const retryUnlessDenied = (failureCount: number, error: Error): boolean =>
   !(error instanceof PremiumAccessError) && failureCount < PREMIUM_LOAD_ATTEMPTS - 1;
 
-const windowQueryOptions = (window: WindowId, isPremium: boolean | null) => ({
-  enabled: !isPremiumWindow(window) || isPremium === true,
-  ...(isPremiumWindow(window) ? { retry: retryUnlessDenied } : {}),
-});
+const windowQueryOptions = (window: WindowId, isPremium: boolean | null) => {
+  const options: { enabled: boolean; retry?: typeof retryUnlessDenied } = {
+    enabled: !isPremiumWindow(window) || isPremium === true,
+  };
+  if (isPremiumWindow(window)) options.retry = retryUnlessDenied;
+  return options;
+};
 
 const tierOf = (isPremium: boolean | null): ArtefactTier =>
   isPremium === true ? "full" : "public";

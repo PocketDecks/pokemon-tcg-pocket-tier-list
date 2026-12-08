@@ -40,7 +40,7 @@ const Probe = () => {
     <div>
       <p data-testid="window">{window}</p>
       <p data-testid="filters">{JSON.stringify({ energy, deckAmount, sortBy, includeEx })}</p>
-      <button
+      <button type="button"
         onClick={() => {
           setEnergy("Fire");
           setDeckAmount(100);

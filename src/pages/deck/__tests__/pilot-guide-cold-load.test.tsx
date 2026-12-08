@@ -30,7 +30,7 @@ const settle = async (): Promise<void> => {
   // effects, the dynamic import's microtasks and one macrotask: a guard that
   // runs after the import still has time to show itself here
   await act(async () => {
-    await new Promise((resolve) => setTimeout(resolve, 50));
+    await new Promise((resolve) => { setTimeout(resolve, 50); });
   });
 };
 

@@ -110,7 +110,7 @@ describe("loadPremiumCode", () => {
 
   it("does not cache a request that completes after the cache is cleared", async () => {
     let resolveQuery!: (value: ReturnType<typeof stored>) => void;
-    firestore.getDocs.mockImplementationOnce(() => new Promise((resolve) => (resolveQuery = resolve)));
+    firestore.getDocs.mockImplementationOnce(() => new Promise((resolve) => { (resolveQuery = resolve); }));
     const oldRequest = loadPremiumCode("user-1");
     await vi.waitFor(() => expect(resolveQuery).toBeTypeOf("function"));
     queryClient.removeQueries({ queryKey: premiumCodeKey("user-1") });

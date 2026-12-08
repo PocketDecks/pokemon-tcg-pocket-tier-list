@@ -28,11 +28,13 @@ describe("deckHref", () => {
 describe("useDeckHref", () => {
   const wrapper =
     (initialWindow: "20d" | "30d") =>
-    ({ children }: { children: ReactNode }) => (
-      <QueryClientProvider client={new QueryClient()}>
-        <MetaWindowProvider initialWindow={initialWindow}>{children}</MetaWindowProvider>
-      </QueryClientProvider>
-    );
+    function DeckWindowWrapper({ children }: { children: ReactNode }) {
+      return (
+        <QueryClientProvider client={new QueryClient()}>
+          <MetaWindowProvider initialWindow={initialWindow}>{children}</MetaWindowProvider>
+        </QueryClientProvider>
+      );
+    };
 
   it("builds links for the selected window", () => {
     const { result } = renderHook(() => useDeckHref(), { wrapper: wrapper("30d") });

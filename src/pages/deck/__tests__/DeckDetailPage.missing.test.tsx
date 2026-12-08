@@ -260,7 +260,7 @@ describe("DeckDetailPage with a cut card", () => {
   it("renders a valid deck normally while an unrelated filter is active", async () => {
     const EnergyToggle = () => {
       const { setEnergy } = useFilters();
-      return <button onClick={() => setEnergy("Lightning")}>filter</button>;
+      return <button type="button" onClick={() => setEnergy("Lightning")}>filter</button>;
     };
     render(
       <QueryClientProvider

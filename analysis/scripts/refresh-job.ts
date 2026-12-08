@@ -338,7 +338,7 @@ export const runJob = async (options: JobOptions): Promise<JobOutcome> => {
   const date = options.date ?? new Date().toISOString().slice(0, 10);
   const branch = `automated/pipeline-update-${date}`;
   const logDir = path.join(root, "analysis", ".refresh-logs", date);
-  const sleep = options.sleep ?? ((ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms)));
+  const sleep = options.sleep ?? ((ms: number) => new Promise<void>((resolve) => { setTimeout(resolve, ms); }));
   let step = "start";
   let commandText = "";
   let logPath = path.join(logDir, "job.log");

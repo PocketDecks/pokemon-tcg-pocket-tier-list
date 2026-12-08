@@ -19,6 +19,17 @@ vi.mock("../../../content/pilot-guides", () => {
   return { pilotGuides: [], pilotGuideByDeckId: new Map() };
 });
 
+// the article JSON is the bytes that matter, and a manifest that imports it
+// directly would bypass the wrapper mock above: counting this boundary too
+// means an article pulled onto the cold route cannot pass unnoticed
+vi.mock("../../../content/mega-charizard-y-guide.json", async () => {
+  payloadImports.count += 1;
+  const actual = await vi.importActual<{ default: unknown }>(
+    "../../../content/mega-charizard-y-guide.json"
+  );
+  return actual;
+});
+
 const decks = vi.hoisted(() => ({ value: [] as unknown[] }));
 
 vi.mock("../../../app/use-decks", () => ({

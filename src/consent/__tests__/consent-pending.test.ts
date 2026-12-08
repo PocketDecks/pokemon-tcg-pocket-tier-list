@@ -1,10 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { OfflineClient, deleteCookie, policyPackPresets, setCookie } from "c15t";
-import {
-  buildConsentPendingData,
-  consentPendingScript,
-  type ConsentPendingData,
-} from "../consent-pending.mjs";
+import { buildConsentPendingData, consentPendingScript } from '../consent-pending.mjs';
+import type { ConsentPendingData } from '../consent-pending.mjs';
 import {
   CONSENT_PENDING_ATTRIBUTE,
   CONSENT_STORAGE_KEY,

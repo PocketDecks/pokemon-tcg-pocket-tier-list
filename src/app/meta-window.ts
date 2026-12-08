@@ -1,10 +1,5 @@
-import {
-  WINDOW_IDS,
-  isPremiumWindow,
-  windowArtefactName,
-  windowDataFile,
-  type WindowId,
-} from "../types/meta-windows";
+import { WINDOW_IDS, isPremiumWindow, windowArtefactName, windowDataFile } from '../types/meta-windows';
+import type { WindowId } from '../types/meta-windows';
 import { loadPremiumArtefact } from "./premium-data";
 
 export const parseMetaWindow = (value: string | null): WindowId | null =>

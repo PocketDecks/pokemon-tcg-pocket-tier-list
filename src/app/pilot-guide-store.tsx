@@ -12,8 +12,10 @@
  * included — lazily from the content module on the deck route only.
  */
 
-import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
-import { isPublished, type PilotGuideRecord } from "./pilot-guide-contract";
+import { createContext, useContext, useEffect, useState } from 'react';
+import type { ReactNode } from 'react';
+import { isPublished } from './pilot-guide-contract';
+import type { PilotGuideRecord } from './pilot-guide-contract';
 import { publishedGuideEntries } from "../content/pilot-guide-manifest";
 
 export type PilotGuideRegistry = Record<string, PilotGuideRecord>;

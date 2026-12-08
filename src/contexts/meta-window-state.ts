@@ -1,5 +1,6 @@
 import { createContext, useContext } from "react";
-import { DEFAULT_WINDOW, type WindowId } from "../types/meta-windows";
+import { DEFAULT_WINDOW } from '../types/meta-windows';
+import type { WindowId } from '../types/meta-windows';
 
 export interface MetaWindowContextValue {
   window: WindowId;

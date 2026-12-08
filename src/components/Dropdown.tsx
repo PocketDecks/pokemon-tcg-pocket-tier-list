@@ -1,4 +1,5 @@
-import { forwardRef, type ReactNode, type SelectHTMLAttributes } from "react";
+import { forwardRef } from 'react';
+import type { ReactNode, SelectHTMLAttributes } from 'react';
 import styled from "styled-components";
 import NavIcon from "./NavIcon";
 

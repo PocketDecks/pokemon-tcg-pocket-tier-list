@@ -1,13 +1,6 @@
 import { describe, expect, it } from "vitest";
-import {
-  applySubstitution,
-  isPublished,
-  validGuideRecord,
-  validSubstitution,
-  type PilotGuideArticle,
-  type PilotGuideRecord,
-  type Substitution,
-} from "../pilot-guide-contract";
+import { applySubstitution, isPublished, validGuideRecord, validSubstitution } from '../pilot-guide-contract';
+import type { PilotGuideArticle, PilotGuideRecord, Substitution } from '../pilot-guide-contract';
 
 // Real captured Hoopa list from best-decks.json, first list, prefix = count.
 const hoopaCards = [

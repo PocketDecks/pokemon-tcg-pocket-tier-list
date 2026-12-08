@@ -1,4 +1,4 @@
-import { type WindowId } from "../../../src/types/meta-windows";
+import type { WindowId } from '../../../src/types/meta-windows';
 import fs from "node:fs";
 import { PipelinePartialDeck } from "../../../src/types/pipeline-data";
 import {

@@ -1,4 +1,5 @@
-import { lazy, type ComponentType } from "react";
+import { lazy } from 'react';
+import type { ComponentType } from 'react';
 
 export const lazyRoute = <Props extends object>(load: () => Promise<{ default: ComponentType<Props> }>) => {
   const create = () => lazy(() => load().catch((error: unknown) => {

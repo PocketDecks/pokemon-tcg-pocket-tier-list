@@ -11,13 +11,8 @@ import NavIcon from "../../components/NavIcon";
 import SupporterLink from "../../components/SupporterLink";
 import crownIcon from "../../assets/crown.webp";
 import { Loading, Section, SectionHeader, SectionTitle } from "./stats-section.styles";
-import {
-  MOVEMENT_VIEWS,
-  buildMovementRows,
-  selectMovementEntries,
-  type MovementRow,
-  type MovementView,
-} from "./movement-rows";
+import { MOVEMENT_VIEWS, buildMovementRows, selectMovementEntries } from './movement-rows';
+import type { MovementRow, MovementView } from './movement-rows';
 
 const ToggleContainer = styled.div`
     display: flex;

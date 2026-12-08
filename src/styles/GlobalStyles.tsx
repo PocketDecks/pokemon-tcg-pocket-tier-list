@@ -1,5 +1,6 @@
 import { createGlobalStyle } from "styled-components";
-import { themeTokens, type ThemeName } from "./theme-tokens";
+import { themeTokens } from './theme-tokens';
+import type { ThemeName } from './theme-tokens';
 
 const tokenBlock = (theme: ThemeName) =>
   Object.entries(themeTokens[theme])

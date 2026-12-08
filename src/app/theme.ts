@@ -1,4 +1,5 @@
-import { themeTokens, type ThemeName } from "../styles/theme-tokens";
+import { themeTokens } from '../styles/theme-tokens';
+import type { ThemeName } from '../styles/theme-tokens';
 
 export const STORAGE_KEY = "theme";
 const THEME_QUERY = "(prefers-color-scheme: light)";

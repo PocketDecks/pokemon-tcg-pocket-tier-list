@@ -3,7 +3,8 @@
  * storage degrades to session-only marks without crashing. Local storage is
  * per-browser: no synchronisation across accounts, browsers or devices is
  * claimed or implemented. */
-import { useContext, useEffect, useRef, type ReactNode } from "react";
+import { useContext, useEffect, useRef } from 'react';
+import type { ReactNode } from 'react';
 import { describe, expect, it, beforeEach, vi } from "vitest";
 import { act, render } from "@testing-library/react";
 import MissingContextProvider, { MissingContext } from "../MissingContext";

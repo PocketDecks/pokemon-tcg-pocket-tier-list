@@ -3,21 +3,8 @@ import fs from "node:fs";
 import path from "node:path";
 
 import { freeDeckNames } from "../../../src/app/free-tier";
-import {
-  ARTEFACT_BASES,
-  DEFAULT_WINDOW,
-  PREMIUM_BASES,
-  PREMIUM_WINDOWS,
-  TRIMMED_BASES,
-  TRIMMED_WINDOWS,
-  WINDOW_IDS,
-  isPremiumWindow,
-  windowArtefactName,
-  windowDataFile,
-  type ArtefactBase,
-  type TrimmedBase,
-  type WindowId,
-} from "../../../src/types/meta-windows";
+import { ARTEFACT_BASES, DEFAULT_WINDOW, PREMIUM_BASES, PREMIUM_WINDOWS, TRIMMED_BASES, TRIMMED_WINDOWS, WINDOW_IDS, isPremiumWindow, windowArtefactName, windowDataFile } from '../../../src/types/meta-windows';
+import type { ArtefactBase, TrimmedBase, WindowId } from '../../../src/types/meta-windows';
 import { WindowArtefacts } from "./build-window-artefacts";
 import { trimMetaShare } from "./trim-free-window";
 

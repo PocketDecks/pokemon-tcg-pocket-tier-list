@@ -2,7 +2,8 @@ import styled from "styled-components";
 import { useTranslation } from "react-i18next";
 import { Trans } from "react-i18next";
 import { GITHUB_URL } from "../../app/constants";
-import NavIcon, { type NavIconName } from "../../components/NavIcon";
+import NavIcon from '../../components/NavIcon';
+import type { NavIconName } from '../../components/NavIcon';
 
 interface FeatureType {
   title: string;

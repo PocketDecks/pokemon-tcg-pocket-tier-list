@@ -1,5 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
-import { CARDS_BY_ID, type CardType } from "./cards-api";
+import { CARDS_BY_ID } from './cards-api';
+import type { CardType } from './cards-api';
 import { parseScoreRef } from "./card-ref";
 import useFilters from "./use-filters";
 import useMissing from "./use-missing";

@@ -77,11 +77,8 @@ import {
   renderDataVersion,
   snapshotPremiumVersion,
 } from "../utils/premium-artefacts";
-import {
-  inspectMainPremiumVersion,
-  resolveCanonicalMainRef,
-  type MainPremiumVersionStatus,
-} from "../utils/premium-files";
+import { inspectMainPremiumVersion, resolveCanonicalMainRef } from '../utils/premium-files';
+import type { MainPremiumVersionStatus } from '../utils/premium-files';
 
 const { MOCKED_RELEASE_DATE } = vi.hoisted(() => ({
   MOCKED_RELEASE_DATE: new Date("2026-08-20T00:00:00.000Z"),

@@ -1,14 +1,6 @@
 import styled from "styled-components";
-import {
-    CartesianGrid,
-    Line,
-    LineChart,
-    ResponsiveContainer,
-    Tooltip,
-    XAxis,
-    YAxis,
-    type TooltipContentProps,
-} from "recharts";
+import { CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
+import type { TooltipContentProps } from 'recharts';
 import type { PipelineTrendRow } from "../../types/pipeline-data";
 import { chartChrome, chartSeries } from "../../styles/theme-tokens";
 import { useTheme } from "../../app/use-theme";

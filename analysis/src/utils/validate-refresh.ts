@@ -13,7 +13,8 @@ import {
   readPreviousArchetypeCount,
 } from "./assert-publishable";
 import { deckSlug } from "../../../src/app/deck-slug";
-import { isPremiumWindow, WINDOW_IDS, windowArtefactName, type WindowId } from "../../../src/types/meta-windows";
+import { isPremiumWindow, WINDOW_IDS, windowArtefactName } from '../../../src/types/meta-windows';
+import type { WindowId } from '../../../src/types/meta-windows';
 
 export const REFRESH_WINDOWS = WINDOW_IDS;
 export type RefreshWindow = WindowId;

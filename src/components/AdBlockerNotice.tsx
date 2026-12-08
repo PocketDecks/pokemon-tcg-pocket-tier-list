@@ -1,7 +1,8 @@
 /** Adblocker notice: same gates as before (ads state, blocked probe), new copy.
  * One message and one CTA are drawn per route; the shiny CTA carries the
  * game-style actions, with POKéMON resolving the live public default leader. */
-import { useLayoutEffect, useMemo, useState, type ReactNode } from "react";
+import { useLayoutEffect, useMemo, useState } from 'react';
+import type { ReactNode } from 'react';
 import { useLocation } from "react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";

@@ -44,10 +44,8 @@ vi.mock("../utils/assert-publishable", async (importOriginal) => {
 
 import { run } from "../get-best-decks";
 import { readPreviousArchetypeCount } from "../utils/assert-publishable";
-import {
-  inspectMainPremiumVersion,
-  type MainPremiumVersionStatus,
-} from "../utils/premium-files";
+import { inspectMainPremiumVersion } from '../utils/premium-files';
+import type { MainPremiumVersionStatus } from '../utils/premium-files';
 
 describe("store lock around get-best-decks", () => {
   it("holds the lock while the main baseline version is read and compared", async () => {

@@ -56,7 +56,7 @@ const pendingRules = {
     "eslint/no-promise-executor-return": "off",
     "eslint/prefer-const": "off",
     "eslint/prefer-object-has-own": "off",
-    "import/consistent-type-specifier-style": "off",
+    "import/consistent-type-specifier-style": "error",
     "oxc/approx-constant": "off",
     "oxc/no-accumulating-spread": "off",
     "quality/no-array-filter-map": "off",

@@ -5,11 +5,8 @@ import { getAuth } from "firebase-admin/auth";
 import { getFirestore, Timestamp } from "firebase-admin/firestore";
 
 import { readProjectId } from "../src/utils/premium-files";
-import {
-  parseGrantArgs,
-  planPremiumGrant,
-  type PremiumGrantPlan,
-} from "../src/utils/premium-grant";
+import { parseGrantArgs, planPremiumGrant } from '../src/utils/premium-grant';
+import type { PremiumGrantPlan } from '../src/utils/premium-grant';
 
 const repoRoot = path.resolve(__dirname, "../..");
 

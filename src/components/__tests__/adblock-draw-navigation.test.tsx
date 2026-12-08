@@ -6,7 +6,8 @@
  * while pages load lazily, which is the structure this file reproduces.
  */
 
-import { lazy, Suspense, type ComponentType } from "react";
+import { lazy, Suspense } from 'react';
+import type { ComponentType } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { MemoryRouter, Route, Routes, Link } from "react-router";

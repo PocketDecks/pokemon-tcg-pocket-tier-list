@@ -1,8 +1,5 @@
-import {
-  ATTACKS_BY_DECK_BUILDER_NR,
-  CARDS_BY_ID,
-  type CardType,
-} from "./cards-api";
+import { ATTACKS_BY_DECK_BUILDER_NR, CARDS_BY_ID } from './cards-api';
+import type { CardType } from './cards-api';
 import {
   cardToCount,
   cardToId,

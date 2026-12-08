@@ -1,4 +1,5 @@
-import { useRef, useState, type FormEvent } from "react";
+import { useRef, useState } from 'react';
+import type { FormEvent } from 'react';
 import styled from "styled-components";
 import { useLocation } from "react-router";
 import { Trans, useTranslation } from "react-i18next";
@@ -6,17 +7,12 @@ import { useAuth } from "../../app/use-auth";
 import { useMarkContentReady } from "../../ads/ContentReadyContext";
 import Button from "../../components/Button";
 import SignInFailedNotice from "../../components/SignInFailedNotice";
-import NavIcon, { type NavIconName } from "../../components/NavIcon";
+import NavIcon from '../../components/NavIcon';
+import type { NavIconName } from '../../components/NavIcon';
 import { LocaleLink } from "../../app/locale-link";
 import { readFeedbackThrottle, submitFeedback } from "../../app/feedback-api";
-import {
-  FEEDBACK_CATEGORIES,
-  FEEDBACK_MAX_LENGTH,
-  FEEDBACK_MIN_LENGTH,
-  FEEDBACK_PAGE_MAX_LENGTH,
-  FEEDBACK_THROTTLE_MS,
-  type FeedbackCategory,
-} from "../../app/feedback";
+import { FEEDBACK_CATEGORIES, FEEDBACK_MAX_LENGTH, FEEDBACK_MIN_LENGTH, FEEDBACK_PAGE_MAX_LENGTH, FEEDBACK_THROTTLE_MS } from '../../app/feedback';
+import type { FeedbackCategory } from '../../app/feedback';
 
 type Status = "idle" | "sending" | "sent" | "error" | "limited";
 

@@ -72,7 +72,7 @@ describe("AdBlockerNotice", () => {
 
     expect(fetchMock).not.toHaveBeenCalled();
     expect(document.querySelector('script[src*="adsbygoogle.js"]')).toBeNull();
-    expect(screen.queryByTestId("adblock-notice")).not.toBeInTheDocument();
+    expect(screen.queryByText(/^adblocker\.message[0-3]/)).toBeNull();
   });
 
   it("shows the notice when the probe is rejected", async () => {
@@ -80,7 +80,9 @@ describe("AdBlockerNotice", () => {
     fetchMock.mockRejectedValue(new TypeError("Failed to fetch"));
     mount();
 
-    expect(await screen.findByTestId("adblock-notice")).toBeInTheDocument();
+    // the drawn message is one of four, so the assertion names the set and
+    // checks the element that renders it is visible, not the hook it sits in
+    expect(await screen.findByText(/^adblocker\.message[0-3]/)).toBeVisible();
   });
 
   it("hides the notice when the probe resolves", async () => {
@@ -89,7 +91,7 @@ describe("AdBlockerNotice", () => {
     await settle();
 
     expect(fetchMock).toHaveBeenCalledTimes(1);
-    expect(screen.queryByTestId("adblock-notice")).not.toBeInTheDocument();
+    expect(screen.queryByText(/^adblocker\.message[0-3]/)).toBeNull();
   });
 
   it("hides the notice when the probe times out", async () => {
@@ -106,6 +108,6 @@ describe("AdBlockerNotice", () => {
     expect(signal.aborted).toBe(true);
 
     expect(fetchMock).toHaveBeenCalledTimes(1);
-    expect(screen.queryByTestId("adblock-notice")).not.toBeInTheDocument();
+    expect(screen.queryByText(/^adblocker\.message[0-3]/)).toBeNull();
   });
 });

@@ -178,7 +178,7 @@ describe("the shiny CTA opens the default feed's leader", () => {
     await screen.findByTestId("adblock-notice");
     expect(await screen.findByRole("link", { name: "FIGHT" })).toHaveAttribute("href", "/tier-list/");
     expect(screen.getByRole("link", { name: "BAG" })).toHaveAttribute("href", "/expansion-list/");
-    expect(screen.getByTestId("adblock-run")).toHaveTextContent("RUN");
+    expect(screen.getByRole("button", { name: "RUN" })).toBeVisible();
     // FIGHT, BAG and RUN render whether or not the ranking has settled, so the
     // absence claim has to wait for the default-window feed to have resolved:
     // a destination added after that resolve would otherwise slip past

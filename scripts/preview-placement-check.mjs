@@ -799,7 +799,9 @@ const placements = async () => {
     const widthGrew = !!(narrow && wideAtResize && wideAtResize.width > narrow.width + 1);
     check(
       "placement-narrow-fallback-cap-scoped",
-      narrow && wide && wideAtResize && capped && insetOk(narrow, 320, 568) && wideAtResize.maxWidth === "" && widthGrew && insetOk(wide, 1280, 800),
+      narrow && wide && wideAtResize && capped && insetOk(narrow, 320, 568) &&
+        insetOk(wideAtResize, 1280, 800) && wideAtResize.maxWidth === "" && widthGrew &&
+        insetOk(wide, 1280, 800),
       { narrow, wideAtResize, wide, widthGrew, narrowWidth: narrow?.width, wideWidth: wideAtResize?.width }
     );
     await page.close();
@@ -1599,11 +1601,20 @@ const interactions = async (surface, route) => {
     // through the panel instead. Escape closes either state.
     await touchPage.keyboard.press("Escape");
     await wait(300);
-    const linkInfo = await touchPage.evaluate(() => {
+    const linkInfo = await touchPage.evaluate((forExpansion) => {
       const scope = document.querySelector('[data-testid="expansion-decks"], main');
-      const toggle = scope ? scope.querySelector('[data-testid="card-preview-toggle"]') : null;
+      if (!scope) return null;
+      // the expansion expectation is the lucario deck route, so the tile under
+      // test is the one that names lucario: pressing whichever tile happened to
+      // come first tied the expectation to the feed's ordering, and a refreshed
+      // feed moved the first tile without moving the expectation. The guide
+      // expectation is a card reference and its first toggle is that card.
+      const toggles = [...scope.querySelectorAll('[data-testid="card-preview-toggle"]')];
+      const toggle = forExpansion
+        ? toggles.find((candidate) => /lucario/i.test(candidate.previousElementSibling?.textContent ?? ""))
+        : toggles[0];
       const link = toggle ? toggle.previousElementSibling : null;
-      if (!link || link.tagName !== "A") return null;
+      if (!link || link.tagName !== "A") return { href: null, missing: "no matching tile" };
       // the tile may sit below the fold: bring it into view before probing
       link.scrollIntoView({ block: "center", behavior: "instant" });
       const r = link.getBoundingClientRect();
@@ -1622,7 +1633,7 @@ const interactions = async (surface, route) => {
         if (el && el.closest("a") === link) return { href: link.href, x, y };
       }
       return { href: link.href, x: null, y: null };
-    });
+    }, surface === "expansion");
     const href = linkInfo ? linkInfo.href : null;
     let navigated = null;
     let externalServed = null;
@@ -1674,6 +1685,7 @@ const interactions = async (surface, route) => {
           href,
           expected,
           navigated,
+          tile: linkInfo?.missing ?? "found",
           externalServed,
           intercepted: interception.intercepted,
           attemptedUrl: interception.attemptedUrl,

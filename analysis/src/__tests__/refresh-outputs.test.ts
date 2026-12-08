@@ -67,8 +67,19 @@ describe("refresh scratch worktree", () => {
     const root = fixture();
     const scratch = beginRefresh(root);
     expect(scratch).toBe(scratchPath(root));
+    expect(path.dirname(scratch)).toBe(path.dirname(root));
+    expect(path.basename(scratch)).toBe(`refresh-scratch-${path.basename(root)}`);
     expect(read(scratch, "analysis/src/data/limitless-decks.json")).toBe("base");
     expect(read(scratch, "analysis/data/decks/canary")).toBe("raw");
+  });
+
+  it("discards a scratch worktree left inside the git directory by an earlier run", () => {
+    const root = fixture();
+    const legacy = path.join(root, ".git", "refresh-scratch");
+    git(root, "worktree", "add", "--detach", "--force", legacy, "HEAD");
+    discardRefresh(root);
+    expect(fs.existsSync(legacy)).toBe(false);
+    expect(git(root, "worktree", "list", "--porcelain")).not.toContain("refresh-scratch");
   });
 
   it("leaves the checkout untouched when generation stops partway", () => {

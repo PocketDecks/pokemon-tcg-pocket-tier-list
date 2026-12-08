@@ -39,6 +39,14 @@ export const REFRESH_OUTPUT_TREES = ["public/data/hubs", "public/og/deck"];
 const TIMESTAMP_FILE = "src/app/last-updated.ts";
 const SCRATCH_NAME = "refresh-scratch";
 
+// Vite's default server.fs.deny refuses file loads under "**/.git/**", so a scratch worktree
+// inside the git directory cannot load its own setup files. It sits beside the checkout instead,
+// named after the checkout so two clones can refresh at the same time.
+export const scratchPath = (root: string): string => {
+  const checkout = path.resolve(root);
+  return path.join(path.dirname(checkout), `${SCRATCH_NAME}-${path.basename(checkout)}`);
+};
+
 const isPremium = (name: string): boolean => name.startsWith(`${PREMIUM_DIR}/`);
 // Premium files are ignored by git, so they are compared and moved by hand.
 export const TRACKED_OUTPUTS = [
@@ -51,10 +59,8 @@ const git = (cwd: string, ...args: string[]): string =>
 
 const gitDir = (root: string): string => path.resolve(root, git(root, "rev-parse", "--git-dir").trim());
 
-export const scratchPath = (root: string): string => path.join(gitDir(root), SCRATCH_NAME);
-
 const assertMainCheckout = (root: string): void => {
-  if (path.basename(gitDir(root)) === SCRATCH_NAME) {
+  if (path.basename(gitDir(root)).startsWith(SCRATCH_NAME)) {
     throw new Error("refresh stopped: run refresh:outputs from the main checkout, not the scratch worktree");
   }
 };
@@ -95,13 +101,15 @@ const unlinkLinks = (scratch: string): void => {
 };
 
 const discardScratch = (root: string): void => {
-  const scratch = scratchPath(root);
-  if (!fs.existsSync(scratch)) return;
-  unlinkLinks(scratch);
-  try {
-    git(root, "worktree", "remove", "--force", scratch);
-  } catch {
-    fs.rmSync(scratch, { recursive: true, force: true });
+  // A run begun before the scratch left the git directory still has its worktree there.
+  for (const scratch of [scratchPath(root), path.join(gitDir(root), SCRATCH_NAME)]) {
+    if (!fs.existsSync(scratch)) continue;
+    unlinkLinks(scratch);
+    try {
+      git(root, "worktree", "remove", "--force", scratch);
+    } catch {
+      fs.rmSync(scratch, { recursive: true, force: true });
+    }
   }
   git(root, "worktree", "prune");
 };

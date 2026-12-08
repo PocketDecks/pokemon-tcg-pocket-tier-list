@@ -190,6 +190,8 @@ const ArticleBlocks = ({ article }: { article: PilotGuideArticle }): ReactNode =
               </tbody>
             </table>
           );
+        default:
+          return null;
       }
     })}
     </>

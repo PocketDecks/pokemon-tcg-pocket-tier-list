@@ -48,7 +48,6 @@ const jsxA11yRules = {
 const disabledRules = {
   "@nkzw/no-instanceof": "off",
   "@nkzw/require-use-effect-arguments": "off",
-  "eslint/array-callback-return": "off",
   "eslint/curly": "off",
   "eslint/eqeqeq": "off",
   "eslint/no-console": "off",

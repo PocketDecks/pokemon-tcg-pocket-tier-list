@@ -15,8 +15,7 @@
 
 import puppeteer from "puppeteer";
 import { readFileSync, statSync, writeFileSync } from "node:fs";
-import { resolve, extname, dirname, relative, isAbsolute } from "node:path";
-import { fileURLToPath } from "node:url";
+import { resolve, extname, relative, isAbsolute } from "node:path";
 
 const outIndex = process.argv.indexOf("--out");
 const outFile = outIndex >= 0 ? process.argv[outIndex + 1] : null;
@@ -100,7 +99,7 @@ let browser;
 // remote hosting availability; the remote card hosts are additionally mapped
 // dead at launch, which makes any dependence on them a visible failure, and
 // the deliberate hold/abort paths are untouched.
-const FIXTURE_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "preview-placement-fixtures");
+const FIXTURE_ROOT = resolve(import.meta.dirname, "preview-placement-fixtures");
 // the catalogue hosts whose card images the pinned fixtures stand in for: the
 // local copy the build serves, and the upstream repository the deck feed points
 // at. A card image on any other host is a miss even when its path matches, so a

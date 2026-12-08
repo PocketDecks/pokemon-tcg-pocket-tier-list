@@ -1,12 +1,11 @@
 import fs from "node:fs";
 import path from "node:path";
 import { execFileSync } from "node:child_process";
-import { fileURLToPath } from "node:url";
 import { deckArchetypeSlug, deckVariantSlug, hubDisplayName } from "./deck-archetype.mjs";
 import { writeFileAtomic } from "./atomic-write.mjs";
 import { isMainModule } from "./is-main-module.mjs";
 
-const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
+const ROOT = path.join(import.meta.dirname, "..");
 const DATA_FILE = path.join(ROOT, "public", "data", "best-decks.json");
 const HISTORICAL_FILE = path.join(ROOT, "public", "data", "historical-trends.json");
 const OUT_FILE = path.join(ROOT, "public", "data", "deck-archive.json");

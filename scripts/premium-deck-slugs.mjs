@@ -1,11 +1,10 @@
 import fs from "node:fs";
 import path from "node:path";
-import { fileURLToPath } from "node:url";
 import { deckSlug } from "./deck-slug.mjs";
 import { isMainModule } from "./is-main-module.mjs";
 import { isPremiumWindow } from "./meta-windows.mjs";
 
-const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
+const ROOT = path.join(import.meta.dirname, "..");
 export const PREMIUM_DECK_SLUGS_FILE = path.join(ROOT, "src", "data", "premium-deck-slugs.json");
 
 const SAFE_SLUG = /^[a-z0-9&-]+$/;

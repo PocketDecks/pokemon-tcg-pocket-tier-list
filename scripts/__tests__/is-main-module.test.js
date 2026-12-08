@@ -1,12 +1,12 @@
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { fileURLToPath } from "node:url";
 import test from "node:test";
 import assert from "node:assert/strict";
+import { fileURLToPath } from "node:url";
 import { isMainModule } from "../is-main-module.mjs";
 
-const here = fileURLToPath(import.meta.url);
+const here = import.meta.filename;
 
 const withArgv1 = (value, assertion) => {
   const previous = process.argv[1];
@@ -61,7 +61,7 @@ if (symlinkSupported) {
 test("returns true when invoked through a directory junction", () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "is-main-dir-"));
   const link = path.join(dir, "linked");
-  fs.symlinkSync(path.dirname(here), link, "junction");
+  fs.symlinkSync(import.meta.dirname, link, "junction");
   try {
     withArgv1(path.join(link, path.basename(here)), () => assert.equal(isMainModule(import.meta.url), true));
   } finally {

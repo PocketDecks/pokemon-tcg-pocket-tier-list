@@ -144,7 +144,7 @@ const Popup: React.FC<Props> = ({ isOpen, header, close, children, width }) => {
 
   useEffect(() => {
     closeRef.current = close;
-  });
+  }, [close]);
 
   useEffect(trackPresses, []);
 

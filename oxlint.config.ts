@@ -47,7 +47,6 @@ const jsxA11yRules = {
 // pull request.
 const disabledRules = {
   "@nkzw/no-instanceof": "off",
-  "@nkzw/require-use-effect-arguments": "off",
   "eslint/curly": "off",
   "eslint/eqeqeq": "off",
   "eslint/no-console": "off",
@@ -90,8 +89,7 @@ const disabledRules = {
   "unicorn/prefer-single-call": "off",
   "unicorn/prefer-string-raw": "off",
   "unicorn/prefer-string-replace-all": "off",
-  "unicorn/prefer-top-level-await": "off",
-} as const;
+  "unicorn/prefer-top-level-await": "off",} as const;
 
 export default defineConfig({
   extends: [cloudflare],

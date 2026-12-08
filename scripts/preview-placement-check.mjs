@@ -103,9 +103,20 @@ let browser;
 // dead at launch, which makes any dependence on them a visible failure, and
 // the deliberate hold/abort paths are untouched.
 const FIXTURE_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "preview-placement-fixtures");
+// the catalogue hosts whose card images the pinned fixtures stand in for: the
+// local copy the build serves, and the upstream repository the deck feed points
+// at. A card image on any other host is a miss even when its path matches, so a
+// feed pointed at the wrong image host fails here as it would in a browser.
+const CATALOGUE_PREFIXES = [
+  `${origin}/cards/`,
+  "https://raw.githubusercontent.com/PocketDecks/pokemon-tcg-pocket-cards/refs/heads/main/images/webp/cards/",
+];
 const fixtureResponse = (request) => {
-  const url = new URL(request.url());
-  const match = /\/cards\/([a-z0-9-]+)\/([a-z0-9-]+\.webp)$/.exec(url.pathname);
+  const href = request.url();
+  const prefix = CATALOGUE_PREFIXES.find((candidate) => href.startsWith(candidate));
+  if (!prefix) return null;
+  const tail = href.slice(prefix.length).split(/[?#]/)[0];
+  const match = /^([a-z0-9-]+)\/([a-z0-9-]+\.webp)$/.exec(tail);
   if (!match) return null;
   const file = resolve(FIXTURE_ROOT, match[1], match[2]);
   try {
@@ -1987,6 +1998,18 @@ const placementChanges = async () => {
     await wait(900);
     const after = await panelBox(page);
     const hit = await hitEye(page);
+    // the return leg must end on the card it opened with: a panel that keeps
+    // its bounds while the image goes transparent, swaps or collapses still
+    // reports a fit, and the eye can still close it
+    const afterImageOk =
+      !!after &&
+      !!before &&
+      !!after.imageSrc &&
+      after.imageSrc === before.imageSrc &&
+      after.imagePainted === true &&
+      !!after.imageBox &&
+      after.imageBox.w > 0 &&
+      after.imageBox.h > 0;
     check(
       `resize-roundtrip-${tag}-fits`,
       before && before.maxWidth !== "" &&
@@ -1996,10 +2019,11 @@ const placementChanges = async () => {
         after &&
         after.viewportWidth === 320 &&
         after.viewportHeight === 400 &&
+        afterImageOk &&
         insetOk(after, 320, 400) &&
         !rectsOverlap(after, after.eyeBox) &&
         hit.hit,
-      { before, mid, midInset, midImageOk, checkpoint, after, hit: hit.hit }
+      { before, mid, midInset, midImageOk, checkpoint, after, afterImageOk, hit: hit.hit }
     );
     await pressEyeReal(page);
     const closed = !(await panelBox(page));
@@ -2178,16 +2202,15 @@ const placementChanges = async () => {
     await wait(400);
     const openedFromOverlay = !!(await panelBox(touchPage));
     check(
-      "touch-eye-target-is-thumb-sized",
-      // the width is the WCAG 2.5.8 minimum (24px): every pixel of extra width
-      // is a pixel the row must reserve beside the eye, and that reserve is the
-      // visible gap. The height keeps the full 44px, so the target stays tall
-      // enough for a thumb while the glyph sits close to the card name.
+      "touch-eye-target-is-aa-sized",
+      // WCAG 2.5.8 sets the minimum at 24 by 24. The overlay is that square
+      // and nothing larger: every extra pixel is a pixel the line must reserve
+      // beside the eye, and reserving it is what breaks the paragraph rhythm.
       touchArea.pressable.w >= 24 &&
-        touchArea.pressable.h >= 44 &&
+        touchArea.pressable.h >= 24 &&
         !!hitExtent &&
         hitExtent.w >= 24 &&
-        hitExtent.h >= 44 &&
+        hitExtent.h >= 24 &&
         openedFromOverlay,
       { ...touchArea, hitExtent, tapTarget, openedFromOverlay }
     );
@@ -2292,6 +2315,116 @@ const placementChanges = async () => {
       mouseArea
     );
     await mousePage.close();
+
+    // one paragraph rhythm for every pointer type: the eye sits inline, so any
+    // box it adds to the line changes the distance to the next line. A
+    // paragraph carrying eyes keeps the pitch of one that carries none, and the
+    // coarse pitch set matches the fine one.
+    const rhythm = async (width, height, touch) => {
+      const page = await openPage(GUIDE_ROUTE, width, height, { touch });
+      await wait(700);
+      const read = await page.evaluate(() => {
+        const tops = (el) => {
+          const seen = new Set();
+          const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+          for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+            if (!node.nodeValue.trim()) continue;
+            const range = document.createRange();
+            range.selectNodeContents(node);
+            for (const rect of range.getClientRects()) if (rect.height > 1) seen.add(+rect.top.toFixed(1));
+          }
+          return [...seen].sort((a, b) => a - b);
+        };
+        const collect = (withEye) => {
+          const pitches = [];
+          for (const paragraph of document.querySelectorAll('[data-testid="pilot-guide-article"] p')) {
+            const carries = !!paragraph.querySelector('[data-testid="card-preview-eye"]');
+            if (carries !== withEye) continue;
+            const lines = tops(paragraph);
+            for (let i = 1; i < lines.length; i += 1) pitches.push(+(lines[i] - lines[i - 1]).toFixed(1));
+          }
+          return pitches;
+        };
+        const withEye = collect(true);
+        const without = collect(false);
+        // two overlays that overlap open the wrong card, so the nearest pair in
+        // one column has to stay at least one overlay apart
+        const eyes = [...document.querySelectorAll('[data-testid="card-preview-eye"]')].map((eye) => {
+          const box = eye.getBoundingClientRect();
+          return { x: box.left + box.width / 2 + scrollX, y: box.top + box.height / 2 + scrollY };
+        });
+        let nearest = Infinity;
+        for (const a of eyes) {
+          for (const b of eyes) {
+            if (a === b || Math.abs(a.x - b.x) > 40) continue;
+            const gap = Math.abs(b.y - a.y);
+            if (gap > 0.5 && gap < nearest) nearest = gap;
+          }
+        }
+        const overlay = getComputedStyle(document.querySelector('[data-testid="card-preview-eye"]'), "::after");
+        const spread = (values) => (values.length ? +(Math.max(...values) - Math.min(...values)).toFixed(1) : null);
+        return {
+          eyePitches: [...new Set(withEye)].sort((a, b) => a - b),
+          controlPitches: [...new Set(without)].sort((a, b) => a - b),
+          eyeSpread: spread(withEye),
+          controlSpread: spread(without),
+          nearestEye: Number.isFinite(nearest) ? +nearest.toFixed(1) : null,
+          overlayHeight: parseFloat(overlay.height) || null,
+        };
+      });
+      await page.close();
+      return read;
+    };
+    const coarseRhythm = await rhythm(390, 844, true);
+    const fineRhythm = await rhythm(1280, 900, false);
+    const samePitchSet = (sample) =>
+      sample.eyeSpread !== null &&
+      sample.controlSpread !== null &&
+      sample.eyeSpread <= 1 &&
+      sample.controlSpread <= 1 &&
+      JSON.stringify(sample.eyePitches) === JSON.stringify(sample.controlPitches);
+    check(
+      "media-line-rhythm-uniform",
+      samePitchSet(coarseRhythm) &&
+        samePitchSet(fineRhythm) &&
+        JSON.stringify(coarseRhythm.eyePitches) === JSON.stringify(fineRhythm.eyePitches),
+      { coarse: coarseRhythm, fine: fineRhythm }
+    );
+    check(
+      "touch-eye-overlays-take-no-shared-point",
+      // the touch overlay is one square per eye; two of them may not share a
+      // point, or a tap between two rows opens whichever paints last
+      coarseRhythm.overlayHeight !== null &&
+        coarseRhythm.nearestEye !== null &&
+        coarseRhythm.nearestEye >= coarseRhythm.overlayHeight,
+      { nearest: coarseRhythm.nearestEye, overlay: coarseRhythm.overlayHeight }
+    );
+
+    // the pinned fixtures answer the catalogue's own URLs only: a card image on
+    // a foreign host has to fail, or a feed pointed at the wrong image host
+    // would still load here while the deployed browser shows the error. The
+    // probe is an image load, not a fetch: a cross-origin fetch fails its CORS
+    // check whatever the response, which would hide a fixture being served
+    const originPage = await openPage(GUIDE_ROUTE, 390, 844, { touch: true });
+    const fixtureOrigins = await originPage.evaluate(async () => {
+      const load = (url) =>
+        new Promise((resolve) => {
+          const image = new Image();
+          const done = (ok) => resolve({ ok, w: image.naturalWidth, h: image.naturalHeight });
+          image.onload = () => done(true);
+          image.onerror = () => done(false);
+          image.src = url;
+          setTimeout(() => done(false), 4000);
+        });
+      return {
+        local: await load("/cards/b2b/007.webp"),
+        foreign: await load("https://wrong-image-host.invalid/cards/b2b/007.webp"),
+      };
+    });
+    await originPage.close();
+    const servedLocally = fixtureOrigins.local.ok && fixtureOrigins.local.w > 0;
+    const servedForeign = fixtureOrigins.foreign.ok && fixtureOrigins.foreign.w > 0;
+    check("media-fixture-rejects-foreign-origin", servedLocally && !servedForeign, fixtureOrigins);
   };
   await mediaSubscriptions();
 };
@@ -2365,7 +2498,10 @@ const REQUIRED_CHECKS = [
   "media-pointer-touch-override",
   "touch-eye-overlay-clears-preceding-link",
   "touch-eye-overlay-clears-following-link",
-  "touch-eye-target-is-thumb-sized",
+  "touch-eye-target-is-aa-sized",
+  "touch-eye-overlays-take-no-shared-point",
+  "media-line-rhythm-uniform",
+  "media-fixture-rejects-foreign-origin",
   "fine-pointer-eye-target-stays-compact",
   "resize-growth-no-room-fits",
   "resize-growth-no-room-real-press-closes",
@@ -2383,7 +2519,7 @@ try {
       args: [
         "--no-sandbox",
         "--disable-dev-shm-usage",
-        "--host-resolver-rules=MAP raw.githubusercontent.com 127.0.0.1,MAP pocket.limitlesstcg.com 127.0.0.1",
+        "--host-resolver-rules=MAP raw.githubusercontent.com 127.0.0.1,MAP pocket.limitlesstcg.com 127.0.0.1,MAP wrong-image-host.invalid 127.0.0.1",
       ],
     });
   } catch (error) {

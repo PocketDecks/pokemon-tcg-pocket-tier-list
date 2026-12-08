@@ -218,7 +218,7 @@ describe("ConsentProvider region policy", () => {
 const APP_FONT_FAMILY =
   '"Manrope Variable", "Manrope", "Manrope Fallback", system-ui, -apple-system, "Segoe UI", sans-serif';
 
-const mediaListeners: Array<(event: MediaQueryListEvent) => void> = [];
+const mediaListeners: ((event: MediaQueryListEvent) => void)[] = [];
 
 const slotStyle = (value: unknown): ClassNameStyle =>
   value as ClassNameStyle;

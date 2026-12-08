@@ -215,7 +215,7 @@ describe("entitlement access", () => {
     firestore.getDoc.mockResolvedValue(
       snapshot({ premium: true, expiresAt: timestamp(mountedAt + DAY) })
     );
-    const observed: Array<boolean | null> = [];
+    const observed: (boolean | null)[] = [];
     render(
       <QueryClientProvider client={queryClient}>
         <EntitlementProvider>

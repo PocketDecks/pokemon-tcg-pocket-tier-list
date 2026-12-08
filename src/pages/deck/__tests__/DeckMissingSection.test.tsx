@@ -229,7 +229,7 @@ describe("deck missing section (T06)", () => {
     // forward every successful write to real storage; fail only the history
     // write, exactly like a browser quota failure on that one entry
     const originalSetItem = window.Storage.prototype.setItem;
-    const writes: Array<[string, string]> = [];
+    const writes: [string, string][] = [];
     const failingSetItem = vi.spyOn(window.Storage.prototype, "setItem").mockImplementation(function (this: Storage, key: string, value: string) {
       if (key === "pd-missing-history-v1") throw new Error("quota exceeded");
       writes.push([key, value]);

@@ -27,7 +27,7 @@ describe("i18n backend", () => {
   });
 
   it("does not call back a second time when the success callback throws", async () => {
-    const calls: Array<unknown> = [];
+    const calls: unknown[] = [];
     const swallow = () => {};
     process.on("unhandledRejection", swallow);
     try {

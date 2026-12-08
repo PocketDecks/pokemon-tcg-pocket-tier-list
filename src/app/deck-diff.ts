@@ -41,7 +41,7 @@ export const oneSwapAlternatives = <L extends { cards: CardType[]; score: number
   bestList: L,
   lists: L[],
   limit: number
-): Array<{ list: L; diff: ListDiff }> =>
+): { list: L; diff: ListDiff }[] =>
   lists
     .map((list) => ({ list, diff: diffLists(bestList.cards, list.cards) }))
     .filter(

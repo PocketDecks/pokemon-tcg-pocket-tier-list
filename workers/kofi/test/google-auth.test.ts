@@ -141,11 +141,11 @@ describe("createTokenProvider", () => {
   it("throws an upstream error when a 200 response carries no token", async () => {
     const provider = createTokenProvider({
       serviceAccount: parseServiceAccount(serviceAccountJson(keys.privateKeyPem)),
-      fetch: (async () =>
+      fetch: async () =>
         new Response(JSON.stringify({ expires_in: 3600 }), {
           status: 200,
           headers: { "content-type": "application/json" },
-        })) as unknown as typeof fetch,
+        }),
       now: () => 1_800_000_000_000,
     });
     const failure = await provider().catch((error: unknown) => error);
@@ -156,7 +156,7 @@ describe("createTokenProvider", () => {
   it("throws when the token endpoint fails", async () => {
     const provider = createTokenProvider({
       serviceAccount: parseServiceAccount(serviceAccountJson(keys.privateKeyPem)),
-      fetch: (async () => new Response("denied", { status: 401 })) as unknown as typeof fetch,
+      fetch: async () => new Response("denied", { status: 401 }),
       now: () => 1_800_000_000_000,
     });
     await expect(provider()).rejects.toThrow();

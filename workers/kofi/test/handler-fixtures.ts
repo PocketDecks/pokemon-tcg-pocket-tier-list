@@ -32,7 +32,7 @@ export const setup = (now: Date = NOW) => {
   const google = createFakeGoogle({ publicKey: keys.publicKey, now: () => current });
   const fetchSpy = vi.fn(google.fetch);
   const receive = createReceiver({
-    fetch: fetchSpy as unknown as typeof fetch,
+    fetch: fetchSpy,
     now: () => new Date(current),
   });
   const advance = (milliseconds: number) => {

@@ -19,7 +19,7 @@ describe("getDecks", () => {
 
   beforeEach(() => {
     dir = fs.mkdtempSync(path.join(os.tmpdir(), "get-decks-"));
-    commit(planDeckWrites(dir, fixtureDecks as Deck[]));
+    commit(planDeckWrites(dir, fixtureDecks));
     vi.stubEnv("DECKS_DIR", dir);
   });
 

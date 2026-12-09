@@ -54,9 +54,9 @@ const parseRequest = (text: string): GrantRequest | null => {
 
   return {
     payment,
-    uid: uid as string | undefined,
-    email: email as string | undefined,
-    months: months as number | undefined,
+    uid,
+    email,
+    months,
     dryRun: dryRun === true,
   };
 };

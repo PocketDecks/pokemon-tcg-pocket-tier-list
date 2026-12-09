@@ -230,7 +230,7 @@ describe("run", () => {
 
       expect(free.size).toBe(10);
       expect(Object.keys(matchups)).toHaveLength(ARCHETYPES);
-      for (const [name, rows] of Object.entries(matchups) as [string, { name: string }[]][]) {
+      for (const [name, rows] of Object.entries<{ name: string }[]>(matchups)) {
         expect(rows.length, name).toBeGreaterThan(1);
       }
       expect(share.decks).toHaveLength(ARCHETYPES);

@@ -24,7 +24,7 @@ export const latestReleaseDate = (
 
 // Release date of the newest expansion; the win-rate weight ramps from it.
 export const EXPANSION_RELEASE_DATE: Date = latestReleaseDate(
-  expansions as { id: string; release_date: string | null }[]
+  expansions
 );
 
 // Number of cards in a legal deck.

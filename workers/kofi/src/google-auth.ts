@@ -110,7 +110,7 @@ export const createTokenProvider = (options: {
       }).toString(),
     });
     if (!response.ok) throw new UpstreamError(`token exchange failed: ${response.status}`);
-    const body = (await response.json()) as { access_token?: unknown; expires_in?: unknown };
+    const body = await response.json<{ access_token?: unknown; expires_in?: unknown }>();
     if (typeof body.access_token !== "string") {
       throw new UpstreamError("token exchange returned no token");
     }

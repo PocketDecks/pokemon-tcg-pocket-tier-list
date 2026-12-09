@@ -209,7 +209,7 @@ describe("idempotency and failures", () => {
           return new Response("denied", { status: 401 });
         }
         return google.fetch(input, init);
-      }) as typeof fetch,
+      }),
       now: () => NOW,
     });
     google.addUser("ash@example.com", "uid-ash");

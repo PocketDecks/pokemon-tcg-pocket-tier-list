@@ -22,7 +22,7 @@ export const buildShardWindows = (
     .map((row) => ({ id: row.id, start: new Date(row.release_date as string).getTime() }))
     .sort((a, b) => a.start - b.start);
 
-export const SHARD_WINDOWS: ShardWindow[] = buildShardWindows(expansions as ExpansionRow[]);
+export const SHARD_WINDOWS: ShardWindow[] = buildShardWindows(expansions);
 
 export const shardIdForDate = (
   iso: string,

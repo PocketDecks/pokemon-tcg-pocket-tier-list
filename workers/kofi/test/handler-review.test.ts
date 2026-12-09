@@ -192,7 +192,7 @@ describe("review and matching", () => {
         const url = typeof input === "string" ? input : "href" in input ? input.href : input.url;
         if (url.includes("accounts:lookup")) return new Response("{}", { status: 503 });
         return original(input, init);
-      }) as typeof fetch,
+      }),
       now: () => NOW,
     });
     const response = await failing(
@@ -288,7 +288,7 @@ describe("review and matching", () => {
         const url = typeof input === "string" ? input : "href" in input ? input.href : input.url;
         if (url.includes("accounts:lookup")) return new Response("{}", { status: 503 });
         return original(input, init);
-      }) as typeof fetch,
+      }),
       now: () => NOW,
     });
     const response = await failing(

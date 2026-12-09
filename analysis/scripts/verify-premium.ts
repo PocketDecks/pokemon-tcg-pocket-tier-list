@@ -23,7 +23,7 @@ export interface VerifyDb {
 
 const adapt = (firestore: Firestore): VerifyDb => ({
   doc: (path) => ({
-    get: () => firestore.doc(path).get() as never,
+    get: () => firestore.doc(path).get(),
   }),
 });
 

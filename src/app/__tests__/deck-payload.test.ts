@@ -46,7 +46,7 @@ describe("loadMetaShare", () => {
   });
 
   it("rejects a failed fetch instead of returning null", async () => {
-    fetchSpy.mockResolvedValue({ ok: false, status: 404, statusText: "Not Found" } as Response);
+    fetchSpy.mockResolvedValue({ ok: false, status: 404, statusText: "Not Found" });
 
     await expect(loadMetaShare("20d", "public")).rejects.toThrow(/meta-share\.json/);
   });

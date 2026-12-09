@@ -518,7 +518,7 @@ describe("card preview eye", () => {
     render(<Harness />);
     eye().focus();
     fireEvent.click(eye());
-    const panelElement = panel() as HTMLElement;
+    const panelElement = panel();
     expect(Number.parseFloat(panelElement.style.left)).toBe(8);
     expect(Number.parseFloat(panelElement.style.top)).toBe(8);
     expect(document.activeElement).toBe(eye());

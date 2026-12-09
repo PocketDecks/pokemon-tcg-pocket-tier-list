@@ -1643,7 +1643,9 @@ const interactions = async (surface, route) => {
       ownership.secondCardName = secondCardName;
       ownership.expectedImage = expectedImage;
       await switchPage.close();
-      if (onePanel) break;
+      // a reachable pair was found at this height, so this attempt is the result:
+      // only an unreachable second eye moves on to the taller viewport
+      break;
     }
     check(
       label("one-panel-at-a-time"),

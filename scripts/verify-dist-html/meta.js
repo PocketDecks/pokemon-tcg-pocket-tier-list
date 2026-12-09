@@ -6,7 +6,7 @@ const { CANONICAL_TAG, SITE_HOST, decodeXmlEntities, posixEntry, premiumDeckSlug
 const openGraphIssues = (dist) =>
   dist.htmlFiles().flatMap((entry) => {
     const html = dist.read(entry);
-    const head = (html.match(HEAD_BLOCK)?.[0] ?? html).replace(/<!--[\s\S]*?-->/g, "");
+    const head = (html.match(HEAD_BLOCK)?.[0] ?? html).replaceAll(/<!--[\s\S]*?-->/g, "");
     const canonicals = head.match(CANONICAL_TAG) ?? [];
     if (canonicals.length === 0) return [];
     const metas = [...head.matchAll(/<meta\b[^>]*>/gi)].map((match) => match[0]);

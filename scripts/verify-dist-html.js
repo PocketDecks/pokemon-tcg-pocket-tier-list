@@ -21,7 +21,7 @@ const CHECKS = [
     find: (dist) => slashlessInternalLinks(dist),
   },
   {
-    heading: "Duplicate or non-canonical Open Graph metadata in built HTML:",
+    heading: "Incomplete or non-canonical Open Graph metadata in built HTML:",
     find: (dist) => openGraphIssues(dist),
   },
   { heading: "Empty styled-components CSS found in built HTML:", find: (dist) => emptyStyledTags(dist) },

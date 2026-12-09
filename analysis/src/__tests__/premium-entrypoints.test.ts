@@ -528,7 +528,7 @@ describe("premium entry points", () => {
 
     const firstPublish = publish("first");
     await enteredFirstList.promise;
-    const secondAttempt = await publish("second").then(() => undefined, (error) => error);
+    const secondAttempt = await publish("second").then(() => undefined, (error: unknown) => error);
     const writesBeforeResume = [...writes];
     const deletesBeforeResume = [...deletes];
     resumeFirstList.resolve();

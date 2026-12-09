@@ -68,7 +68,7 @@ describe("downloadDecks when a pairings request fails", () => {
     ).map((entry) => entry.id);
 
   const settle = async (run: Promise<unknown>): Promise<unknown> => {
-    const failure = run.catch((error) => error);
+    const failure = run.catch((error: unknown) => error);
     await vi.advanceTimersByTimeAsync(4000);
     return failure;
   };

@@ -99,11 +99,11 @@ describe("fetchLimitless", () => {
     const sleep = vi.fn().mockResolvedValue(undefined);
 
     const failure = await fetchLimitless<never>("/x", {}, { fetchImpl: asFetch(fetchImpl), sleep }).catch(
-      (error: LimitlessError) => error
+      (error: unknown) => error
     );
 
     expect(failure).toBeInstanceOf(LimitlessError);
-    expect(failure.status).toBe(404);
+    expect((failure as LimitlessError).status).toBe(404);
     expect(fetchImpl).toHaveBeenCalledTimes(1);
     expect(sleep).not.toHaveBeenCalled();
   });
@@ -113,14 +113,14 @@ describe("fetchLimitless", () => {
     const sleep = vi.fn().mockResolvedValue(undefined);
 
     const failure = await fetchLimitless<never>("/x", {}, { fetchImpl: asFetch(fetchImpl), sleep }).catch(
-      (error: LimitlessError) => error
+      (error: unknown) => error
     );
 
     expect(fetchImpl).toHaveBeenCalledTimes(MAX_ATTEMPTS);
     expect(sleep).toHaveBeenCalledTimes(MAX_ATTEMPTS - 1);
-    expect(failure.message).toBe(`Limitless /x failed after ${MAX_ATTEMPTS} attempts: 500 Failure`);
-    expect(failure.message).not.toContain(KEY);
-    expect(failure.status).toBe(500);
+    expect((failure as LimitlessError).message).toBe(`Limitless /x failed after ${MAX_ATTEMPTS} attempts: 500 Failure`);
+    expect((failure as LimitlessError).message).not.toContain(KEY);
+    expect((failure as LimitlessError).status).toBe(500);
   });
 
   it.each([["unset", undefined], ["empty", ""]])(

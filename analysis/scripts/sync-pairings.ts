@@ -157,7 +157,7 @@ if (require.main === module) {
     .then((state) => {
       process.exitCode = exitCodeFor(state);
     })
-    .catch((error) => {
+    .catch((error: unknown) => {
       console.error(`sync-pairings failed: ${messageOf(error)}`);
       process.exit(1);
     });

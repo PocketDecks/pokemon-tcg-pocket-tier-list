@@ -64,7 +64,6 @@ const disabledRules = {
   "typescript/no-unsafe-member-access": "off",
   "typescript/no-unsafe-return": "off",
   "typescript/no-unsafe-type-assertion": "off",
-  "typescript/use-unknown-in-catch-callback-variable": "off",
   "unicorn/consistent-function-scoping": "off",
   "unicorn/numeric-separators-style": "off",
   "unicorn/prefer-string-replace-all": "off",
@@ -117,6 +116,8 @@ export default defineConfig({
         // the build scripts are CommonJS and load their plugins with require
         "typescript/no-require-imports": "off",
         "no-undef": "off",
+        // the rule asks for an annotation, which plain JavaScript cannot carry
+        "typescript/use-unknown-in-catch-callback-variable": "off",
       },
     },
     {
@@ -197,6 +198,7 @@ export default defineConfig({
     "typescript/no-misused-promises": "error",
     "typescript/no-misused-spread": "error",
     "typescript/require-array-sort-compare": "error",
+    "typescript/use-unknown-in-catch-callback-variable": "error",
     "unicorn/catch-error-name": "error",
     "unicorn/prefer-at": "error",
     "unicorn/prefer-import-meta-properties": "error",

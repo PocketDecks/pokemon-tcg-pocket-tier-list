@@ -72,8 +72,8 @@ describe("getPairings", () => {
   it("rejects with the HTTP status when the request fails", async () => {
     global.fetch = respond(404, {});
 
-    const failure = await getPairings(mockTournament).catch((error) => error);
+    const failure = await getPairings(mockTournament).catch((error: unknown) => error);
     expect(failure).toBeInstanceOf(LimitlessError);
-    expect(failure.status).toBe(404);
+    expect((failure as LimitlessError).status).toBe(404);
   });
 });

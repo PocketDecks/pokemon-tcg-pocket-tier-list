@@ -44,13 +44,16 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
+const failureMessage = (error: unknown): string =>
+  error instanceof Error ? error.message : String(error);
+
 it("rechecks the manifest after a same-version miss and later publication", async () => {
-  const first = await loadPremiumArtefact("best-decks-30d").catch((error: Error) => error.message);
+  const first = await loadPremiumArtefact("best-decks-30d").catch((error: unknown) => failureMessage(error));
   advertised = B;
   available = B;
   const second = await loadPremiumArtefact("best-decks-30d").then(
     (value) => ({ status: "fulfilled", value }),
-    (error: Error) => ({ status: "rejected", message: error.message })
+    (error: unknown) => ({ status: "rejected", message: failureMessage(error) })
   );
   console.log("QA lifecycle", JSON.stringify({ first, second, calls, documentPaths: sdk.doc.mock.calls.map(([, ...parts]) => parts.join("/")) }));
   expect(second).toEqual({ status: "fulfilled", value: { recovered: true } });
@@ -94,7 +97,7 @@ it("discovers publication after the version returns to an earlier value", async 
   available = C;
   const final = await loadPremiumArtefact("best-decks-30d").then(
     (value) => ({ status: "fulfilled", value }),
-    (error: Error) => ({ status: "rejected", message: error.message })
+    (error: unknown) => ({ status: "rejected", message: failureMessage(error) })
   );
   console.log("QA repeated-version recovery", JSON.stringify({ final, calls, paths: sdk.doc.mock.calls.map(([, ...parts]) => parts.join("/")) }));
   expect(final).toEqual({ status: "fulfilled", value: { recovered: true } });

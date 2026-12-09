@@ -260,7 +260,7 @@ if (require.main === module) {
   purgeNonStandardTournaments({
     dir: argument("--dir", decksDir()),
     apply: process.argv.includes("--apply"),
-  }).catch((error) => {
+  }).catch((error: unknown) => {
     console.error("Fatal error:", error);
     process.exit(1);
   });

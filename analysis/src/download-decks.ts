@@ -135,7 +135,7 @@ export const downloadDecks = async ({
 if (require.main === module) {
   Promise.resolve()
     .then(() => downloadDecks(parseArgs(process.argv.slice(2))))
-    .catch((error) => {
+    .catch((error: unknown) => {
     console.error("Fatal error:", error);
     process.exit(1);
   });

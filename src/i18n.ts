@@ -64,7 +64,7 @@ i18n
                 .catch(fallback)
                 .then(
                     (resources) => callback(null, resources),
-                    (error) => callback(error, null)
+                    (error: unknown) => callback(error, null)
                 );
         },
     })

@@ -3153,6 +3153,11 @@
         "type": 301
       },
       {
+        "source": "/deck/mega-mewtwo-y-ex-p-c-002&giratina-ex-a2b-035{,/**}",
+        "destination": "/deck/mega-mewtwo-y-ex-p/",
+        "type": 301
+      },
+      {
         "source": "/deck/mega-pidgeot-ex-pb-006{,/**}",
         "destination": "/deck/mega-pidgeot-ex/",
         "type": 301
@@ -3449,11 +3454,6 @@
       },
       {
         "source": "/deck/mimikyu-ex-b2-073&giratina-ex-a2b-035{,/**}",
-        "destination": "/deck/mimikyu-ex/",
-        "type": 301
-      },
-      {
-        "source": "/deck/mimikyu-ex-b2-073&greninja-a1-089{,/**}",
         "destination": "/deck/mimikyu-ex/",
         "type": 301
       },
@@ -7833,6 +7833,11 @@
         "type": 301
       },
       {
+        "source": "/ja/deck/mega-mewtwo-y-ex-p-c-002&giratina-ex-a2b-035{,/**}",
+        "destination": "/ja/deck/mega-mewtwo-y-ex-p/",
+        "type": 301
+      },
+      {
         "source": "/ja/deck/mega-pidgeot-ex-pb-006{,/**}",
         "destination": "/ja/deck/mega-pidgeot-ex/",
         "type": 301
@@ -8129,11 +8134,6 @@
       },
       {
         "source": "/ja/deck/mimikyu-ex-b2-073&giratina-ex-a2b-035{,/**}",
-        "destination": "/ja/deck/mimikyu-ex/",
-        "type": 301
-      },
-      {
-        "source": "/ja/deck/mimikyu-ex-b2-073&greninja-a1-089{,/**}",
         "destination": "/ja/deck/mimikyu-ex/",
         "type": 301
       },

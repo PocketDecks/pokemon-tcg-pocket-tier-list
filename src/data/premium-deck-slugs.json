@@ -1,17 +1,25 @@
 {
   "alolan-exeggutor-ex-c1-005&leafeon-ex-a2a-010": [
-    "30d",
     "all"
   ],
   "alolan-exeggutor-ex-c1-005&ribombee-c1-015": [
-    "30d",
     "all"
   ],
   "gengar-c1-083&igglybuff-a4a-059": [
+    "all"
+  ],
+  "giratina-ex-a2b-035&mega-mewtwo-x-ex-c1-056": [
+    "30d",
+    "all"
+  ],
+  "greninja-a1-089&mega-absol-ex-b1-151": [
     "30d",
     "all"
   ],
   "greninja-ex-b1-073&greninja-a1-089": [
+    "all"
+  ],
+  "mega-blaziken-ex-b1-036&castform-sunny-form-b3-024": [
     "30d",
     "all"
   ],
@@ -19,7 +27,6 @@
     "all"
   ],
   "mega-charizard-x-ex-b2b-009&charizard-c1-018": [
-    "30d",
     "all"
   ],
   "mega-dragonite-ex-c1-100&dragonite-a1-185": [
@@ -28,21 +35,51 @@
   "mega-gardevoir-ex-b2-066&gardevoir-a1-132": [
     "all"
   ],
+  "mega-mewtwo-x-ex-c1-056&mew-ex-c1-057": [
+    "30d",
+    "all"
+  ],
+  "mega-skarmory-ex-c1-091&mantyke-a4a-023": [
+    "30d",
+    "all"
+  ],
+  "mega-tyranitar-ex-c1-085": [
+    "30d",
+    "all"
+  ],
   "mega-tyranitar-ex-c1-085&chingling-b1-109": [
+    "30d",
+    "all"
+  ],
+  "mega-tyranitar-ex-c1-085&tyranitar-a4-119": [
     "30d",
     "all"
   ],
   "mew-ex-c1-057&mega-diancie-ex-b3b-032": [
     "all"
   ],
-  "pikachu-ex-c1-043&dedenne-ex-b3b-024": [
-    "all"
-  ],
-  "pikachu-ex-c1-043&pichu-a4-066": [
+  "pidgeot-c1-104&umbreon-c1-084": [
     "30d",
     "all"
   ],
+  "pikachu-ex-c1-043&dedenne-ex-b3b-024": [
+    "30d",
+    "all"
+  ],
+  "pikachu-ex-c1-043&pichu-a4-066": [
+    "all"
+  ],
   "raikou-ex-a4a-025&pawmot-c1-050": [
+    "all"
+  ],
+  "team-rockets-electrode-b4a-020&dedenne-ex-b3b-024": [
+    "30d",
+    "all"
+  ],
+  "umbreon-c1-084&greninja-a1-089": [
+    "all"
+  ],
+  "umbreon-c1-084&mega-absol-ex-b1-151": [
     "30d",
     "all"
   ]

@@ -116,7 +116,12 @@ export default defineConfig({
         // the build scripts are CommonJS and load their plugins with require
         "typescript/no-require-imports": "off",
         "no-undef": "off",
-        // the rule asks for an annotation, which plain JavaScript cannot carry
+      },
+    },
+    {
+      // the rule asks for an annotation, which plain JavaScript cannot carry
+      files: ["scripts/**/*.{js,mjs}"],
+      rules: {
         "typescript/use-unknown-in-catch-callback-variable": "off",
       },
     },

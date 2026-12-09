@@ -31,7 +31,10 @@ export { discoverPremiumRetentionSources };
 export type { PremiumRetentionSources };
 
 const isTimestamp = (value: unknown): value is Timestamp =>
-  typeof value === "object" && value !== null && "toMillis" in value;
+  typeof value === "object" &&
+  value !== null &&
+  "toMillis" in value &&
+  typeof value.toMillis === "function";
 
 export interface PremiumTransaction {
   get(ref: unknown): Promise<{ exists: boolean; get(field: string): DocumentValue | undefined }>;

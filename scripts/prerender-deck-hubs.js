@@ -22,6 +22,7 @@ const BUILD_DIR = process.env.BUILD_DIR ? path.resolve(process.env.BUILD_DIR) : 
 const ARCHIVE_FILE = path.join(ROOT, "public", "data", "deck-archive.json");
 const DECKS_FILE = path.join(ROOT, "public", "data", "best-decks.json");
 const HUB_CONCURRENCY = 8;
+const HUB_OG_IMAGE = `${SITE_URL}/og-image.webp`;
 
 const buildHubJobs = (archive, liveDecks) => {
   const live = new Set(liveDecks.map((deck) => deckSlug(deck.name)));
@@ -72,6 +73,11 @@ const renderHubHtml = (job, html, locale) => {
       `<meta property="og:title" content="${escapeXml(title)}" />`,
       `<meta property="og:description" content="${escapeXml(description)}" />`,
       `<meta property="og:url" content="${escapeXml(canonical)}" />`,
+      `<meta property="og:image" content="${escapeXml(HUB_OG_IMAGE)}" />`,
+      '<meta name="twitter:card" content="summary_large_image" />',
+      `<meta name="twitter:title" content="${escapeXml(title)}" />`,
+      `<meta name="twitter:description" content="${escapeXml(description)}" />`,
+      `<meta name="twitter:image" content="${escapeXml(HUB_OG_IMAGE)}" />`,
     ],
   });
 };

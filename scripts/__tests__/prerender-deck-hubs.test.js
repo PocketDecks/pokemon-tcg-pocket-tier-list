@@ -91,3 +91,15 @@ test("Japanese hub titles and descriptions are localised for live and retired hu
   assert.match(retired, /<meta property="og:description" content="Greninjaのデッキ履歴/);
   assert.doesNotMatch(retired, /現在|最新環境|current meta/);
 });
+
+test("every hub page carries one Open Graph image and one Twitter card", () => {
+  const jobs = buildHubJobs(archive, [{ name: "mega-altaria-ex-b1-102" }]);
+  for (const locale of ["en", "ja"]) {
+    const html = renderHubHtml(jobs.find((job) => job.hub === "mega-altaria-ex"), template, locale);
+    assert.equal((html.match(/property="og:image"/g) ?? []).length, 1, locale);
+    assert.ok(html.includes('<meta property="og:image" content="https://pocketdecks.top/og-image.webp" />'), locale);
+    assert.equal((html.match(/name="twitter:card"/g) ?? []).length, 1, locale);
+    assert.ok(html.includes('<meta name="twitter:card" content="summary_large_image" />'), locale);
+    assert.equal((html.match(/name="twitter:image"/g) ?? []).length, 1, locale);
+  }
+});

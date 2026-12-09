@@ -286,7 +286,7 @@ const HubPage = () => {
 
   return (
     <Page>
-      <DeckHubHeadTags name={name} status={headStatus} />
+      <DeckHubHeadTags name={name} slug={hubSlug ?? ""} status={headStatus} />
       <Header>
         <Title>{t("deckHub.title", { name })}</Title>
         {status === "loading" ? null : decks === null ? (

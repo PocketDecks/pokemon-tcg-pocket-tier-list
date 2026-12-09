@@ -4,7 +4,6 @@ import { beforeEach, describe, expect, it } from "vitest";
 import DeckHubHeadTags from "../DeckHubHeadTags";
 import DeckHeadTags from "../DeckHeadTags";
 import { hubHead } from "../../../app/deck-friendly-name";
-import { markPrerenderedSocialTags } from "../../../app/head-dedupe";
 
 const renderAt = (entry: string, element: React.ReactNode) =>
   render(
@@ -24,6 +23,8 @@ const PREVIOUS_DECK_ID = "mega-altaria-ex-b1-102&espeon-b3a-020";
 const PREVIOUS_TITLE = "Mega Altaria ex & Espeon | Pokémon TCG Pocket Deck Stats and Matchups";
 const PREVIOUS_IMAGE = `https://pocketdecks.top/og/deck/${PREVIOUS_DECK_ID}.png`;
 
+const HUB = <DeckHubHeadTags name="Charizard ex" slug="charizard-ex" status="live" />;
+
 const stubPrerenderedDeckHead = () => {
   for (const [attribute, name, value] of [
     ["property", "og:title", PREVIOUS_TITLE],
@@ -41,7 +42,6 @@ const stubPrerenderedDeckHead = () => {
     tag.setAttribute("content", value);
     document.head.append(tag);
   }
-  markPrerenderedSocialTags();
 };
 
 describe("DeckHubHeadTags", () => {
@@ -56,7 +56,7 @@ describe("DeckHubHeadTags", () => {
   });
 
   it("gives the hub page exactly one Open Graph image and one Twitter card", () => {
-    renderAt("/deck/charizard-ex", <DeckHubHeadTags name="Charizard ex" status="live" />);
+    renderAt("/deck/charizard-ex", HUB);
 
     expect(contents('meta[property="og:image"]')).toEqual(["https://pocketdecks.top/og-image.webp"]);
     expect(contents('meta[name="twitter:card"]')).toEqual(["summary_large_image"]);
@@ -64,30 +64,34 @@ describe("DeckHubHeadTags", () => {
   });
 
   it("stamps the hub title and description on Open Graph and Twitter alike", () => {
-    renderAt("/deck/charizard-ex", <DeckHubHeadTags name="Charizard ex" status="live" />);
+    renderAt("/deck/charizard-ex", HUB);
 
     expect(contents('meta[property="og:title"]')).toEqual([ENGLISH.title]);
     expect(contents('meta[property="og:description"]')).toEqual([ENGLISH.description]);
     expect(contents('meta[name="twitter:title"]')).toEqual([ENGLISH.title]);
     expect(contents('meta[name="twitter:description"]')).toEqual([ENGLISH.description]);
     expect(contents('meta[name="description"]')).toEqual([ENGLISH.description]);
+    expect(contents('meta[property="og:url"]')).toEqual([
+      "https://pocketdecks.top/deck/charizard-ex/",
+    ]);
   });
 
-  it("replaces a prerendered deck head instead of stacking a second set", () => {
+  it("replaces a prerendered deck head in place instead of stacking a second set", () => {
     stubPrerenderedDeckHead();
 
-    renderAt("/deck/charizard-ex", <DeckHubHeadTags name="Charizard ex" status="live" />);
+    renderAt("/deck/charizard-ex", HUB);
 
     expect(contents('meta[property="og:image"]')).toEqual(["https://pocketdecks.top/og-image.webp"]);
     expect(contents('meta[property="og:title"]')).toEqual([ENGLISH.title]);
-    expect(contents('meta[property="og:url"]')).toEqual([]);
+    expect(contents('meta[property="og:url"]')).toEqual([
+      "https://pocketdecks.top/deck/charizard-ex/",
+    ]);
     expect(contents('meta[name="twitter:title"]')).toEqual([ENGLISH.title]);
     expect(contents('meta[name="twitter:image"]')).toEqual(["https://pocketdecks.top/og-image.webp"]);
     expect(contents('meta[name="twitter:card"]')).toEqual(["summary_large_image"]);
-    expect(contents("body")).not.toContain(PREVIOUS_IMAGE);
   });
 
-  it("leaves a deck page's own restamped tags in place when it renders after a hub", () => {
+  it("keeps the deck page's own tags when a deck page renders after a hub", () => {
     stubPrerenderedDeckHead();
 
     renderAt(
@@ -99,6 +103,17 @@ describe("DeckHubHeadTags", () => {
     expect(contents('meta[property="og:title"]')).toEqual([PREVIOUS_TITLE]);
     expect(contents('meta[name="twitter:title"]')).toEqual([PREVIOUS_TITLE]);
     expect(contents('meta[name="twitter:image"]')).toEqual([PREVIOUS_IMAGE]);
+    expect(contents('meta[name="twitter:card"]')).toEqual(["summary_large_image"]);
+  });
+
+  it("leaves one description and one social set behind for a route that restamps nothing", () => {
+    stubPrerenderedDeckHead();
+
+    const view = renderAt("/deck/charizard-ex", HUB);
+    view.unmount();
+
+    expect(contents('meta[name="description"]')).toEqual([ENGLISH.description]);
+    expect(contents('meta[property="og:image"]')).toEqual(["https://pocketdecks.top/og-image.webp"]);
     expect(contents('meta[name="twitter:card"]')).toEqual(["summary_large_image"]);
   });
 });

@@ -684,3 +684,14 @@ test("a page with a canonical, one Open Graph image and a Twitter card passes", 
   });
   assert.deepStrictEqual(findOpenGraphIssues(dir), []);
 });
+
+test("ignores Open Graph and Twitter tags that only appear inside an HTML comment", () => {
+  const dir = makeDist({
+    "index.html":
+      '<head><link rel="canonical" href="https://pocketdecks.top/"><!-- <meta property="og:image" content="x"><meta name="twitter:card" content="summary_large_image"> --></head>',
+  });
+  assert.deepStrictEqual(findOpenGraphIssues(dir), [
+    "index.html: expected 1 og:image, found 0",
+    "index.html: expected 1 twitter:card, found 0",
+  ]);
+});

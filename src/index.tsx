@@ -9,7 +9,6 @@ import { UIProvider } from "./contexts/UIContext";
 import { ThemeProvider } from "./contexts/ThemeContext";
 import ConsentProvider from "./consent/ConsentProvider";
 import { handlePreloadError } from "./app/preload-reload-guard";
-import { markPrerenderedSocialTags } from "./app/head-dedupe";
 import {
   prepareAppMount,
   setContentReadyHandler,
@@ -23,7 +22,6 @@ const rootElement = document.getElementById("root") as HTMLElement;
 const appMount = prepareAppMount(rootElement);
 
 if (appMount.prerendered) {
-  markPrerenderedSocialTags();
   setContentReadyHandler(appMount.swap);
   appMount.startCap(4000);
 }

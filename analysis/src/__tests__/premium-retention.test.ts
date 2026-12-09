@@ -7,6 +7,7 @@ import { Timestamp } from "firebase-admin/firestore";
 import { discoverPremiumRetentionSources as discover, publishPremium } from "../../scripts/publish-premium";
 import { PREMIUM_ARTEFACT_NAMES, premiumVersion } from "../utils/premium-artefacts";
 import type { PremiumGitRunner } from "../utils/premium-files";
+import type { DocumentValue } from "../utils/document-value";
 
 process.env.GITHUB_TOKEN = "dummy-test-token";
 
@@ -44,7 +45,12 @@ const pull = (
   head: { sha: headSha, repo: { full_name: headRepository } },
 });
 
-const apiVersionFile = (version: string): unknown => ({
+interface ContentsFile {
+  encoding: "base64";
+  content: string;
+}
+
+const apiVersionFile = (version: string): ContentsFile => ({
   encoding: "base64",
   content: Buffer.from(`{ "premium": "${version}" }\n`, "utf8").toString("base64"),
 });
@@ -149,11 +155,11 @@ const noPruneDb = (writes: string[], deletes: string[]) => {
       deletes.push(ref.path);
     },
     runTransaction: async <T>(callback: (transaction: {
-      get: (ref: unknown) => Promise<{ exists: boolean; get: (field: string) => unknown }>;
+      get: (ref: unknown) => Promise<{ exists: boolean; get: (field: string) => DocumentValue | undefined }>;
       create: (ref: unknown, data: Record<string, unknown>) => void;
       delete: (ref: unknown) => void;
     }) => Promise<T>): Promise<T> => callback({
-      get: async () => ({ exists: lock !== undefined, get: (field) => lock?.[field] }),
+      get: async () => ({ exists: lock !== undefined, get: (field) => lock?.[field] as DocumentValue | undefined }),
       create: (_ref, data) => {
         lock = data;
       },

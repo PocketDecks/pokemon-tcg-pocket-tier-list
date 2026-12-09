@@ -16,6 +16,7 @@ import {
   snapshotPremiumVersion,
 } from "../utils/premium-artefacts";
 import { inspectMainPremiumVersion, readPremiumVersionAtRef } from "../utils/premium-files";
+import type { DocumentValue } from "../utils/document-value";
 
 const premiumPayloads = (): Record<string, string> =>
   Object.fromEntries(PREMIUM_ARTEFACT_NAMES.map((name) => [name, `{"name":"${name}"}`]));
@@ -83,11 +84,11 @@ const fakeFilesDb = (
       if (hooks.failDelete) throw new Error("delete failed");
     },
     runTransaction: async <T>(callback: (transaction: {
-      get: (ref: unknown) => Promise<{ exists: boolean; get: (field: string) => unknown }>;
+      get: (ref: unknown) => Promise<{ exists: boolean; get: (field: string) => DocumentValue | undefined }>;
       create: (ref: unknown, data: Record<string, unknown>) => void;
       delete: (ref: unknown) => void;
     }) => Promise<T>): Promise<T> => callback({
-      get: async () => ({ exists: lock !== undefined, get: (field) => lock?.[field] }),
+      get: async () => ({ exists: lock !== undefined, get: (field) => lock?.[field] as DocumentValue | undefined }),
       create: (_ref, data) => {
         if (lock !== undefined) throw new Error("lock already exists");
         lock = data;
@@ -127,11 +128,11 @@ it("prunes an orphan parent returned by the Firestore SDK adapter", async () => 
     doc: (path: string) => ({ path, set: async () => {}, get: async () => ({ exists: false, get: () => undefined }) }),
     recursiveDelete: async (ref: unknown) => deletes.push(ref),
     runTransaction: async <T>(callback: (transaction: {
-      get: (ref: unknown) => Promise<{ exists: boolean; get: (field: string) => unknown }>;
+      get: (ref: unknown) => Promise<{ exists: boolean; get: (field: string) => DocumentValue | undefined }>;
       create: (ref: unknown, data: Record<string, unknown>) => void;
       delete: (ref: unknown) => void;
     }) => Promise<T>): Promise<T> => callback({
-      get: async () => ({ exists: lock !== undefined, get: (field) => lock?.[field] }),
+      get: async () => ({ exists: lock !== undefined, get: (field) => lock?.[field] as DocumentValue | undefined }),
       create: (_ref, data) => {
         lock = data;
       },
@@ -495,11 +496,11 @@ describe("premium entry points", () => {
         deletes.push(ref.path);
       },
       runTransaction: async <T>(callback: (transaction: {
-        get: (ref: unknown) => Promise<{ exists: boolean; get: (field: string) => unknown }>;
+        get: (ref: unknown) => Promise<{ exists: boolean; get: (field: string) => DocumentValue | undefined }>;
         create: (ref: unknown, data: Record<string, unknown>) => void;
         delete: (ref: unknown) => void;
       }) => Promise<T>): Promise<T> => callback({
-        get: async () => ({ exists: lock !== undefined, get: (field) => lock?.[field] }),
+        get: async () => ({ exists: lock !== undefined, get: (field) => lock?.[field] as DocumentValue | undefined }),
         create: (_ref, data) => {
           if (lock !== undefined) throw new Error("lock already exists");
           lock = data;

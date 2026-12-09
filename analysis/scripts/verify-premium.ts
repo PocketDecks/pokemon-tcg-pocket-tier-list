@@ -10,12 +10,13 @@ import {
   ARTEFACT_SUBCOLLECTION,
   PREMIUM_COLLECTION,
 } from "../src/utils/premium-upload";
+import type { DocumentValue } from "../src/utils/document-value";
 
 export interface VerifyDb {
   doc(path: string): {
     get(): Promise<{
       exists: boolean;
-      get(field: string): unknown;
+      get(field: string): DocumentValue | undefined;
     }>;
   };
 }

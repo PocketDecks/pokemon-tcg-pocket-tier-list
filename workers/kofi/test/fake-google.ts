@@ -38,11 +38,11 @@ const json = (status: number, body: unknown) =>
 const failure = (status: number, code: string) =>
   json(status, { error: { code: status, status: code } });
 
-const decodeValue = (value: Record<string, unknown>): unknown => {
-  if ("stringValue" in value) return value.stringValue;
-  if ("integerValue" in value) return Number(value.integerValue);
-  if ("booleanValue" in value) return value.booleanValue;
-  if ("timestampValue" in value) return value.timestampValue;
+const decodeValue = (value: Record<string, unknown>): string | number | boolean | null | undefined => {
+  if (typeof value.stringValue === "string") return value.stringValue;
+  if (typeof value.integerValue === "string") return Number(value.integerValue);
+  if (typeof value.booleanValue === "boolean") return value.booleanValue;
+  if (typeof value.timestampValue === "string") return value.timestampValue;
   if ("nullValue" in value) return null;
   return undefined;
 };

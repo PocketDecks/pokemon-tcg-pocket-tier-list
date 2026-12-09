@@ -37,7 +37,7 @@ const encodeFields = (fields: Record<string, FieldValue>) =>
 
 export const UNSUPPORTED_VALUE = Symbol("unsupported");
 
-const decodeValue = (value: Record<string, unknown>): unknown => {
+const decodeValue = (value: Record<string, unknown>): FieldValue | typeof UNSUPPORTED_VALUE => {
   if ("nullValue" in value) return null;
   if (typeof value.stringValue === "string") return value.stringValue;
   if (typeof value.booleanValue === "boolean") return value.booleanValue;

@@ -55,16 +55,17 @@ export const runInWorker = (store: string): Promise<{ ran: boolean; message?: st
     worker.once("exit", (code) => reject(new Error(`store lock worker exited with code ${code} before reporting`)));
   });
 
-export const thrownError = (run: () => unknown): unknown => {
+export const thrownError = (run: () => void): Error => {
   try {
     run();
   } catch (error) {
-    return error;
+    if (typeof error === "object" && error !== null && "message" in error) return error as Error;
+    throw error;
   }
   throw new Error("expected the run to throw");
 };
 
-export const thrownMessage = (run: () => unknown): string => (thrownError(run) as Error).message;
+export const thrownMessage = (run: () => void): string => thrownError(run).message;
 
 interface StoreLockFixture {
   dir: string;

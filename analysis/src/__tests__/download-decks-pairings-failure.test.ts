@@ -45,7 +45,7 @@ const respond = (status: number, body: unknown) => ({
 
 const route =
   (ids: string[], failPairingsFor: string | null, failStatus = 503) =>
-  async (input: string): Promise<unknown> => {
+  async (input: string): Promise<ReturnType<typeof respond>> => {
     const url = String(input);
     if (url.includes("/pairings")) {
       const id = /tournaments\/([^/]+)\/pairings/.exec(url)?.[1] ?? "";
@@ -67,8 +67,8 @@ describe("downloadDecks when a pairings request fails", () => {
       ) as { id: string }[]
     ).map((entry) => entry.id);
 
-  const settle = async (run: Promise<unknown>): Promise<unknown> => {
-    const failure = run.catch((error: unknown) => error);
+  const settle = async <T>(run: Promise<T>): Promise<T | Error> => {
+    const failure = run.catch((error: unknown) => error as Error);
     await vi.advanceTimersByTimeAsync(4000);
     return failure;
   };

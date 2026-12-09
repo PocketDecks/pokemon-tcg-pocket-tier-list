@@ -6,6 +6,7 @@ import {
   type WindowId,
 } from "../types/meta-windows";
 import { loadPremiumArtefact } from "./premium-data";
+import type { JsonValue } from "./json";
 
 export const parseMetaWindow = (value: string | null): WindowId | null =>
   WINDOW_IDS.find((window) => window === value) ?? null;
@@ -23,7 +24,7 @@ export const metaWindowDataPath = (base: string, window: WindowId): string =>
 export const loadWindowArtefact = async (
   base: string,
   window: WindowId
-): Promise<unknown> => {
+): Promise<JsonValue> => {
   if (isPremiumWindow(window)) {
     return loadPremiumArtefact(windowArtefactName(base, window));
   }
@@ -41,7 +42,7 @@ export const loadTieredArtefact = async (
   base: string,
   window: WindowId,
   tier: ArtefactTier
-): Promise<unknown> => {
+): Promise<JsonValue> => {
   if (tier === "public" || isPremiumWindow(window)) {
     return loadWindowArtefact(base, window);
   }

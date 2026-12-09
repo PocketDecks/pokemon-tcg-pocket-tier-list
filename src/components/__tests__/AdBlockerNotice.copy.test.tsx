@@ -476,7 +476,7 @@ describe("shiny actions", () => {
 
   it("reloads the page only on deliberate RUN activation", async () => {
     const reload = vi.fn();
-    Object.defineProperty(window, "location", { value: { ...window.location, reload }, writable: true });
+    Object.defineProperty(window, "location", { value: { reload }, writable: true });
     forceDraw(1, 0);
     await renderNotice("en");
     await userEvent.setup().click(screen.getByTestId("adblock-run"));
@@ -525,7 +525,7 @@ describe("shiny actions", () => {
     expect(screen.getByTestId("adblock-notice").getAttribute("data-draw")).toBe("1:shiny");
     let reloads = 0;
     Object.defineProperty(window, "location", {
-      value: { ...window.location, reload: () => { reloads += 1; } },
+      value: { reload: () => { reloads += 1; } },
       writable: true,
     });
     await userEvent.setup().click(screen.getByTestId("adblock-run"));

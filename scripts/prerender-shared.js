@@ -317,10 +317,10 @@ const runWithRouteRetry = async (
       }
     }
     return result;
-  } catch (cause) {
+  } catch (error) {
     throw buildRouteError({
       route,
-      cause,
+      cause: error,
       firstAttemptCause,
       pageErrors: diagnostics
         ? diagnostics.pageErrorRecords
@@ -421,8 +421,8 @@ const mapWithConcurrency = async (items, concurrency, worker) => {
         const item = queue.shift();
         try {
           await worker(item, lane);
-        } catch (err) {
-          failure = err;
+        } catch (error) {
+          failure = error;
           queue.length = 0;
         }
       }

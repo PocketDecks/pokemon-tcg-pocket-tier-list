@@ -37,7 +37,7 @@ export const pushAd = (): void => {
   if (typeof window === "undefined") return;
   try {
     (window.adsbygoogle = window.adsbygoogle || []).push({});
-  } catch (err) {
-    console.error("AdSense error:", err);
+  } catch (error) {
+    console.error("AdSense error:", error);
   }
 };

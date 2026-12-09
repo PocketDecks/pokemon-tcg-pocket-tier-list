@@ -11,6 +11,12 @@ export const STANDARD_SET_CODES = [
   "B3a", "B3b", "B4", "B4a", "C1",
 ] as const;
 
+const newestStandardSetCode = STANDARD_SET_CODES.at(-1);
+if (!newestStandardSetCode) throw new Error("STANDARD_SET_CODES is empty");
+
+// The last standard set, which is the current format.
+export const NEWEST_STANDARD_SET_CODE = newestStandardSetCode;
+
 // Set codes outside the standard format (promo pools and the A4b and B4b reprints).
 export const NON_STANDARD_SET_CODES = ["PA", "PB", "P-C", "A4b", "B4b"] as const;
 

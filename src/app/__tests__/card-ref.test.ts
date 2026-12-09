@@ -43,6 +43,10 @@ describe("parseScoreRef", () => {
       set: "pa",
     });
   });
+
+  it("rejects a reference that carries no set", () => {
+    expect(() => parseScoreRef("Cyrus")).toThrow("score reference is incomplete: Cyrus");
+  });
 });
 
 describe("setCode", () => {

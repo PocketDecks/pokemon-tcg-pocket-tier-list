@@ -101,7 +101,7 @@ describe("consent banner beside an open popup", () => {
     const card = await screen.findByRole("dialog", { name: "We value your privacy" });
     const controls = bannerControls(card);
     const bannerFirst = controls[0];
-    const bannerLast = controls[controls.length - 1];
+    const bannerLast = controls.at(-1);
 
     await user.click(screen.getByRole("button", { name: "Open panel" }));
     const popupInside = screen.getByRole("button", { name: "Inside action" });

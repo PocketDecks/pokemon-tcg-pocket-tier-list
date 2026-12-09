@@ -150,7 +150,7 @@ const ShareDeckCode = ({ deckName, code, energyCount }: ShareDeckCodeProps) => {
         />
       </QRTile>
       <RawCode
-        onClick={handleCopy}
+        onClick={() => { void handleCopy(); }}
         role="button"
         tabIndex={0}
         onKeyDown={handleCodeActivation}
@@ -159,7 +159,7 @@ const ShareDeckCode = ({ deckName, code, energyCount }: ShareDeckCodeProps) => {
         {code}
       </RawCode>
       <Actions>
-        <ActionButton onClick={handleCopy}>
+        <ActionButton onClick={() => { void handleCopy(); }}>
           {copied
             ? t("deckPage.shareQrCopied")
             : t("deckPage.shareQrCopy")}

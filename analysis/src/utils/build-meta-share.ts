@@ -79,7 +79,7 @@ export const buildMetaShare = (
       : windowDayKeys(anchorMs, window.shareDays, window.shareDays);
   const gamesDays = windowDayKeys(anchorMs, 0, window.gamesDays);
   const earliestDay = [...firstSeen.values()].sort()[0];
-  const previousStart = previousDays?.[previousDays.length - 1];
+  const previousStart = previousDays?.at(-1);
   const hasBaseline =
     earliestDay !== undefined && previousStart !== undefined && earliestDay <= previousStart;
 
@@ -106,7 +106,7 @@ export const buildMetaShare = (
     // file shape stays the one the frontend already parses.
     const gamesPlayed = sumWindow(gamesDays, name);
     const seen = firstSeen.get(name) ?? dayKey(today.toISOString());
-    const windowStart = currentDays?.[currentDays.length - 1];
+    const windowStart = currentDays?.at(-1);
 
     entries.push({
       name,

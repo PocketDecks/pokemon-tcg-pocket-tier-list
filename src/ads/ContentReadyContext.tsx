@@ -18,15 +18,21 @@ import { notifyContentReady } from "../app/app-bootstrap";
 // the current path. This makes navigation reset readiness automatically (the
 // stored path no longer matches) without an effect that could race with the
 // next page's "mark ready" effect.
+// Identity token for the page that claimed readiness. Claims are compared by
+// reference, so the token carries one marker field and no data.
+interface ContentOwner {
+  readonly readyToken: symbol;
+}
+
 interface ContentReadyValue {
   readyPath: string | null;
-  markReady: (path: string, owner: object) => void;
-  clearReady: (owner: object) => void;
+  markReady: (path: string, owner: ContentOwner) => void;
+  clearReady: (owner: ContentOwner) => void;
 }
 
 interface ReadyClaim {
   path: string;
-  owner: object;
+  owner: ContentOwner;
 }
 
 const ContentReadyContext = createContext<ContentReadyValue | undefined>(
@@ -39,11 +45,11 @@ export const ContentReadyProvider: React.FC<{ children: React.ReactNode }> = ({
   const [readyClaim, setReadyClaim] = useState<ReadyClaim | null>(null);
   const readyPath = readyClaim?.path ?? null;
   const markReady = useCallback(
-    (path: string, owner: object) => setReadyClaim({ path, owner }),
+    (path: string, owner: ContentOwner) => setReadyClaim({ path, owner }),
     []
   );
   const clearReady = useCallback(
-    (owner: object) => {
+    (owner: ContentOwner) => {
       setReadyClaim((current) => (current?.owner === owner ? null : current));
     },
     []
@@ -82,7 +88,7 @@ export const useContentReady = (): boolean => {
 export const useMarkContentReady = (isReady: boolean, isSettled = isReady): void => {
   const { markReady, clearReady } = useContentReadyContext();
   const { pathname } = useLocation();
-  const owner = React.useRef<object>({});
+  const owner = React.useRef<ContentOwner>({ readyToken: Symbol("content-ready-owner") });
   useEffect(() => {
     const readyOwner = owner.current;
     if (isReady) {

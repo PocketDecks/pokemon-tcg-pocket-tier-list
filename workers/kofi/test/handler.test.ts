@@ -361,7 +361,7 @@ describe("granting Premium", () => {
     const first = post(payment({ kofi_transaction_id: "txn-a", amount: "5.00" }));
     const second = post(payment({ kofi_transaction_id: "txn-b", amount: "3.00" }));
     const responses = await Promise.all([first, second]);
-    expect(responses.map((response) => response.status).sort()).toEqual([200, 500]);
+    expect(responses.map((response) => response.status).sort((left, right) => left - right)).toEqual([200, 500]);
     const failedId = responses[0].status === 500 ? "txn-a" : "txn-b";
     const failedAmount = failedId === "txn-a" ? "5.00" : "3.00";
     expect(google.read(`kofiPayments/${failedId}-msg-1`)).toBeUndefined();

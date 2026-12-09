@@ -307,7 +307,7 @@ describe("downloadDecks", () => {
         if (t === listing[BATCH_SIZE]) await gate;
         return [deck(`${t.id}-player`)];
       });
-      const outcome = downloadDecks().catch((thrown: Error) => thrown);
+      const outcome = downloadDecks().catch((error_: Error) => error_);
       await vi.waitFor(() => expect(processedIds()).toHaveLength(BATCH_SIZE));
       fs.writeFileSync(path.join(dataDir, "decks", "stray.ndjson.bak"), "");
 
@@ -340,7 +340,7 @@ describe("downloadDecks", () => {
       fs.writeFileSync(stagingFile(), "");
       getTournaments.mockResolvedValue(tournaments(1));
 
-      const error = await downloadDecks().catch((thrown: Error) => thrown);
+      const error = await downloadDecks().catch((error_: Error) => error_);
 
       expect((error as Error).message).toMatch(/interrupted write left staging files/);
       expect((error as Error).message).toMatch(/commit completion is unknown: do not restore or delete staging files/);
@@ -364,7 +364,7 @@ describe("downloadDecks", () => {
       expect(fs.existsSync(`${manifest}.bak`)).toBe(true);
       expect(fs.existsSync(`${manifest}.committed`)).toBe(true);
 
-      const error = await downloadDecks().catch((thrown: Error) => thrown);
+      const error = await downloadDecks().catch((error_: Error) => error_);
 
       expect((error as Error).message).toMatch(/commit completion is unknown: do not restore or delete staging files/);
       expect((error as Error).message).not.toMatch(/delete the remaining cleanup files/);
@@ -382,7 +382,7 @@ describe("downloadDecks", () => {
       const before = fs.readdirSync(store).sort().map((file) => [file, fs.readFileSync(path.join(store, file), "utf8")]);
       getTournaments.mockResolvedValue(tournaments(1));
 
-      const error = await downloadDecks().catch((thrown: Error) => thrown);
+      const error = await downloadDecks().catch((error_: Error) => error_);
 
       expect((error as Error).message).toMatch(/commit completion is unknown: do not restore or delete staging files/);
       expect((error as Error).message).not.toMatch(/delete the remaining cleanup files/);
@@ -418,7 +418,7 @@ describe("downloadDecks", () => {
       expect(fs.readFileSync(`${manifest}.tmp`, "utf8")).toBe(manifestContents);
       expect(fs.existsSync(`${manifest}.committed`)).toBe(false);
 
-      const error = await downloadDecks().catch((thrown: Error) => thrown);
+      const error = await downloadDecks().catch((error_: Error) => error_);
 
       expect((error as Error).message).toMatch(/commit completion is unknown: do not restore or delete staging files/);
     });

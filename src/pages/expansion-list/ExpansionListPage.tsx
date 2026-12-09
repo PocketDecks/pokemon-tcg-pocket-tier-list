@@ -47,7 +47,7 @@ const ExpansionListPage = () => {
     setSearchParams(params, { replace: true });
   };
 
-  const errorNotice = error && !cards ? <QueryErrorNotice onRetry={retryAndFocus} /> : undefined;
+  const errorNotice = error && !cards ? <QueryErrorNotice onRetry={() => { void retryAndFocus(); }} /> : undefined;
   const viewToggle = (
     <SegmentedControl<ExpansionView>
       disabled={!!errorNotice}
@@ -64,7 +64,7 @@ const ExpansionListPage = () => {
   return (
       <>
         <PageTitle ref={heading} tabIndex={-1}>{t("header.bestExpansions")}</PageTitle>
-        {error && cards && <QueryRetryLine onRetry={retryAndFocus} />}
+        {error && cards && <QueryRetryLine onRetry={() => { void retryAndFocus(); }} />}
         {view === "packs" ? (
           <TierGrid
             items={loaded ? packData : null}

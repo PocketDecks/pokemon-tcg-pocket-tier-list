@@ -234,7 +234,7 @@ const UserAccount = () => {
         )}
         {!user && (
           <SignInButton
-            onClick={() => signInWithGoogle()}
+            onClick={() => { void signInWithGoogle(); }}
             title={t("header.signIn", "Sign in with Google")}
             aria-describedby={signInFailed ? noticeId : undefined}
           >
@@ -278,7 +278,7 @@ const UserAccount = () => {
             {t("feedback.title")}
           </FeedbackLink>
           <ButtonContainer>
-            <Button wide action={signOut}>
+            <Button wide action={() => { void signOut(); }}>
               {t("userAccount.signOut")}
             </Button>
           </ButtonContainer>

@@ -25,7 +25,7 @@ const Probe = () => {
   const { signInFailed, signInWithGoogle } = useAuth();
   return (
     <>
-      <button type="button" onClick={() => signInWithGoogle()}>sign in</button>
+      <button type="button" onClick={() => { void signInWithGoogle(); }}>sign in</button>
       <output data-testid="failed">{String(signInFailed)}</output>
     </>
   );

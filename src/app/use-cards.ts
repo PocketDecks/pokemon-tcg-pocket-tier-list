@@ -37,8 +37,8 @@ const isValidScoreRow = (row: unknown): row is ScoreRow => {
   const parts = candidate.name.split(" ");
   if (parts.length < 3) return false;
   if (!/^\d+$/.test(parts[0])) return false;
-  if (!parts[parts.length - 2]) return false;
-  if (!/^\d{1,3}$/.test(parts[parts.length - 1])) return false;
+  if (!parts.at(-2)) return false;
+  if (!/^\d{1,3}$/.test(parts.at(-1) ?? "")) return false;
   const { count, set } = parseScoreRef(candidate.name);
   if (!Number.isSafeInteger(count) || count < 0) return false;
   if (!knownSets.has(set)) return false;

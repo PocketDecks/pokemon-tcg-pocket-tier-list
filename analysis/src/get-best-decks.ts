@@ -10,7 +10,7 @@ import { buildRunFiles } from "./utils/build-run-files";
 import { StagedOgImages, stageOgImages } from "./utils/generate-og-images";
 import { assertPublishable, daysOfDataSince, newestDeckDate, readPreviousArchetypeCount, windowsWithoutComparison } from "./utils/assert-publishable";
 import { DeckListingStore } from "./utils/deck-listing-store";
-import { STANDARD_SET_CODES } from "./utils/set-codes";
+import { NEWEST_STANDARD_SET_CODE } from "./utils/set-codes";
 import listings from "./data/limitless-decks.json";
 import { EXPANSION_RELEASE_DATE, scoringWeights, ScoringWeights } from "./settings";
 import { Deck } from "./utils/types";
@@ -77,7 +77,6 @@ const resolvePremiumBaselineDir = (repoRoot: string): string | null => {
 type CardData = PokemonTCGPocketCardsV5CoreSchema[number];
 const cards: PokemonTCGPocketCardsV5CoreSchema = cardsJson;
 const listingStore = listings as DeckListingStore;
-const newestSet = STANDARD_SET_CODES[STANDARD_SET_CODES.length - 1];
 
 const buildCardScores = (qualifiedDecks: Deck[], weights: ScoringWeights) => {
   const totalQualifiedGames = qualifiedDecks.reduce(
@@ -195,8 +194,8 @@ const checkPublishable = (input: PublishInput, premiumBaselineDir: string | null
     daysOfData: daysOfDataSince(input.latestDataDate, EXPANSION_RELEASE_DATE),
     now: input.files.today,
     currentSet: listingStore.currentSet,
-    newestSet,
-    currentSetListingCount: listingStore.sets[newestSet]?.decks.length ?? 0,
+    newestSet: NEWEST_STANDARD_SET_CODE,
+    currentSetListingCount: listingStore.sets[NEWEST_STANDARD_SET_CODE]?.decks.length ?? 0,
     unmatchedDecks: input.unmatchedDecks,
   });
 };

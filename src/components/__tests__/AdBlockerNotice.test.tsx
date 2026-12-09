@@ -19,12 +19,12 @@ vi.mock("../../ads/useAdsState", () => ({
 
 let AdBlockerNotice: typeof import("../AdBlockerNotice").default;
 let useAdsStateMock: typeof import("../../ads/useAdsState").default;
-let fetchMock: ReturnType<typeof vi.fn>;
+let fetchMock: ReturnType<typeof vi.fn<typeof fetch>>;
 
 const settle = () =>
   act(() => new Promise<void>((resolve) => { setTimeout(resolve, 0); }));
 
-const hangUntilAborted = (_url: string, init?: RequestInit) =>
+const hangUntilAborted = (_url: string | URL | Request, init?: RequestInit) =>
   new Promise<Response>((_resolve, reject) => {
     init?.signal?.addEventListener("abort", () =>
       reject(new DOMException("The operation was aborted.", "AbortError"))
@@ -54,7 +54,7 @@ beforeEach(async () => {
   vi.resetModules();
   ({ default: AdBlockerNotice } = await import("../AdBlockerNotice"));
   ({ default: useAdsStateMock } = await import("../../ads/useAdsState"));
-  fetchMock = vi.fn().mockResolvedValue({ type: "opaque" });
+  fetchMock = vi.fn<typeof fetch>().mockResolvedValue({ type: "opaque" } as Response);
   vi.stubGlobal("fetch", fetchMock);
 });
 
@@ -99,13 +99,14 @@ describe("AdBlockerNotice", () => {
     withRealAds(true);
     fetchMock.mockImplementation(hangUntilAborted);
     mount();
-    const signal: AbortSignal = fetchMock.mock.calls[0][1].signal;
+    const signal = fetchMock.mock.calls[0][1]?.signal;
+    expect(signal).toBeDefined();
 
     await act(() => vi.advanceTimersByTimeAsync(2499));
-    expect(signal.aborted).toBe(false);
+    expect(signal?.aborted).toBe(false);
 
     await act(() => vi.advanceTimersByTimeAsync(1));
-    expect(signal.aborted).toBe(true);
+    expect(signal?.aborted).toBe(true);
 
     expect(fetchMock).toHaveBeenCalledTimes(1);
     expect(screen.queryByText(/^adblocker\.message[0-3]/)).toBeNull();

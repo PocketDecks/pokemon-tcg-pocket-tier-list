@@ -1,6 +1,7 @@
 // scripts/verify-dist-html/modulepreloads.js
 // Modulepreload drift checks against the built template.
 const { deckDetailEntries } = require("./shared");
+const { byCodeUnit } = require("../compare");
 
 const collectModulepreloads = (html) =>
   [...html.matchAll(/<link\b[^>]*>/gi)]
@@ -18,9 +19,9 @@ const sameSet = (a, b) =>
   a.length === b.length && a.every((value, index) => value === b[index]);
 
 const modulepreloadDrift = (dist, templateHrefs = templateModulepreloads(dist)) => {
-  const expected = [...templateHrefs].sort();
+  const expected = [...templateHrefs].sort(byCodeUnit);
   return dist.htmlFiles().flatMap((entry) => {
-    const actual = [...new Set(collectModulepreloads(dist.read(entry)))].sort();
+    const actual = [...new Set(collectModulepreloads(dist.read(entry)))].sort(byCodeUnit);
     return sameSet(actual, expected)
       ? []
       : [`${entry}: ${actual.join(", ")}`];

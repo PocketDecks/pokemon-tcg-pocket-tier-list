@@ -4,6 +4,7 @@ import { createFirestoreClient } from "../src/firestore";
 import { createTokenProvider, parseServiceAccount, type ServiceAccount } from "../src/google-auth";
 import {
   grantManually,
+  isManualGrantRefusal,
   ManualGrantRefusal,
   resolveGrantUid,
   type ManualGrantOutcome,
@@ -115,7 +116,7 @@ const main = async (): Promise<number> => {
       console.error(error.message);
       return 2;
     }
-    if (error instanceof ManualGrantRefusal) {
+    if (isManualGrantRefusal(error)) {
       console.error(`Refused: ${error.message}`);
       return 1;
     }

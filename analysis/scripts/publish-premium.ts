@@ -29,6 +29,9 @@ import {
 export { discoverPremiumRetentionSources };
 export type { PremiumRetentionSources };
 
+const isTimestamp = (value: unknown): value is Timestamp =>
+  typeof value === "object" && value !== null && "toMillis" in value;
+
 export interface PremiumTransaction {
   get(ref: unknown): Promise<{ exists: boolean; get(field: string): unknown }>;
   create(ref: unknown, data: unknown): void;
@@ -150,7 +153,7 @@ export const publishPremium = async (
       const createdAt = snapshot.exists ? snapshot.get("createdAt") : undefined;
       return {
         version: doc.id,
-        createdAt: createdAt instanceof Timestamp ? createdAt.toMillis() : 0,
+        createdAt: isTimestamp(createdAt) ? createdAt.toMillis() : 0,
       };
     }));
 

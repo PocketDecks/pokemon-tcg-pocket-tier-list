@@ -5,6 +5,7 @@ import {
 } from "../../../scripts/entitlement-contract.mjs";
 import type { ExistingEntitlement } from "./decision";
 import type { DocumentWrite, FieldValue } from "./firestore";
+import { isDate } from "./values";
 
 export { entitlementStatus, isSafeUid };
 
@@ -12,7 +13,7 @@ const EXPIRED_MS = 0;
 
 const expiryOf = (value: unknown): number | null => {
   if (value === undefined || value === null) return null;
-  if (value instanceof Date && !Number.isNaN(value.getTime())) return value.getTime();
+  if (isDate(value) && !Number.isNaN(value.getTime())) return value.getTime();
   return EXPIRED_MS;
 };
 

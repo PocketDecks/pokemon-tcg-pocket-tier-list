@@ -4,7 +4,12 @@ import type { DocumentWrite, FirestoreClient } from "./firestore";
 import { isValidMonths, isValidPaymentId } from "./ids";
 import { MAX_MONTHS } from "./months";
 
-export class ManualGrantRefusal extends Error {}
+export class ManualGrantRefusal extends Error {
+  readonly refusal = true;
+}
+
+export const isManualGrantRefusal = (error: unknown): error is ManualGrantRefusal =>
+  typeof error === "object" && error !== null && "refusal" in error;
 
 export interface ManualGrantInput {
   client: FirestoreClient;

@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { useRef } from "react";
 import CardPreviewEye from "../CardPreviewEye";
+import { isStyleRule } from "../../test-utils/css-rules";
 
 vi.mock("react-i18next", () => ({
   useTranslation: () => ({
@@ -882,7 +883,7 @@ describe("card preview eye", () => {
       const rules: string[] = [];
       for (const sheet of document.styleSheets) {
         for (const rule of sheet.cssRules) {
-          if (!(rule instanceof CSSStyleRule)) continue;
+          if (!isStyleRule(rule)) continue;
           const matches = element.classList.length > 0 &&
             [...element.classList].some((name) => rule.selectorText?.includes(`.${name}`));
           if (matches) rules.push(rule.style.cssText);

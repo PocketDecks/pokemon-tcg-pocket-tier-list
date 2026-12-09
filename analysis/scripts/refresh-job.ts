@@ -325,6 +325,8 @@ export interface JobOptions {
 }
 
 class JobStop extends Error {
+  readonly kind = "job-stop";
+
   outcome: JobOutcome;
 
   constructor(outcome: JobOutcome) {
@@ -332,6 +334,9 @@ class JobStop extends Error {
     this.outcome = outcome;
   }
 }
+
+const isJobStop = (error: unknown): error is JobStop =>
+  typeof error === "object" && error !== null && "kind" in error && error.kind === "job-stop";
 
 export const runJob = async (options: JobOptions): Promise<JobOutcome> => {
   const root = options.root;
@@ -607,7 +612,7 @@ export const runJob = async (options: JobOptions): Promise<JobOutcome> => {
     }
     return { status: "published", step: "step 13", command: "", firstErrorLines: [], headSha, logPath, reviewUrl: parsed.url };
   } catch (error) {
-    if (error instanceof JobStop) return error.outcome;
+    if (isJobStop(error)) return error.outcome;
     return { status: "failed", step, command: commandText, firstErrorLines: [String(error)], headSha: "", logPath, reviewUrl: "" };
   }
 };

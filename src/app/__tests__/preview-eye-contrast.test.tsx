@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { render } from "@testing-library/react";
 import { themeTokens } from "../../styles/theme-tokens";
 import CardPreviewEye from "../../components/CardPreviewEye";
+import { isStyleRule } from "../../test-utils/css-rules";
 
 const CHANNEL = /rgba?\((\d+),\s*(\d+),\s*(\d+)(?:,\s*([\d.]+))?\)/;
 const HEX = /^#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i;
@@ -198,7 +199,7 @@ const injectedDeclarations = (): string => {
   const rules: string[] = [];
   for (const sheet of document.styleSheets) {
     for (const rule of sheet.cssRules) {
-      if (rule instanceof CSSStyleRule) rules.push(rule.style.cssText);
+      if (isStyleRule(rule)) rules.push(rule.style.cssText);
     }
   }
   return rules.join("\n");

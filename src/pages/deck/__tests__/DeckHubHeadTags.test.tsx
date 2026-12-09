@@ -1,5 +1,6 @@
-import { render } from "@testing-library/react";
-import { MemoryRouter, Route, Routes } from "react-router";
+import { render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { Link, MemoryRouter, Route, Routes } from "react-router";
 import { beforeEach, describe, expect, it } from "vitest";
 import DeckHubHeadTags from "../DeckHubHeadTags";
 import DeckHeadTags from "../DeckHeadTags";
@@ -19,23 +20,23 @@ const contents = (selector: string) =>
 
 const ENGLISH = hubHead("Charizard ex", "live", false);
 
-const PREVIOUS_DECK_ID = "mega-altaria-ex-b1-102&espeon-b3a-020";
-const PREVIOUS_TITLE = "Mega Altaria ex & Espeon | Pokémon TCG Pocket Deck Stats and Matchups";
-const PREVIOUS_IMAGE = `https://pocketdecks.top/og/deck/${PREVIOUS_DECK_ID}.png`;
+const DECK_ID = "mega-altaria-ex-b1-102&espeon-b3a-020";
+const DECK_TITLE = "Mega Altaria ex & Espeon | Pokémon TCG Pocket Deck Stats and Matchups";
+const DECK_IMAGE = `https://pocketdecks.top/og/deck/${DECK_ID}.png`;
 
 const HUB = <DeckHubHeadTags name="Charizard ex" slug="charizard-ex" status="live" />;
 
-const stubPrerenderedDeckHead = () => {
+const stubTierListHead = () => {
   for (const [attribute, name, value] of [
-    ["property", "og:title", PREVIOUS_TITLE],
-    ["property", "og:description", "Pokémon TCG Pocket deck profile for Mega Altaria ex & Espeon."],
-    ["property", "og:image", PREVIOUS_IMAGE],
-    ["property", "og:url", `https://pocketdecks.top/deck/${PREVIOUS_DECK_ID}/`],
+    ["property", "og:title", "Pokemon TCG Pocket Tier List: Best Dual Fusion Decks | Top Pocket Decks"],
+    ["property", "og:description", "Pokemon TCG Pocket tier list for Dual Fusion."],
+    ["property", "og:image", "https://pocketdecks.top/og-image.webp"],
+    ["property", "og:url", "https://pocketdecks.top/tier-list/"],
     ["name", "twitter:card", "summary_large_image"],
-    ["name", "twitter:title", PREVIOUS_TITLE],
-    ["name", "twitter:description", "Pokémon TCG Pocket deck profile for Mega Altaria ex & Espeon."],
-    ["name", "twitter:image", PREVIOUS_IMAGE],
-    ["name", "description", "Pokémon TCG Pocket deck profile for Mega Altaria ex & Espeon."],
+    ["name", "twitter:title", "Pokemon TCG Pocket Tier List: Best Dual Fusion Decks | Top Pocket Decks"],
+    ["name", "twitter:description", "Pokemon TCG Pocket tier list for Dual Fusion."],
+    ["name", "twitter:image", "https://pocketdecks.top/og-image.webp"],
+    ["name", "description", "Pokemon TCG Pocket tier list for Dual Fusion."],
   ] as const) {
     const tag = document.createElement("meta");
     tag.setAttribute(attribute, name);
@@ -77,7 +78,7 @@ describe("DeckHubHeadTags", () => {
   });
 
   it("replaces a prerendered deck head in place instead of stacking a second set", () => {
-    stubPrerenderedDeckHead();
+    stubTierListHead();
 
     renderAt("/deck/charizard-ex", HUB);
 
@@ -91,29 +92,45 @@ describe("DeckHubHeadTags", () => {
     expect(contents('meta[name="twitter:card"]')).toEqual(["summary_large_image"]);
   });
 
-  it("keeps the deck page's own tags when a deck page renders after a hub", () => {
-    stubPrerenderedDeckHead();
-
-    renderAt(
-      `/deck/${PREVIOUS_DECK_ID}`,
-      <DeckHeadTags deck={{ id: PREVIOUS_DECK_ID, name: PREVIOUS_DECK_ID }} />
-    );
-
-    expect(contents('meta[property="og:image"]')).toEqual([PREVIOUS_IMAGE]);
-    expect(contents('meta[property="og:title"]')).toEqual([PREVIOUS_TITLE]);
-    expect(contents('meta[name="twitter:title"]')).toEqual([PREVIOUS_TITLE]);
-    expect(contents('meta[name="twitter:image"]')).toEqual([PREVIOUS_IMAGE]);
-    expect(contents('meta[name="twitter:card"]')).toEqual(["summary_large_image"]);
-  });
-
-  it("leaves one description and one social set behind for a route that restamps nothing", () => {
-    stubPrerenderedDeckHead();
+  it("restores the previous values when the owning route unmounts", () => {
+    stubTierListHead();
 
     const view = renderAt("/deck/charizard-ex", HUB);
+    expect(contents('meta[name="twitter:title"]')).toEqual([ENGLISH.title]);
+
     view.unmount();
 
-    expect(contents('meta[name="description"]')).toEqual([ENGLISH.description]);
-    expect(contents('meta[property="og:image"]')).toEqual(["https://pocketdecks.top/og-image.webp"]);
+    expect(contents('meta[name="twitter:title"]')).toEqual([
+      "Pokemon TCG Pocket Tier List: Best Dual Fusion Decks | Top Pocket Decks",
+    ]);
+    expect(contents('meta[name="twitter:image"]')).toEqual(["https://pocketdecks.top/og-image.webp"]);
+    expect(contents('meta[name="description"]')).toEqual([
+      "Pokemon TCG Pocket tier list for Dual Fusion.",
+    ]);
+  });
+
+  it("lets a deck page take the head over from a rendered hub", async () => {
+    const user = userEvent.setup();
+    render(
+      <MemoryRouter initialEntries={["/deck/charizard-ex"]}>
+        <Routes>
+          <Route path="/deck/charizard-ex" element={HUB} />
+          <Route
+            path={`/deck/${DECK_ID}`}
+            element={<DeckHeadTags deck={{ id: DECK_ID, name: DECK_ID }} />}
+          />
+        </Routes>
+        <Link to={`/deck/${DECK_ID}`}>open deck</Link>
+      </MemoryRouter>
+    );
+    expect(contents('meta[name="twitter:title"]')).toEqual([ENGLISH.title]);
+
+    await user.click(screen.getByRole("link", { name: "open deck" }));
+
+    expect(contents('meta[property="og:image"]')).toEqual([DECK_IMAGE]);
+    expect(contents('meta[property="og:title"]')).toEqual([DECK_TITLE]);
+    expect(contents('meta[name="twitter:title"]')).toEqual([DECK_TITLE]);
+    expect(contents('meta[name="twitter:image"]')).toEqual([DECK_IMAGE]);
     expect(contents('meta[name="twitter:card"]')).toEqual(["summary_large_image"]);
   });
 });

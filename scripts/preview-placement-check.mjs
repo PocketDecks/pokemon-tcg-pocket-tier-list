@@ -1496,29 +1496,47 @@ const interactions = async (surface, route) => {
     const dismissed = await panelBox(touchPage);
     check(label("outside-tap-dismisses"), !dismissed, { panel: dismissed ? "open" : "closed" });
     // one panel at a time across two real, owned activations: both eyes must
-    // exist, the clicks must be real presses at the eye centres, and after the
-    // second activation the live panel belongs to the second eye — showing
-    // its card — while the first eye is collapsed
+    // exist, the presses must land on the eye itself, and each activation must
+    // leave exactly one panel, owned by the eye that was pressed, with the
+    // previous eye collapsed. Each activation starts from a clean state because
+    // the open panel is clamped over the eye row on a short viewport: pressing
+    // through it would send the tap to the panel and read the first card back
+    // as an ownership result. Escape is the documented close, and the hit test
+    // fails the case loudly if a press would land on the panel instead.
     const twoEyes = await touchPage.evaluate(() => document.querySelectorAll('[data-testid="card-preview-eye"]').length);
     let onePanel = null;
     let ownership = null;
+    let firstReached = null;
+    let secondReached = null;
     if (twoEyes >= 2) {
       const eyes = await touchPage.$$(`[data-testid="${EYE_TESTID}"]`);
       const pressEyeHandle = async (eye) => {
         await eye.evaluate((el) => el.scrollIntoView({ block: "center", behavior: "instant" }));
         await wait(250);
+        const reached = await eye.evaluate((el) => {
+          const r = el.getBoundingClientRect();
+          const hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+          return !!hit && (hit === el || el.contains(hit));
+        });
         // a real touch on the touch surface: the tap goes through the touch
         // input pipeline, not a synthetic DOM click
         await eye.tap();
         await wait(450);
+        return reached;
       };
-      await pressEyeHandle(eyes[0]);
+      const closePanel = async () => {
+        await touchPage.keyboard.press("Escape");
+        await wait(350);
+        return !(await panelBox(touchPage));
+      };
+      firstReached = await pressEyeHandle(eyes[0]);
       const first = await touchPage.evaluate(() => document.querySelectorAll('[data-testid="card-preview"]').length);
       const firstSrc = await touchPage.evaluate(() => {
         const image = document.querySelector('[data-testid="card-preview-image"]');
         const src = image ? image.getAttribute("src") ?? "" : "";
         return src.slice(src.indexOf("/cards/"));
       });
+      const firstClosed = await closePanel();
       const secondLinkHref = await touchPage.evaluate(() => {
         const eye = document.querySelectorAll('[data-testid="card-preview-eye"]')[1];
         const link = eye.closest('[data-testid="card-preview-toggle"]')?.previousElementSibling;
@@ -1546,7 +1564,7 @@ const interactions = async (surface, route) => {
         : cardHrefMatch
           ? `/cards/${cardHrefMatch[1].toLowerCase()}/${cardHrefMatch[2].padStart(3, "0")}.webp`
           : null;
-      await pressEyeHandle(eyes[1]);
+      secondReached = await pressEyeHandle(eyes[1]);
       // the second panel's card must actually reach the screen: an image whose
       // src matches but which CSS hides still passes an identity check alone
       await touchPage
@@ -1587,8 +1605,12 @@ const interactions = async (surface, route) => {
           imageBox: image ? { w: image.getBoundingClientRect().width, h: image.getBoundingClientRect().height } : null,
         };
       }, expectedImage);
-      // the panel must switch owners: a different card than the first activation showed
+      // the second activation must own the panel: a different card than the
+      // first activation showed, with the first eye collapsed again
       onePanel =
+        firstReached &&
+        secondReached &&
+        firstClosed &&
         first === 1 &&
         second === 1 &&
         ownership.firstEyeOpen === "false" &&
@@ -1609,7 +1631,7 @@ const interactions = async (surface, route) => {
     check(
       label("one-panel-at-a-time"),
       twoEyes >= 2 && onePanel,
-      { eyes: twoEyes, onePanel, ownership }
+      { eyes: twoEyes, onePanel, firstReached, secondReached, ownership }
     );
     // the link navigation keeps working, proven by a real activation: the
     // expectation is bound to this case's agreed fixture, not to the anchor's

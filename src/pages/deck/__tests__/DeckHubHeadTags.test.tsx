@@ -1,37 +1,104 @@
 import { render } from "@testing-library/react";
 import { MemoryRouter, Route, Routes } from "react-router";
-import { describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it } from "vitest";
 import DeckHubHeadTags from "../DeckHubHeadTags";
+import DeckHeadTags from "../DeckHeadTags";
+import { hubHead } from "../../../app/deck-friendly-name";
+import { markPrerenderedSocialTags } from "../../../app/head-dedupe";
 
-const renderAt = (entry: string) =>
+const renderAt = (entry: string, element: React.ReactNode) =>
   render(
     <MemoryRouter initialEntries={[entry]}>
       <Routes>
-        <Route path="*" element={<DeckHubHeadTags name="Charizard ex" status="live" />} />
+        <Route path="*" element={element} />
       </Routes>
     </MemoryRouter>
   );
 
-const meta = (selector: string) =>
-  document.head.querySelector(selector)?.getAttribute("content");
+const contents = (selector: string) =>
+  [...document.head.querySelectorAll(selector)].map((tag) => tag.getAttribute("content"));
+
+const ENGLISH = hubHead("Charizard ex", "live", false);
+
+const PREVIOUS_DECK_ID = "mega-altaria-ex-b1-102&espeon-b3a-020";
+const PREVIOUS_TITLE = "Mega Altaria ex & Espeon | Pokémon TCG Pocket Deck Stats and Matchups";
+const PREVIOUS_IMAGE = `https://pocketdecks.top/og/deck/${PREVIOUS_DECK_ID}.png`;
+
+const stubPrerenderedDeckHead = () => {
+  for (const [attribute, name, value] of [
+    ["property", "og:title", PREVIOUS_TITLE],
+    ["property", "og:description", "Pokémon TCG Pocket deck profile for Mega Altaria ex & Espeon."],
+    ["property", "og:image", PREVIOUS_IMAGE],
+    ["property", "og:url", `https://pocketdecks.top/deck/${PREVIOUS_DECK_ID}/`],
+    ["name", "twitter:card", "summary_large_image"],
+    ["name", "twitter:title", PREVIOUS_TITLE],
+    ["name", "twitter:description", "Pokémon TCG Pocket deck profile for Mega Altaria ex & Espeon."],
+    ["name", "twitter:image", PREVIOUS_IMAGE],
+    ["name", "description", "Pokémon TCG Pocket deck profile for Mega Altaria ex & Espeon."],
+  ] as const) {
+    const tag = document.createElement("meta");
+    tag.setAttribute(attribute, name);
+    tag.setAttribute("content", value);
+    document.head.append(tag);
+  }
+  markPrerenderedSocialTags();
+};
 
 describe("DeckHubHeadTags", () => {
-  it("gives the hub page the site Open Graph image and a Twitter card", () => {
-    renderAt("/deck/charizard-ex");
-
-    expect(meta('meta[property="og:image"]')).toBe("https://pocketdecks.top/og-image.webp");
-    expect(meta('meta[name="twitter:card"]')).toBe("summary_large_image");
-    expect(meta('meta[name="twitter:image"]')).toBe("https://pocketdecks.top/og-image.webp");
-    expect(document.head.querySelectorAll('meta[property="og:image"]')).toHaveLength(1);
-    expect(document.head.querySelectorAll('meta[name="twitter:card"]')).toHaveLength(1);
+  beforeEach(() => {
+    for (const selector of [
+      'meta[name="description"]',
+      'meta[property^="og:"]',
+      'meta[name^="twitter:"]',
+    ]) {
+      for (const tag of document.head.querySelectorAll(selector)) tag.remove();
+    }
   });
 
-  it("keeps the Twitter title and description aligned with the Open Graph pair", () => {
-    renderAt("/deck/charizard-ex");
+  it("gives the hub page exactly one Open Graph image and one Twitter card", () => {
+    renderAt("/deck/charizard-ex", <DeckHubHeadTags name="Charizard ex" status="live" />);
 
-    expect(meta('meta[name="twitter:title"]')).toBe(meta('meta[property="og:title"]'));
-    expect(meta('meta[name="twitter:description"]')).toBe(
-      meta('meta[property="og:description"]')
+    expect(contents('meta[property="og:image"]')).toEqual(["https://pocketdecks.top/og-image.webp"]);
+    expect(contents('meta[name="twitter:card"]')).toEqual(["summary_large_image"]);
+    expect(contents('meta[name="twitter:image"]')).toEqual(["https://pocketdecks.top/og-image.webp"]);
+  });
+
+  it("stamps the hub title and description on Open Graph and Twitter alike", () => {
+    renderAt("/deck/charizard-ex", <DeckHubHeadTags name="Charizard ex" status="live" />);
+
+    expect(contents('meta[property="og:title"]')).toEqual([ENGLISH.title]);
+    expect(contents('meta[property="og:description"]')).toEqual([ENGLISH.description]);
+    expect(contents('meta[name="twitter:title"]')).toEqual([ENGLISH.title]);
+    expect(contents('meta[name="twitter:description"]')).toEqual([ENGLISH.description]);
+    expect(contents('meta[name="description"]')).toEqual([ENGLISH.description]);
+  });
+
+  it("replaces a prerendered deck head instead of stacking a second set", () => {
+    stubPrerenderedDeckHead();
+
+    renderAt("/deck/charizard-ex", <DeckHubHeadTags name="Charizard ex" status="live" />);
+
+    expect(contents('meta[property="og:image"]')).toEqual(["https://pocketdecks.top/og-image.webp"]);
+    expect(contents('meta[property="og:title"]')).toEqual([ENGLISH.title]);
+    expect(contents('meta[property="og:url"]')).toEqual([]);
+    expect(contents('meta[name="twitter:title"]')).toEqual([ENGLISH.title]);
+    expect(contents('meta[name="twitter:image"]')).toEqual(["https://pocketdecks.top/og-image.webp"]);
+    expect(contents('meta[name="twitter:card"]')).toEqual(["summary_large_image"]);
+    expect(contents("body")).not.toContain(PREVIOUS_IMAGE);
+  });
+
+  it("leaves a deck page's own restamped tags in place when it renders after a hub", () => {
+    stubPrerenderedDeckHead();
+
+    renderAt(
+      `/deck/${PREVIOUS_DECK_ID}`,
+      <DeckHeadTags deck={{ id: PREVIOUS_DECK_ID, name: PREVIOUS_DECK_ID }} />
     );
+
+    expect(contents('meta[property="og:image"]')).toEqual([PREVIOUS_IMAGE]);
+    expect(contents('meta[property="og:title"]')).toEqual([PREVIOUS_TITLE]);
+    expect(contents('meta[name="twitter:title"]')).toEqual([PREVIOUS_TITLE]);
+    expect(contents('meta[name="twitter:image"]')).toEqual([PREVIOUS_IMAGE]);
+    expect(contents('meta[name="twitter:card"]')).toEqual(["summary_large_image"]);
   });
 });

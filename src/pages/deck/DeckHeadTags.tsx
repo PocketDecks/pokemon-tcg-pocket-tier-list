@@ -1,3 +1,4 @@
+import { useEffect } from "react";
 import type { NamedDeck } from "../../app/deck-display";
 import { englishDeckHead } from "../../app/deck-head-copy";
 import {
@@ -5,6 +6,7 @@ import {
   JA_DECK_DESCRIPTION_SUFFIX,
   JA_DECK_TITLE_SUFFIX,
 } from "../../app/deck-friendly-name";
+import { dropPrerenderedSocialTags } from "../../app/head-dedupe";
 import { useLocale } from "../../app/locale-link";
 import { localizedUrl } from "../../app/locale-route";
 
@@ -17,6 +19,10 @@ const DeckHeadTags = ({ deck }: { deck: NamedDeck & { id: string } }) => {
   const jaName = friendlyName(deck.id);
   const jaTitle = `${jaName} ${JA_DECK_TITLE_SUFFIX}`;
   const jaDescription = `${jaName}${JA_DECK_DESCRIPTION_SUFFIX}`;
+
+  useEffect(() => {
+    dropPrerenderedSocialTags();
+  }, [locale, deck.id]);
 
   return (
     <>
@@ -43,6 +49,13 @@ const DeckHeadTags = ({ deck }: { deck: NamedDeck & { id: string } }) => {
         property="og:url"
         content={localizedUrl(SITE_URL, locale, `/deck/${deck.id}`)}
       />
+      <meta name="twitter:card" content="summary_large_image" />
+      <meta name="twitter:title" content={locale === "en" ? englishHead.title : jaTitle} />
+      <meta
+        name="twitter:description"
+        content={locale === "en" ? englishHead.description : jaDescription}
+      />
+      <meta name="twitter:image" content={`${SITE_URL}/og/deck/${deck.id}.png`} />
     </>
   );
 };

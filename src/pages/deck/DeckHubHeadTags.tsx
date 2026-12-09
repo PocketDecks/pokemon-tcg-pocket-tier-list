@@ -1,5 +1,7 @@
+import { useEffect } from "react";
 import { useLocale } from "../../app/locale-link";
 import { hubHead } from "../../app/deck-friendly-name";
+import { dropPrerenderedSocialTags } from "../../app/head-dedupe";
 
 export type HubHeadStatus = "live" | "retired" | "unknown";
 
@@ -8,6 +10,11 @@ const OG_IMAGE = "https://pocketdecks.top/og-image.webp";
 const DeckHubHeadTags = ({ name, status }: { name: string; status: HubHeadStatus }) => {
   const locale = useLocale();
   const { title, description } = hubHead(name, status, locale !== "en");
+
+  useEffect(() => {
+    dropPrerenderedSocialTags();
+  }, [title, description]);
+
   return (
     <>
       <title>{title}</title>

@@ -46,7 +46,6 @@ const jsxA11yRules = {
 // evaluated in its own commit; a rule that stays here carries its reason in the
 // pull request.
 const disabledRules = {
-  "@nkzw/no-instanceof": "off",
   "eslint/no-console": "off",
   "import/consistent-type-specifier-style": "off",
   "quality/no-array-filter-map": "off",
@@ -203,6 +202,7 @@ export default defineConfig({
     "typescript/no-misused-promises": "error",
     "typescript/no-misused-spread": "error",
     "typescript/require-array-sort-compare": "error",
+    "@nkzw/no-instanceof": "error",
     "typescript/use-unknown-in-catch-callback-variable": "error",
     "unicorn/catch-error-name": "error",
     "unicorn/prefer-at": "error",

@@ -189,7 +189,7 @@ describe("review and matching", () => {
     const original = google.fetch;
     const failing = createReceiver({
       fetch: (async (input: RequestInfo | URL, init?: RequestInit) => {
-        const url = typeof input === "string" ? input : input instanceof URL ? input.href : input.url;
+        const url = typeof input === "string" ? input : "href" in input ? input.href : input.url;
         if (url.includes("accounts:lookup")) return new Response("{}", { status: 503 });
         return original(input, init);
       }) as typeof fetch,
@@ -285,7 +285,7 @@ describe("review and matching", () => {
     const original = google.fetch;
     const failing = createReceiver({
       fetch: (async (input: RequestInfo | URL, init?: RequestInit) => {
-        const url = typeof input === "string" ? input : input instanceof URL ? input.href : input.url;
+        const url = typeof input === "string" ? input : "href" in input ? input.href : input.url;
         if (url.includes("accounts:lookup")) return new Response("{}", { status: 503 });
         return original(input, init);
       }) as typeof fetch,

@@ -1,3 +1,5 @@
+import { isElement, isHtmlElement, isNode } from "./dom-guards";
+
 export const OPEN_MODAL_SELECTOR = '[aria-modal="true"], dialog[open]';
 
 const FOCUSABLE_SELECTOR = [
@@ -30,7 +32,7 @@ export const focusFirst = (dialog: HTMLElement) => (getFocusable(dialog)[0] ?? d
 const isOtherModal = (candidate: HTMLElement, dialog: HTMLElement) => !candidate.contains(dialog);
 
 const otherModalAround = (target: EventTarget | null, dialog: HTMLElement) => {
-  if (!(target instanceof Element)) return null;
+  if (!isElement(target)) return null;
   const modal = target.closest<HTMLElement>(OPEN_MODAL_SELECTOR);
   return modal && isOtherModal(modal, dialog) ? modal : null;
 };
@@ -70,7 +72,7 @@ export const trapFocus = (dialog: HTMLElement, onEscape: () => void) => {
     const first = focusable[0];
     const last = focusable.at(-1) ?? first;
     const current = document.activeElement;
-    const inside = current instanceof Node && dialog.contains(current);
+    const inside = isNode(current) && dialog.contains(current);
 
     const other = otherModalFocusables(dialog, !event.shiftKey);
 
@@ -100,7 +102,7 @@ export const trapFocus = (dialog: HTMLElement, onEscape: () => void) => {
 
   const handleFocusIn = (event: FocusEvent) => {
     if (
-      event.target instanceof Node &&
+      isNode(event.target) &&
       !dialog.contains(event.target) &&
       !otherModalAround(event.target, dialog)
     ) {
@@ -110,7 +112,7 @@ export const trapFocus = (dialog: HTMLElement, onEscape: () => void) => {
 
   const pendingFocusChecks: ReturnType<typeof setTimeout>[] = [];
   const handleFocusOut = (event: FocusEvent) => {
-    if (event.relatedTarget !== null || !(event.target instanceof Node)) return;
+    if (event.relatedTarget !== null || !isNode(event.target)) return;
     if (dialog.contains(event.target)) return;
     pendingFocusChecks.push(
       setTimeout(() => {
@@ -140,7 +142,7 @@ let lastPressed: { element: HTMLElement; at: number } | null = null;
 export const trackPresses = () => {
   const remember = (event: PointerEvent) => {
     const element =
-      event.target instanceof Element
+      isElement(event.target)
         ? event.target.closest<HTMLElement>(FOCUSABLE_SELECTOR)
         : null;
     lastPressed = element ? { element, at: Date.now() } : null;
@@ -156,5 +158,5 @@ export const takeTrigger = () => {
   const pressed =
     lastPressed && Date.now() - lastPressed.at <= PRESS_WINDOW_MS ? lastPressed.element : null;
   lastPressed = null;
-  return active instanceof HTMLElement && active !== document.body ? active : pressed;
+  return isHtmlElement(active) && active !== document.body ? active : pressed;
 };

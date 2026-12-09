@@ -1,3 +1,5 @@
+import { isDate } from "../src/values";
+
 type Fields = Record<string, Record<string, unknown>>;
 
 export interface RecordedCall {
@@ -230,7 +232,7 @@ export const createFakeGoogle = (options: FakeGoogleOptions) => {
   };
 
   const fetchImpl = async (input: RequestInfo | URL, init?: RequestInit): Promise<Response> => {
-    const url = typeof input === "string" ? input : input instanceof URL ? input.href : input.url;
+    const url = typeof input === "string" ? input : "href" in input ? input.href : input.url;
     const method = init?.method ?? "GET";
     const headers = new Headers(init?.headers);
     const raw = init?.body;
@@ -281,7 +283,7 @@ export const createFakeGoogle = (options: FakeGoogleOptions) => {
       if (typeof value === "string") fields[key] = { stringValue: value };
       else if (typeof value === "boolean") fields[key] = { booleanValue: value };
       else if (typeof value === "number") fields[key] = { integerValue: String(value) };
-      else if (value instanceof Date) fields[key] = { timestampValue: value.toISOString() };
+      else if (isDate(value)) fields[key] = { timestampValue: value.toISOString() };
       else if (value === null) fields[key] = { nullValue: null };
       else if (typeof value === "object") fields[key] = value as Record<string, unknown>;
     }

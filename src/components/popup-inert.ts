@@ -1,3 +1,4 @@
+import { isElement } from "./dom-guards";
 import { OPEN_MODAL_SELECTOR } from "./popup-focus";
 import { claimInert, releaseInert } from "./popup-state";
 
@@ -29,7 +30,7 @@ export const makeOutsideInert = (target: Element) => {
         claimed.splice(index, 1);
       }
       for (const added of Array.from(record.addedNodes)) {
-        if (!(added instanceof Element) || chain.has(added) || added.contains(target)) continue;
+        if (!isElement(added) || chain.has(added) || added.contains(target)) continue;
         if (hasOpenModal(added)) continue;
         claimInert(added);
         claimed.push(added);

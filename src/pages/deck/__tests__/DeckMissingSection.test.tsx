@@ -11,6 +11,7 @@ import DeckMissingSection from "../DeckMissingSection";
 import SwapCollectionTag, { addedCardAffordable } from "../SwapCollectionTag";
 import { resetAcquisitionCache, loadAcquisition } from "../../../app/acquisition-api";
 import i18n from "../../../i18n";
+import { isStyleRule } from "../../../test-utils/css-rules";
 import { SwapLabel, SwapName } from "../deck-page.styles";
 
 const CHARMANDER = "a1-033";
@@ -24,7 +25,7 @@ const rulesFor = (className: string): string => {
   const rules: string[] = [];
   for (const sheet of document.styleSheets) {
     for (const rule of sheet.cssRules) {
-      if (rule instanceof CSSStyleRule && classes.some((name) => rule.selectorText?.includes(`.${name}`))) {
+      if (isStyleRule(rule) && classes.some((name) => rule.selectorText?.includes(`.${name}`))) {
         rules.push(rule.style.cssText);
       }
     }

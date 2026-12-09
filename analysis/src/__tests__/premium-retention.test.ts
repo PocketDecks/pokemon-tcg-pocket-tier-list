@@ -107,7 +107,7 @@ const pullPages = () => [
 ];
 
 const successfulFetch = (calls: { url: string; auth: string | null; cacheControl: string | null }[], nextPage = pageTwo): typeof fetch => (async (input, init) => {
-  const url = new URL(typeof input === "string" || input instanceof URL ? input : input.url);
+  const url = new URL(typeof input === "string" || "href" in input ? input : input.url);
   calls.push({
     url: url.toString(),
     auth: new Headers(init?.headers).get("authorization"),
@@ -222,7 +222,7 @@ describe("premium retention discovery", () => {
   it("protects a pull request whose fork was deleted via the canonical PR ref", async () => {
     const calls: string[] = [];
     const fetcher = (async (input) => {
-      const url = new URL(typeof input === "string" || input instanceof URL ? input : input.url);
+      const url = new URL(typeof input === "string" || "href" in input ? input : input.url);
       calls.push(url.toString());
       if (url.origin === "https://pocketdecks.top") return response({ premium: versions.deployed });
       if (url.pathname === `/repos/${canonicalRepository}/pulls`) {
@@ -248,7 +248,7 @@ describe("premium retention discovery", () => {
 
   it("skips a pull request whose head has no premium version file", async () => {
     const fetcher = (async (input) => {
-      const url = new URL(typeof input === "string" || input instanceof URL ? input : input.url);
+      const url = new URL(typeof input === "string" || "href" in input ? input : input.url);
       if (url.origin === "https://pocketdecks.top") return response({ premium: versions.deployed });
       if (url.pathname === `/repos/${canonicalRepository}/pulls`) {
         return response([{
@@ -428,7 +428,7 @@ describe("premium retention discovery", () => {
 
   it("falls back to the canonical PR ref when the fork version file is unreadable", async () => {
     const fetcher = (async (input) => {
-      const url = new URL(typeof input === "string" || input instanceof URL ? input : input.url);
+      const url = new URL(typeof input === "string" || "href" in input ? input : input.url);
       if (url.origin === "https://pocketdecks.top") return response({ premium: versions.deployed });
       if (url.pathname === `/repos/${canonicalRepository}/pulls`) {
         return response([{
@@ -456,7 +456,7 @@ describe("premium retention discovery", () => {
     });
     let pageTwoReads = 0;
     const fetcher = (async (input) => {
-      const url = new URL(typeof input === "string" || input instanceof URL ? input : input.url);
+      const url = new URL(typeof input === "string" || "href" in input ? input : input.url);
       if (url.origin === "https://pocketdecks.top") return response({ premium: versions.deployed });
       if (url.pathname.endsWith("/contents/public/data/data-version.json")) return response(apiVersionFile(versions.firstHead));
       if (url.pathname === `/repos/${canonicalRepository}/pulls`) {
@@ -474,9 +474,10 @@ describe("premium retention discovery", () => {
   });
 
   it("bounds every discovery request with an abort signal", async () => {
+    const timeout = vi.spyOn(AbortSignal, "timeout");
     const signals: unknown[] = [];
     const fetcher = (async (input, init) => {
-      const url = new URL(typeof input === "string" || input instanceof URL ? input : input.url);
+      const url = new URL(typeof input === "string" || "href" in input ? input : input.url);
       signals.push(init?.signal);
       if (url.origin === "https://pocketdecks.top") return response({ premium: versions.deployed });
       if (url.pathname === `/repos/${canonicalRepository}/pulls`) return response([]);
@@ -485,14 +486,17 @@ describe("premium retention discovery", () => {
 
     expect(await discover({ repoRoot: "fake-repo", runGit: fakeGit(), fetcher })).toBeDefined();
     expect(signals.length).toBeGreaterThan(1);
-    expect(signals.every((signal) => signal instanceof AbortSignal)).toBe(true);
+    expect(signals.every((signal) => Object.getPrototypeOf(signal) === AbortSignal.prototype)).toBe(true);
+    expect(timeout).toHaveBeenCalledTimes(signals.length);
+    expect(timeout.mock.calls.every(([milliseconds]) => milliseconds === 15_000)).toBe(true);
+    timeout.mockRestore();
   });
 
   it("refuses to prune when the pull request list changes during pagination", async () => {
     const numbered = { ...pull("contributor/refresh", "1".repeat(40)), number: 7 };
     let pageOneReads = 0;
     const fetcher = (async (input) => {
-      const url = new URL(typeof input === "string" || input instanceof URL ? input : input.url);
+      const url = new URL(typeof input === "string" || "href" in input ? input : input.url);
       if (url.origin === "https://pocketdecks.top") return response({ premium: versions.deployed });
       if (url.pathname.endsWith("/contents/public/data/data-version.json")) return response(apiVersionFile(versions.firstHead));
       if (url.pathname === `/repos/${canonicalRepository}/pulls`) {
@@ -515,7 +519,7 @@ describe("premium retention discovery", () => {
     ["base is not main", `${apiRoot}?state=open&base=release&per_page=100&page=2`],
   ])("rejects a pagination link whose %s", async (_name, link) => {
     const fetcher = (async (input) => {
-      const url = new URL(typeof input === "string" || input instanceof URL ? input : input.url);
+      const url = new URL(typeof input === "string" || "href" in input ? input : input.url);
       if (url.origin === "https://pocketdecks.top") return response({ premium: versions.deployed });
       if (url.pathname === `/repos/${canonicalRepository}/pulls`) return response([], 200, `<${link}>; rel="next"`);
       throw new Error("unexpected API path");
@@ -527,7 +531,7 @@ describe("premium retention discovery", () => {
   it("rejects pagination to another host without sending the token there", async () => {
     const calls: { url: string; auth: string | null }[] = [];
     const fetcher = (async (input, init) => {
-      const url = new URL(typeof input === "string" || input instanceof URL ? input : input.url);
+      const url = new URL(typeof input === "string" || "href" in input ? input : input.url);
       calls.push({ url: url.toString(), auth: new Headers(init?.headers).get("authorization") });
       if (url.origin === "https://pocketdecks.top") return response({ premium: versions.deployed });
       return response([], 200, "<https://attacker.test/pulls?page=2>; rel=next");
@@ -540,7 +544,7 @@ describe("premium retention discovery", () => {
   it.each(discoveryFailures)("returns no pruning sources after a %s", async (_name, failure) => {
     const calls: { url: string; auth: string | null }[] = [];
     const fetcher = (async (input, init) => {
-      const url = new URL(typeof input === "string" || input instanceof URL ? input : input.url);
+      const url = new URL(typeof input === "string" || "href" in input ? input : input.url);
       calls.push({ url: url.toString(), auth: new Headers(init?.headers).get("authorization") });
       if (url.origin === "https://pocketdecks.top") {
         return response(failure.deployedFailure ? {} : { premium: versions.deployed }, failure.deployedFailure ? 503 : 200);

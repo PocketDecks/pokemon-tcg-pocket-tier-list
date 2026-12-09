@@ -1,5 +1,6 @@
 import { isSafeUid } from "./entitlement";
 import { UpstreamError } from "./errors";
+import { isDate } from "./values";
 
 export type FieldValue = string | number | boolean | Date | null;
 
@@ -25,7 +26,7 @@ export interface ActiveAccount {
 
 const encodeValue = (value: FieldValue): Record<string, unknown> => {
   if (value === null) return { nullValue: null };
-  if (value instanceof Date) return { timestampValue: value.toISOString() };
+  if (isDate(value)) return { timestampValue: value.toISOString() };
   if (typeof value === "string") return { stringValue: value };
   if (typeof value === "boolean") return { booleanValue: value };
   return { integerValue: String(Math.trunc(value)) };

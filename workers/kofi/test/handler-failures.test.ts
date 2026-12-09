@@ -203,7 +203,7 @@ describe("idempotency and failures", () => {
     const seen: string[] = [];
     const receive = createReceiver({
       fetch: (async (input: RequestInfo | URL, init?: RequestInit) => {
-        const url = typeof input === "string" ? input : input instanceof URL ? input.href : input.url;
+        const url = typeof input === "string" ? input : "href" in input ? input.href : input.url;
         if (url === "https://oauth2.googleapis.com/token") {
           seen.push(String(init?.body));
           return new Response("denied", { status: 401 });

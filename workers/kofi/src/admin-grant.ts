@@ -3,7 +3,7 @@ import { isSafeUid } from "./entitlement";
 import { describeFailure } from "./errors";
 import type { FirestoreClient } from "./firestore";
 import { isValidMonths, isValidPaymentId } from "./ids";
-import { grantManually, ManualGrantRefusal, resolveGrantUid } from "./manual-grant";
+import { grantManually, isManualGrantRefusal, resolveGrantUid } from "./manual-grant";
 import { tokensMatch } from "./token";
 
 export interface AdminGrantDeps {
@@ -102,7 +102,7 @@ export const handleAdminGrant = async (
       dryRun: outcome.dryRun,
     });
   } catch (error) {
-    if (error instanceof ManualGrantRefusal) {
+    if (isManualGrantRefusal(error)) {
       console.log(`kofi admin grant ${parsed.payment} refused`);
       return failure(409, error.message);
     }

@@ -11,7 +11,7 @@ const UID = "uid123";
 type Fake = ReturnType<typeof createFakeGoogle>;
 
 const urlOf = (input: RequestInfo | URL): string =>
-  typeof input === "string" ? input : input instanceof URL ? input.href : input.url;
+  typeof input === "string" ? input : "href" in input ? input.href : input.url;
 
 const setup = (beforeCommit?: (google: Fake) => void) => {
   const google = createFakeGoogle({ publicKey: keys.publicKey, now: () => NOW.getTime() });

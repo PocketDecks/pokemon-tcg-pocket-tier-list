@@ -38,7 +38,7 @@ const run = (
   return { promise, fetchSpy };
 };
 
-const failure = (promise: Promise<unknown>) => promise.catch((caught: unknown) => caught);
+const failure = (promise: Promise<unknown>) => promise.catch((error: unknown) => error);
 
 describe("runRemoteGrant", () => {
   it("posts the request with the bearer token", async () => {

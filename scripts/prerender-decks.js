@@ -198,8 +198,8 @@ const main = async () => {
         for (const locale of ROUTE_LOCALES) {
           writeDeckPage(job, await renderDeckPage(pages[lane], job, template, locale), locale);
         }
-      } catch (err) {
-        throw new Error(`Deck ${job.slug} failed to render: ${err.message}`, { cause: err });
+      } catch (error) {
+        throw new Error(`Deck ${job.slug} failed to render: ${error.message}`, { cause: error });
       }
     });
   } finally {
@@ -216,8 +216,8 @@ const main = async () => {
 };
 
 if (require.main === module) {
-  main().catch((err) => {
-    console.error(err.message);
+  main().catch((error) => {
+    console.error(error.message);
     process.exit(1);
   });
 }

@@ -2,6 +2,7 @@ const test = require("node:test");
 const assert = require("node:assert");
 const fs = require("node:fs");
 const path = require("node:path");
+const { byCodeUnit } = require("../compare");
 
 const ROOT = path.join(__dirname, "..", "..");
 const PUBLIC_DIR = path.join(ROOT, "public");
@@ -65,7 +66,7 @@ test("robots.txt gives the AI search and user-triggered bots their own allow gro
     AI_SEARCH_BOTS.every((bot) => candidate.agents.includes(bot))
   );
   assert.ok(group, "no group holds the AI search bots");
-  assert.deepStrictEqual([...group.agents].sort(), [...AI_SEARCH_BOTS].sort());
+  assert.deepStrictEqual([...group.agents].sort(byCodeUnit), [...AI_SEARCH_BOTS].sort(byCodeUnit));
   assert.deepStrictEqual(group.rules, [{ field: "allow", value: "/" }]);
 });
 

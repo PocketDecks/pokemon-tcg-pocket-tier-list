@@ -5,6 +5,7 @@ import os from "node:os";
 import path from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import { Timestamp } from "firebase-admin/firestore";
+import { byCodeUnit } from "../utils/compare";
 
 import { adaptPremiumDb, publishPremium, runPublishPremiumCli } from "../../scripts/publish-premium";
 import {
@@ -303,8 +304,8 @@ describe("premium entry points", () => {
     expect(writes.length).toBe(PREMIUM_ARTEFACT_NAMES.length + 1);
     const artefactWrites = writes.filter((write) => write.path.includes("/artefacts/"));
     expect(artefactWrites).toHaveLength(PREMIUM_ARTEFACT_NAMES.length);
-    expect(artefactWrites.map((write) => write.path.split("/").pop()).sort()).toEqual(
-      [...PREMIUM_ARTEFACT_NAMES].sort()
+    expect(artefactWrites.map((write) => write.path.split("/").pop() ?? "").sort(byCodeUnit)).toEqual(
+      [...PREMIUM_ARTEFACT_NAMES].sort(byCodeUnit)
     );
     for (const write of artefactWrites) {
       const name = write.path.split("/").pop() as string;

@@ -1,6 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { execFileSync } from "node:child_process";
+import { byCodeUnit } from "./compare.js";
 import { deckArchetypeSlug, deckVariantSlug, hubDisplayName } from "./deck-archetype.mjs";
 import { writeFileAtomic } from "./atomic-write.mjs";
 import { isMainModule } from "./is-main-module.mjs";
@@ -67,7 +68,7 @@ const seedArchive = () => {
         name,
         firstSeen: existing?.firstSeen ?? date,
         lastSeen: date,
-        legacySlugs: legacySlugs.size > 0 ? [...legacySlugs].sort() : undefined,
+        legacySlugs: legacySlugs.size > 0 ? [...legacySlugs].sort(byCodeUnit) : undefined,
       });
     }
   }

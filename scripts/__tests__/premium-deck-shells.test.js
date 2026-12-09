@@ -3,6 +3,7 @@ const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const os = require("node:os");
 const path = require("node:path");
+const { byCodeUnit } = require("../compare");
 const {
   premiumShellHtml,
   premiumShellPages,
@@ -64,8 +65,8 @@ test("plans one shell per premium-only slug in every route locale", () => {
   const pages = premiumShellPages([SLUG, OTHER], new Set(["live-a1-001"]));
 
   assert.deepEqual(
-    pages.map((page) => page.route).sort(),
-    [`/deck/${SLUG}`, `/deck/${OTHER}`, `/ja/deck/${SLUG}`, `/ja/deck/${OTHER}`].sort()
+    pages.map((page) => page.route).sort(byCodeUnit),
+    [`/deck/${SLUG}`, `/deck/${OTHER}`, `/ja/deck/${SLUG}`, `/ja/deck/${OTHER}`].sort(byCodeUnit)
   );
 });
 

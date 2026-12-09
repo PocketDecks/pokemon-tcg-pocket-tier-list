@@ -2,6 +2,9 @@ import { OfflineClient } from "c15t";
 import { policyPacks } from "./policy-packs.mjs";
 import { COUNTRY_PATTERN, REGION_PATTERN, UNKNOWN_COUNTRIES, regionFromTimeZone } from "./visitor-region.mjs";
 import { timeZoneCountries } from "./time-zone-countries.mjs";
+
+// Code-unit order, the order Array.prototype.sort applies with no comparator.
+const byCodeUnit = (left, right) => (left < right ? -1 : left > right ? 1 : 0);
 import { CONSENT_PENDING_ATTRIBUTE, CONSENT_STORAGE_KEY, REGION_COOKIE } from "./consent-pending-keys.mjs";
 
 
@@ -52,7 +55,7 @@ export const buildConsentPendingData = async (
   }
 
   const countryBanners = {};
-  for (const country of [...countries].sort()) {
+  for (const country of [...countries].sort(byCodeUnit)) {
     countryBanners[country] = await bannerFor({ country });
   }
 

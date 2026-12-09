@@ -1,5 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
+import { byCodeUnit } from "./compare.js";
 import { isMainModule } from "./is-main-module.mjs";
 
 const ROOT = path.join(import.meta.dirname, "..");
@@ -7,7 +8,7 @@ export const ARCHIVE_FILE = path.join(ROOT, "public", "data", "deck-archive.json
 export const OUT_FILE = path.join(ROOT, "src", "data", "deck-hub-slugs.json");
 
 export const renderHubSlugs = (archive) =>
-  `${JSON.stringify([...new Set(archive.map((entry) => entry.hub))].sort(), null, 2)}\n`;
+  `${JSON.stringify([...new Set(archive.map((entry) => entry.hub))].sort(byCodeUnit), null, 2)}\n`;
 
 const main = () => {
   const archive = JSON.parse(fs.readFileSync(ARCHIVE_FILE, "utf8"));

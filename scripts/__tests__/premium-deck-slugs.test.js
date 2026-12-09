@@ -3,6 +3,7 @@ const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const os = require("node:os");
 const path = require("node:path");
+const { byCodeUnit } = require("../compare");
 const {
   loadPremiumDeckSlugs,
   premiumDeckSlugIssues,
@@ -103,7 +104,7 @@ test("the generated redirects treat a premium-only slug as live", () => {
   ];
   const live = liveDeckSlugs([{ name: "garchomp-a2-123" }], { [PREMIUM_ONLY]: ["30d"] });
 
-  assert.deepEqual([...live].sort(), ["garchomp-a2-123", PREMIUM_ONLY].sort());
+  assert.deepEqual([...live].sort(byCodeUnit), ["garchomp-a2-123", PREMIUM_ONLY].sort(byCodeUnit));
   const rules = redirectRules(archive, live);
   assert.ok(!rules.some((rule) => rule.source.startsWith(`/deck/${PREMIUM_ONLY}{`)));
   assert.deepEqual(

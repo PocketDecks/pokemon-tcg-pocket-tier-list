@@ -5,6 +5,7 @@ import { vi } from "vitest";
 import { planDeckWrites, verifyStore } from "../utils/deck-store";
 import { Deck } from "../utils/types";
 import { purgeNonStandardTournaments } from "../../scripts/purge-nonstandard-tournaments";
+import { byCodeUnit } from "../utils/compare";
 
 // The script loads the root .env on import; these tests stub fetch instead.
 vi.mock("../load-env-side-effect", () => ({}));
@@ -180,7 +181,7 @@ describe("purge-nonstandard-tournaments", () => {
       .split("\n")
       .filter((line) => line.length > 0)
       .map((line) => JSON.parse(line).id);
-    expect(remaining.sort()).toEqual(["std-alice", "std-bob"]);
+    expect(remaining.sort(byCodeUnit)).toEqual(["std-alice", "std-bob"]);
 
     const manifest = JSON.parse(fs.readFileSync(path.join(dir, "manifest.json"), "utf8"));
     expect(manifest.shards.c1).toEqual({

@@ -2,6 +2,7 @@ const test = require("node:test");
 const assert = require("node:assert");
 const fs = require("node:fs");
 const path = require("node:path");
+const { byCodeUnit } = require("../compare");
 
 const DIST_DIR = process.env.BUILD_DIR
   ? path.resolve(process.env.BUILD_DIR)
@@ -95,7 +96,7 @@ test("locale page graph in the built output", { skip: !hasDist && "dist/ is not 
       } else {
         const set = alternates(html);
         assert.deepStrictEqual(
-          set.map((a) => a.hreflang).sort(),
+          set.map((a) => a.hreflang).sort(byCodeUnit),
           ["en", "x-default"],
           entry
         );
@@ -132,7 +133,7 @@ test("locale page graph in the built output", { skip: !hasDist && "dist/ is not 
     for (const entry of entries.filter((candidate) => !isDeckDetailEntry(candidate))) {
       const html = fs.readFileSync(path.join(DIST_DIR, entry), "utf8");
       const set = alternates(html);
-      const langs = set.map((a) => a.hreflang).sort();
+      const langs = set.map((a) => a.hreflang).sort(byCodeUnit);
       assert.deepStrictEqual(langs, ["en", "ja", "x-default"], `${entry}: ${langs.join(",")}`);
 
       const self = expectedUrl(entry);

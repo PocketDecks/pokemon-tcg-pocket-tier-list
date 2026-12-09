@@ -3,6 +3,7 @@ const assert = require("node:assert");
 const fs = require("node:fs");
 const os = require("node:os");
 const path = require("node:path");
+const { byCodeUnit } = require("../compare");
 const { renderRobots, buildRobotsOutput, runCheck, ROBOTS_FILE, UPSTREAM_FILE, SOURCE_FILE } =
   require("../generate-robots.mjs");
 const { ALLOW_GROUP, NEVER_LISTED } = require("../robots-policy.mjs");
@@ -45,7 +46,7 @@ test("the block group never holds an allow-group or never-listed agent", () => {
     blocked.filter((agent) => ALLOW_GROUP.includes(agent) || NEVER_LISTED.includes(agent)),
     []
   );
-  assert.deepStrictEqual(blocked.sort(), ["Bytespider", "CCBot", "GPTBot"]);
+  assert.deepStrictEqual(blocked.sort(byCodeUnit), ["Bytespider", "CCBot", "GPTBot"]);
 });
 
 test("every allow-group agent sits under Allow: / and nothing else", () => {

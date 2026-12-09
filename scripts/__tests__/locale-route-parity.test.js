@@ -2,6 +2,7 @@ const test = require("node:test");
 const assert = require("node:assert");
 const fs = require("node:fs");
 const path = require("node:path");
+const { byCodeUnit } = require("../compare");
 
 const { LOCALE_PREFIXES } = require("../locale-route.mjs");
 
@@ -16,7 +17,7 @@ const pageEntries = (dir = DIST_DIR) =>
     .readdirSync(dir, { recursive: true })
     .filter((entry) => entry.endsWith("index.html"))
     .map((entry) => entry.split(path.sep).join("/"))
-    .sort();
+    .sort(byCodeUnit);
 
 test(
   "every locale serves the same pages as the default locale",

@@ -1,5 +1,6 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
+const { byCodeUnit } = require("../compare");
 const { renderDeckHtml } = require("../prerender-decks");
 const { buildHubJobs, renderHubHtml } = require("../prerender-deck-hubs");
 const { buildSitemap } = require("../generate-sitemap");
@@ -18,7 +19,7 @@ const deck = {
   cardId: "a1-004",
 };
 
-const hreflangs = (html) => [...html.matchAll(/hreflang="([^"]+)"/g)].map((match) => match[1]).sort();
+const hreflangs = (html) => [...html.matchAll(/hreflang="([^"]+)"/g)].map((match) => match[1]).sort(byCodeUnit);
 
 test("Japanese deck pages are noindex, self-canonical and carry no hreflang", () => {
   const html = renderDeckHtml(deck, template, "ja");

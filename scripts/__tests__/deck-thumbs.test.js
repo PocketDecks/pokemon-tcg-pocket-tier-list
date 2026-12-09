@@ -3,6 +3,7 @@ const assert = require("node:assert");
 const fs = require("node:fs");
 const os = require("node:os");
 const path = require("node:path");
+const { byCodeUnit } = require("../compare");
 const sharp = require("sharp");
 
 const {
@@ -186,7 +187,7 @@ test("regenerates full-card thumbnails at their widths and reports the missing o
       outDir,
     });
 
-    assert.deepStrictEqual(generated.sort(), ["b1-184", "b3-081"]);
+    assert.deepStrictEqual(generated.sort(byCodeUnit), ["b1-184", "b3-081"]);
     assert.deepStrictEqual(await findMissingCardThumbnailIds(["b1-184"], outDir), []);
     for (const width of [120, 240]) {
       const metadata = await sharp(fs.readFileSync(path.join(outDir, "cards", `b1-184-${width}.webp`))).metadata();

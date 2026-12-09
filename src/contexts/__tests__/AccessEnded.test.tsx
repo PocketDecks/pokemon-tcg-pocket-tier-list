@@ -131,14 +131,14 @@ describe("when Supporter access ends", () => {
     vi.useFakeTimers();
     vi.setSystemTime(100_000);
     access.premium = "real";
-    client.setQueryData(["entitlement", "u1"], { premium: true, expiresAtMs: Date.now() + 1_000 });
+    client.setQueryData(["entitlement", "u1"], { premium: true, expiresAtMs: Date.now() + 1000 });
     window.history.pushState({}, "", "/?window=all");
     render(tree());
     act(() => screen.getByText("filter").click());
     expect(screen.getByTestId("window")).toHaveTextContent("all");
     expect(screen.getByTestId("filters")).not.toHaveTextContent(defaults);
 
-    await act(async () => vi.advanceTimersByTimeAsync(1_000));
+    await act(async () => vi.advanceTimersByTimeAsync(1000));
 
     expect(screen.getByTestId("window")).toHaveTextContent("20d");
     expect(screen.getByTestId("filters")).toHaveTextContent(defaults);

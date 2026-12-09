@@ -30,7 +30,7 @@ describe("inferEnergyIds", () => {
 
   it("ignores trainers and colourless-only costs", () => {
     const cards: CaseCard[] = [
-      { supertype: "Trainer", subtype: "Item", deckBuilderNr: 1000011 },
+      { supertype: "Trainer", subtype: "Item", deckBuilderNr: 1_000_011 },
       { supertype: "Pokémon", subtype: "Colorless", deckBuilderNr: 999, attacks: { "1": { cost: "CCCC" } } },
     ];
     expect(inferEnergyIds(cards)).toEqual([]);

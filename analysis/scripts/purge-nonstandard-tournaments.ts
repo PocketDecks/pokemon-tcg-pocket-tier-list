@@ -28,7 +28,7 @@ import { withStoreLock } from "../src/utils/store-lock";
 
 export const CONCURRENCY = 3;
 export const GAME = "POCKET";
-export const LISTING_LIMIT = 10000;
+export const LISTING_LIMIT = 10_000;
 
 // The listing carries the format and the display fields the dry run prints.
 interface ListingTournament extends Tournament {

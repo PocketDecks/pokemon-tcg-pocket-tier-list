@@ -49,7 +49,7 @@ describe("review and matching", () => {
       months: 0,
       email: "ash@example.com",
     });
-    expect(google.read("tipTotals/2026-11")).toEqual({ amountPence: 12100, count: 1 });
+    expect(google.read("tipTotals/2026-11")).toEqual({ amountPence: 12_100, count: 1 });
     await post(payment({ kofi_transaction_id: "txn-2", amount: "120.00" }));
     expect(google.read("kofiPayments/txn-2-msg-1")).toMatchObject({ status: "granted", months: 120 });
     expect(google.read("entitlements/uid-ash")?.expiresAt).toBe("2036-11-08T12:00:00.000Z");

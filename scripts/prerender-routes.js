@@ -308,7 +308,7 @@ const main = async () => {
               () =>
                 document.querySelectorAll('a[href^="/deck/"], a[href^="/ja/deck/"]')
                   .length > 10,
-              { timeout: 20000 }
+              { timeout: 20_000 }
             );
           }
           return captureDocument(page, template);

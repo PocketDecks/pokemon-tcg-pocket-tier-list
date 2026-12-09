@@ -52,7 +52,7 @@ describe("normaliseCard", () => {
 
   it("carries deckBuilderNr through from the payload", () => {
     expect(normaliseCard(bulbasaur).deckBuilderNr).toBe(1);
-    expect(normaliseCard(erika).deckBuilderNr).toBe(1000011);
+    expect(normaliseCard(erika).deckBuilderNr).toBe(1_000_011);
     expect(normaliseCard(venusaurEx).deckBuilderNr).toBe(4);
   });
 
@@ -66,13 +66,13 @@ describe("normaliseCard", () => {
       subtype: "Supporter",
       rarity: "\u25CA\u25CA",
       image: "https://example.com/a1-219.webp",
-      deckBuilderNr: 1000011,
+      deckBuilderNr: 1_000_011,
     };
     const card = normaliseCard(coreTrainer);
     expect(card.ex).toBe(false);
     expect(card.health).toBeNull();
     expect(card.stage).toBeNull();
-    expect(card.deckBuilderNr).toBe(1000011);
+    expect(card.deckBuilderNr).toBe(1_000_011);
   });
 });
 

@@ -62,7 +62,6 @@ const disabledRules = {
   "typescript/no-unsafe-return": "off",
   "typescript/no-unsafe-type-assertion": "off",
   "unicorn/consistent-function-scoping": "off",
-  "unicorn/numeric-separators-style": "off",
   "unicorn/prefer-string-replace-all": "off",
   "unicorn/prefer-top-level-await": "off",} as const;
 
@@ -206,6 +205,7 @@ export default defineConfig({
     "typescript/use-unknown-in-catch-callback-variable": "error",
     "unicorn/catch-error-name": "error",
     "unicorn/prefer-at": "error",
+    "unicorn/numeric-separators-style": "error",
     "unicorn/prefer-import-meta-properties": "error",
     "unicorn/prefer-single-call": "error",
     "unicorn/prefer-string-raw": "error",

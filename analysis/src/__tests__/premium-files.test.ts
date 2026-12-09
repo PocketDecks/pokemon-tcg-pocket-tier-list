@@ -224,7 +224,7 @@ describe("premiumVersionOf", () => {
     ["a missing field", {}],
     ["an uppercase version", { premium: "0123456789ABCDEF" }],
     ["a short version", { premium: "0123" }],
-    ["a non-string version", { premium: 1234567890123456 }],
+    ["a non-string version", { premium: 1_234_567_890_123_456 }],
   ])("rejects %s", (_name, value) => {
     expect(premiumVersionOf(value)).toBeUndefined();
   });

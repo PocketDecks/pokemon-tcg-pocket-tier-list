@@ -76,7 +76,7 @@ export const consentTheme = (theme: ThemeName): UIOptions => {
         consentBanner: {
           style: {
             bottom: "var(--ad-anchor-h, 0px)",
-            zIndex: 2147483647,
+            zIndex: 2_147_483_647,
             "--consent-banner-max-width": "54rem",
             ...legalLinkVariables,
           },

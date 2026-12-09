@@ -235,7 +235,7 @@ describe("refresh job decisions with a fake runner", () => {
     });
     const outcome = await runJob({ root: h.root, runner: h.runner, date: "2026-11-23", sleep: async (ms) => { sleeps.push(ms); } });
     expect(downloads).toBe(2);
-    expect(sleeps).toEqual([10000]);
+    expect(sleeps).toEqual([10_000]);
     expect(outcome.status).toBe("silent");
   });
 

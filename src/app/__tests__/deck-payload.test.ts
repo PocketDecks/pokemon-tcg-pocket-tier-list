@@ -68,7 +68,7 @@ describe("loadMetaShare", () => {
     ["a missing name", { name: undefined }],
     ["a non-finite windowGames", { windowGames: Number.NaN }],
     ["a non-boolean isNew", { isNew: "yes" }],
-    ["a non-string firstSeen", { firstSeen: 20261001 }],
+    ["a non-string firstSeen", { firstSeen: 20_261_001 }],
   ])("rejects a file with %s in one entry", async (_label, override) => {
     fetchSpy.mockResolvedValue(okResponse(shareFile([entry(), entry(override)])));
 

@@ -37,9 +37,9 @@ describe("adblock draw probabilities", () => {
     const [, p2End] = DRAW_BOUNDS.placeholder2;
     expect((p2End - p1End) / RANGE).toBe(1 / 25);
     const [, shareEnd] = DRAW_BOUNDS.share;
-    expect((shareEnd - p2End) / RANGE).toBe(94183 / 204800);
+    expect((shareEnd - p2End) / RANGE).toBe(94_183 / 204_800);
     const [, kofiEnd] = DRAW_BOUNDS.kofi;
-    expect((kofiEnd - shareEnd) / RANGE).toBe(94183 / 204800);
+    expect((kofiEnd - shareEnd) / RANGE).toBe(94_183 / 204_800);
   });
 
   it.each([
@@ -50,8 +50,8 @@ describe("adblock draw probabilities", () => {
     [RANGE / 4096 + RANGE / 25, "placeholder2"],
     [RANGE / 4096 + 2 * (RANGE / 25) - 1, "placeholder2"],
     [RANGE / 4096 + 2 * (RANGE / 25), "share"],
-    [RANGE / 4096 + 2 * (RANGE / 25) + 94183 - 1, "share"],
-    [RANGE / 4096 + 2 * (RANGE / 25) + 94183, "kofi"],
+    [RANGE / 4096 + 2 * (RANGE / 25) + 94_183 - 1, "share"],
+    [RANGE / 4096 + 2 * (RANGE / 25) + 94_183, "kofi"],
     [RANGE - 1, "kofi"],
   ])("maps range value %i to %s", (value, expected) => {
     expect(drawCta(sequence([value]))).toBe(expected);
@@ -70,8 +70,8 @@ describe("adblock draw probabilities", () => {
     // fallback draw 1 differs from the biased shortcut (4294967295 % 5 = 0) and
     // from a rejection that never falls back, so the assertion can only pass
     // on a genuine discard-and-redraw
-    expect(drawIn(5, sequence([4294967295, 1]))).toBe(1);
-    expect(drawIn(204800, sequence([4294967295, 49]))).toBe(49);
+    expect(drawIn(5, sequence([4_294_967_295, 1]))).toBe(1);
+    expect(drawIn(204_800, sequence([4_294_967_295, 49]))).toBe(49);
   });
 
   it("keeps one draw stable across rerenders and redraws only after a page reset", () => {

@@ -98,14 +98,14 @@ describe("POST /admin/grant", () => {
 
   it("checks the token before the body size", async () => {
     const { call, fetchSpy } = prepare();
-    const response = await call("x".repeat(20000), { token: "wrong" });
+    const response = await call("x".repeat(20_000), { token: "wrong" });
     expect(response.status).toBe(401);
     expect(fetchSpy).not.toHaveBeenCalled();
   });
 
   it("answers 413 over the body limit", async () => {
     const { call, fetchSpy } = prepare();
-    const response = await call("x".repeat(16385));
+    const response = await call("x".repeat(16_385));
     expect(response.status).toBe(413);
     expect(fetchSpy).not.toHaveBeenCalled();
   });

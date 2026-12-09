@@ -31,7 +31,7 @@ export interface TournamentFilter {
 // Lists unprocessed tournaments with enough players to count.
 export const getTournaments = async ({ since, processed }: TournamentFilter = {}) => {
   const tournaments = await fetchLimitless<Tournament[]>("/tournaments", {
-    limit: 10000,
+    limit: 10_000,
     game: GAME,
   });
   const processedTournamentIds = new Set(

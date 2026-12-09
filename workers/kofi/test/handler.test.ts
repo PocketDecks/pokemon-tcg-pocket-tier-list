@@ -97,7 +97,7 @@ describe("authentication and validation", () => {
 
   it("accepts a body at exactly the limit", async () => {
     const { receive, env } = setup();
-    const filler = "x".repeat(16384 - "data=".length);
+    const filler = "x".repeat(16_384 - "data=".length);
     const response = await receive(
       new Request("https://worker.example/kofi", {
         method: "POST",
@@ -251,7 +251,7 @@ describe("granting Premium", () => {
   it.each([
     ["an integer", { integerValue: "4102444800000" }],
     ["a string", { stringValue: "2099-01-01T00:00:00Z" }],
-    ["a double", { doubleValue: 4102444800000 }],
+    ["a double", { doubleValue: 4_102_444_800_000 }],
   ])("treats an expiry stored as %s as already expired", async (_label, expiresAt) => {
     const { post, google } = setup();
     google.addUser("ash@example.com", "uid-ash");

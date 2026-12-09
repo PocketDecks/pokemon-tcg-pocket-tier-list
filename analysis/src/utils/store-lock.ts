@@ -214,13 +214,13 @@ const withCleanupErrors = (error: unknown, cleanupErrors: unknown[]): AggregateE
   return new StoreLockCleanupError([...originals, ...cleanupErrors], original, cleanups);
 };
 
-const failedWithCleanup = (error: unknown, cleanup: () => void): unknown => {
+const failedWithCleanup = (error: unknown, cleanup: () => void): Error => {
   try {
     cleanup();
   } catch (cleanupError) {
     return withCleanupErrors(error, [cleanupError]);
   }
-  return error;
+  return error as Error;
 };
 
 const isYoung = (file: string): boolean => {

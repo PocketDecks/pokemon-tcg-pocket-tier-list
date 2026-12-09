@@ -1,5 +1,6 @@
 import { queryClient } from "./query-client";
 import { dataVersionKey } from "./query-keys";
+import type { JsonValue } from "./json";
 
 export class PremiumAccessError extends Error {
   constructor(name: string) {
@@ -74,7 +75,7 @@ const isPermissionDenied = (error: unknown): boolean =>
 const loadArtefactAtVersion = async (
   name: string,
   version: string
-): Promise<{ found: true; value: unknown } | { found: false }> => {
+): Promise<{ found: true; value: JsonValue } | { found: false }> => {
   const [{ doc, getDoc, getFirestore }, { default: app }] = await Promise.all([
     import("./firestore-lite"),
     import("../config/firebase"),
@@ -103,7 +104,7 @@ const loadArtefactAtVersion = async (
   return { found: true, value: JSON.parse(payload) };
 };
 
-export const loadPremiumArtefact = async (name: string): Promise<unknown> => {
+export const loadPremiumArtefact = async (name: string): Promise<JsonValue> => {
   let version = await loadDataVersion();
   const stamp = queryClient.getQueryData<number>(stampKey) ?? 0;
   let result = await loadArtefactAtVersion(name, version);

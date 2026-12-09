@@ -4,6 +4,7 @@ import path from "node:path";
 
 import { applicationDefault, initializeApp } from "firebase-admin/app";
 import { Firestore, getFirestore, Timestamp } from "firebase-admin/firestore";
+import type { DocumentValue } from "../src/utils/document-value";
 
 import {
   loadPremiumFiles,
@@ -33,13 +34,13 @@ const isTimestamp = (value: unknown): value is Timestamp =>
   typeof value === "object" && value !== null && "toMillis" in value;
 
 export interface PremiumTransaction {
-  get(ref: unknown): Promise<{ exists: boolean; get(field: string): unknown }>;
+  get(ref: unknown): Promise<{ exists: boolean; get(field: string): DocumentValue | undefined }>;
   create(ref: unknown, data: unknown): void;
   delete(ref: unknown): void;
 }
 
 export interface PremiumDb {
-  collection(name: string): { listDocuments(): Promise<{ id: string; get(): Promise<{ exists: boolean; get(field: string): unknown }> }[]> };
+  collection(name: string): { listDocuments(): Promise<{ id: string; get(): Promise<{ exists: boolean; get(field: string): DocumentValue | undefined }> }[]> };
   doc(path: string): { ref: unknown; set(data: unknown): Promise<void> };
   recursiveDelete(ref: unknown): Promise<void>;
   runTransaction<T>(callback: (transaction: PremiumTransaction) => Promise<T>): Promise<T>;
@@ -89,7 +90,7 @@ export const adaptPremiumDb = (firestore: Firestore): PremiumDb => ({
   },
   recursiveDelete: (ref) => firestore.recursiveDelete(ref as never),
   runTransaction: (callback) => firestore.runTransaction((transaction) => callback({
-    get: async (ref) => await transaction.get(ref as never) as unknown as { exists: boolean; get(field: string): unknown },
+    get: async (ref) => await transaction.get(ref as never) as unknown as { exists: boolean; get(field: string): DocumentValue | undefined },
     create: (ref, data) => {
       transaction.create(ref as never, data as never);
     },

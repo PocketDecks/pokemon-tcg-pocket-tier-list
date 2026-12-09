@@ -8,8 +8,8 @@ const createCode = (): string => {
   return `PD-${Array.from(bytes, (byte) => CODE_CHARACTERS[byte & 31]).join("")}`;
 };
 
-const errorCode = (error: unknown): unknown =>
-  (error as { code?: unknown } | null)?.code;
+const errorCode = (error: unknown): string | undefined =>
+  (error as { code?: string } | null)?.code;
 
 const requestCode = async (uid: string): Promise<string> => {
   const [{ collection, doc, getDocs, getFirestore, query, setDoc, where }, { default: app }] =

@@ -62,7 +62,7 @@ export const readProcessed = (): unknown[] => {
   return value;
 };
 
-const idOf = (entry: unknown): unknown => (entry as { id?: unknown }).id;
+const idOf = (entry: unknown): string | undefined => (entry as { id?: string }).id;
 
 const SINCE_FLAG = "--since";
 const SINCE_USAGE = `${SINCE_FLAG} takes a date as YYYY-MM-DD, or "release"`;

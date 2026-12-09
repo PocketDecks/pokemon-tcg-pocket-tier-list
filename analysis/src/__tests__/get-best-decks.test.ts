@@ -15,7 +15,7 @@ const { writeArtefacts, stageOgImages, getDecks, withStoreLock, commit, discard,
   writeArtefacts: vi.fn(),
   stageOgImages: vi.fn(),
   getDecks: vi.fn(),
-  withStoreLock: vi.fn((_dir: string, fn: () => unknown) => fn()),
+  withStoreLock: vi.fn(<T,>(_dir: string, fn: () => T): T => fn()),
   commit: vi.fn(),
   discard: vi.fn(),
   });

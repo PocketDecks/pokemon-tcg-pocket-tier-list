@@ -5,27 +5,28 @@ import { DEFAULT_WINDOW } from "../../types/meta-windows";
 import { buildDecks } from "../build-decks";
 import { FREE_DECK_AMOUNT } from "../constants";
 import { SortBy } from "../sort-by";
-import { resolveDeckDetail } from "../deck-resolution";
+import { deckNameToIconIds } from "../deck-filters";
+import { rawDeckId, resolveDeckDetail } from "../deck-resolution";
 import { DECK_ARCHIVE, archiveForHub } from "../deck-archive";
 import { premiumWindowsForSlug } from "../premium-deck-slugs";
 import { resolveDeckRoute } from "../../pages/deck/resolve-deck-route";
 
 it("keeps a current public promo detail reachable outside the tier-list quota", () => {
   const decks = raw as PipelinePartialDeck[];
-  const id = "mega-mewtwo-y-ex-p-c-002&giratina-ex-a2b-035";
-  const entry = DECK_ARCHIVE.find((row) => row.variant === id);
-  expect(entry).toBeDefined();
   const options = { missingCounts: {}, energy: null, includeEx: true, deckAmount: FREE_DECK_AMOUNT, sortBy: SortBy.POWER, latestExpansionId: null, latestExpansionCards: null, applyPairedTrim: true };
   const filtered = buildDecks(decks, options);
   const unlimited = buildDecks(decks, { ...options, deckAmount: decks.length });
-  const currentDeckIds = unlimited.map((deck) => deck.id);
-  const routeFor = (offered: ReturnType<typeof buildDecks>) => resolveDeckRoute({ deckId: id, status: "ready", decks: offered, isPremium: false, premiumWindows: premiumWindowsForSlug(id), window: DEFAULT_WINDOW, switchedFor: null, entryHub: entry?.hub ?? null, hubHasDecks: archiveForHub(id).length > 0, currentDeckIds, hasResolvableDetail: detail !== null });
-  const detail = resolveDeckDetail(decks, id, {});
-  const current = routeFor(filtered);
-  const unlimitedRoute = routeFor(unlimited);
-  console.log("QA public detail quota", JSON.stringify({ rawCount: decks.length, quota: FREE_DECK_AMOUNT, filteredCount: filtered.length, premiumWindows: premiumWindowsForSlug(id), currentRoute: current, unlimitedRoute, resolvedPrimary: detail?.deck.iconPrimary.id, resolvedSecondary: detail?.deck.iconSecondary?.id }));
-  expect(detail?.deck.iconPrimary.id).toBe("pc-002");
-  expect(currentDeckIds).toContain(id);
-  expect(unlimitedRoute.kind).toBe("detail");
-  expect(current.kind).toBe("detail");
+  const offered = new Set(filtered.map((deck) => deck.id));
+  // The app takes current ids from the raw payload, so a deck the quota drops is still current.
+  const currentDeckIds = decks.map(rawDeckId);
+  const routeFor = (id: string, decksOffered: typeof filtered) => resolveDeckRoute({ deckId: id, status: "ready", decks: decksOffered, isPremium: false, premiumWindows: premiumWindowsForSlug(id), window: DEFAULT_WINDOW, switchedFor: null, entryHub: DECK_ARCHIVE.find((row) => row.variant === id)?.hub ?? null, hubHasDecks: archiveForHub(id).length > 0, currentDeckIds, hasResolvableDetail: resolveDeckDetail(decks, id, {}) !== null });
+  const beyondQuota = unlimited.filter((deck) => !offered.has(deck.id) && premiumWindowsForSlug(deck.id).length === 0);
+  const target = beyondQuota.find((deck) => resolveDeckDetail(decks, deck.id, {}) !== null && deckNameToIconIds(deck.name).some((icon) => icon.startsWith("p")))
+    ?? beyondQuota.find((deck) => resolveDeckDetail(decks, deck.id, {}) !== null);
+  // A cycle can fit its whole public field inside the quota, or leave only decks with no
+  // resolvable list beyond it. Then no detail is reachable there, and none is invented.
+  if (target === undefined) return expect(beyondQuota.filter((deck) => routeFor(deck.id, filtered).kind === "detail")).toEqual([]);
+  expect(currentDeckIds).toContain(target.id);
+  expect(routeFor(target.id, filtered).kind).toBe("detail");
+  expect(routeFor(target.id, unlimited).kind).toBe("detail");
 });

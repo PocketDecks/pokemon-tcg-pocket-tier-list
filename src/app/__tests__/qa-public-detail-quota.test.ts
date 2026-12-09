@@ -21,11 +21,14 @@ it("keeps a current public promo detail reachable outside the tier-list quota", 
   const currentDeckIds = decks.map(rawDeckId);
   const routeFor = (id: string, decksOffered: typeof filtered) => resolveDeckRoute({ deckId: id, status: "ready", decks: decksOffered, isPremium: false, premiumWindows: premiumWindowsForSlug(id), window: DEFAULT_WINDOW, switchedFor: null, entryHub: DECK_ARCHIVE.find((row) => row.variant === id)?.hub ?? null, hubHasDecks: archiveForHub(id).length > 0, currentDeckIds, hasResolvableDetail: resolveDeckDetail(decks, id, {}) !== null });
   const beyondQuota = unlimited.filter((deck) => !offered.has(deck.id) && premiumWindowsForSlug(deck.id).length === 0);
-  const target = beyondQuota.find((deck) => resolveDeckDetail(decks, deck.id, {}) !== null && deckNameToIconIds(deck.name).some((icon) => icon.startsWith("p")))
-    ?? beyondQuota.find((deck) => resolveDeckDetail(decks, deck.id, {}) !== null);
-  // A cycle can fit its whole public field inside the quota, or leave only decks with no
-  // resolvable list beyond it. Then no detail is reachable there, and none is invented.
-  if (target === undefined) return expect(beyondQuota.filter((deck) => routeFor(deck.id, filtered).kind === "detail")).toEqual([]);
+  // the target is chosen by quota membership and promo shape, never by whether its
+  // detail happens to resolve: a resolver regression must fail this case, not pick
+  // a different deck and pass
+  const target = beyondQuota.find((deck) => deckNameToIconIds(deck.name).some((icon) => icon.startsWith("p"))) ?? beyondQuota[0];
+  // A cycle can fit its whole public field inside the quota, and then no detail sits
+  // beyond it. None is invented for that case.
+  if (target === undefined) return expect(beyondQuota).toEqual([]);
+  expect(resolveDeckDetail(decks, target.id, {})).not.toBeNull();
   expect(currentDeckIds).toContain(target.id);
   expect(routeFor(target.id, filtered).kind).toBe("detail");
   expect(routeFor(target.id, unlimited).kind).toBe("detail");

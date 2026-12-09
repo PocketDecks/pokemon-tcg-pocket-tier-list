@@ -25,9 +25,9 @@ export const parseDeckListRef = (ref: string): CardRef => {
 /** "2 A1 004" from card-scores.json, where the number may need padding. */
 export const parseScoreRef = (ref: string): CardRef => {
   const parts = ref.split(" ");
-  const set = setCode(parts[parts.length - 2]);
+  const set = setCode(parts.at(-2) ?? "");
   return {
-    id: `${set}-${parts[parts.length - 1].padStart(3, "0")}`,
+    id: `${set}-${(parts.at(-1) ?? "").padStart(3, "0")}`,
     count: Number.parseInt(parts[0] ?? "0"),
     set,
   };

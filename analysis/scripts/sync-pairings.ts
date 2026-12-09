@@ -17,7 +17,7 @@ import {
 import { writeArtefacts } from "../src/utils/write-artifacts";
 import { hasUnknownSetCodes, resolveSlug, unknownSetCodeList } from "../src/utils/slug-cards";
 import { fetchSetPage, ParsedSetPage } from "../src/utils/parse-set-page";
-import { STANDARD_SET_CODES } from "../src/utils/set-codes";
+import { NEWEST_STANDARD_SET_CODE } from "../src/utils/set-codes";
 
 const ROOT = resolve(__dirname, "..");
 // src/data, not data/: analysis/data is git-ignored as it holds the raw scrape.
@@ -115,13 +115,11 @@ export const main = async (options: SyncOptions = {}): Promise<SyncRunState> => 
 
   const changed = snapshot(store) !== before;
 
-  // STANDARD_SET_CODES runs oldest to newest; the newest is the current format.
-  const NEWEST_SET = STANDARD_SET_CODES[STANDARD_SET_CODES.length - 1];
-  const nextCurrentSet = pickCurrentSet(store.currentSet, NEWEST_SET, fetchedSets);
+  const nextCurrentSet = pickCurrentSet(store.currentSet, NEWEST_STANDARD_SET_CODE, fetchedSets);
   const setChanged = nextCurrentSet !== store.currentSet;
-  if (!fetchedSets.has(NEWEST_SET)) {
+  if (!fetchedSets.has(NEWEST_STANDARD_SET_CODE)) {
     console.warn(
-      `${NEWEST_SET} page did not come back; currentSet left at ${store.currentSet}`
+      `${NEWEST_STANDARD_SET_CODE} page did not come back; currentSet left at ${store.currentSet}`
     );
   }
   store.currentSet = nextCurrentSet;

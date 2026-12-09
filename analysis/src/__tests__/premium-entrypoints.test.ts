@@ -321,7 +321,7 @@ describe("premium entry points", () => {
       },
     ]);
     expect(deletes).toEqual([{ path: "premiumData/old-4", documentReference: true }]);
-    expect(writes[writes.length - 1]?.path).toBe(`premiumData/${version}`);
+    expect(writes.at(-1)?.path).toBe(`premiumData/${version}`);
     expect(fs.existsSync(path.join(snapshotDir, "..", "premium-previous", version, `${PREMIUM_ARTEFACT_NAMES[0]}.json`))).toBe(true);
     expect(fs.existsSync(staleSnapshot)).toBe(false);
   });

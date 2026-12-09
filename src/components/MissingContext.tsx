@@ -95,8 +95,8 @@ const MissingContextProvider = ({ children }: Props) => {
   }, []);
 
   const undoMissing = useCallback(() => {
-    if (history.length > 0) {
-      const lastBatch = history[history.length - 1];
+    const lastBatch = history.at(-1);
+    if (lastBatch) {
       setMissing((prev) => {
         const next = [...prev];
         for (const id of lastBatch) {
@@ -123,7 +123,7 @@ const MissingContextProvider = ({ children }: Props) => {
     return counts;
   }, [missing]);
 
-  const lastBatch = history[history.length - 1];
+  const lastBatch = history.at(-1);
   const lastRemovedId = lastBatch ? lastBatch[0] : null;
 
   const value = useMemo(

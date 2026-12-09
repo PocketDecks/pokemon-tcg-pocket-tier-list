@@ -56,7 +56,7 @@ describe("shardIdForDate", () => {
 
 describe("SHARD_WINDOWS", () => {
   it("ends on the release the pipeline treats as current", () => {
-    const newest = SHARD_WINDOWS[SHARD_WINDOWS.length - 1];
-    expect(newest.start).toBe(EXPANSION_RELEASE_DATE.getTime());
+    const newest = SHARD_WINDOWS.at(-1);
+    expect(newest?.start).toBe(EXPANSION_RELEASE_DATE.getTime());
   });
 });

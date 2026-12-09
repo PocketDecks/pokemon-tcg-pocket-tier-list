@@ -75,7 +75,8 @@ const readNewestDeckDate = (dataDir: string, premiumDir: string): string | null 
       return value;
     })
     .sort();
-  return dates.length > 0 ? dates[dates.length - 1].slice(0, 10) : null;
+  const last = dates.at(-1);
+  return last ? last.slice(0, 10) : null;
 };
 
 const readLegacyTrendDate = (dataDir: string): string | null => {
@@ -87,7 +88,7 @@ const readLegacyTrendDate = (dataDir: string): string | null => {
     .filter((date): date is string => date !== null)
     .sort();
   if (dates.length === 0) return null;
-  return dates[dates.length - 1].slice(0, 10);
+  return dates.at(-1)?.slice(0, 10) ?? null;
 };
 
 export const validateRefresh = (

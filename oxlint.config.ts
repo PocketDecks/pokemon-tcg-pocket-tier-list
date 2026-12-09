@@ -69,7 +69,6 @@ const disabledRules = {
   "typescript/use-unknown-in-catch-callback-variable": "off",
   "unicorn/consistent-function-scoping": "off",
   "unicorn/numeric-separators-style": "off",
-  "unicorn/prefer-at": "off",
   "unicorn/prefer-string-replace-all": "off",
   "unicorn/prefer-top-level-await": "off",} as const;
 
@@ -199,6 +198,7 @@ export default defineConfig({
     "typescript/no-import-type-side-effects": "error",
     "typescript/no-misused-spread": "error",
     "unicorn/catch-error-name": "error",
+    "unicorn/prefer-at": "error",
     "unicorn/prefer-import-meta-properties": "error",
     "unicorn/prefer-single-call": "error",
     "unicorn/prefer-string-raw": "error",

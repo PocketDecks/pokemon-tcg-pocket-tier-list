@@ -30,7 +30,9 @@ const TrendsSection = ({ decks, pinnedSeries, onPinnedSeriesChange }: Props) => 
 
         // Anchored on the newest data, not the wall clock. Spans N calendar
         // days; zero-deck days are absent from the rows, so slices can be short.
-        const newest = new Date(rows[rows.length - 1].date).getTime();
+        const newestRow = rows.at(-1);
+        if (!newestRow) return [];
+        const newest = new Date(newestRow.date).getTime();
         const cutoff = newest - (days - 1) * DAY_MS;
         return rows.filter((row) => new Date(row.date).getTime() >= cutoff);
     }, [rows, metaWindow]);

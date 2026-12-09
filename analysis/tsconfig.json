@@ -5,6 +5,7 @@
     "lib": [
       "ES2020",
       "ES2021.Promise",
+      "ES2022.Array",
       "ES2022.Error"
     ],
     "strict": true,

@@ -57,7 +57,7 @@ const metaContent = (selector: string, match?: string): string | null => {
   const nodes = Array.from(document.head.querySelectorAll(selector));
   const node = match
     ? nodes.find((n) => n.getAttribute("content")?.includes(match))
-    : nodes[nodes.length - 1];
+    : nodes.at(-1);
   return node?.getAttribute("content") ?? null;
 };
 

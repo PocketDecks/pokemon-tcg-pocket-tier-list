@@ -68,7 +68,7 @@ export const trapFocus = (dialog: HTMLElement, onEscape: () => void) => {
     }
 
     const first = focusable[0];
-    const last = focusable[focusable.length - 1];
+    const last = focusable.at(-1) ?? first;
     const current = document.activeElement;
     const inside = current instanceof Node && dialog.contains(current);
 
@@ -76,7 +76,7 @@ export const trapFocus = (dialog: HTMLElement, onEscape: () => void) => {
 
     if (event.shiftKey && (!inside || current === first || current === dialog)) {
       event.preventDefault();
-      (other[other.length - 1] ?? last).focus();
+      (other.at(-1) ?? last).focus();
     } else if (!event.shiftKey && (!inside || current === last)) {
       event.preventDefault();
       (other[0] ?? first).focus();
@@ -91,10 +91,10 @@ export const trapFocus = (dialog: HTMLElement, onEscape: () => void) => {
     const modal = otherModalAround(current, dialog);
     if (!modal || dialog.contains(modal)) return;
     const theirs = getFocusable(modal);
-    if (current !== (event.shiftKey ? theirs[0] : theirs[theirs.length - 1])) return;
+    if (current !== (event.shiftKey ? theirs[0] : theirs.at(-1))) return;
     const own = getFocusable(dialog);
     event.preventDefault();
-    ((event.shiftKey ? own[own.length - 1] : own[0]) ?? dialog).focus();
+    ((event.shiftKey ? own.at(-1) : own[0]) ?? dialog).focus();
     event.stopPropagation();
   };
 

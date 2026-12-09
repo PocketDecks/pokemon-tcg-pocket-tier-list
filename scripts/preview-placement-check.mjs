@@ -1496,49 +1496,82 @@ const interactions = async (surface, route) => {
     const dismissed = await panelBox(touchPage);
     check(label("outside-tap-dismisses"), !dismissed, { panel: dismissed ? "open" : "closed" });
     // one panel at a time across two real, owned activations: both eyes must
-    // exist, the clicks must be real presses at the eye centres, and after the
-    // second activation the live panel belongs to the second eye — showing
-    // its card — while the first eye is collapsed
-    const twoEyes = await touchPage.evaluate(() => document.querySelectorAll('[data-testid="card-preview-eye"]').length);
+    // exist, both presses must land on the eye itself, and the second activation
+    // must move the single panel to the second eye's card while the first eye
+    // collapses. The panel is document-anchored and clamped into the viewport, so
+    // on a short viewport it can cover the next eye; the pair is driven at the
+    // shortest viewport where a second eye is still reachable, and the hit test
+    // fails the case loudly rather than tapping the panel and reading the first
+    // card back as an ownership result.
+    const reachEye = async (page, eye) => {
+      await eye.evaluate((el) => el.scrollIntoView({ block: "center", behavior: "instant" }));
+      await wait(250);
+      return eye.evaluate((el) => {
+        const r = el.getBoundingClientRect();
+        const hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+        return !!hit && (hit === el || el.contains(hit));
+      });
+    };
+    let twoEyes = null;
     let onePanel = null;
     let ownership = null;
-    if (twoEyes >= 2) {
-      const eyes = await touchPage.$$(`[data-testid="${EYE_TESTID}"]`);
-      const pressEyeHandle = async (eye) => {
-        await eye.evaluate((el) => el.scrollIntoView({ block: "center", behavior: "instant" }));
-        await wait(250);
-        // a real touch on the touch surface: the tap goes through the touch
-        // input pipeline, not a synthetic DOM click
-        await eye.tap();
-        await wait(450);
-      };
-      await pressEyeHandle(eyes[0]);
-      const first = await touchPage.evaluate(() => document.querySelectorAll('[data-testid="card-preview"]').length);
-      const firstSrc = await touchPage.evaluate(() => {
+    let firstReached = null;
+    let secondReached = null;
+    let secondIndex = null;
+    let switchViewport = null;
+    for (const height of [300, 844]) {
+      const switchPage = await openPage(route, 390, height, { touch: true });
+      const eyes = await switchPage.$$(`[data-testid="${EYE_TESTID}"]`);
+      twoEyes = eyes.length;
+      if (eyes.length < 2) {
+        await switchPage.close();
+        continue;
+      }
+      firstReached = await reachEye(switchPage, eyes[0]);
+      // a real touch on the touch surface: the tap goes through the touch input
+      // pipeline, not a synthetic DOM click
+      await eyes[0].tap();
+      await wait(450);
+      const first = await switchPage.evaluate(() => document.querySelectorAll('[data-testid="card-preview"]').length);
+      const firstSrc = await switchPage.evaluate(() => {
         const image = document.querySelector('[data-testid="card-preview-image"]');
         const src = image ? image.getAttribute("src") ?? "" : "";
         return src.slice(src.indexOf("/cards/"));
       });
-      const secondLinkHref = await touchPage.evaluate(() => {
-        const eye = document.querySelectorAll('[data-testid="card-preview-eye"]')[1];
+      // the panel an activation opened can sit over the next eye, so the second
+      // target is the first eye the hit test reaches, not a fixed index
+      secondIndex = null;
+      for (let index = 1; index < eyes.length && index < 12; index += 1) {
+        if (await reachEye(switchPage, eyes[index])) {
+          secondIndex = index;
+          break;
+        }
+      }
+      if (secondIndex === null) {
+        await switchPage.close();
+        continue;
+      }
+      switchViewport = height;
+      const secondLinkHref = await switchPage.evaluate((index) => {
+        const eye = document.querySelectorAll('[data-testid="card-preview-eye"]')[index];
         const link = eye.closest('[data-testid="card-preview-toggle"]')?.previousElementSibling;
         return link && link.tagName === "A" ? link.href : null;
-      });
+      }, secondIndex);
       // the panel must answer for this eye, which a card swap cannot fake
-      const secondCardName = await touchPage.evaluate(() => {
-        const eye = document.querySelectorAll('[data-testid="card-preview-eye"]')[1];
+      const secondCardName = await switchPage.evaluate((index) => {
+        const eye = document.querySelectorAll('[data-testid="card-preview-eye"]')[index];
         const label = eye ? eye.getAttribute("aria-label") ?? "" : "";
         const open = /^(.*?) \((.*)\)$/.exec(label);
         return open ? open[2] : null;
-      });
+      }, secondIndex);
       // a hub-route eye has no card href, so its card id comes from the tile thumbnail
-      const secondTileCard = await touchPage.evaluate(() => {
-        const eye = document.querySelectorAll('[data-testid="card-preview-eye"]')[1];
+      const secondTileCard = await switchPage.evaluate((index) => {
+        const eye = document.querySelectorAll('[data-testid="card-preview-eye"]')[index];
         const link = eye.closest('[data-testid="card-preview-toggle"]')?.previousElementSibling;
         const thumb = link ? link.querySelector("img")?.getAttribute("src") ?? "" : "";
         const match = /\/thumbs\/v\d+\/cards\/([a-z0-9]+)-(\d+)-(\d+)\.webp/.exec(thumb);
         return match ? `${match[1]}-${match[2]}` : null;
-      });
+      }, secondIndex);
       const cardHrefMatch = /^https:\/\/pocket\.limitlesstcg\.com\/cards\/([A-Za-z0-9-]+)\/(\d+)$/.exec(secondLinkHref ?? "");
       const tileMatch = secondTileCard ? /^(.+)-(\d+)$/.exec(secondTileCard) : null;
       const expectedImage = tileMatch
@@ -1546,18 +1579,20 @@ const interactions = async (surface, route) => {
         : cardHrefMatch
           ? `/cards/${cardHrefMatch[1].toLowerCase()}/${cardHrefMatch[2].padStart(3, "0")}.webp`
           : null;
-      await pressEyeHandle(eyes[1]);
+      secondReached = await reachEye(switchPage, eyes[secondIndex]);
+      await eyes[secondIndex].tap();
+      await wait(450);
       // the second panel's card must actually reach the screen: an image whose
       // src matches but which CSS hides still passes an identity check alone
-      await touchPage
+      await switchPage
         .waitForFunction(
           () =>
             document.querySelector('[data-testid="card-preview-image"]')?.getAttribute("data-visible") === "true",
           { timeout: 5000 }
         )
         .catch(() => {});
-      const second = await touchPage.evaluate(() => document.querySelectorAll('[data-testid="card-preview"]').length);
-      ownership = await touchPage.evaluate((want) => {
+      const second = await switchPage.evaluate(() => document.querySelectorAll('[data-testid="card-preview"]').length);
+      ownership = await switchPage.evaluate((want) => {
         const panel = document.querySelector('[data-testid="card-preview"]');
         const image = panel ? panel.querySelector('[data-testid="card-preview-image"]') : null;
         const src = image ? image.getAttribute("src") ?? "" : "";
@@ -1587,8 +1622,10 @@ const interactions = async (surface, route) => {
           imageBox: image ? { w: image.getBoundingClientRect().width, h: image.getBoundingClientRect().height } : null,
         };
       }, expectedImage);
-      // the panel must switch owners: a different card than the first activation showed
+      // the panel must move to the second activation's card, with the first
+      // eye collapsed: one panel before and after, never two
       onePanel =
+        firstReached &&
         first === 1 &&
         second === 1 &&
         ownership.firstEyeOpen === "false" &&
@@ -1605,11 +1642,15 @@ const interactions = async (surface, route) => {
       ownership.secondLinkHref = secondLinkHref;
       ownership.secondCardName = secondCardName;
       ownership.expectedImage = expectedImage;
+      await switchPage.close();
+      // a reachable pair was found at this height, so this attempt is the result:
+      // only an unreachable second eye moves on to the taller viewport
+      break;
     }
     check(
       label("one-panel-at-a-time"),
       twoEyes >= 2 && onePanel,
-      { eyes: twoEyes, onePanel, ownership }
+      { eyes: twoEyes, onePanel, firstReached, secondReached, secondIndex, viewport: switchViewport, ownership }
     );
     // the link navigation keeps working, proven by a real activation: the
     // expectation is bound to this case's agreed fixture, not to the anchor's

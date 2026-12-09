@@ -117,9 +117,9 @@
       "variant": "greninja-a1-089&giratina-ex-a2b-035",
       "name": "greninja-a1-089&giratina-ex-a2b-035",
       "firstSeen": "2026-11-28",
-      "lastSeen": "2026-11-28",
-      "peakShare": 0.0032126168224299065,
-      "peakDate": "2026-11-28",
+      "lastSeen": "2026-12-06",
+      "peakShare": 0.004626384410486471,
+      "peakDate": "2026-12-06",
       "cards": [
         "2:a1-087",
         "2:a1-089",
@@ -184,7 +184,7 @@
       "variant": "greninja-a1-089&mega-mewtwo-x-ex-c1-056",
       "name": "greninja-a1-089&mega-mewtwo-x-ex-c1-056",
       "firstSeen": "2026-11-14",
-      "lastSeen": "2026-11-28",
+      "lastSeen": "2026-12-06",
       "peakShare": 0.009735202492211837,
       "peakDate": "2026-11-28",
       "cards": [
@@ -192,12 +192,13 @@
         "2:a1-089",
         "2:c1-056",
         "2:a4a-023",
-        "2:pa-007",
         "2:b1-225",
+        "1:pa-007",
         "1:a2-150",
         "1:c1-127",
         "2:pa-005",
         "2:a3-144",
+        "1:a4a-067",
         "1:b2-155",
         "1:b3-154"
       ]

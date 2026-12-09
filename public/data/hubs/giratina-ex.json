@@ -29,7 +29,7 @@
       "variant": "giratina-ex-a2b-035&darkrai-ex-a2-110",
       "name": "giratina-ex-a2b-035&darkrai-ex-a2-110",
       "firstSeen": "2025-05-12",
-      "lastSeen": "2026-11-28",
+      "lastSeen": "2026-12-06",
       "peakShare": 0.16671313155678139,
       "peakDate": "2025-05-19",
       "cards": [
@@ -193,6 +193,27 @@
       ]
     },
     {
+      "variant": "giratina-ex-a2b-035&mega-mewtwo-y-ex-p-c-002",
+      "name": "giratina-ex-a2b-035&mega-mewtwo-y-ex-p-c-002",
+      "firstSeen": "2026-12-06",
+      "lastSeen": "2026-12-06",
+      "peakShare": 0.005187158278424225,
+      "peakDate": "2026-12-06",
+      "cards": [
+        "2:b2-073",
+        "2:pc-002",
+        "2:a2b-035",
+        "2:pa-007",
+        "2:b1-225",
+        "1:c1-127",
+        "1:a1-225",
+        "2:pa-005",
+        "2:pc-009",
+        "2:c1-123",
+        "2:b2-155"
+      ]
+    },
+    {
       "variant": "giratina-ex-a2b-035&mewtwo-ex-a1-129",
       "name": "Giratina ex-A2b-035&Mewtwo ex-A1-129",
       "firstSeen": "2025-05-12",
@@ -241,7 +262,7 @@
       "variant": "giratina-ex-c1-101&dragonair-b4-117",
       "name": "giratina-ex-c1-101&dragonair-b4-117",
       "firstSeen": "2026-11-02",
-      "lastSeen": "2026-11-28",
+      "lastSeen": "2026-12-06",
       "peakShare": 0.049858480296102764,
       "peakDate": "2026-11-02",
       "cards": [
@@ -251,11 +272,12 @@
         "1:b4-124",
         "2:pa-007",
         "2:b1-225",
-        "1:c1-127",
         "1:a1-225",
         "1:a2b-070",
+        "1:c1-127",
         "2:pa-005",
-        "2:c1-123",
+        "1:b3-147",
+        "1:c1-123",
         "2:b4-155"
       ]
     }

@@ -1,0 +1,28 @@
+{
+  "hub": "blastoise",
+  "name": "Blastoise",
+  "variants": [
+    {
+      "variant": "blastoise-c1-031&lapras-c1-037",
+      "name": "blastoise-c1-031&lapras-c1-037",
+      "firstSeen": "2026-12-06",
+      "lastSeen": "2026-12-06",
+      "peakShare": 0.00378522360857984,
+      "peakDate": "2026-12-06",
+      "cards": [
+        "2:c1-029",
+        "2:c1-031",
+        "2:c1-037",
+        "2:pa-007",
+        "2:c1-127",
+        "2:c1-125",
+        "1:c1-126",
+        "1:b1-225",
+        "2:a3-144",
+        "2:pa-005",
+        "1:b1-219",
+        "1:b4-154"
+      ]
+    }
+  ]
+}

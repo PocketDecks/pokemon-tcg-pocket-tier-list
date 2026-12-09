@@ -474,6 +474,7 @@ describe("premium retention discovery", () => {
   });
 
   it("bounds every discovery request with an abort signal", async () => {
+    const timeout = vi.spyOn(AbortSignal, "timeout");
     const signals: unknown[] = [];
     const fetcher = (async (input, init) => {
       const url = new URL(typeof input === "string" || "href" in input ? input : input.url);
@@ -485,7 +486,10 @@ describe("premium retention discovery", () => {
 
     expect(await discover({ repoRoot: "fake-repo", runGit: fakeGit(), fetcher })).toBeDefined();
     expect(signals.length).toBeGreaterThan(1);
-    expect(signals.every((signal) => Object.prototype.toString.call(signal) === "[object AbortSignal]")).toBe(true);
+    expect(signals.every((signal) => Object.getPrototypeOf(signal) === AbortSignal.prototype)).toBe(true);
+    expect(timeout).toHaveBeenCalledTimes(signals.length);
+    expect(timeout.mock.calls.every(([milliseconds]) => milliseconds === 15_000)).toBe(true);
+    timeout.mockRestore();
   });
 
   it("refuses to prune when the pull request list changes during pagination", async () => {

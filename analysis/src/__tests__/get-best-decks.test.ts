@@ -335,7 +335,7 @@ describe("run", () => {
   it("refuses stale data, writes nothing and discards the staged images", async () => {
     vi.setSystemTime(new Date("2026-10-12T12:00:00.000Z"));
 
-    const failure = (await run().catch((error: Error) => error)) as Error;
+    const failure = (await run().catch((error: unknown) => error)) as Error;
 
     expect(failure.message).toContain("newest deck is 19.4 days old, the limit is 7");
     expect(writeArtefacts).not.toHaveBeenCalled();
@@ -406,7 +406,7 @@ describe("run", () => {
     }));
     getDecks.mockReturnValue([...makeDecks(), ...bucket]);
 
-    const failure = (await run().catch((error: Error) => error)) as Error;
+    const failure = (await run().catch((error: unknown) => error)) as Error;
 
     expect(failure.message).toContain(
       "20 decks matched no listing, 33.3% of the qualified games in 20d, the limit is 25%"
@@ -536,7 +536,7 @@ describe("run", () => {
   it("refuses when the canonical main remote cannot be resolved", async () => {
     vi.mocked(resolveCanonicalMainRef).mockReturnValueOnce(undefined);
 
-    const failure = (await run().catch((error: Error) => error)) as Error;
+    const failure = (await run().catch((error: unknown) => error)) as Error;
     expect(failure).toBeInstanceOf(Error);
     expect(failure.message).toMatch(/cannot resolve the canonical main remote/);
     expect(failure.message).not.toMatch(/--previous-ref/);
@@ -550,7 +550,7 @@ describe("run", () => {
       reason: "exit status 128",
     });
 
-    const failure = (await run().catch((error: Error) => error)) as Error;
+    const failure = (await run().catch((error: unknown) => error)) as Error;
     expect(failure.message).toMatch(/refusing to publish against an unreadable baseline/);
     expect(failure.message).toContain(
       "Fetch the canonical remote's main, or repair public/data/data-version.json on main"

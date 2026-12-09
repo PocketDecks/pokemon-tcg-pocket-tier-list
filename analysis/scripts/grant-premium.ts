@@ -78,7 +78,7 @@ const run = async (): Promise<void> => {
   console.log(`Done\n${summarise(plan, verb, projectId, emailLine)}`);
 };
 
-run().catch((error) => {
+run().catch((error: unknown) => {
   console.error(error instanceof Error ? error.message : error);
   process.exit(1);
 });

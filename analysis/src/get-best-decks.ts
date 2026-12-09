@@ -265,7 +265,7 @@ export const run = async (): Promise<void> => {
 };
 
 if (require.main === module) {
-  run().catch((error) => {
+  run().catch((error: unknown) => {
     console.error("Pipeline failed:", error);
     process.exit(1);
   });

@@ -75,7 +75,7 @@ export const runVerifyPremium = (
   options: { db: VerifyDb; version?: string; projectId?: string },
   exit: (code: number) => void = process.exit
 ): Promise<void> =>
-  verifyPremium(options).catch((error) => {
+  verifyPremium(options).catch((error: unknown) => {
     console.error(error instanceof Error ? error.message : error);
     exit(1);
   });

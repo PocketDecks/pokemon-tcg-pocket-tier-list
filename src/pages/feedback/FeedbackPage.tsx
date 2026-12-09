@@ -405,7 +405,7 @@ const FeedbackPage = () => {
 
     return (
       <Panel>
-        <Form onSubmit={handleSubmit} noValidate>
+        <Form onSubmit={(event) => { void handleSubmit(event); }} noValidate>
           {user.displayName && (
             <SignedInAs>{t("feedback.signedInAs", { name: user.displayName })}</SignedInAs>
           )}

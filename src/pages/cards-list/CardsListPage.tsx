@@ -49,14 +49,14 @@ const CardsListPage = () => {
   return (
     <>
       <PageTitle ref={heading} tabIndex={-1}>{t("header.cardsListHeading")}</PageTitle>
-      {error && cards && <QueryRetryLine onRetry={retryAndFocus} />}
+      {error && cards && <QueryRetryLine onRetry={() => { void retryAndFocus(); }} />}
       <TierGrid
         items={cards}
         getScore={(c) => c.score}
         getKey={(c) => c.id}
         renderItem={(card) => <CardIcon card={card} />}
         filters={filters}
-        error={error && !cards ? <QueryErrorNotice onRetry={retryAndFocus} /> : undefined}
+        error={error && !cards ? <QueryErrorNotice onRetry={() => { void retryAndFocus(); }} /> : undefined}
         footer={<LastUpdated />}
         emptyLabel={t("common.noCards")}
       />

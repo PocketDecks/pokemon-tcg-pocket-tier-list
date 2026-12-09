@@ -17,12 +17,12 @@ const renderAt = (path: string) =>
 
 const BackButton = () => {
   const navigate = useNavigate();
-  return <button type="button" onClick={() => navigate(-1)}>back</button>;
+  return <button type="button" onClick={() => { void navigate(-1); }}>back</button>;
 };
 
 const PushButton = ({ to }: { to: string }) => {
   const navigate = useNavigate();
-  return <button type="button" onClick={() => navigate(to)}>push</button>;
+  return <button type="button" onClick={() => { void navigate(to); }}>push</button>;
 };
 
 const renderStack = (entries: string[]) =>

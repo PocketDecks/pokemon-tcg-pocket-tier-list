@@ -7,20 +7,20 @@ type UseAdBlocked = (enabled: boolean) => boolean;
 const settle = () =>
   act(() => new Promise<void>((resolve) => { setTimeout(resolve, 0); }));
 
-const hangUntilAborted = (_url: string, init?: RequestInit) =>
+const hangUntilAborted = (_url: string | URL | Request, init?: RequestInit) =>
   new Promise<Response>((_resolve, reject) => {
     init?.signal?.addEventListener("abort", () =>
       reject(new DOMException("The operation was aborted.", "AbortError"))
     );
   });
 
-let fetchMock: ReturnType<typeof vi.fn>;
+let fetchMock: ReturnType<typeof vi.fn<typeof fetch>>;
 let useAdBlocked: UseAdBlocked;
 
 beforeEach(async () => {
   vi.resetModules();
   ({ default: useAdBlocked } = await import("../useAdBlocked"));
-  fetchMock = vi.fn().mockResolvedValue({ type: "opaque" });
+  fetchMock = vi.fn<typeof fetch>().mockResolvedValue({ type: "opaque" } as Response);
   vi.stubGlobal("fetch", fetchMock);
 });
 
@@ -77,14 +77,15 @@ describe("useAdBlocked", () => {
     vi.useFakeTimers();
     fetchMock.mockImplementation(hangUntilAborted);
     const { result } = renderHook(() => useAdBlocked(true));
-    const signal: AbortSignal = fetchMock.mock.calls[0][1].signal;
+    const signal = fetchMock.mock.calls[0][1]?.signal;
+    expect(signal).toBeDefined();
 
     await act(() => vi.advanceTimersByTimeAsync(2499));
     expect(result.current).toBe(false);
-    expect(signal.aborted).toBe(false);
+    expect(signal?.aborted).toBe(false);
 
     await act(() => vi.advanceTimersByTimeAsync(1));
-    expect(signal.aborted).toBe(true);
+    expect(signal?.aborted).toBe(true);
     await act(() => vi.advanceTimersByTimeAsync(100));
     expect(result.current).toBe(false);
   });

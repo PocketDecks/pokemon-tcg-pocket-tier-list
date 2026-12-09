@@ -220,7 +220,8 @@ const failedWithCleanup = (error: unknown, cleanup: () => void): Error => {
   } catch (cleanupError) {
     return withCleanupErrors(error, [cleanupError]);
   }
-  return error as Error;
+  if (typeof error === "object" && error !== null && "message" in error) return error as Error;
+  throw error;
 };
 
 const isYoung = (file: string): boolean => {

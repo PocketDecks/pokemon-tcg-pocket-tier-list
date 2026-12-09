@@ -59,7 +59,8 @@ export const thrownError = (run: () => void): Error => {
   try {
     run();
   } catch (error) {
-    return error as Error;
+    if (typeof error === "object" && error !== null && "message" in error) return error as Error;
+    throw error;
   }
   throw new Error("expected the run to throw");
 };

@@ -60,7 +60,7 @@ test("the route metadata producer passes the built HTML Open Graph gate", () => 
 
 test("flags duplicate Open Graph URLs and titles", () => {
   const dir = makeDist({
-    "index.html": '<head><meta property="og:url" content="https://pocketdecks.top/"><meta property="og:url" content="https://pocketdecks.top/"><meta property="og:title" content="A"><meta property="og:title" content="B"><link rel="canonical" href="https://pocketdecks.top/"></head>',
+    "index.html": '<head><meta property="og:url" content="https://pocketdecks.top/"><meta property="og:url" content="https://pocketdecks.top/"><meta property="og:title" content="A"><meta property="og:title" content="B"><meta property="og:image" content="https://pocketdecks.top/og-image.webp"><meta name="twitter:card" content="summary_large_image"><link rel="canonical" href="https://pocketdecks.top/"></head>',
   });
   assert.deepStrictEqual(findOpenGraphIssues(dir), [
     "index.html: expected at most 1 og:url, found 2",
@@ -70,7 +70,7 @@ test("flags duplicate Open Graph URLs and titles", () => {
 
 test("flags an Open Graph URL that differs from the canonical", () => {
   const dir = makeDist({
-    "index.html": '<head><meta property="og:url" content="https://pocketdecks.top/other/"><link rel="canonical" href="https://pocketdecks.top/"></head>',
+    "index.html": '<head><meta property="og:url" content="https://pocketdecks.top/other/"><meta property="og:image" content="https://pocketdecks.top/og-image.webp"><meta name="twitter:card" content="summary_large_image"><link rel="canonical" href="https://pocketdecks.top/"></head>',
   });
   assert.deepStrictEqual(findOpenGraphIssues(dir), [
     "index.html: og:url https://pocketdecks.top/other/ differs from canonical https://pocketdecks.top/",
@@ -664,4 +664,23 @@ test("a deck page without a card id passes with no image preload", () => {
     "ja/deck/x/index.html": "<head></head>",
   });
   assert.deepStrictEqual(findDeckImagePreloadIssues(dir, new Set(), new Set(["x"])), []);
+});
+
+test("flags a page whose canonical carries no Open Graph image or Twitter card", () => {
+  const dir = makeDist({
+    "index.html":
+      '<head><meta property="og:title" content="Home"><meta property="og:url" content="https://pocketdecks.top/"><link rel="canonical" href="https://pocketdecks.top/"></head>',
+  });
+  assert.deepStrictEqual(findOpenGraphIssues(dir), [
+    "index.html: expected 1 og:image, found 0",
+    "index.html: expected 1 twitter:card, found 0",
+  ]);
+});
+
+test("a page with a canonical, one Open Graph image and a Twitter card passes", () => {
+  const dir = makeDist({
+    "index.html":
+      '<head><meta property="og:title" content="Home"><meta property="og:url" content="https://pocketdecks.top/"><meta property="og:image" content="https://pocketdecks.top/og-image.webp"><meta name="twitter:card" content="summary_large_image"><link rel="canonical" href="https://pocketdecks.top/"></head>',
+  });
+  assert.deepStrictEqual(findOpenGraphIssues(dir), []);
 });

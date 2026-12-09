@@ -14,9 +14,13 @@ const openGraphIssues = (dist) =>
       .filter((tag) => /\bproperty=["']og:url["']/i.test(tag))
       .map((tag) => decodeXmlEntities(tag.match(/\bcontent=["']([^"']*)["']/i)?.[1] ?? ""));
     const titles = metas.filter((tag) => /\bproperty=["']og:title["']/i.test(tag));
+    const images = metas.filter((tag) => /\bproperty=["']og:image["']/i.test(tag));
+    const cards = metas.filter((tag) => /\bname=["']twitter:card["']/i.test(tag));
     const issues = [];
     if (urls.length > 1) issues.push(`${entry}: expected at most 1 og:url, found ${urls.length}`);
     if (titles.length > 1) issues.push(`${entry}: expected at most 1 og:title, found ${titles.length}`);
+    if (images.length !== 1) issues.push(`${entry}: expected 1 og:image, found ${images.length}`);
+    if (cards.length !== 1) issues.push(`${entry}: expected 1 twitter:card, found ${cards.length}`);
     if (urls.length === 1 && canonicals.length > 0) {
       const canonical = decodeXmlEntities(canonicals[0].match(/\bhref=["']([^"']*)["']/i)?.[1] ?? "");
       if (urls[0] !== canonical) {

@@ -79,7 +79,7 @@ const LOCALES: Record<string, Record<string, unknown>> = {
 };
 
 const strip = (value: string): string =>
-  value.replace(/<\/?em>/g, "").replace(/<0>|<\/0>/g, "").replace(/<\/?link>/g, "");
+  value.replaceAll(/<\/?em>/g, "").replaceAll(/<0>|<\/0>/g, "").replaceAll(/<\/?link>/g, "");
 
 let queryClient: QueryClient;
 

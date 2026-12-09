@@ -1,4 +1,4 @@
-const escapeRegExp = (value) => value.replace(/[.+?^${}()|[\]\\]/g, String.raw`\$&`);
+const escapeRegExp = (value) => value.replaceAll(/[.+?^${}()|[\]\\]/g, String.raw`\$&`);
 
 const expandBraces = (source) => {
   const match = source.match(/^(.*)\{([^{}]+)\}(.*)$/);

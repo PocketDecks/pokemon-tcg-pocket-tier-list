@@ -64,11 +64,11 @@ const CANONICAL_TAG = /<link\b[^>]*\brel=["']canonical["'][^>]*>/gi;
 
 const decodeXmlEntities = (value) =>
   value
-    .replace(/&apos;/g, "'")
-    .replace(/&quot;/g, '"')
-    .replace(/&lt;/g, "<")
-    .replace(/&gt;/g, ">")
-    .replace(/&amp;/g, "&");
+    .replaceAll('&apos;', "'")
+    .replaceAll('&quot;', '"')
+    .replaceAll('&lt;', "<")
+    .replaceAll('&gt;', ">")
+    .replaceAll('&amp;', "&");
 
 const deckDetailEntries = (dist, shellSlugs = premiumDeckSlugList()) => {
   if (!fs.existsSync(dist.dir)) return [];

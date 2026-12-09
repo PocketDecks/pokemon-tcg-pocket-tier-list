@@ -97,8 +97,8 @@ const cspBootstrap = (): Plugin => ({
       const bootstrap = `<script data-csp-bootstrap="true">${bootstrapTags[0][1]}</script>`;
       return html
         .replace(bootstrapTags[0][0], bootstrap)
-        .replace(appScriptPattern, "")
-        .replace(/<link\b(?=[^>]*\brel=["']modulepreload["'])[^>]*>\s*/gi, "");
+        .replaceAll(appScriptPattern, "")
+        .replaceAll(/<link\b(?=[^>]*\brel=["']modulepreload["'])[^>]*>\s*/gi, "");
     },
   },
 });

@@ -3,10 +3,11 @@ import { useSearchParams } from "react-router";
 import { useTranslation } from "react-i18next";
 import { useDecks, useMatchups } from "../../app/use-decks";
 import { rankedDecks, sortRanked } from "../../app/ranked-deck";
-import { compareDeckCards, headToHead, overallWinRate } from "../../app/compare-decks";
+import { compareDeckCards, headToHead, overallWinRate, type ComparedCard } from "../../app/compare-decks";
 import { deckDisplayName } from "../../app/deck-display";
 import useDeckTiers, { tierForDeck } from "../../app/use-deck-tiers";
 import { useMarkContentReady } from "../../ads/ContentReadyContext";
+import { rawDeckId, resolveDeckDetail, type ResolvedDeck } from "../../app/deck-resolution";
 import DeckArt from "../../components/DeckArt";
 import Dropdown from "../../components/Dropdown";
 import SeoContent from "../../components/SeoContent";
@@ -54,16 +55,42 @@ const ComparePage = () => {
     () => new Map(sortRanked(ranked).map((deck, index) => [deck.id, index + 1])),
     [ranked]
   );
+  const rawRankedIds = useMemo(
+    () => sortRanked(rankedDecks(decksState.rawDecks ?? [])).map(rawDeckId),
+    [decksState.rawDecks]
+  );
 
   const requestedA = params.get("a");
   const requestedB = params.get("b");
-  const deckA = (requestedA ? rankedById.get(requestedA) : undefined) ?? ranked[0] ?? null;
-  const deckB =
-    (requestedB && requestedB !== deckA?.id ? rankedById.get(requestedB) : undefined) ??
-    ranked.find((deck) => deck.id !== deckA?.id) ??
-    null;
 
-  const ready = decksState.status === "ready" && deckA !== null;
+  const { deckA, deckB } = useMemo(() => {
+    const raw = decksState.rawDecks ?? [];
+    // A deck can sit outside `decks` when a tier-list filter or the deck quota
+    // hides it, while its detail page still links here. Resolution falls back to
+    // the raw pipeline data so the requested deck keeps its place.
+    const resolve = (id: string | null, other: ResolvedDeck | null): ResolvedDeck | null => {
+      if (id === null || id === other?.id) return null;
+      const listed = rankedById.get(id);
+      if (listed) return listed;
+      return resolveDeckDetail(raw, id, {})?.deck ?? null;
+    };
+    const fallback = (other: ResolvedDeck | null): ResolvedDeck | null => {
+      const listed = ranked.find((deck) => deck.id !== other?.id);
+      if (listed) return listed;
+      const id = rawRankedIds.find((candidate) => candidate !== other?.id);
+      return id === undefined ? null : resolveDeckDetail(raw, id, {})?.deck ?? null;
+    };
+    const first = resolve(requestedA, null) ?? fallback(null);
+    const second = resolve(requestedB, first) ?? fallback(first);
+    return { deckA: first, deckB: second };
+  }, [requestedA, requestedB, ranked, rankedById, rawRankedIds, decksState.rawDecks]);
+
+  const headToHeadStatus = matchupsError ? "error" : matchupsLoading ? "loading" : "ready";
+  const ready =
+    decksState.status === "ready" &&
+    deckA !== null &&
+    deckB !== null &&
+    headToHeadStatus === "ready";
   useMarkContentReady(ready);
 
   const comparison = useMemo(
@@ -72,12 +99,13 @@ const ComparePage = () => {
   );
 
   const selectDeck = (side: "a" | "b", id: string) => {
-    const next = new URLSearchParams(params);
-    const otherKey = side === "a" ? "b" : "a";
+    if (!deckA || !deckB) return;
     const own = side === "a" ? deckA : deckB;
     const other = side === "a" ? deckB : deckA;
-    next.set(side, id);
-    if (other && own && other.id === id) next.set(otherKey, own.id);
+    const otherId = other.id === id ? own.id : other.id;
+    const next = new URLSearchParams(params);
+    next.set("a", side === "a" ? id : otherId);
+    next.set("b", side === "b" ? id : otherId);
     setParams(next, { replace: true });
   };
 
@@ -92,7 +120,17 @@ const ComparePage = () => {
   if (decksState.status === "error") {
     return (
       <ComparePageBody>
+        <CompareHeading>{t("compare.heading")}</CompareHeading>
         <EmptyNote>{t("common.loadError", { message: decksState.error.message })}</EmptyNote>
+      </ComparePageBody>
+    );
+  }
+
+  if (decksState.status === "loading") {
+    return (
+      <ComparePageBody>
+        <CompareHeading>{t("compare.heading")}</CompareHeading>
+        <EmptyNote role="status">{t("common.loading")}</EmptyNote>
       </ComparePageBody>
     );
   }
@@ -106,7 +144,11 @@ const ComparePage = () => {
     );
   }
 
-  const options = ranked.map((deck) => (
+  const optionDecks: ResolvedDeck[] = [...ranked];
+  for (const deck of [deckA, deckB]) {
+    if (!optionDecks.some((candidate) => candidate.id === deck.id)) optionDecks.push(deck);
+  }
+  const options = optionDecks.map((deck) => (
     <option key={deck.id} value={deck.id}>
       {deckDisplayName(deck)}
     </option>
@@ -128,8 +170,8 @@ const ComparePage = () => {
     {
       key: "rank",
       label: t("compare.rank"),
-      a: `${rankById.get(deckA.id)}`,
-      b: `${rankById.get(deckB.id)}`,
+      a: rankById.has(deckA.id) ? `${rankById.get(deckA.id)}` : notAvailable,
+      b: rankById.has(deckB.id) ? `${rankById.get(deckB.id)}` : notAvailable,
     },
     {
       key: "power",
@@ -161,11 +203,9 @@ const ComparePage = () => {
           games: sample.games,
         });
 
-  const diffRow = (entry: { card: { id: string; name: string }; countA: number; countB: number }, both: boolean) => (
+  const diffRow = (entry: ComparedCard, counts: string) => (
     <li key={entry.card.id}>
-      <DiffCount>
-        {both ? `${entry.countA} / ${entry.countB}` : `${entry.countA + entry.countB}`}×
-      </DiffCount>
+      <DiffCount>{counts}×</DiffCount>
       {entry.card.name}
     </li>
   );
@@ -269,7 +309,7 @@ const ComparePage = () => {
           </StatsTable>
         </Section>
 
-        <Section>
+        <Section data-compare-head-to-head={headToHeadStatus}>
           <SectionHeading>{t("compare.headToHead")}</SectionHeading>
           {headToHeadBody}
         </Section>
@@ -284,7 +324,7 @@ const ComparePage = () => {
                   {comparison.onlyA.length === 0 ? (
                     <li>{t("compare.noCards")}</li>
                   ) : (
-                    comparison.onlyA.map((entry) => diffRow(entry, false))
+                    comparison.onlyA.map((entry) => diffRow(entry, `${entry.countA}`))
                   )}
                 </DiffList>
               </DiffColumn>
@@ -294,7 +334,7 @@ const ComparePage = () => {
                   {comparison.onlyB.length === 0 ? (
                     <li>{t("compare.noCards")}</li>
                   ) : (
-                    comparison.onlyB.map((entry) => diffRow(entry, false))
+                    comparison.onlyB.map((entry) => diffRow(entry, `${entry.countB}`))
                   )}
                 </DiffList>
               </DiffColumn>
@@ -304,7 +344,7 @@ const ComparePage = () => {
                   {comparison.shared.length === 0 ? (
                     <li>{t("compare.noCards")}</li>
                   ) : (
-                    comparison.shared.map((entry) => diffRow(entry, true))
+                    comparison.shared.map((entry) => diffRow(entry, `${entry.countA} / ${entry.countB}`))
                   )}
                 </DiffList>
               </DiffColumn>

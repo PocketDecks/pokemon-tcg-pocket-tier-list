@@ -67,8 +67,24 @@ const charizardDeck = deck(
 );
 const thirdDeck = deck("third-deck", "third-b1-100&fourth-b1-101", card("b1-100", "Third"), card("b1-101", "Fourth"), [potion], 70);
 
+const rawDeck = (name: string, cards: string[], powerScore: number) => ({
+  name,
+  lists: [{ cards, score: powerScore, strength: powerScore }],
+  percentOfGames: 0.1,
+  popularity: powerScore,
+  expectedWinRate: 0.5,
+  fieldCoverage: 1,
+  powerScore,
+  freqScore: 1,
+  metaScore: powerScore,
+});
+
+const HIDDEN_DECK_ID = "venusaur-a1-004&pikachu-a1-010";
+const RAW_DECKS = [rawDeck(HIDDEN_DECK_ID, ["2:a1-004", "2:a1-010"], 60)];
+
 const state = vi.hoisted(() => ({
   decks: [] as unknown[],
+  rawDecks: [] as unknown[],
   status: "ready" as "ready" | "loading" | "error",
   error: new Error("boom"),
   matchupsByName: null as Record<string, unknown> | null,
@@ -79,7 +95,7 @@ const state = vi.hoisted(() => ({
 vi.mock("../../../app/use-decks", () => ({
   useDecks: () => ({
     decks: state.status === "ready" ? state.decks : null,
-    rawDecks: null,
+    rawDecks: state.status === "ready" ? state.rawDecks : null,
     metaShareBySlug: {
       "altaria-espeon": { share: 0.2 },
       "charizard-pidgeot": { share: 0.1 },
@@ -117,6 +133,7 @@ describe("ComparePage", () => {
 
   beforeEach(() => {
     state.decks = [altariaDeck, charizardDeck, thirdDeck];
+    state.rawDecks = RAW_DECKS;
     state.status = "ready";
     state.matchupsByName = null;
     state.matchupsLoading = false;
@@ -214,8 +231,35 @@ describe("ComparePage", () => {
     ).toBeInTheDocument();
   });
 
+  it("keeps a preselected deck that the tier-list filters hide", () => {
+    state.decks = [altariaDeck, charizardDeck];
+
+    renderPage(`/compare?a=${encodeURIComponent(HIDDEN_DECK_ID)}&b=charizard-pidgeot`);
+
+    expect(screen.getByLabelText("First deck")).toHaveValue(HIDDEN_DECK_ID);
+    expect(screen.getAllByText("Charizard ex / Pidgeot").length).toBeGreaterThan(0);
+  });
+
+  it("writes both selections when a picker takes a third deck", () => {
+    renderPage();
+
+    fireEvent.change(screen.getByLabelText("First deck"), { target: { value: "third-deck" } });
+
+    expect(screen.getByTestId("location")).toHaveTextContent("a=third-deck&b=charizard-pidgeot");
+  });
+
+  it("shows a loading notice while the deck data arrives", () => {
+    state.status = "loading";
+
+    renderPage();
+
+    expect(screen.getByRole("status")).toHaveTextContent("Loading...");
+    expect(screen.queryByText("Two ranked decks are needed to compare.")).toBeNull();
+  });
+
   it("asks for two ranked decks when the list holds only one", () => {
     state.decks = [altariaDeck];
+    state.rawDecks = [];
 
     renderPage();
 

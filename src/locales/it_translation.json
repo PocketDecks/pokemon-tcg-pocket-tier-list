@@ -457,7 +457,7 @@
     "powerScore": "Punteggio di potenza",
     "metaShare": "Quota meta",
     "winRate": "Percentuale di vittorie complessiva",
-    "statLabel": "Valore",
+    "statLabel": "Statistica",
     "statsCaption": "Statistiche del deck",
     "headToHead": "Testa a testa",
     "headToHeadLine": "{{from}} vince {{rate}} delle {{games}} partite contro {{to}}",

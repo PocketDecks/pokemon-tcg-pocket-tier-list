@@ -458,7 +458,7 @@
     "powerScore": "Scor de putere",
     "metaShare": "Cotă de meta",
     "winRate": "Rată generală de victorii",
-    "statLabel": "Valoare",
+    "statLabel": "Statistică",
     "statsCaption": "Statistici de deck",
     "headToHead": "Cap la cap",
     "headToHeadLine": "{{from}} câștigă {{rate}} din {{games}} jocuri împotriva lui {{to}}",

@@ -457,7 +457,7 @@
     "powerScore": "Power-Score",
     "metaShare": "Meta-Anteil",
     "winRate": "Siegquote gesamt",
-    "statLabel": "Wert",
+    "statLabel": "Statistik",
     "statsCaption": "Deck-Statistiken",
     "headToHead": "Direkter Vergleich",
     "headToHeadLine": "{{from}} gewinnt {{rate}} von {{games}} Spielen gegen {{to}}",

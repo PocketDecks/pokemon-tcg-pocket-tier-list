@@ -10,6 +10,7 @@ import i18n from "../../../i18n";
 import { ContentReadyProvider } from "../../../ads/ContentReadyContext";
 import FilterContextProvider from "../../../components/FilterContext";
 import { UIProvider } from "../../../contexts/UIContext";
+import { MetaWindowProvider } from "../../../contexts/MetaWindowContext";
 import rawCards from "../../../app/__fixtures__/cards.json";
 import { PilotGuideProvider } from "../../../app/pilot-guide-store";
 import type { PilotGuideRecord } from "../../../app/pilot-guide-contract";
@@ -120,10 +121,10 @@ describe("DeckDetailPage matchups", () => {
     premium.loadPremiumArtefact.mockImplementation(async () => ({ generatedAt: "x", windowDays: 20, decks: [] }));
     vi.spyOn(console, "warn").mockImplementation(() => {});
     vi.spyOn(global, "fetch").mockImplementation((input) => {
-      const url = String(input);
-      if (url.endsWith("best-decks.json")) return jsonResponse(decks);
-      if (url.endsWith("matchup-data.json")) return jsonResponse(matchups);
-      if (url.endsWith("meta-share.json")) {
+      const file = String(input).split("?")[0].split("/").pop() ?? "";
+      if (file.startsWith("best-decks")) return jsonResponse(decks);
+      if (file.startsWith("matchup-data")) return jsonResponse(matchups);
+      if (file.startsWith("meta-share")) {
         return jsonResponse({ generatedAt: "x", windowDays: 20, decks: [] });
       }
       return jsonResponse(rawCards);
@@ -165,6 +166,36 @@ describe("DeckDetailPage matchups", () => {
 
     const link = await screen.findByRole("link", { name: "Compare this deck" });
     expect(link).toHaveAttribute("href", "/compare/?a=venusaur-a1-004%26pikachu-a1-010");
+  });
+
+  it("carries a non-default window into the comparison link", async () => {
+    render(
+      <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
+        <UIProvider>
+          <MissingContextProvider>
+            <FilterContextProvider>
+              <MetaWindowProvider initialWindow="10d">
+                <DecksProvider>
+                  <ContentReadyProvider>
+                    <MemoryRouter initialEntries={[`/deck/${FREE_DECK}`]}>
+                      <Routes>
+                        <Route path="/deck/:deckId" element={<DeckDetailPage />} />
+                      </Routes>
+                    </MemoryRouter>
+                  </ContentReadyProvider>
+                </DecksProvider>
+              </MetaWindowProvider>
+            </FilterContextProvider>
+          </MissingContextProvider>
+        </UIProvider>
+      </QueryClientProvider>
+    );
+
+    const link = await screen.findByRole("link", { name: "Compare this deck" });
+    expect(link).toHaveAttribute(
+      "href",
+      "/compare/?a=venusaur-a1-004%26pikachu-a1-010&window=10d"
+    );
   });
 
   it("gives each visible game count a translated description without a numeric aria-label", async () => {

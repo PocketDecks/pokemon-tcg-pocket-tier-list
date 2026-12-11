@@ -12,7 +12,7 @@ import DeckHeadTags from "./DeckHeadTags";
 import DeckHubLink from "./DeckHubLink";
 import { MIN_MATCHUP_GAMES, WINRATE_THRESHOLD } from "../../app/config";
 import useIsPremium from "../../app/use-is-premium";
-import { isPremiumWindow } from "../../types/meta-windows";
+import { DEFAULT_WINDOW, isPremiumWindow } from "../../types/meta-windows";
 import { useMetaWindow } from "../../app/use-meta-window";
 import useWindowSearchParam from "../../app/use-window-search-param";
 import ShareDeckCode from "../../components/ShareDeckCode";
@@ -193,7 +193,9 @@ const DeckDetailPage = () => {
   const winRatePct = totalMatchup ? Math.round(totalMatchup.winRate * 100) : null;
 
   const displayName = deckDisplayName(deck);
-  const compareTo = `${compareHref}?${new URLSearchParams({ a: deck.id }).toString()}`;
+  const compareParams = new URLSearchParams({ a: deck.id });
+  if (metaWindow !== DEFAULT_WINDOW) compareParams.set("window", metaWindow);
+  const compareTo = `${compareHref}?${compareParams.toString()}`;
   const heroStats = buildHeroStats({
     t,
     winRatePct: matchupsLoading ? "loading" : winRatePct,

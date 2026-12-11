@@ -164,7 +164,7 @@ describe("DeckDetailPage matchups", () => {
     renderDetailPage(FREE_DECK);
 
     const link = await screen.findByRole("link", { name: "Compare this deck" });
-    expect(link).toHaveAttribute("href", `/compare/?a=${FREE_DECK}`);
+    expect(link).toHaveAttribute("href", "/compare/?a=venusaur-a1-004%26pikachu-a1-010");
   });
 
   it("gives each visible game count a translated description without a numeric aria-label", async () => {

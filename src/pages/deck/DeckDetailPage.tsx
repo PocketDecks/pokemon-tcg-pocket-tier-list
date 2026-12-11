@@ -193,6 +193,7 @@ const DeckDetailPage = () => {
   const winRatePct = totalMatchup ? Math.round(totalMatchup.winRate * 100) : null;
 
   const displayName = deckDisplayName(deck);
+  const compareTo = `${compareHref}?${new URLSearchParams({ a: deck.id }).toString()}`;
   const heroStats = buildHeroStats({
     t,
     winRatePct: matchupsLoading ? "loading" : winRatePct,
@@ -208,7 +209,7 @@ const DeckDetailPage = () => {
         <BackIcon name="arrowRight" size={18} />
         {t("notFound.backToTierList", "Back to the tier list")}
       </BackToTierList>
-      <CompareDeckLink to={`${compareHref}?a=${deck.id}`}>
+      <CompareDeckLink to={compareTo}>
         {t("compare.compareThis")}
       </CompareDeckLink>
       <DeckHubLink variant={deckId ?? ""} />

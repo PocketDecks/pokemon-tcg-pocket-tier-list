@@ -8,29 +8,41 @@ export const ComparePageBody = styled.div`
   padding: 3.2rem 2.4rem 1rem;
   display: flex;
   flex-direction: column;
-  gap: 2.4rem;
+  gap: 3.2rem;
+
+  @media (max-width: 900px) {
+    padding: 2rem 1.6rem 1rem;
+    gap: 2.4rem;
+  }
+`;
+
+export const PageHead = styled.header`
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
 `;
 
 export const CompareHeading = styled.h1`
-  font-size: 3rem;
+  font-size: 3.4rem;
   font-weight: 600;
+  letter-spacing: -0.01em;
   color: var(--main);
   text-wrap: balance;
 
   @media (max-width: 900px) {
-    font-size: 2.4rem;
+    font-size: 2.6rem;
   }
 `;
 
 export const CompareHint = styled.p`
   font-size: 1.5rem;
-  color: var(--white-82);
+  color: var(--text-muted);
 `;
 
-export const PickerRow = styled.div`
+export const DeckBar = styled.div`
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
-  align-items: end;
+  align-items: stretch;
   gap: 1.2rem;
 
   @media (max-width: 900px) {
@@ -38,24 +50,118 @@ export const PickerRow = styled.div`
   }
 `;
 
-export const PickerCell = styled.label`
+export const DeckSlot = styled.article`
   display: flex;
   flex-direction: column;
-  gap: 0.8rem;
-  font-size: 1.4rem;
-  color: var(--main);
+  gap: 1.4rem;
+  padding: 2rem;
+  border: 1px solid var(--line-strong);
+  border-radius: 1.4rem;
+  background: var(--surface);
+  min-width: 0;
+
+  @media (max-width: 900px) {
+    padding: 1.6rem;
+  }
+`;
+
+export const SlotTop = styled.div`
+  display: flex;
+  align-items: center;
+  gap: 1.6rem;
   min-width: 0;
 `;
 
-export const SwapButton = styled.button`
-  min-height: 4.4rem;
-  padding: 0.8rem 1.4rem;
-  border-radius: 0.4rem;
-  border: 1px solid var(--main);
-  background: var(--bg);
+export const ArtPair = styled.span`
+  display: flex;
+  flex-shrink: 0;
+
+  & > * + * {
+    margin-left: -1.4rem;
+    border-radius: 0.6rem;
+    box-shadow: 0 0 0 3px var(--surface);
+  }
+`;
+
+export const SlotBody = styled.div`
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  min-width: 0;
+`;
+
+export const SlotEyebrow = styled.span`
+  font-size: 1.2rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-subtle);
+`;
+
+export const SlotName = styled.span`
+  font-size: 2rem;
+  font-weight: 600;
+  line-height: 1.25;
   color: var(--main);
-  font-size: 1.6rem;
+  overflow-wrap: anywhere;
+`;
+
+export const SlotMeta = styled.div`
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem 1.2rem;
+  font-size: 1.3rem;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+`;
+
+export const TierChip = styled.span<{ $color: string }>`
+  display: inline-grid;
+  place-items: center;
+  min-width: 3rem;
+  height: 3rem;
+  padding: 0 0.8rem;
+  border-radius: 0.8rem;
+  background: ${(props) => props.$color};
+  color: var(--black-78);
+  font-size: 1.5rem;
+  font-weight: 700;
+`;
+
+export const SlotLink = styled(LocaleLink)`
+  font-size: 1.4rem;
+  color: var(--link);
+  text-decoration: underline;
+  text-underline-offset: 0.2rem;
+`;
+
+export const SlotSelect = styled.div`
+  margin-top: auto;
+  width: 100%;
+
+  & > div {
+    display: flex;
+    width: 100%;
+  }
+
+  select {
+    width: 100%;
+  }
+`;
+
+export const SwapButton = styled.button`
+  align-self: center;
+  min-height: 4.4rem;
+  padding: 0 1.6rem;
+  border-radius: 2.2rem;
+  border: 1px solid var(--line-strong);
+  background: var(--surface);
+  color: var(--main);
+  font-size: 1.4rem;
+  font-weight: 600;
   cursor: pointer;
+  transition: border-color 160ms ease-out, color 160ms ease-out;
 
   &:hover {
     border-color: var(--a);
@@ -68,112 +174,8 @@ export const SwapButton = styled.button`
   }
 
   @media (max-width: 900px) {
-    justify-self: start;
+    align-self: flex-start;
   }
-`;
-
-export const DeckPanels = styled.div`
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 1.6rem;
-
-  @media (max-width: 900px) {
-    grid-template-columns: minmax(0, 1fr);
-  }
-`;
-
-export const DeckPanel = styled.article`
-  display: flex;
-  align-items: center;
-  gap: 1.4rem;
-  padding: 1.6rem;
-  border-radius: 1rem;
-  background: var(--fill-hover);
-  min-width: 0;
-`;
-
-export const ArtPair = styled.span`
-  display: flex;
-  flex-shrink: 0;
-
-  & > * + * {
-    margin-left: -1.2rem;
-    border-radius: 0.6rem;
-    box-shadow: 0 0 0 2px var(--fill-hover);
-  }
-`;
-
-export const DeckPanelBody = styled.div`
-  display: flex;
-  flex-direction: column;
-  gap: 0.6rem;
-  min-width: 0;
-`;
-
-export const DeckPanelName = styled.span`
-  font-size: 1.9rem;
-  font-weight: 600;
-  color: var(--main);
-  overflow-wrap: anywhere;
-`;
-
-export const DeckPanelTier = styled.span<{ $color: string }>`
-  display: inline-grid;
-  place-items: center;
-  align-self: flex-start;
-  min-width: 3rem;
-  height: 3rem;
-  padding: 0 0.8rem;
-  border-radius: 0.8rem;
-  background: ${(props) => props.$color};
-  color: var(--black-78);
-  font-size: 1.6rem;
-  font-weight: 700;
-`;
-
-export const DeckPanelLink = styled(LocaleLink)`
-  font-size: 1.4rem;
-  color: var(--link);
-  text-decoration: underline;
-`;
-
-export const StatsTable = styled.table`
-  width: 100%;
-  border-collapse: collapse;
-  font-size: 1.6rem;
-  color: var(--main);
-
-  caption {
-    text-align: left;
-    font-size: 2rem;
-    font-weight: 500;
-    padding-bottom: 1rem;
-    color: var(--main);
-  }
-
-  th,
-  td {
-    padding: 1rem 1.2rem;
-    text-align: left;
-    border-bottom: 1px solid var(--fill-hover);
-  }
-
-  th[scope="col"],
-  th[scope="row"] {
-    font-weight: 500;
-    color: var(--white-82);
-  }
-
-  td {
-    font-variant-numeric: tabular-nums;
-  }
-`;
-
-export const SectionHeading = styled.h3`
-  font-size: 2rem;
-  font-weight: 500;
-  color: var(--main);
-  margin-bottom: 1rem;
 `;
 
 export const Section = styled.section`
@@ -181,26 +183,194 @@ export const Section = styled.section`
   flex-direction: column;
 `;
 
-export const HeadToHeadLines = styled.ul`
-  display: flex;
-  flex-direction: column;
-  gap: 0.8rem;
-  font-size: 1.6rem;
-  color: var(--main);
+export const SectionHead = styled.h2`
+  font-size: 1.4rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  margin-bottom: 1rem;
 `;
 
-export const HeadToHeadMissing = styled.p`
+export const TableFrame = styled.div`
+  width: 100%;
+  max-width: 72rem;
+`;
+
+export const StatsTable = styled.table`
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: collapse;
   font-size: 1.6rem;
-  color: var(--white-82);
+  color: var(--main);
+  font-variant-numeric: tabular-nums;
+
+  caption {
+    text-align: left;
+    font-size: 1.3rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text-subtle);
+    padding-bottom: 0.8rem;
+  }
+
+  th,
+  td {
+    padding: 1.2rem 1rem;
+    text-align: right;
+    border-bottom: 1px solid var(--line);
+  }
+
+  th:first-child,
+  td:first-child {
+    width: 38%;
+    text-align: left;
+    padding-left: 0;
+  }
+
+  th:last-child,
+  td:last-child {
+    padding-right: 0;
+  }
+
+  thead th {
+    font-size: 1.3rem;
+    font-weight: 600;
+    color: var(--white-82);
+    border-bottom-color: var(--line-strong);
+  }
+
+  tbody th[scope="row"] {
+    font-weight: 500;
+    color: var(--text-muted);
+  }
+
+  tbody td {
+    font-size: 1.8rem;
+    font-weight: 600;
+  }
+
+  tbody tr:last-child th,
+  tbody tr:last-child td {
+    border-bottom: none;
+  }
+`;
+
+export const H2HRow = styled.div`
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem 1.4rem;
+`;
+
+export const H2HName = styled.span`
+  font-size: 1.5rem;
+  color: var(--text-muted);
+  max-width: 30rem;
+  overflow-wrap: anywhere;
+`;
+
+export const H2HScores = styled.span`
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+`;
+
+export const RateChip = styled.span<{ $bg: string; $ink: string }>`
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.4rem;
+  min-width: 8.4rem;
+  justify-content: center;
+  padding: 0.6rem 1rem;
+  border-radius: 0.8rem;
+  background: ${(props) => props.$bg};
+  color: ${(props) => props.$ink};
+  font-size: 1.8rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+`;
+
+export const RateGames = styled.span`
+  font-size: 1.2rem;
+  font-weight: 500;
+  opacity: 0.75;
+`;
+
+export const VsLabel = styled.span`
+  font-size: 1.3rem;
+  font-weight: 600;
+  color: var(--text-subtle);
+  padding: 0 0.4rem;
+`;
+
+export const Notice = styled.p`
+  font-size: 1.6rem;
+  color: var(--text-muted);
+`;
+
+export const MatchupTable = styled.table`
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: collapse;
+  font-size: 1.5rem;
+  color: var(--main);
+  font-variant-numeric: tabular-nums;
+
+  th,
+  td {
+    padding: 0.8rem 1rem;
+    text-align: right;
+    border-bottom: 1px solid var(--line);
+  }
+
+  th:first-child,
+  td:first-child {
+    text-align: left;
+    padding-left: 0;
+  }
+
+  th:last-child,
+  td:last-child {
+    padding-right: 0;
+  }
+
+  thead th {
+    font-size: 1.2rem;
+    font-weight: 600;
+    color: var(--white-82);
+    border-bottom-color: var(--line-strong);
+  }
+
+  tbody th[scope="row"] {
+    width: 50%;
+    font-weight: 500;
+    color: var(--white-82);
+    white-space: normal;
+  }
+
+  tbody tr:last-child th,
+  tbody tr:last-child td {
+    border-bottom: none;
+  }
+
+  @media (max-width: 900px) {
+    tbody th[scope="row"] {
+      width: 46%;
+    }
+  }
 `;
 
 export const DiffColumns = styled.div`
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 1.6rem;
+  gap: 2rem;
 
   @media (max-width: 900px) {
     grid-template-columns: minmax(0, 1fr);
+    gap: 1.6rem;
   }
 `;
 
@@ -212,27 +382,57 @@ export const DiffColumn = styled.div`
 `;
 
 export const DiffColumnTitle = styled.h4`
-  font-size: 1.5rem;
+  font-size: 1.4rem;
   font-weight: 500;
-  color: var(--main);
+  color: var(--text-muted);
 `;
 
 export const DiffList = styled.ul`
   display: flex;
   flex-direction: column;
-  gap: 0.4rem;
+  gap: 0.2rem;
   font-size: 1.5rem;
   color: var(--white-82);
 `;
 
-export const DiffCount = styled.span`
+export const CardRow = styled.li`
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  min-height: 3.6rem;
+`;
+
+export const CardThumb = styled.img`
+  width: 2.4rem;
+  height: 3.36rem;
+  object-fit: cover;
+  border-radius: 0.4rem;
+  background: var(--fill-hover);
+  flex-shrink: 0;
+`;
+
+export const CountBadge = styled.span`
+  min-width: 2.8rem;
+  text-align: right;
   color: var(--main);
   font-weight: 600;
-  margin-right: 0.6rem;
   font-variant-numeric: tabular-nums;
+  flex-shrink: 0;
 `;
 
 export const EmptyNote = styled.p`
   font-size: 1.6rem;
-  color: var(--white-82);
+  color: var(--text-muted);
+`;
+
+export const VisuallyHidden = styled.span`
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
 `;

@@ -459,7 +459,6 @@
     "statLabel": "項目",
     "statsCaption": "牌組數據",
     "headToHead": "對局勝率",
-    "headToHeadLine": "{{from}}對上{{to}}在{{games}}場中贏下{{rate}}",
     "matchupsUnavailable": "暫時無法取得對局資料。",
     "matchupsLoading": "正在載入對局資料",
     "noGames": "這段時間內這兩個牌組沒有對局紀錄。",
@@ -470,7 +469,9 @@
     "openDeck": "開啟牌組頁面",
     "notAvailable": "暫無",
     "needTwo": "對比需要兩個已排名的牌組。",
-    "compareThis": "對比這個牌組"
+    "compareThis": "對比這個牌組",
+    "matchupHeading": "對局表",
+    "opponent": "對手"
   },
   "common": {
     "loading": "載入中...",

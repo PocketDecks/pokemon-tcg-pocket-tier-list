@@ -460,7 +460,6 @@
     "statLabel": "Estatística",
     "statsCaption": "Estatísticas do deck",
     "headToHead": "Frente a frente",
-    "headToHeadLine": "{{from}} ganha {{rate}} dos {{games}} jogos contra {{to}}",
     "matchupsUnavailable": "Os dados de confronto não estão disponíveis de momento.",
     "matchupsLoading": "A carregar confrontos",
     "noGames": "Não há jogos registados entre estes decks neste período.",
@@ -471,7 +470,9 @@
     "openDeck": "Abrir a página do deck",
     "notAvailable": "n/d",
     "needTwo": "São precisos dois decks classificados para comparar.",
-    "compareThis": "Comparar este deck"
+    "compareThis": "Comparar este deck",
+    "matchupHeading": "Tabela de confrontos",
+    "opponent": "Adversário"
   },
   "common": {
     "loading": "A carregar...",

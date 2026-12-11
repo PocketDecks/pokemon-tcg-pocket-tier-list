@@ -459,7 +459,6 @@
     "statLabel": "项目",
     "statsCaption": "卡组数据",
     "headToHead": "对局胜率",
-    "headToHeadLine": "{{from}}对阵{{to}}在{{games}}场中赢下{{rate}}",
     "matchupsUnavailable": "暂时无法获取对局数据。",
     "matchupsLoading": "正在加载对局数据",
     "noGames": "这一时间段内这两个卡组没有对局记录。",
@@ -470,7 +469,9 @@
     "openDeck": "打开卡组页面",
     "notAvailable": "暂无",
     "needTwo": "对比需要两个已排名的卡组。",
-    "compareThis": "对比这个卡组"
+    "compareThis": "对比这个卡组",
+    "matchupHeading": "对局表",
+    "opponent": "对手"
   },
   "common": {
     "loading": "加载中...",

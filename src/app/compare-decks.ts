@@ -76,3 +76,51 @@ export const overallWinRate = (
   matchupsByName: Record<string, readonly MatchupRow[] | undefined> | null,
   deckName: string
 ): WinRateSample | null => headToHead(matchupsByName, deckName, "Total");
+
+export interface MatchupComparisonRow {
+  opponent: string;
+  a: WinRateSample | null;
+  b: WinRateSample | null;
+}
+
+const sampleFor = (
+  matchupsByName: Record<string, readonly MatchupRow[] | undefined> | null,
+  from: string,
+  opponent: string
+): WinRateSample | null => headToHead(matchupsByName, from, opponent);
+
+/**
+ * The shared slice of two decks' matchup tables: every opponent either deck has
+ * played, with both win rates, ordered by the combined sample size so the rows
+ * with the most evidence come first.
+ */
+export const compareMatchupProfiles = (
+  matchupsByName: Record<string, readonly MatchupRow[] | undefined> | null,
+  from: string,
+  to: string,
+  limit = 8
+): MatchupComparisonRow[] => {
+  if (!matchupsByName) return [];
+  const opponents = new Set<string>();
+  for (const name of [from, to]) {
+    const rows = Object.hasOwn(matchupsByName, name) ? matchupsByName[name] : undefined;
+    for (const row of rows ?? []) {
+      if (row.name === "Total" || row.name === from || row.name === to) continue;
+      if (row.totalGames <= 0) continue;
+      opponents.add(row.name);
+    }
+  }
+
+  return [...opponents]
+    .map((opponent) => ({
+      opponent,
+      a: sampleFor(matchupsByName, from, opponent),
+      b: sampleFor(matchupsByName, to, opponent),
+    }))
+    .sort((left, right) => {
+      const leftGames = (left.a?.games ?? 0) + (left.b?.games ?? 0);
+      const rightGames = (right.a?.games ?? 0) + (right.b?.games ?? 0);
+      return rightGames - leftGames || left.opponent.localeCompare(right.opponent);
+    })
+    .slice(0, limit);
+};

@@ -114,6 +114,8 @@ vi.mock("../../../app/use-decks", () => ({
 
 vi.mock("../../../ads/ContentReadyContext", () => ({ useMarkContentReady: vi.fn() }));
 
+vi.mock("../../../app/use-theme", () => ({ useTheme: () => ({ theme: "dark", toggle: vi.fn() }) }));
+
 const LocationProbe = () => {
   const location = useLocation();
   return <span data-testid="location">{location.search}</span>;
@@ -169,7 +171,7 @@ describe("ComparePage", () => {
     expect(within(onlyA as HTMLElement).queryByText("Potion")).toBeNull();
     expect(within(onlyB as HTMLElement).getByText("Sabrina")).toBeInTheDocument();
     expect(within(shared as HTMLElement).getByText("Potion")).toBeInTheDocument();
-    expect(within(shared as HTMLElement).getByText("1 / 1×")).toBeInTheDocument();
+    expect(within(shared as HTMLElement).getByText("1× / 1×")).toBeInTheDocument();
   });
 
   it("reads the decks named in the query string", () => {
@@ -210,14 +212,39 @@ describe("ComparePage", () => {
 
     renderPage();
 
-    expect(
-      screen.getByText("Altaria / Espeon wins 63% of 48 games against Charizard ex / Pidgeot")
-    ).toBeInTheDocument();
-    expect(
-      screen.getByText("Charizard ex / Pidgeot wins 38% of 48 games against Altaria / Espeon")
-    ).toBeInTheDocument();
+    const section = screen.getByRole("heading", { name: "Head to head" }).parentElement;
+    expect(section).not.toBeNull();
+    expect(within(section as HTMLElement).getByText("63%")).toBeInTheDocument();
+    expect(within(section as HTMLElement).getByText("38%")).toBeInTheDocument();
+    expect(within(section as HTMLElement).getAllByText("(48)")).toHaveLength(2);
+    expect(within(section as HTMLElement).getAllByText("48 games")).toHaveLength(2);
     expect(screen.getByRole("cell", { name: "55%" })).toBeInTheDocument();
     expect(screen.getByRole("cell", { name: "51%" })).toBeInTheDocument();
+  });
+
+  it("prints the matchup table for the opponents both decks faced", () => {
+    state.matchupsByName = {
+      "altaria-b1-184&espeon-b3a-020": [
+        { name: "suicune-a4a-020&baxcalibur-b2a-036", winRate: 0.6, totalGames: 40 },
+        { name: "charizard-b1a-014&pidgeot-a1-001", winRate: 0.5, totalGames: 20 },
+        { name: "Total", winRate: 0.55, totalGames: 400 },
+      ],
+      "charizard-b1a-014&pidgeot-a1-001": [
+        { name: "suicune-a4a-020&baxcalibur-b2a-036", winRate: 0.35, totalGames: 60 },
+        { name: "altaria-b1-184&espeon-b3a-020", winRate: 0.5, totalGames: 20 },
+        { name: "Total", winRate: 0.51, totalGames: 300 },
+      ],
+    };
+
+    renderPage();
+
+    const section = screen.getByRole("heading", { name: "Matchup table" }).parentElement;
+    expect(section).not.toBeNull();
+    const row = within(section as HTMLElement).getByRole("row", { name: /Suicune/ });
+    expect(within(row).getByText("60%")).toBeInTheDocument();
+    expect(within(row).getByText("35%")).toBeInTheDocument();
+    expect(within(row).getByText("40 games")).toBeInTheDocument();
+    expect(within(row).getByText("60 games")).toBeInTheDocument();
   });
 
   it("says when the window holds no games between the two decks", () => {
@@ -228,8 +255,8 @@ describe("ComparePage", () => {
     renderPage();
 
     expect(
-      screen.getByText("No games between these decks are recorded in this window.")
-    ).toBeInTheDocument();
+      screen.getAllByText("No games between these decks are recorded in this window.").length
+    ).toBeGreaterThan(0);
   });
 
   it("keeps a preselected deck that the tier-list filters hide", () => {

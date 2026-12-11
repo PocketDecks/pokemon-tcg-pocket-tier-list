@@ -461,7 +461,6 @@
     "statLabel": "Statistică",
     "statsCaption": "Statistici de deck",
     "headToHead": "Cap la cap",
-    "headToHeadLine": "{{from}} câștigă {{rate}} din {{games}} jocuri împotriva lui {{to}}",
     "matchupsUnavailable": "Datele de matchup nu sunt disponibile acum.",
     "matchupsLoading": "Se încarcă matchup-urile",
     "noGames": "Nu există jocuri înregistrate între aceste deck-uri în această perioadă.",
@@ -472,7 +471,9 @@
     "openDeck": "Deschide pagina deck-ului",
     "notAvailable": "indisponibil",
     "needTwo": "Sunt necesare două deck-uri clasate pentru comparație.",
-    "compareThis": "Compară acest deck"
+    "compareThis": "Compară acest deck",
+    "matchupHeading": "Tabela de matchup-uri",
+    "opponent": "Adversar"
   },
   "common": {
     "loading": "Se încarcă...",

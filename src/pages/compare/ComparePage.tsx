@@ -3,41 +3,67 @@ import { useSearchParams } from "react-router";
 import { useTranslation } from "react-i18next";
 import { useDecks, useMatchups } from "../../app/use-decks";
 import { rankedDecks, sortRanked } from "../../app/ranked-deck";
-import { compareDeckCards, headToHead, overallWinRate, type ComparedCard } from "../../app/compare-decks";
-import { deckDisplayName } from "../../app/deck-display";
+import {
+  compareDeckCards,
+  compareMatchupProfiles,
+  headToHead,
+  overallWinRate,
+  type ComparedCard,
+  type WinRateSample,
+} from "../../app/compare-decks";
+import { deckDisplayName, variantDisplayName } from "../../app/deck-display";
+import { cardThumbHeight, cardThumbSrcSet, cardThumbUrl, onDeckThumbError } from "../../app/deck-thumb";
+import { matrixColourFor, matrixInk } from "../../app/matrix-colour";
 import useDeckTiers, { tierForDeck } from "../../app/use-deck-tiers";
+import { useTheme } from "../../app/use-theme";
 import { useMarkContentReady } from "../../ads/ContentReadyContext";
 import { resolveDeckDetail, rawDeckId, type ResolvedDeck } from "../../app/deck-resolution";
 import useWindowSearchParam from "../../app/use-window-search-param";
+import { matrixScale } from "../../styles/theme-tokens";
 import DeckArt from "../../components/DeckArt";
 import Dropdown from "../../components/Dropdown";
 import SeoContent from "../../components/SeoContent";
 import {
   ArtPair,
+  CardRow,
+  CardThumb,
   CompareHeading,
   CompareHint,
   ComparePageBody,
-  DeckPanel,
-  DeckPanelBody,
-  DeckPanelLink,
-  DeckPanelName,
-  DeckPanelTier,
-  DeckPanels,
+  CountBadge,
+  DeckBar,
+  DeckSlot,
   DiffColumn,
   DiffColumnTitle,
   DiffColumns,
-  DiffCount,
   DiffList,
   EmptyNote,
-  HeadToHeadLines,
-  HeadToHeadMissing,
-  PickerCell,
-  PickerRow,
+  H2HName,
+  H2HRow,
+  H2HScores,
+  MatchupTable,
+  Notice,
+  PageHead,
+  RateChip,
+  RateGames,
   Section,
-  SectionHeading,
+  SectionHead,
+  SlotBody,
+  SlotEyebrow,
+  SlotLink,
+  SlotMeta,
+  SlotName,
+  SlotSelect,
+  SlotTop,
   StatsTable,
   SwapButton,
+  TableFrame,
+  TierChip,
+  VisuallyHidden,
+  VsLabel,
 } from "./compare-page.styles";
+
+const THUMB_WIDTH = 120;
 
 const percent = (value: number): string => `${(value * 100).toFixed(1)}%`;
 
@@ -45,6 +71,9 @@ const winRate = (value: number): string => `${Math.round(value * 100)}%`;
 
 const ComparePage = () => {
   const { t } = useTranslation();
+  const { theme } = useTheme();
+  const scale = matrixScale[theme];
+  const cellColour = matrixColourFor(scale);
   const decksState = useDecks();
   const { matchupsByName, loading: matchupsLoading, error: matchupsError } = useMatchups();
   const tiers = useDeckTiers(decksState.decks);
@@ -109,6 +138,11 @@ const ComparePage = () => {
   const comparison = useMemo(
     () => (deckA && deckB ? compareDeckCards(deckA.bestList.cards, deckB.bestList.cards) : null),
     [deckA, deckB]
+  );
+
+  const matchupRows = useMemo(
+    () => (deckA && deckB ? compareMatchupProfiles(matchupsByName, deckA.name, deckB.name) : []),
+    [deckA, deckB, matchupsByName]
   );
 
   const selectDeck = (side: "a" | "b", id: string) => {
@@ -206,102 +240,158 @@ const ComparePage = () => {
     },
   ];
 
-  const h2hLine = (from: string, to: string, sample: { winRate: number; games: number } | null) =>
-    sample === null
-      ? null
-      : t("compare.headToHeadLine", {
-          from,
-          to,
-          rate: winRate(sample.winRate),
-          games: sample.games,
-        });
-
-  const diffRow = (entry: ComparedCard, counts: string) => (
-    <li key={entry.card.id}>
-      <DiffCount>{counts}×</DiffCount>
-      {entry.card.name}
-    </li>
-  );
-
-  const headToHeadLines = [h2hLine(nameA, nameB, aBeatsB), h2hLine(nameB, nameA, bBeatsA)].filter(
-    (line): line is string => line !== null
-  );
+  const rateChip = (sample: WinRateSample | null) => {
+    if (sample === null) return <span>{notAvailable}</span>;
+    const background = cellColour(sample.winRate);
+    return (
+      <RateChip $bg={background} $ink={matrixInk(scale, background)}>
+        {winRate(sample.winRate)}
+        <RateGames aria-hidden="true">({sample.games})</RateGames>
+        <VisuallyHidden>
+          {t("deckPage.matchupGameCount", { ns: "seo", count: sample.games })}
+        </VisuallyHidden>
+      </RateChip>
+    );
+  };
 
   const headToHeadBody = matchupsError ? (
-    <HeadToHeadMissing>{t("compare.matchupsUnavailable")}</HeadToHeadMissing>
+    <Notice>{t("compare.matchupsUnavailable")}</Notice>
   ) : matchupsLoading ? (
-    <HeadToHeadMissing role="status">{t("compare.matchupsLoading")}</HeadToHeadMissing>
-  ) : headToHeadLines.length === 0 ? (
-    <HeadToHeadMissing>{t("compare.noGames")}</HeadToHeadMissing>
+    <Notice role="status">{t("compare.matchupsLoading")}</Notice>
+  ) : aBeatsB === null && bBeatsA === null ? (
+    <Notice>{t("compare.noGames")}</Notice>
   ) : (
-    <HeadToHeadLines>
-      {headToHeadLines.map((line) => (
-        <li key={line}>{line}</li>
-      ))}
-    </HeadToHeadLines>
+    <H2HRow>
+        <H2HName>{nameA}</H2HName>
+        <H2HScores>
+          {rateChip(aBeatsB)}
+          <VsLabel aria-hidden="true">vs</VsLabel>
+          {rateChip(bBeatsA)}
+        </H2HScores>
+        <H2HName>{nameB}</H2HName>
+    </H2HRow>
+  );
+
+  const matchupBody = matchupsError ? (
+    <Notice>{t("compare.matchupsUnavailable")}</Notice>
+  ) : matchupsLoading ? (
+    <Notice role="status">{t("compare.matchupsLoading")}</Notice>
+  ) : matchupRows.length === 0 ? (
+    <Notice>{t("compare.noGames")}</Notice>
+  ) : (
+    <TableFrame>
+      <MatchupTable>
+        <thead>
+        <tr>
+          <th scope="col">{t("compare.opponent")}</th>
+          <th scope="col">{nameA}</th>
+          <th scope="col">{nameB}</th>
+        </tr>
+      </thead>
+      <tbody>
+        {matchupRows.map((row) => {
+          const label = variantDisplayName(row.opponent);
+          return (
+            <tr key={row.opponent}>
+              <th scope="row" title={label}>
+                {label}
+              </th>
+              <td>{rateChip(row.a)}</td>
+              <td>{rateChip(row.b)}</td>
+            </tr>
+          );
+        })}
+        </tbody>
+      </MatchupTable>
+    </TableFrame>
+  );
+
+  const diffRow = (entry: ComparedCard, counts: string) => (
+    <CardRow key={entry.card.id}>
+      <CardThumb
+        src={cardThumbUrl(entry.card.id, THUMB_WIDTH)}
+        srcSet={cardThumbSrcSet(entry.card.id)}
+        sizes="24px"
+        width={THUMB_WIDTH}
+        height={cardThumbHeight(THUMB_WIDTH)}
+        alt=""
+        loading="lazy"
+        onError={onDeckThumbError(entry.card.image)}
+      />
+      <CountBadge>{counts}</CountBadge>
+      <span>{entry.card.name}</span>
+    </CardRow>
   );
 
   return (
     <>
       <ComparePageBody>
-        <div>
+        <PageHead>
           <CompareHeading>{t("compare.heading")}</CompareHeading>
           <CompareHint>{t("compare.hint")}</CompareHint>
-        </div>
+        </PageHead>
 
-        <PickerRow>
-          <PickerCell>
-            {t("compare.deckA")}
-            <Dropdown
-              aria-label={t("compare.deckA")}
-              value={deckA.id}
-              onChange={(event) => selectDeck("a", event.target.value)}
-            >
-              {options}
-            </Dropdown>
-          </PickerCell>
+        <DeckBar>
+          <DeckSlot>
+            <SlotTop>
+              <ArtPair>
+                {deckA.iconPrimary && <DeckArt src={deckA.iconPrimary.image} size={8} />}
+                {deckA.iconSecondary && <DeckArt src={deckA.iconSecondary.image} size={8} />}
+              </ArtPair>
+              <SlotBody>
+                <SlotEyebrow>{t("compare.deckA")}</SlotEyebrow>
+                <SlotName>{nameA}</SlotName>
+                <SlotMeta>
+                  {tierA && <TierChip $color={tierA.color}>{tierA.label}</TierChip>}
+                  <SlotLink to={`/deck/${deckA.id}`}>{t("compare.openDeck")}</SlotLink>
+                </SlotMeta>
+              </SlotBody>
+            </SlotTop>
+            <SlotSelect>
+              <Dropdown
+                aria-label={t("compare.deckA")}
+                value={deckA.id}
+                onChange={(event) => selectDeck("a", event.target.value)}
+              >
+                {options}
+              </Dropdown>
+            </SlotSelect>
+          </DeckSlot>
+
           <SwapButton type="button" onClick={swapDecks}>
             {t("compare.swap")}
           </SwapButton>
-          <PickerCell>
-            {t("compare.deckB")}
-            <Dropdown
-              aria-label={t("compare.deckB")}
-              value={deckB.id}
-              onChange={(event) => selectDeck("b", event.target.value)}
-            >
-              {options}
-            </Dropdown>
-          </PickerCell>
-        </PickerRow>
 
-        <DeckPanels>
-          <DeckPanel>
-            <ArtPair>
-              {deckA.iconPrimary && <DeckArt src={deckA.iconPrimary.image} size={7.2} />}
-              {deckA.iconSecondary && <DeckArt src={deckA.iconSecondary.image} size={7.2} />}
-            </ArtPair>
-            <DeckPanelBody>
-              {tierA && <DeckPanelTier $color={tierA.color}>{tierA.label}</DeckPanelTier>}
-              <DeckPanelName>{nameA}</DeckPanelName>
-              <DeckPanelLink to={`/deck/${deckA.id}`}>{t("compare.openDeck")}</DeckPanelLink>
-            </DeckPanelBody>
-          </DeckPanel>
-          <DeckPanel>
-            <ArtPair>
-              {deckB.iconPrimary && <DeckArt src={deckB.iconPrimary.image} size={7.2} />}
-              {deckB.iconSecondary && <DeckArt src={deckB.iconSecondary.image} size={7.2} />}
-            </ArtPair>
-            <DeckPanelBody>
-              {tierB && <DeckPanelTier $color={tierB.color}>{tierB.label}</DeckPanelTier>}
-              <DeckPanelName>{nameB}</DeckPanelName>
-              <DeckPanelLink to={`/deck/${deckB.id}`}>{t("compare.openDeck")}</DeckPanelLink>
-            </DeckPanelBody>
-          </DeckPanel>
-        </DeckPanels>
+          <DeckSlot>
+            <SlotTop>
+              <ArtPair>
+                {deckB.iconPrimary && <DeckArt src={deckB.iconPrimary.image} size={8} />}
+                {deckB.iconSecondary && <DeckArt src={deckB.iconSecondary.image} size={8} />}
+              </ArtPair>
+              <SlotBody>
+                <SlotEyebrow>{t("compare.deckB")}</SlotEyebrow>
+                <SlotName>{nameB}</SlotName>
+                <SlotMeta>
+                  {tierB && <TierChip $color={tierB.color}>{tierB.label}</TierChip>}
+                  <SlotLink to={`/deck/${deckB.id}`}>{t("compare.openDeck")}</SlotLink>
+                </SlotMeta>
+              </SlotBody>
+            </SlotTop>
+            <SlotSelect>
+              <Dropdown
+                aria-label={t("compare.deckB")}
+                value={deckB.id}
+                onChange={(event) => selectDeck("b", event.target.value)}
+              >
+                {options}
+              </Dropdown>
+            </SlotSelect>
+          </DeckSlot>
+        </DeckBar>
 
         <Section aria-busy={matchupsLoading}>
-          <StatsTable>
+          <TableFrame>
+            <StatsTable>
             <caption>{t("compare.statsCaption")}</caption>
             <thead>
               <tr>
@@ -319,17 +409,23 @@ const ComparePage = () => {
                 </tr>
               ))}
             </tbody>
-          </StatsTable>
+            </StatsTable>
+          </TableFrame>
         </Section>
 
         <Section data-compare-head-to-head={headToHeadStatus}>
-          <SectionHeading>{t("compare.headToHead")}</SectionHeading>
+          <SectionHead>{t("compare.headToHead")}</SectionHead>
           {headToHeadBody}
+        </Section>
+
+        <Section>
+          <SectionHead>{t("compare.matchupHeading")}</SectionHead>
+          {matchupBody}
         </Section>
 
         {comparison && (
           <Section>
-            <SectionHeading>{t("compare.cardsHeading")}</SectionHeading>
+            <SectionHead>{t("compare.cardsHeading")}</SectionHead>
             <DiffColumns>
               <DiffColumn>
                 <DiffColumnTitle>{t("compare.onlyIn", { deck: nameA })}</DiffColumnTitle>
@@ -337,7 +433,7 @@ const ComparePage = () => {
                   {comparison.onlyA.length === 0 ? (
                     <li>{t("compare.noCards")}</li>
                   ) : (
-                    comparison.onlyA.map((entry) => diffRow(entry, `${entry.countA}`))
+                    comparison.onlyA.map((entry) => diffRow(entry, `${entry.countA}×`))
                   )}
                 </DiffList>
               </DiffColumn>
@@ -347,7 +443,7 @@ const ComparePage = () => {
                   {comparison.onlyB.length === 0 ? (
                     <li>{t("compare.noCards")}</li>
                   ) : (
-                    comparison.onlyB.map((entry) => diffRow(entry, `${entry.countB}`))
+                    comparison.onlyB.map((entry) => diffRow(entry, `${entry.countB}×`))
                   )}
                 </DiffList>
               </DiffColumn>
@@ -357,7 +453,9 @@ const ComparePage = () => {
                   {comparison.shared.length === 0 ? (
                     <li>{t("compare.noCards")}</li>
                   ) : (
-                    comparison.shared.map((entry) => diffRow(entry, `${entry.countA} / ${entry.countB}`))
+                    comparison.shared.map((entry) =>
+                      diffRow(entry, `${entry.countA}× / ${entry.countB}×`)
+                    )
                   )}
                 </DiffList>
               </DiffColumn>

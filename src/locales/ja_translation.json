@@ -459,7 +459,6 @@
     "statLabel": "項目",
     "statsCaption": "デッキ統計",
     "headToHead": "相性",
-    "headToHeadLine": "{{from}}は{{to}}に対して{{games}}試合中{{rate}}を勝ち取っています",
     "matchupsUnavailable": "相性データを取得できませんでした。",
     "matchupsLoading": "相性データを読み込み中",
     "noGames": "この期間にこの2つのデッキの対戦記録はありません。",
@@ -470,7 +469,9 @@
     "openDeck": "デッキページを開く",
     "notAvailable": "データなし",
     "needTwo": "比較するにはランク付けされたデッキが2つ必要です。",
-    "compareThis": "このデッキを比較"
+    "compareThis": "このデッキを比較",
+    "matchupHeading": "相性表",
+    "opponent": "対戦相手"
   },
   "common": {
     "loading": "読み込み中...",

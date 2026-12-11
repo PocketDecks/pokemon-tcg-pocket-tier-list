@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { CardType } from "../cards-api";
-import { compareDeckCards, headToHead, overallWinRate } from "../compare-decks";
+import { compareDeckCards, compareMatchupProfiles, headToHead, overallWinRate } from "../compare-decks";
 
 const card = (id: string, name: string): CardType => ({
   id,
@@ -87,6 +87,53 @@ describe("headToHead", () => {
 
   it("does not read an inherited prototype key as a matchup row", () => {
     expect(headToHead(matchups, "constructor", "charizard")).toBeNull();
+  });
+});
+
+describe("compareMatchupProfiles", () => {
+  const matchups = {
+    altaria: [
+      { name: "charizard", winRate: 0.7, totalGames: 60 },
+      { name: "suicune", winRate: 0.4, totalGames: 10 },
+      { name: "Total", winRate: 0.55, totalGames: 400 },
+    ],
+    charizard: [
+      { name: "altaria", winRate: 0.3, totalGames: 60 },
+      { name: "suicune", winRate: 0.55, totalGames: 30 },
+      { name: "hoopa", winRate: 0.5, totalGames: 5 },
+      { name: "Total", winRate: 0.5, totalGames: 300 },
+    ],
+  };
+
+  it("lists every opponent either deck faced with both rates", () => {
+    const rows = compareMatchupProfiles(matchups, "altaria", "charizard");
+
+    expect(rows.map((row) => row.opponent)).toEqual(["suicune", "hoopa"]);
+    expect(rows[0]).toEqual({
+      opponent: "suicune",
+      a: { winRate: 0.4, games: 10 },
+      b: { winRate: 0.55, games: 30 },
+    });
+    expect(rows[1]).toEqual({
+      opponent: "hoopa",
+      a: null,
+      b: { winRate: 0.5, games: 5 },
+    });
+  });
+
+  it("orders by the combined sample and drops the Total row and both decks", () => {
+    const rows = compareMatchupProfiles(matchups, "altaria", "charizard");
+
+    expect(rows).toHaveLength(2);
+    expect(rows.some((row) => row.opponent === "Total")).toBe(false);
+    expect(rows.some((row) => row.opponent === "altaria" || row.opponent === "charizard")).toBe(
+      false
+    );
+  });
+
+  it("respects the limit and returns nothing without matchup data", () => {
+    expect(compareMatchupProfiles(matchups, "altaria", "charizard", 1)).toHaveLength(1);
+    expect(compareMatchupProfiles(null, "altaria", "charizard")).toEqual([]);
   });
 });
 

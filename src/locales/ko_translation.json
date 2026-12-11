@@ -459,7 +459,6 @@
     "statLabel": "항목",
     "statsCaption": "덱 통계",
     "headToHead": "상성",
-    "headToHeadLine": "{{from}}은(는) {{to}}를 상대로 {{games}}경기 중 {{rate}}를 이겼습니다",
     "matchupsUnavailable": "상성 데이터를 불러올 수 없습니다.",
     "matchupsLoading": "상성 데이터 불러오는 중",
     "noGames": "이 기간에 두 덱의 대전 기록이 없습니다.",
@@ -470,7 +469,9 @@
     "openDeck": "덱 페이지 열기",
     "notAvailable": "정보 없음",
     "needTwo": "비교하려면 순위가 매겨진 덱 두 개가 필요합니다.",
-    "compareThis": "이 덱 비교하기"
+    "compareThis": "이 덱 비교하기",
+    "matchupHeading": "상성표",
+    "opponent": "상대"
   },
   "common": {
     "loading": "불러오는 중...",

@@ -51,13 +51,13 @@ const ComparePage = () => {
 
   const ranked = useMemo(() => rankedDecks(decksState.decks ?? []), [decksState.decks]);
   const rankedById = useMemo(() => new Map(ranked.map((deck) => [deck.id, deck])), [ranked]);
-  const rankById = useMemo(
-    () => new Map(sortRanked(ranked).map((deck, index) => [deck.id, index + 1])),
-    [ranked]
-  );
   const rawRankedIds = useMemo(
     () => sortRanked(rankedDecks(decksState.rawDecks ?? [])).map(rawDeckId),
     [decksState.rawDecks]
+  );
+  const rankById = useMemo(
+    () => new Map(rawRankedIds.map((id, index) => [id, index + 1])),
+    [rawRankedIds]
   );
 
   const requestedA = params.get("a");

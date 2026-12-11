@@ -240,6 +240,21 @@ describe("ComparePage", () => {
     expect(screen.getAllByText("Charizard ex / Pidgeot").length).toBeGreaterThan(0);
   });
 
+  it("ranks a preselected deck against the whole ranked field", () => {
+    state.rawDecks = [
+      rawDeck("suicune-ex-a4a-020&baxcalibur-b2a-036", ["2:a4a-020"], 95),
+      rawDeck(HIDDEN_DECK_ID, ["2:a1-004", "2:a1-010"], 60),
+    ];
+
+    renderPage(`/compare?a=${encodeURIComponent(HIDDEN_DECK_ID)}&b=charizard-pidgeot`);
+
+    const row = screen.getByRole("rowheader", { name: "Rank" }).closest("tr");
+    expect(within(row as HTMLElement).getAllByRole("cell").map((cell) => cell.textContent)).toEqual([
+      "2",
+      "n/a",
+    ]);
+  });
+
   it("writes both selections when a picker takes a third deck", () => {
     renderPage();
 

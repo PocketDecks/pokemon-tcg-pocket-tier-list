@@ -25,6 +25,7 @@ const LandingPage = lazy(() => import("./pages/landing/LandingPage"));
 const TierListPage = lazy(() => import("./pages/tier-list/TierListPage"));
 const DeckFinderPage = lazy(() => import("./pages/deck/DeckFinderPage"));
 const DeckRoute = lazy(() => import("./pages/deck/DeckRoute"));
+const ComparePage = lazy(() => import("./pages/compare/ComparePage"));
 const CardsListPage = lazy(() => import("./pages/cards-list/CardsListPage"));
 const ExpansionListPage = lazy(() => import("./pages/expansion-list/ExpansionListPage"));
 const ExpansionPage = lazy(() => import("./pages/expansion-list/ExpansionPage"));
@@ -125,6 +126,7 @@ const PAGE_ELEMENTS: Record<PageElement, ReactNode> = {
   expansion: <ExpansionPage />,
   statistics: <StatisticsPage />,
   deckFinder: <DeckFinderPage />,
+  compare: <ComparePage />,
   about: <AboutPage />,
   premium: <PremiumPage />,
   privacy: <PrivacyPage />,

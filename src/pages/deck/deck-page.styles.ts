@@ -41,6 +41,10 @@ export const BackToTierList = styled(Link)`
   }
 `;
 
+export const CompareDeckLink = styled(BackToTierList)`
+  margin-top: 1.2rem;
+`;
+
 export const BackIcon = styled(NavIcon)`
   transform: rotate(180deg);
 `;

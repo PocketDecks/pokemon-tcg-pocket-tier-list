@@ -160,6 +160,13 @@ describe("DeckDetailPage matchups", () => {
     expect(screen.getByTestId("pilot-guide-gameplan").textContent).toContain("Page-level cited plan");
   });
 
+  it("links the deck page to the comparison view with the deck preselected", async () => {
+    renderDetailPage(FREE_DECK);
+
+    const link = await screen.findByRole("link", { name: "Compare this deck" });
+    expect(link).toHaveAttribute("href", `/compare/?a=${FREE_DECK}`);
+  });
+
   it("gives each visible game count a translated description without a numeric aria-label", async () => {
     renderDetailPage(FREE_DECK);
 

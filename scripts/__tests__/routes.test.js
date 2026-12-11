@@ -10,6 +10,7 @@ test("the static pages prerender and list in the sitemap in the same order", () 
     "/expansion-list",
     "/statistics",
     "/deck",
+    "/compare",
     "/about",
     "/premium",
     "/privacy",

@@ -1,0 +1,224 @@
+import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import { fireEvent, render, screen, within } from "@testing-library/react";
+import { MemoryRouter, useLocation } from "react-router";
+import ComparePage from "../ComparePage";
+import type { CardType } from "../../../app/cards-api";
+
+const i18nReady = vi.hoisted(async () => {
+  const i18next = (await import("i18next")).default;
+  const { initReactI18next } = await import("react-i18next");
+  const translation = (await import("../../../locales/en_translation.json")).default;
+  const seo = (await import("../../../locales/en_seo.json")).default;
+  await i18next.use(initReactI18next).init({
+    lng: "en",
+    resources: { en: { translation, seo } },
+    interpolation: { escapeValue: false },
+  });
+  return seo;
+});
+
+const card = (id: string, name: string): CardType => ({
+  id,
+  name,
+  rarity: "Common",
+  pack: "A1",
+  type: "Basic",
+  supertype: "Pokemon",
+  health: 60,
+  stage: "Basic",
+  image: `https://raw.githubusercontent.com/example/cards/${id}.webp`,
+  ex: false,
+  set: "A1",
+  deckBuilderNr: 1,
+});
+
+const altaria = card("b1-184", "Altaria");
+const espeon = card("b3a-020", "Espeon");
+const charizard = card("b1a-014", "Charizard ex");
+const potion = card("a1-219", "Potion");
+const sabrina = card("a1-225", "Sabrina");
+
+const deck = (id: string, name: string, primary: CardType, secondary: CardType, cards: CardType[], powerScore: number) => ({
+  id,
+  name,
+  lists: [{ cards, score: powerScore, strength: powerScore, energyIds: [], deckCode: null }],
+  bestList: { cards, score: powerScore, strength: powerScore, energyIds: [], deckCode: null },
+  score: powerScore,
+  strength: powerScore,
+  expectedWinRate: 0.5,
+  fieldCoverage: 0.9,
+  powerScore,
+  freqScore: 1,
+  metaScore: powerScore,
+  popularity: powerScore,
+  percentOfGames: 0.1,
+  iconPrimary: primary,
+  iconSecondary: secondary,
+});
+
+const altariaDeck = deck("altaria-espeon", "altaria-b1-184&espeon-b3a-020", altaria, espeon, [altaria, altaria, espeon, potion], 90);
+const charizardDeck = deck(
+  "charizard-pidgeot",
+  "charizard-b1a-014&pidgeot-a1-001",
+  charizard,
+  card("a1-001", "Pidgeot"),
+  [charizard, charizard, sabrina, potion],
+  80
+);
+const thirdDeck = deck("third-deck", "third-b1-100&fourth-b1-101", card("b1-100", "Third"), card("b1-101", "Fourth"), [potion], 70);
+
+const state = vi.hoisted(() => ({
+  decks: [] as unknown[],
+  status: "ready" as "ready" | "loading" | "error",
+  error: new Error("boom"),
+  matchupsByName: null as Record<string, unknown> | null,
+  matchupsLoading: false,
+  matchupsError: null as Error | null,
+}));
+
+vi.mock("../../../app/use-decks", () => ({
+  useDecks: () => ({
+    decks: state.status === "ready" ? state.decks : null,
+    rawDecks: null,
+    metaShareBySlug: {
+      "altaria-espeon": { share: 0.2 },
+      "charizard-pidgeot": { share: 0.1 },
+    },
+    status: state.status,
+    error: state.error,
+    scoreBaseline: null,
+  }),
+  useMatchups: () => ({
+    matchupsByName: state.matchupsByName,
+    loading: state.matchupsLoading,
+    error: state.matchupsError,
+  }),
+}));
+
+vi.mock("../../../ads/ContentReadyContext", () => ({ useMarkContentReady: vi.fn() }));
+
+const LocationProbe = () => {
+  const location = useLocation();
+  return <span data-testid="location">{location.search}</span>;
+};
+
+const renderPage = (entry = "/compare") =>
+  render(
+    <MemoryRouter initialEntries={[entry]}>
+      <ComparePage />
+      <LocationProbe />
+    </MemoryRouter>
+  );
+
+describe("ComparePage", () => {
+  beforeAll(async () => {
+    await i18nReady;
+  });
+
+  beforeEach(() => {
+    state.decks = [altariaDeck, charizardDeck, thirdDeck];
+    state.status = "ready";
+    state.matchupsByName = null;
+    state.matchupsLoading = false;
+    state.matchupsError = null;
+  });
+
+  it("compares the two highest ranked decks by default", () => {
+    renderPage();
+
+    expect(screen.getAllByText("Altaria / Espeon").length).toBeGreaterThan(0);
+    expect(screen.getAllByText("Charizard ex / Pidgeot").length).toBeGreaterThan(0);
+    expect(screen.getByRole("rowheader", { name: "Rank" })).toBeInTheDocument();
+    expect(screen.getByRole("cell", { name: "90.0" })).toBeInTheDocument();
+    expect(screen.getByRole("cell", { name: "20.0%" })).toBeInTheDocument();
+  });
+
+  it("shows the cards each deck runs alone and the copies they share", () => {
+    renderPage();
+
+    expect(screen.getByRole("heading", { name: "Only in Altaria / Espeon" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Only in Charizard ex / Pidgeot" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "In both decks" })).toBeInTheDocument();
+
+    const onlyA = screen.getByRole("heading", { name: "Only in Altaria / Espeon" }).parentElement;
+    const onlyB = screen.getByRole("heading", { name: "Only in Charizard ex / Pidgeot" }).parentElement;
+    const shared = screen.getByRole("heading", { name: "In both decks" }).parentElement;
+    expect(onlyA).not.toBeNull();
+    expect(onlyB).not.toBeNull();
+    expect(shared).not.toBeNull();
+
+    expect(within(onlyA as HTMLElement).getByText("Altaria")).toBeInTheDocument();
+    expect(within(onlyA as HTMLElement).queryByText("Potion")).toBeNull();
+    expect(within(onlyB as HTMLElement).getByText("Sabrina")).toBeInTheDocument();
+    expect(within(shared as HTMLElement).getByText("Potion")).toBeInTheDocument();
+    expect(within(shared as HTMLElement).getByText("1 / 1×")).toBeInTheDocument();
+  });
+
+  it("reads the decks named in the query string", () => {
+    renderPage("/compare?a=third-deck&b=charizard-pidgeot");
+
+    expect(screen.getAllByText("Third / Fourth").length).toBeGreaterThan(0);
+    expect(screen.getAllByText("Charizard ex / Pidgeot").length).toBeGreaterThan(0);
+    expect(screen.getByRole("cell", { name: "70.0" })).toBeInTheDocument();
+  });
+
+  it("swaps the two decks when the first picker selects the second deck", () => {
+    renderPage("/compare?a=altaria-espeon&b=charizard-pidgeot");
+
+    fireEvent.change(screen.getByLabelText("First deck"), { target: { value: "charizard-pidgeot" } });
+
+    expect(screen.getByTestId("location")).toHaveTextContent("a=charizard-pidgeot&b=altaria-espeon");
+  });
+
+  it("moves the current deck across when the second picker takes it", () => {
+    renderPage("/compare?a=altaria-espeon&b=charizard-pidgeot");
+
+    fireEvent.change(screen.getByLabelText("Second deck"), { target: { value: "altaria-espeon" } });
+
+    expect(screen.getByTestId("location")).toHaveTextContent("a=charizard-pidgeot&b=altaria-espeon");
+  });
+
+  it("prints both directed head-to-head rates with their game counts", () => {
+    state.matchupsByName = {
+      "altaria-b1-184&espeon-b3a-020": [
+        { name: "charizard-b1a-014&pidgeot-a1-001", winRate: 0.625, totalGames: 48 },
+        { name: "Total", winRate: 0.55, totalGames: 400 },
+      ],
+      "charizard-b1a-014&pidgeot-a1-001": [
+        { name: "altaria-b1-184&espeon-b3a-020", winRate: 0.375, totalGames: 48 },
+        { name: "Total", winRate: 0.51, totalGames: 300 },
+      ],
+    };
+
+    renderPage();
+
+    expect(
+      screen.getByText("Altaria / Espeon wins 63% of 48 games against Charizard ex / Pidgeot")
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText("Charizard ex / Pidgeot wins 38% of 48 games against Altaria / Espeon")
+    ).toBeInTheDocument();
+    expect(screen.getByRole("cell", { name: "55%" })).toBeInTheDocument();
+    expect(screen.getByRole("cell", { name: "51%" })).toBeInTheDocument();
+  });
+
+  it("says when the window holds no games between the two decks", () => {
+    state.matchupsByName = {
+      "altaria-b1-184&espeon-b3a-020": [{ name: "Total", winRate: 0.55, totalGames: 400 }],
+    };
+
+    renderPage();
+
+    expect(
+      screen.getByText("No games between these decks are recorded in this window.")
+    ).toBeInTheDocument();
+  });
+
+  it("asks for two ranked decks when the list holds only one", () => {
+    state.decks = [altariaDeck];
+
+    renderPage();
+
+    expect(screen.getByText("Two ranked decks are needed to compare.")).toBeInTheDocument();
+  });
+});

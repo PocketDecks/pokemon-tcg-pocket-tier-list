@@ -44,6 +44,7 @@ import {
   AlternativeSwap,
   BackIcon,
   BackToTierList,
+  CompareDeckLink,
   CardSection,
   KeyStats,
   KeyStatRow,
@@ -87,6 +88,7 @@ const DeckDetailPage = () => {
   const { missingCounts, canUndo, undoMissing, lastRemovedId } = useMissing();
   const { t } = useTranslation();
   const tierListHref = useLocaleHref("/tier-list");
+  const compareHref = useLocaleHref("/compare");
   const isPremium = useIsPremium();
   const { window: metaWindow } = useMetaWindow();
   useWindowSearchParam();
@@ -206,6 +208,9 @@ const DeckDetailPage = () => {
         <BackIcon name="arrowRight" size={18} />
         {t("notFound.backToTierList", "Back to the tier list")}
       </BackToTierList>
+      <CompareDeckLink to={`${compareHref}?a=${deck.id}`}>
+        {t("compare.compareThis")}
+      </CompareDeckLink>
       <DeckHubLink variant={deckId ?? ""} />
       <StyledDeckPage>
         <CardSection>

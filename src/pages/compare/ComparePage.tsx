@@ -7,7 +7,8 @@ import { compareDeckCards, headToHead, overallWinRate, type ComparedCard } from 
 import { deckDisplayName } from "../../app/deck-display";
 import useDeckTiers, { tierForDeck } from "../../app/use-deck-tiers";
 import { useMarkContentReady } from "../../ads/ContentReadyContext";
-import { rawDeckId, resolveDeckDetail, type ResolvedDeck } from "../../app/deck-resolution";
+import { resolveDeckDetail, rawDeckId, type ResolvedDeck } from "../../app/deck-resolution";
+import useWindowSearchParam from "../../app/use-window-search-param";
 import DeckArt from "../../components/DeckArt";
 import Dropdown from "../../components/Dropdown";
 import SeoContent from "../../components/SeoContent";
@@ -48,6 +49,7 @@ const ComparePage = () => {
   const { matchupsByName, loading: matchupsLoading, error: matchupsError } = useMatchups();
   const tiers = useDeckTiers(decksState.decks);
   const [params, setParams] = useSearchParams();
+  useWindowSearchParam();
 
   const ranked = useMemo(() => rankedDecks(decksState.decks ?? []), [decksState.decks]);
   const rankedById = useMemo(() => new Map(ranked.map((deck) => [deck.id, deck])), [ranked]);
@@ -77,11 +79,19 @@ const ComparePage = () => {
     const fallback = (other: ResolvedDeck | null): ResolvedDeck | null => {
       const listed = ranked.find((deck) => deck.id !== other?.id);
       if (listed) return listed;
-      const id = rawRankedIds.find((candidate) => candidate !== other?.id);
-      return id === undefined ? null : resolveDeckDetail(raw, id, {})?.deck ?? null;
+      for (const id of rawRankedIds) {
+        if (id === other?.id) continue;
+        const resolved = resolveDeckDetail(raw, id, {})?.deck;
+        if (resolved) return resolved;
+      }
+      return null;
     };
-    const first = resolve(requestedA, null) ?? fallback(null);
-    const second = resolve(requestedB, first) ?? fallback(first);
+    // Explicit selections claim their own side first, so `?b=X` keeps X on the
+    // second side instead of moving it to the first while filling defaults.
+    const explicitA = resolve(requestedA, null);
+    const explicitB = resolve(requestedB, explicitA);
+    const first = explicitA ?? fallback(explicitB);
+    const second = explicitB ?? fallback(first);
     return { deckA: first, deckB: second };
   }, [requestedA, requestedB, ranked, rankedById, rawRankedIds, decksState.rawDecks]);
 
@@ -91,7 +101,10 @@ const ComparePage = () => {
     deckA !== null &&
     deckB !== null &&
     headToHeadStatus === "ready";
-  useMarkContentReady(ready);
+  const settled =
+    decksState.status === "error" ||
+    (decksState.status === "ready" && !matchupsLoading);
+  useMarkContentReady(ready, settled);
 
   const comparison = useMemo(
     () => (deckA && deckB ? compareDeckCards(deckA.bestList.cards, deckB.bestList.cards) : null),
@@ -265,7 +278,7 @@ const ComparePage = () => {
         <DeckPanels>
           <DeckPanel>
             <ArtPair>
-              <DeckArt src={deckA.iconPrimary.image} size={7.2} />
+              {deckA.iconPrimary && <DeckArt src={deckA.iconPrimary.image} size={7.2} />}
               {deckA.iconSecondary && <DeckArt src={deckA.iconSecondary.image} size={7.2} />}
             </ArtPair>
             <DeckPanelBody>
@@ -276,7 +289,7 @@ const ComparePage = () => {
           </DeckPanel>
           <DeckPanel>
             <ArtPair>
-              <DeckArt src={deckB.iconPrimary.image} size={7.2} />
+              {deckB.iconPrimary && <DeckArt src={deckB.iconPrimary.image} size={7.2} />}
               {deckB.iconSecondary && <DeckArt src={deckB.iconSecondary.image} size={7.2} />}
             </ArtPair>
             <DeckPanelBody>

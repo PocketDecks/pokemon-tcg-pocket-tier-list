@@ -2,6 +2,7 @@ import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import { MemoryRouter, useLocation } from "react-router";
 import ComparePage from "../ComparePage";
+import { useMarkContentReady } from "../../../ads/ContentReadyContext";
 import type { CardType } from "../../../app/cards-api";
 
 const i18nReady = vi.hoisted(async () => {
@@ -253,6 +254,44 @@ describe("ComparePage", () => {
       "2",
       "n/a",
     ]);
+  });
+
+  it("keeps a requested second deck on the second side", () => {
+    renderPage("/compare?b=altaria-espeon");
+
+    expect(screen.getByLabelText("First deck")).toHaveValue("charizard-pidgeot");
+    expect(screen.getByLabelText("Second deck")).toHaveValue("altaria-espeon");
+  });
+
+  it("renders a deck whose primary icon is missing without art", () => {
+    state.rawDecks = [rawDeck("missing-zz-001&missing-zz-002", ["2:a1-004"], 60)];
+
+    renderPage("/compare?a=missing-zz-001%26missing-zz-002&b=charizard-pidgeot");
+
+    expect(screen.getByLabelText("First deck")).toHaveValue("missing-zz-001&missing-zz-002");
+    expect(screen.getAllByText("Missing Zz 001&Missing Zz 002").length).toBeGreaterThan(0);
+  });
+
+  it("skips raw candidates that cannot resolve while filling a default", () => {
+    state.decks = [];
+    state.rawDecks = [
+      rawDeck("broken-zz-001&broken-zz-002", ["2:zzz-999"], 99),
+      rawDeck(HIDDEN_DECK_ID, ["2:a1-004", "2:a1-010"], 60),
+      rawDeck("venusaur-a1-004&beedrill-a1-010", ["2:a1-004", "2:a1-010"], 50),
+    ];
+
+    renderPage();
+
+    expect(screen.getByLabelText("First deck")).toHaveValue(HIDDEN_DECK_ID);
+    expect(screen.getByLabelText("Second deck")).toHaveValue("venusaur-a1-004&beedrill-a1-010");
+  });
+
+  it("marks the route settled when matchups fail so the live app replaces the snapshot", () => {
+    state.matchupsError = new Error("offline");
+
+    renderPage();
+
+    expect(vi.mocked(useMarkContentReady)).toHaveBeenLastCalledWith(false, true);
   });
 
   it("writes both selections when a picker takes a third deck", () => {

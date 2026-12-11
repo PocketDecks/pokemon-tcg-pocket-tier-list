@@ -90,12 +90,11 @@ export const SlotBody = styled.div`
   min-width: 0;
 `;
 
-export const SlotEyebrow = styled.span`
-  font-size: 1.2rem;
-  font-weight: 600;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--text-subtle);
+export const SlotLabel = styled.label`
+  display: block;
+  font-size: 1.3rem;
+  color: var(--text-muted);
+  margin-bottom: 0.6rem;
 `;
 
 export const SlotName = styled.span`
@@ -104,6 +103,7 @@ export const SlotName = styled.span`
   line-height: 1.25;
   color: var(--main);
   overflow-wrap: anywhere;
+  text-wrap: balance;
 `;
 
 export const SlotMeta = styled.div`
@@ -194,7 +194,7 @@ export const SectionHead = styled.h2`
 
 export const TableFrame = styled.div`
   width: 100%;
-  max-width: 72rem;
+  max-width: 88rem;
 `;
 
 export const StatsTable = styled.table`
@@ -211,7 +211,7 @@ export const StatsTable = styled.table`
     font-weight: 600;
     letter-spacing: 0.08em;
     text-transform: uppercase;
-    color: var(--text-subtle);
+    color: var(--text-muted);
     padding-bottom: 0.8rem;
   }
 
@@ -224,7 +224,7 @@ export const StatsTable = styled.table`
 
   th:first-child,
   td:first-child {
-    width: 38%;
+    width: 46%;
     text-align: left;
     padding-left: 0;
   }
@@ -263,6 +263,28 @@ export const H2HRow = styled.div`
   align-items: center;
   justify-content: center;
   gap: 1rem 1.4rem;
+
+  @media (max-width: 900px) {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.8rem;
+  }
+`;
+
+export const H2HSide = styled.span`
+  display: inline-flex;
+  align-items: center;
+  gap: 0.8rem;
+  min-width: 0;
+
+  @media (max-width: 900px) {
+    justify-content: space-between;
+    width: 100%;
+
+    &:last-child {
+      flex-direction: row-reverse;
+    }
+  }
 `;
 
 export const H2HName = styled.span`
@@ -304,6 +326,10 @@ export const VsLabel = styled.span`
   font-weight: 600;
   color: var(--text-subtle);
   padding: 0 0.4rem;
+
+  @media (max-width: 900px) {
+    display: none;
+  }
 `;
 
 export const Notice = styled.p`
@@ -345,10 +371,16 @@ export const MatchupTable = styled.table`
   }
 
   tbody th[scope="row"] {
-    width: 50%;
+    width: 46%;
     font-weight: 500;
     color: var(--white-82);
     white-space: normal;
+    text-wrap: balance;
+  }
+
+  tbody tr:hover th,
+  tbody tr:hover td {
+    background: var(--fill-hover);
   }
 
   tbody tr:last-child th,
@@ -357,8 +389,15 @@ export const MatchupTable = styled.table`
   }
 
   @media (max-width: 900px) {
+    font-size: 1.4rem;
+
+    th,
+    td {
+      padding: 0.7rem 0.6rem;
+    }
+
     tbody th[scope="row"] {
-      width: 46%;
+      width: 42%;
     }
   }
 `;

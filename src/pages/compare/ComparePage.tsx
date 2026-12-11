@@ -40,7 +40,7 @@ import {
   EmptyNote,
   H2HName,
   H2HRow,
-  H2HScores,
+  H2HSide,
   MatchupTable,
   Notice,
   PageHead,
@@ -49,7 +49,7 @@ import {
   Section,
   SectionHead,
   SlotBody,
-  SlotEyebrow,
+  SlotLabel,
   SlotLink,
   SlotMeta,
   SlotName,
@@ -262,13 +262,15 @@ const ComparePage = () => {
     <Notice>{t("compare.noGames")}</Notice>
   ) : (
     <H2HRow>
+      <H2HSide>
         <H2HName>{nameA}</H2HName>
-        <H2HScores>
-          {rateChip(aBeatsB)}
-          <VsLabel aria-hidden="true">vs</VsLabel>
-          {rateChip(bBeatsA)}
-        </H2HScores>
+        {rateChip(aBeatsB)}
+      </H2HSide>
+      <VsLabel aria-hidden="true">vs</VsLabel>
+      <H2HSide>
+        {rateChip(bBeatsA)}
         <H2HName>{nameB}</H2HName>
+      </H2HSide>
     </H2HRow>
   );
 
@@ -339,7 +341,6 @@ const ComparePage = () => {
                 {deckA.iconSecondary && <DeckArt src={deckA.iconSecondary.image} size={8} />}
               </ArtPair>
               <SlotBody>
-                <SlotEyebrow>{t("compare.deckA")}</SlotEyebrow>
                 <SlotName>{nameA}</SlotName>
                 <SlotMeta>
                   {tierA && <TierChip $color={tierA.color}>{tierA.label}</TierChip>}
@@ -348,8 +349,9 @@ const ComparePage = () => {
               </SlotBody>
             </SlotTop>
             <SlotSelect>
+              <SlotLabel htmlFor="compare-deck-a">{t("compare.deckA")}</SlotLabel>
               <Dropdown
-                aria-label={t("compare.deckA")}
+                id="compare-deck-a"
                 value={deckA.id}
                 onChange={(event) => selectDeck("a", event.target.value)}
               >
@@ -369,7 +371,6 @@ const ComparePage = () => {
                 {deckB.iconSecondary && <DeckArt src={deckB.iconSecondary.image} size={8} />}
               </ArtPair>
               <SlotBody>
-                <SlotEyebrow>{t("compare.deckB")}</SlotEyebrow>
                 <SlotName>{nameB}</SlotName>
                 <SlotMeta>
                   {tierB && <TierChip $color={tierB.color}>{tierB.label}</TierChip>}
@@ -378,8 +379,9 @@ const ComparePage = () => {
               </SlotBody>
             </SlotTop>
             <SlotSelect>
+              <SlotLabel htmlFor="compare-deck-b">{t("compare.deckB")}</SlotLabel>
               <Dropdown
-                aria-label={t("compare.deckB")}
+                id="compare-deck-b"
                 value={deckB.id}
                 onChange={(event) => selectDeck("b", event.target.value)}
               >

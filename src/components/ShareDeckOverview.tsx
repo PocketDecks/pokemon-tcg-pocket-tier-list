@@ -7,6 +7,8 @@ import { focusFirst, trackPresses, trapFocus } from "./popup-focus";
 import { makeOutsideInert } from "./popup-inert";
 import { acquirePopup } from "./popup-state";
 import { deckSlug } from "../app/deck-slug";
+import { deckHref } from "../app/deck-window-link";
+import { useMetaWindow } from "../app/use-meta-window";
 import { drawCard, loadCardImage, loadCardRowImage } from "./share-deck-renderer";
 import { shareOverviewLines } from "../app/share-overview";
 import type { ShareOverviewCard } from "../app/share-overview";
@@ -239,8 +241,9 @@ const ShareDeckOverview = ({ model, deckName, deckCode }: Props) => {
     link.click();
   };
 
+  const { window: metaWindow } = useMetaWindow();
   const shareText = (): string => {
-    const page = `${window.location.origin}/deck/${deckName}/`;
+    const page = `${window.location.origin}${deckHref(deckSlug(deckName), metaWindow)}/`;
     return `${model.deckName}\n${page}`;
   };
 

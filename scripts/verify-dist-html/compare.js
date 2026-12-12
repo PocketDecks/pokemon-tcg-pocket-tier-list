@@ -1,20 +1,23 @@
+const { JSDOM } = require("jsdom");
 const { LOCALE_ENTRY_PREFIXES } = require("./shared");
 
 const COMPARE_ENTRY = "compare/index.html";
-const HEAD_TO_HEAD_ATTR = /data-compare-head-to-head=["']([^"']*)["']/i;
-const SAMPLE_COUNT_ATTR = /data-compare-samples=["'](\d+)["']/i;
+const HEAD_TO_HEAD_SELECTOR = "[data-compare-head-to-head]";
 
 const comparePageIssues = (dist) =>
   LOCALE_ENTRY_PREFIXES.flatMap((prefix) => {
     const entry = `${prefix}${COMPARE_ENTRY}`;
     if (!dist.has(entry)) return [`${entry}: missing`];
     const html = dist.read(entry);
-    const state = html.match(HEAD_TO_HEAD_ATTR);
-    if (state === null) return [`${entry}: no head-to-head section`];
-    if (state[1] !== "ready") return [`${entry}: head-to-head captured as ${state[1]}`];
-    const samples = html.match(SAMPLE_COUNT_ATTR);
+    // Read both markers from the parsed section element. Raw text matches
+    // accept markers split across elements or left inside comments.
+    const section = new JSDOM(html).window.document.querySelector(HEAD_TO_HEAD_SELECTOR);
+    if (section === null) return [`${entry}: no head-to-head section`];
+    const state = section.getAttribute("data-compare-head-to-head");
+    if (state !== "ready") return [`${entry}: head-to-head captured as ${state}`];
+    const samples = section.getAttribute("data-compare-samples");
     if (samples === null) return [`${entry}: no recorded sample count`];
-    if (Number(samples[1]) < 1) return [`${entry}: no usable samples`];
+    if (!/^\d+$/.test(samples) || Number(samples) < 1) return [`${entry}: no usable samples`];
     return [];
   });
 

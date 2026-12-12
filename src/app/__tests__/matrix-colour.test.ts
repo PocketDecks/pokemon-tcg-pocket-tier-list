@@ -37,6 +37,10 @@ describe("matrixColourFor", () => {
     expect(colourFor(0.625)).not.toBe(scale.even);
     expect(colourFor(0.625)).not.toBe(scale.favoured);
     expect(colourFor(0.375)).not.toBe(scale.unfavoured);
+    // A flat neutral fill across the whole unfavoured half would still pass
+    // the endpoint checks above; the midpoint must sit between the pole and
+    // neutral, matching neither.
+    expect(colourFor(0.375)).not.toBe(scale.even);
   });
 });
 

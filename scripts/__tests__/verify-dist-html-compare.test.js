@@ -74,6 +74,28 @@ test("flags a snapshot that records the resolved section but no sample count", (
   ]);
 });
 
+test("flags markers split across two elements", () => {
+  const dist = fakeDist({
+    "compare/index.html":
+      '<html><body><section data-compare-head-to-head="ready"></section><aside data-compare-samples="3"></aside></body></html>',
+    "ja/compare/index.html": page("ready"),
+  });
+  assert.deepStrictEqual(comparePageIssues(dist), [
+    "compare/index.html: no recorded sample count",
+  ]);
+});
+
+test("flags markers that only exist inside a comment", () => {
+  const dist = fakeDist({
+    "compare/index.html":
+      '<html><body><!-- <section data-compare-head-to-head="ready" data-compare-samples="3"></section> --></body></html>',
+    "ja/compare/index.html": page("ready"),
+  });
+  assert.deepStrictEqual(comparePageIssues(dist), [
+    "compare/index.html: no head-to-head section",
+  ]);
+});
+
 test("accepts a comparison with no mutual games but usable opponent samples", () => {
   const dist = fakeDist({
     "compare/index.html": page("ready", 2),

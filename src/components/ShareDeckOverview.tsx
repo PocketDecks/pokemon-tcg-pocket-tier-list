@@ -64,11 +64,11 @@ const Overlay = styled.div`
 
 const Dialog = styled.div`
   display: grid;
-  gap: 1.6rem;
+  gap: 0.8rem;
   width: min(46rem, 100%);
   max-height: 100%;
   overflow: auto;
-  padding: 2rem;
+  padding: 1.2rem;
   border: 1px solid var(--line-strong);
   border-radius: 1.2rem;
   background: var(--bg);
@@ -89,6 +89,8 @@ const Preview = styled.img`
   display: block;
   width: 100%;
   height: auto;
+  max-height: 44vh;
+  object-fit: contain;
   border-radius: 0.8rem;
   cursor: pointer;
 
@@ -106,8 +108,8 @@ const DialogActions = styled.div`
 
 const ReviewText = styled.textarea`
   width: 100%;
-  min-height: 7rem;
-  padding: 1rem 1.2rem;
+  min-height: 4rem;
+  padding: 0.8rem 1.2rem;
   border: 1px solid var(--line-strong);
   border-radius: 0.8rem;
   background: var(--bg);

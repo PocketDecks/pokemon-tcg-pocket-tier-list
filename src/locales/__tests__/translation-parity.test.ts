@@ -246,4 +246,3 @@ describe("hub stat labels", () => {
     }
   );
 });
-

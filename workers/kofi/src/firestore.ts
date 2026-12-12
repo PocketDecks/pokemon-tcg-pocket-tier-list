@@ -53,7 +53,7 @@ const decodeFields = (fields: Record<string, Record<string, unknown>> | undefine
 
 const errorStatus = async (response: Response): Promise<string | null> => {
   try {
-    const body = (await response.json()) as { error?: { status?: unknown } };
+    const body = await response.json<{ error?: { status?: unknown } }>();
     return typeof body.error?.status === "string" ? body.error.status : null;
   } catch {
     return null;
@@ -111,7 +111,7 @@ export const createFirestoreClient = (options: {
         body: JSON.stringify({}),
       });
       if (!response.ok) throw new UpstreamError(`beginTransaction failed: ${response.status}`);
-      const body = (await response.json()) as { transaction?: unknown };
+      const body = await response.json<{ transaction?: unknown }>();
       if (typeof body.transaction !== "string") throw new UpstreamError("No transaction id");
       return body.transaction;
     },
@@ -122,9 +122,9 @@ export const createFirestoreClient = (options: {
       const response = await send(`${base}/${encodedPath}${query}`);
       if (response.status === 404 && (await errorStatus(response)) === "NOT_FOUND") return null;
       if (!response.ok) throw new UpstreamError(`getDocument failed: ${response.status}`);
-      const body = (await response.json()) as {
+      const body = await response.json<{
         fields?: Record<string, Record<string, unknown>>;
-      };
+      }>();
       return decodeFields(body.fields);
     },
 
@@ -156,9 +156,9 @@ export const createFirestoreClient = (options: {
       );
       if (response.status === 400) return null;
       if (!response.ok) throw new UpstreamError(`accounts:lookup failed: ${response.status}`);
-      const body = (await response.json()) as {
+      const body = await response.json<{
         users?: { localId?: unknown; emailVerified?: unknown; disabled?: unknown }[];
-      };
+      }>();
       if (body.users?.length !== 1) return null;
       const [user] = body.users;
       if (user.emailVerified !== true || user.disabled === true) return null;
@@ -172,9 +172,9 @@ export const createFirestoreClient = (options: {
       );
       if (response.status === 400) return null;
       if (!response.ok) throw new UpstreamError(`accounts:lookup failed: ${response.status}`);
-      const body = (await response.json()) as {
+      const body = await response.json<{
         users?: { disabled?: unknown; email?: unknown }[];
-      };
+      }>();
       if (body.users?.length !== 1) return null;
       const [user] = body.users;
       if (user.disabled === true) return null;

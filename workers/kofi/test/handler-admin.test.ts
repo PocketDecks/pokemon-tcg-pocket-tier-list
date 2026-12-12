@@ -39,7 +39,7 @@ const prepare = () => {
         headers,
         body: typeof body === "string" ? body : JSON.stringify(body),
       }),
-      env as typeof ctx.env,
+      env,
     );
   };
   return { ...ctx, call };
@@ -70,7 +70,7 @@ describe("POST /admin/grant", () => {
     const response = await receive(new Request("https://worker.example/admin/grant"), {
       ...env,
       KOFI_ADMIN_TOKEN: ADMIN,
-    } as typeof env);
+    });
     expect(response.status).toBe(404);
   });
 
@@ -157,7 +157,7 @@ describe("POST /admin/grant", () => {
     google.seed(`kofiPayments/${PAYMENT}`, { status: "granted", months: 5 });
     const response = await call({ payment: PAYMENT, uid: UID });
     expect(response.status).toBe(409);
-    const body = (await response.json()) as { error: string };
+    const body = await response.json<{ error: string }>();
     expect(body.error).toContain("granted");
     expect(google.commitWrites).toHaveLength(0);
   });
@@ -214,10 +214,10 @@ describe("POST /admin/grant", () => {
       source: "kofi",
       expiresAt: new Date("2026-12-31T00:00:00.000Z"),
     });
-    const body = (await (await call({ payment: PAYMENT, uid: UID })).json()) as Record<
+    const body = await (await call({ payment: PAYMENT, uid: UID })).json<Record<
       string,
       unknown
-    >;
+    >>();
     expect(body.previousExpiry).toBe("2026-12-31T00:00:00.000Z");
     expect(body.newExpiry).toBe("2027-05-31T00:00:00.000Z");
   });

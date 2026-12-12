@@ -64,7 +64,7 @@ const TierPage = lazy(() => {
   tierChunk.promise ??= new Promise((resolve) => {
     tierChunk.resolve = resolve;
   });
-  return tierChunk.promise as Promise<{ default: ComponentType }>;
+  return tierChunk.promise;
 });
 
 const TierContent = () => (

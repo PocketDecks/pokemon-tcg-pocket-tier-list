@@ -195,7 +195,7 @@ describe("DeckDetailPage matchups", () => {
       let node: HTMLElement | null = image;
       while (node && !/\d+%/.test(node.textContent || "")) node = node.parentElement;
       if (!node) throw new Error("no matchup tile found for opponent");
-      return node as HTMLElement;
+      return node;
     };
     const strong = tileOf(strongImage);
     const weak = tileOf(weakImage);

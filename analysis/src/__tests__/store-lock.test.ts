@@ -24,7 +24,7 @@ describe("withStoreLock", () => {
     const thrown = thrownError(() => withStoreLock(fixture.store, asyncCallback));
 
     expect(thrown).toBeInstanceOf(TypeError);
-    expect((thrown as TypeError).message).toContain("synchronous");
+    expect((thrown).message).toContain("synchronous");
     expect(asyncCallback).toHaveBeenCalledTimes(1);
     expect(fs.existsSync(fixture.lockFile)).toBe(false);
     expect(fixture.claimEntries()).toEqual([]);

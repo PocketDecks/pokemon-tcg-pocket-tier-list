@@ -75,7 +75,7 @@ describe("loadDataVersion", () => {
   });
 
   it("does not remember a failure", async () => {
-    fetchSpy.mockResolvedValueOnce({ ok: false, status: 500, statusText: "Boom" } as Response);
+    fetchSpy.mockResolvedValueOnce({ ok: false, status: 500, statusText: "Boom" });
 
     await expect(loadDataVersion()).rejects.toThrow(/data-version\.json: 500 Boom/);
     await expect(loadDataVersion()).resolves.toBe("abcdef0123456789");
@@ -85,7 +85,7 @@ describe("loadDataVersion", () => {
     fetchSpy.mockResolvedValueOnce({
       ok: true,
       json: () => Promise.resolve({ premium: 7 }),
-    } as unknown as Response);
+    });
 
     await expect(loadDataVersion()).rejects.toThrow(/premium version/);
   });
@@ -161,11 +161,11 @@ describe("loadPremiumArtefact", () => {
       .mockResolvedValueOnce({
         ok: true,
         json: () => Promise.resolve({ premium: "abcdef0123456789" }),
-      } as unknown as Response)
+      })
       .mockResolvedValueOnce({
         ok: true,
         json: () => Promise.resolve({ premium: "0123456789abcdef" }),
-      } as unknown as Response);
+      });
     firestore.getDoc
       .mockResolvedValueOnce(snapshot(oldPayload, await sha256(oldPayload)))
       .mockResolvedValueOnce({ exists: () => false })
@@ -188,11 +188,11 @@ describe("loadPremiumArtefact", () => {
       .mockResolvedValueOnce({
         ok: true,
         json: () => Promise.resolve({ premium: "abcdef0123456789" }),
-      } as unknown as Response)
+      })
       .mockResolvedValueOnce({
         ok: true,
         json: () => Promise.resolve({ premium: "0123456789abcdef" }),
-      } as unknown as Response);
+      });
     firestore.getDoc.mockResolvedValue({ exists: () => false });
 
     const settled = await Promise.allSettled([
@@ -221,11 +221,11 @@ describe("loadPremiumArtefact", () => {
       .mockResolvedValueOnce({
         ok: true,
         json: () => Promise.resolve({ premium: "abcdef0123456789" }),
-      } as unknown as Response)
+      })
       .mockResolvedValueOnce({
         ok: true,
         json: () => Promise.resolve({ premium: "0123456789abcdef" }),
-      } as unknown as Response);
+      });
     firestore.getDoc.mockResolvedValue({ exists: () => false });
 
     await expect(loadPremiumArtefact("best-decks-30d")).rejects.toThrow(/best-decks-30d.*missing/);

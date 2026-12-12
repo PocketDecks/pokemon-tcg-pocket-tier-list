@@ -274,7 +274,7 @@ const rect = (values: Partial<DOMRect>): DOMRect =>
     y: 0,
     toJSON: () => values,
     ...values,
-  }) as DOMRect;
+  });
 
 describe("DeckCard name label geometry", () => {
   afterEach(() => {

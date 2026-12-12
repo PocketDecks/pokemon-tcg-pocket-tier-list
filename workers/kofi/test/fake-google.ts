@@ -299,7 +299,7 @@ export const createFakeGoogle = (options: FakeGoogleOptions) => {
   };
 
   return {
-    fetch: fetchImpl as typeof fetch,
+    fetch: fetchImpl,
     calls,
     commitWrites,
     rollbacks,

@@ -119,9 +119,9 @@ describe("fake access tokens", () => {
       tokenLifetimeSeconds: 600,
     });
     const account = parseServiceAccount(serviceAccountJson(keys.privateKeyPem));
-    const granted = (await (await exchange(google, await signJwt(account, clock / 1000))).json()) as {
+    const granted = await (await exchange(google, await signJwt(account, clock / 1000))).json<{
       access_token: string;
-    };
+    }>();
     const call = () =>
       google.fetch(
         "https://firestore.googleapis.com/v1/projects/demo-project/databases/(default)/documents/a/b",

@@ -27,7 +27,7 @@ vi.mock("../../components/Premium", () => ({
 }));
 
 const setViewport = (mobile: boolean) => {
-  window.matchMedia = ((query: string) => ({
+  window.matchMedia = (query: string) => ({
     matches: mobile,
     media: query,
     onchange: null,
@@ -36,7 +36,7 @@ const setViewport = (mobile: boolean) => {
     addListener: () => {},
     removeListener: () => {},
     dispatchEvent: () => false,
-  })) as unknown as typeof window.matchMedia;
+  });
 };
 
 const anchorVar = () => document.documentElement.style.getPropertyValue("--ad-anchor-h");

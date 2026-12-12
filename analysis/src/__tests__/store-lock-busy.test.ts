@@ -47,7 +47,7 @@ describe("StoreLockBusyError", () => {
 
     expect(reads).toBe(2);
     expect(thrown).toBeInstanceOf(StoreLockBusyError);
-    expect((thrown as Error).message).toContain(`Store lock ${fixture.lockFile} is held by process ${live}`);
+    expect((thrown).message).toContain(`Store lock ${fixture.lockFile} is held by process ${live}`);
   });
 
   it("marks a lock that a reclaim finds held by a live pid after moving it aside as busy", () => {
@@ -62,7 +62,7 @@ describe("StoreLockBusyError", () => {
     const thrown = thrownError(() => withStoreLock(fixture.store, () => "ran"));
 
     expect(thrown).toBeInstanceOf(StoreLockBusyError);
-    expect((thrown as Error).message).toContain(`Store lock ${fixture.lockFile} is held by process ${live}`);
+    expect((thrown).message).toContain(`Store lock ${fixture.lockFile} is held by process ${live}`);
     expect(fixture.reclaimFiles()).toEqual([]);
   });
 
@@ -79,7 +79,7 @@ describe("StoreLockBusyError", () => {
     const thrown = thrownError(() => withStoreLock(fixture.store, () => "ran"));
 
     expect(thrown).toBeInstanceOf(StoreLockBusyError);
-    expect((thrown as Error).message).toContain("kept changing");
+    expect((thrown).message).toContain("kept changing");
     expect(fixture.claimEntries()).toEqual([]);
   });
 
@@ -96,7 +96,7 @@ describe("StoreLockBusyError", () => {
     const thrown = thrownError(() => withStoreLock(fixture.store, () => "ran"));
 
     expect(thrown).toBeInstanceOf(StoreLockBusyError);
-    expect((thrown as Error).message).toContain("kept changing");
+    expect((thrown).message).toContain("kept changing");
   });
 
   it("does not mark a lock taken by another writer during a reclaim as busy", () => {
@@ -115,7 +115,7 @@ describe("StoreLockBusyError", () => {
 
     expect(thrown).toBeInstanceOf(Error);
     expect(thrown).not.toBeInstanceOf(StoreLockBusyError);
-    expect((thrown as Error).message).toContain(`Store lock ${fixture.lockFile} was taken by process ${gapWriter}`);
+    expect((thrown).message).toContain(`Store lock ${fixture.lockFile} was taken by process ${gapWriter}`);
   });
 
   it("does not mark a nested call that meets its own outer claim as busy", () => {
@@ -143,6 +143,6 @@ describe("StoreLockBusyError", () => {
     );
 
     expect(thrown).not.toBeInstanceOf(StoreLockBusyError);
-    expect((thrown as Error).message).toBe("callback failed");
+    expect((thrown).message).toBe("callback failed");
   });
 });

@@ -134,7 +134,7 @@ const successfulFetch = (calls: { url: string; auth: string | null; cacheControl
     return response(apiVersionFile(repo === "contributor/refresh" ? versions.firstHead : versions.secondHead));
   }
   throw new Error("unexpected API path");
-}) as typeof fetch;
+});
 
 const noPruneDb = (writes: string[], deletes: string[]) => {
   let lock: Record<string, unknown> | undefined;

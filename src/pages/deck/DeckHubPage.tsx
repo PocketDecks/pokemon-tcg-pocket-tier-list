@@ -13,6 +13,9 @@ import { dateLocale } from "../../app/format-rankings-date";
 import { comparePowerDescending } from "../../app/ranked-deck";
 import { useHubFile } from "../../app/use-hub-file";
 import { CARDS_BY_ID } from "../../app/cards-api";
+import { matrixColourFor, matrixInk } from "../../app/matrix-colour";
+import { useTheme } from "../../app/use-theme";
+import { matrixScale } from "../../styles/theme-tokens";
 import { MIN_MATCHUP_GAMES } from "../../app/config";
 import { newestCoveredExpansion } from "../../app/expansion-feed.mjs";
 import { ALL_EXPANSIONS } from "../../app/constants";
@@ -72,54 +75,73 @@ const History = styled.p`
 
 const Stats = styled.dl`
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
-  gap: 1px;
-  margin: 0 0 0.4rem;
-  border: 1px solid var(--line);
-  border-radius: 1rem;
-  overflow: hidden;
-  background: var(--line);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin: 0 0 0.6rem;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+
+  @media (min-width: 760px) {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
 `;
 
 const Stat = styled.div`
   display: grid;
-  gap: 0.4rem;
-  padding: 1.4rem 1.6rem;
-  background: var(--surface);
+  gap: 0.6rem;
+  padding: 2rem 2rem 1.8rem 0;
+
+  @media (min-width: 760px) {
+    & + & {
+      padding-left: 2rem;
+      border-left: 1px solid var(--line);
+    }
+  }
+
+  @media (max-width: 759px) {
+    &:nth-child(2n) {
+      padding-left: 2rem;
+      border-left: 1px solid var(--line);
+    }
+
+    &:nth-child(n + 3) {
+      border-top: 1px solid var(--line);
+    }
+  }
 `;
 
 const StatValue = styled.dd`
   order: -1;
   margin: 0;
-  font-size: 2.4rem;
-  font-weight: 700;
+  font-size: 3rem;
+  font-weight: 600;
+  letter-spacing: -0.03em;
   font-variant-numeric: tabular-nums;
   line-height: 1;
 `;
 
 const StatLabel = styled.dt`
-  color: var(--text-subtle);
-  font-size: 1.2rem;
-  letter-spacing: 0.08em;
+  color: var(--text-muted);
+  font-size: 1.1rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
   text-transform: uppercase;
 `;
 
 const List = styled.div`
   display: grid;
-  gap: 1.2rem;
+  margin-top: 2.4rem;
+  border-top: 1px solid var(--line);
 `;
 
 const Variant = styled(LocaleLink)`
   display: block;
-  padding: 1.8rem 2rem;
-  border: 1px solid var(--line);
-  border-radius: 0.8rem;
+  padding: 1.8rem 0;
+  border-bottom: 1px solid var(--line);
   color: inherit;
   text-decoration: none;
-  background: var(--surface);
 
-  &:hover {
-    border-color: var(--main);
+  &:hover strong {
+    color: var(--main);
   }
 `;
 
@@ -136,18 +158,35 @@ const VariantMeta = styled.span`
 
 const Section = styled.section`
   display: grid;
-  gap: 1.2rem;
-  margin-top: 3.6rem;
+  gap: 1.6rem;
+  margin-top: 5.6rem;
 `;
 
 const SectionTitle = styled.h2`
-  font-size: 2.2rem;
+  display: flex;
+  align-items: center;
+  gap: 1.8rem;
+  font-size: 1.2rem;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+
+  &::after {
+    content: "";
+    flex: 1;
+    height: 1px;
+    background: var(--line);
+  }
 `;
 
 const SubTitle = styled.h3`
-  margin-bottom: 0.8rem;
+  margin-bottom: 0.6rem;
   color: var(--text-muted);
-  font-size: 1.6rem;
+  font-size: 1.2rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
 `;
 
 const Columns = styled.div`
@@ -185,9 +224,8 @@ const CoreItem = styled.li`
 
 const CoreFrame = styled.div`
   position: relative;
-  border-radius: 0.8rem;
+  border-radius: 0.5rem;
   overflow: hidden;
-  border: 1px solid var(--line);
 `;
 
 const CoreImage = styled.img`
@@ -199,61 +237,77 @@ const CoreImage = styled.img`
 
 const CoreCount = styled.span`
   position: absolute;
+  top: 0.5rem;
   right: 0.5rem;
-  bottom: 0.5rem;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-width: 2.2em;
-  height: 1.7em;
-  padding: 0 0.5em;
-  border-radius: 0.85em;
-  background: var(--main);
-  color: var(--bg);
-  font-size: 1.2rem;
+  min-width: 1.8em;
+  height: 1.8em;
+  padding: 0 0.4em;
+  border-radius: 0.4rem;
+  background: var(--bg);
+  color: var(--main);
+  font-size: 1.1rem;
   font-weight: 700;
   line-height: 1;
   font-variant-numeric: tabular-nums;
+  box-shadow: 0 0 0 1px var(--line-strong);
 `;
 
 const CoreName = styled.span`
-  color: var(--main);
-  font-size: 1.4rem;
-  line-height: 1.3;
+  min-height: 3.6rem;
+  color: var(--text-muted);
+  font-size: 1.3rem;
+  line-height: 1.35;
 `;
 
 const Rows = styled.ul`
   display: grid;
-  gap: 0.8rem;
   margin: 0;
   padding: 0;
   list-style: none;
+  border-top: 1px solid var(--line);
 `;
 
 const Row = styled.li`
   display: flex;
-  flex-wrap: wrap;
+  align-items: baseline;
   justify-content: space-between;
-  gap: 0.6rem 1.2rem;
-  padding: 1.2rem 1.6rem;
-  border: 1px solid var(--line);
-  border-radius: 0.8rem;
-  background: var(--surface);
+  gap: 1.6rem;
+  padding: 1.3rem 0;
+  border-bottom: 1px solid var(--line);
   font-size: 1.5rem;
+
+  & > span:last-child {
+    flex-shrink: 0;
+    font-variant-numeric: tabular-nums;
+  }
+`;
+
+const RateChip = styled.span<{ $bg: string; $ink: string }>`
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.5ch;
+  padding: 0.25rem 0.7rem;
+  border-radius: 0.4rem;
+  background: ${(props) => props.$bg};
+  color: ${(props) => props.$ink};
+  font-size: 1.4rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
 `;
 
 const HistoryRow = styled(LocaleLink)`
   display: grid;
-  gap: 0.7rem;
-  padding: 1.3rem 1.6rem;
-  border: 1px solid var(--line);
-  border-radius: 0.8rem;
-  background: var(--surface);
+  gap: 0.6rem;
+  padding: 1.4rem 0;
+  border-bottom: 1px solid var(--line);
   color: inherit;
   text-decoration: none;
 
-  &:hover {
-    border-color: var(--main);
+  &:hover strong {
+    color: var(--main);
   }
 `;
 
@@ -261,15 +315,18 @@ const DeckRow = styled(LocaleLink)`
   display: flex;
   align-items: center;
   gap: 1.4rem;
-  padding: 1.2rem 1.6rem;
-  border: 1px solid var(--line);
-  border-radius: 0.8rem;
-  background: var(--surface);
+  padding: 1.1rem 0;
+  border-bottom: 1px solid var(--line);
   color: inherit;
   text-decoration: none;
 
-  &:hover {
-    border-color: var(--main);
+  &:hover strong {
+    color: var(--main);
+  }
+
+  &:hover span[aria-hidden] {
+    color: var(--main);
+    transform: translateX(0.2rem);
   }
 `;
 
@@ -287,15 +344,14 @@ const DeckRowBody = styled.span`
 const Chevron = styled.span`
   color: var(--text-subtle);
   font-size: 1.8rem;
+  transition: color 150ms ease-out, transform 150ms ease-out;
 `;
 
 const StaticRow = styled.div`
   display: grid;
-  gap: 0.7rem;
-  padding: 1.3rem 1.6rem;
-  border: 1px solid var(--line);
-  border-radius: 0.8rem;
-  background: var(--surface);
+  gap: 0.6rem;
+  padding: 1.4rem 0;
+  border-bottom: 1px solid var(--line);
 `;
 
 const HistoryHead = styled.span`
@@ -340,6 +396,9 @@ const HubPage = () => {
   const { status, decks, rawDecks, currentDeckIds, metaShareBySlug } = useDecks();
   const { matchupsByName, loading: matchupsLoading } = useMatchups();
   const { t, i18n } = useTranslation();
+  const { theme } = useTheme();
+  const scale = matrixScale[theme];
+  const cellColour = matrixColourFor(scale);
   const tierListHref = useLocaleHref("/tier-list");
   const deckHref = useDeckHref();
   const deckFinderHref = useLocaleHref("/deck");
@@ -472,12 +531,15 @@ const HubPage = () => {
   }
 
     const renderMatchups = (list: { name: string; winRate: number }[]) =>
-    list.map((matchup) => (
-      <Row key={matchup.name}>
-        <span>{variantDisplayName(matchup.name, deckByName.get(matchup.name))}</span>
-        <span>{t("deckHub.observedWinRate", { ns: "seo", value: percent(matchup.winRate) })}</span>
-      </Row>
-    ));
+    list.map((matchup) => {
+      const fill = cellColour(matchup.winRate);
+      return (
+        <Row key={matchup.name}>
+          <span>{variantDisplayName(matchup.name, deckByName.get(matchup.name))}</span>
+          <RateChip $bg={fill} $ink={matrixInk(scale, fill)}>{`${percent(matchup.winRate)}%`}</RateChip>
+        </Row>
+      );
+    });
 
   return (
     <Page>

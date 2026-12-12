@@ -27,6 +27,8 @@ vi.mock("../../../app/use-decks", () => ({
   useMatchups: () => matchupsState.value,
 }));
 
+vi.mock("../../../app/use-theme", () => ({ useTheme: () => ({ theme: "dark", toggle: () => {} }) }));
+
 vi.mock("../../../ads/ContentReadyContext", () => ({
   useMarkContentReady: (ready: boolean) => readiness.markContentReady(ready),
 }));
@@ -294,9 +296,9 @@ describe("DeckHubPage content", () => {
       loading: false, error: null,
     };
     renderAt("/deck/mega-greninja-ex");
-    expect(await screen.findByText("70.0% observed win rate")).toBeTruthy();
+    expect(await screen.findByText("70.0%")).toBeTruthy();
     expect(screen.getByText("Venusaur ex / Bulbasaur")).toBeTruthy();
-    expect(screen.getByText("20.0% observed win rate")).toBeTruthy();
+    expect(screen.getByText("20.0%")).toBeTruthy();
     expect(screen.queryByText(/Zoroark/)).toBeNull();
   });
 

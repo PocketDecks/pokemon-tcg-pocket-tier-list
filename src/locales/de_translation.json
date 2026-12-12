@@ -150,7 +150,8 @@
     "shareOverviewShare": "Teilen",
     "shareOverviewDownload": "Bild herunterladen",
     "shareOverviewGames": "Spiele",
-    "shareOverviewClose": "Schließen"
+    "shareOverviewClose": "Schließen",
+    "cards": "Karten"
   },
   "energyDropdown": {
     "all": "Alle Energietypen",

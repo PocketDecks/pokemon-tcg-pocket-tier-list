@@ -3,8 +3,10 @@ import styled from "styled-components";
 import { useTranslation } from "react-i18next";
 import { QRCodeCanvas } from "qrcode.react";
 import { deckSlug } from "../app/deck-slug";
+import { cardIdFromImage, cardThumbUrl } from "../app/deck-thumb";
 import {
   shareOverviewLines,
+  type ShareOverviewCard,
   type ShareOverviewModel,
 } from "../app/share-overview";
 import { shareCardTokens, themeTokens } from "../styles/theme-tokens";
@@ -13,6 +15,12 @@ import logo from "../assets/logo.webp";
 const CARD_WIDTH = 1080;
 const CARD_HEIGHT = 1350;
 const PAD = 76;
+const CONTENT_WIDTH = CARD_WIDTH - PAD * 2;
+const CARD_GRID_COLUMNS = 6;
+const CARD_TILE_WIDTH = (CONTENT_WIDTH - CARD_GRID_COLUMNS * 10) / CARD_GRID_COLUMNS;
+const CARD_TILE_HEIGHT = (CARD_TILE_WIDTH * 512) / 366;
+const CARD_GRID_STEP = 12 + 24;
+const CARD_THUMB_WIDTH = 240;
 
 const ShareButton = styled.button`
   display: inline-flex;
@@ -161,15 +169,64 @@ const truncate = (ctx: CanvasRenderingContext2D, text: string, maxWidth: number)
   return `${cut.trimEnd()}…`;
 };
 
-const drawCard = (
-  canvas: HTMLCanvasElement,
-  model: ShareOverviewModel,
-  labels: Parameters<typeof shareOverviewLines>[1],
-  sectionLabels: { alternatives: string; strong: string; weak: string },
-  qr: HTMLCanvasElement | null,
-  site: string,
-  scanLabel: string
+const loadCardImage = (src: string): Promise<HTMLImageElement | null> =>
+  new Promise((resolve) => {
+    const image = new Image();
+    image.crossOrigin = "anonymous";
+    image.onload = () => resolve(image);
+    image.onerror = () => resolve(null);
+    image.src = src;
+  });
+
+const drawCardTile = (
+  ctx: CanvasRenderingContext2D,
+  image: HTMLImageElement,
+  left: number,
+  top: number,
+  count: number
 ): void => {
+  ctx.save();
+  roundRect(ctx, left, top, CARD_TILE_WIDTH, CARD_TILE_HEIGHT, 10);
+  ctx.clip();
+  ctx.drawImage(image, left, top, CARD_TILE_WIDTH, CARD_TILE_HEIGHT);
+  ctx.restore();
+
+  ctx.strokeStyle = shareCardTokens.line;
+  ctx.lineWidth = 2;
+  roundRect(ctx, left + 1, top + 1, CARD_TILE_WIDTH - 2, CARD_TILE_HEIGHT - 2, 10);
+  ctx.stroke();
+
+  const badge = `×${count}`;
+  ctx.font = `700 21px "Inter", "Segoe UI", system-ui, sans-serif`;
+  const width = ctx.measureText(badge).width + 16;
+  ctx.fillStyle = shareCardTokens.background;
+  roundRect(ctx, left + CARD_TILE_WIDTH - width - 6, top + 6, width, 28, 7);
+  ctx.fill();
+  ctx.fillStyle = shareCardTokens.ink;
+  ctx.fillText(badge, left + CARD_TILE_WIDTH - width + 2, top + 27);
+};
+
+interface DrawCardArgs {
+  canvas: HTMLCanvasElement;
+  model: ShareOverviewModel;
+  labels: Parameters<typeof shareOverviewLines>[1];
+  sectionLabels: { cards: string; alternatives: string; strong: string; weak: string };
+  qr: HTMLCanvasElement | null;
+  site: string;
+  scanLabel: string;
+  cardImages: Map<string, HTMLImageElement | null>;
+}
+
+const drawCard = ({
+  canvas,
+  model,
+  labels,
+  sectionLabels,
+  qr,
+  site,
+  scanLabel,
+  cardImages,
+}: DrawCardArgs): void => {
   const scale = 2;
   canvas.width = CARD_WIDTH * scale;
   canvas.height = CARD_HEIGHT * scale;
@@ -178,6 +235,7 @@ const drawCard = (
   ctx.scale(scale, scale);
 
   const ink = shareCardTokens.ink;
+  const muted = shareCardTokens.muted;
   const faint = shareCardTokens.faint;
   const line = shareCardTokens.line;
   const fontStack = '"Inter", "Segoe UI", system-ui, sans-serif';
@@ -187,15 +245,15 @@ const drawCard = (
 
   if (model.tierColour !== null) {
     ctx.fillStyle = model.tierColour;
-    ctx.fillRect(0, 0, CARD_WIDTH, 8);
+    ctx.fillRect(0, 0, CARD_WIDTH, 10);
   }
 
-  let y = PAD + 26;
+  let y = PAD + 30;
 
   ctx.font = `600 19px ${fontStack}`;
   ctx.fillStyle = faint;
   ctx.letterSpacing = "3px";
-  ctx.fillText("POCKETDECKS.TOP", PAD, y);
+  ctx.fillText(site.toUpperCase(), PAD, y);
   ctx.letterSpacing = "0px";
 
   if (model.tierLabel !== null) {
@@ -209,16 +267,23 @@ const drawCard = (
     ctx.fillText(text, CARD_WIDTH - PAD - width + 17, y + 6);
   }
 
-  y += 96;
-  ctx.font = `700 64px ${fontStack}`;
+  y += 92;
+  ctx.font = `700 62px ${fontStack}`;
   ctx.fillStyle = ink;
-  const nameLines = wrapText(ctx, model.deckName, CARD_WIDTH - PAD * 2, 2);
+  const nameLines = wrapText(ctx, model.deckName, CONTENT_WIDTH, 2);
+  const nameTop = y;
   for (const lineText of nameLines) {
     ctx.fillText(lineText, PAD, y);
-    y += 74;
+    y += 72;
   }
 
   const lines = shareOverviewLines(model, labels);
+  if (nameLines.length === 2 || lines.stats.length === 0) {
+    y -= 12;
+  } else if (nameTop !== y - 72) {
+    y += 14;
+  }
+
   const rule = (at: number) => {
     ctx.strokeStyle = line;
     ctx.lineWidth = 1;
@@ -228,19 +293,6 @@ const drawCard = (
     ctx.stroke();
   };
 
-  const statsY = y + 96;
-  rule(statsY - 40);
-  const columnWidth = (CARD_WIDTH - PAD * 2) / Math.max(lines.stats.length, 1);
-  lines.stats.forEach((stat, index) => {
-    const x = PAD + columnWidth * index;
-    ctx.font = `600 16px ${fontStack}`;
-    ctx.fillStyle = faint;
-    ctx.fillText(stat.label.toUpperCase(), x, statsY);
-    ctx.font = `700 46px ${fontStack}`;
-    ctx.fillStyle = ink;
-    ctx.fillText(stat.value, x, statsY + 54);
-  });
-
   const rubric = (label: string, left: number, at: number) => {
     ctx.font = `600 16px ${fontStack}`;
     ctx.fillStyle = faint;
@@ -249,56 +301,111 @@ const drawCard = (
     ctx.letterSpacing = "0px";
   };
 
-  const bodyLine = (text: string, left: number, at: number, colour = ink) => {
+  if (lines.stats.length > 0) {
+    rule(y);
+    y += 38;
+    const columnWidth = CONTENT_WIDTH / lines.stats.length;
+    lines.stats.forEach((stat, index) => {
+      const x = PAD + columnWidth * index;
+      ctx.font = `600 16px ${fontStack}`;
+      ctx.fillStyle = faint;
+      ctx.fillText(stat.label.toUpperCase(), x, y);
+      ctx.font = `700 44px ${fontStack}`;
+      ctx.fillStyle = ink;
+      ctx.fillText(stat.value, x, y + 50);
+    });
+    y += 86;
+  }
+
+  if (lines.cards.length > 0) {
+    y += 26;
+    rubric(sectionLabels.cards, PAD, y);
+    y += 40;
+    const gridTop = y;
+    lines.cards.forEach((card, index) => {
+      const image = cardImages.get(card.image) ?? null;
+      if (image === null) return;
+      const column = index % CARD_GRID_COLUMNS;
+      const row = Math.floor(index / CARD_GRID_COLUMNS);
+      const left = PAD + column * (CARD_TILE_WIDTH + 10);
+      const top = gridTop + row * (CARD_TILE_HEIGHT + CARD_GRID_STEP - 24);
+      drawCardTile(ctx, image, left, top, card.count);
+    });
+    const rows = Math.ceil(lines.cards.length / CARD_GRID_COLUMNS);
+    y = gridTop + rows * (CARD_TILE_HEIGHT + 28) - 28 + 20;
+  }
+
+  const bodyLine = (text: string, left: number, at: number, maxWidth: number) => {
     ctx.font = `500 25px ${fontStack}`;
-    ctx.fillStyle = colour;
-    ctx.fillText(truncate(ctx, text, CARD_WIDTH - PAD * 2 - 60), left, at);
+    ctx.fillStyle = ink;
+    ctx.fillText(truncate(ctx, text, maxWidth), left, at);
   };
 
-  let blockY = statsY + 128;
-  if (lines.alternatives.length > 0) {
-    rubric(sectionLabels.alternatives, PAD, blockY);
-    blockY += 42;
-    for (const lineText of lines.alternatives) {
-      bodyLine(lineText, PAD, blockY);
-      blockY += 42;
+  rule(y + 30);
+  y += 86;
+
+  const showAlternatives = lines.alternatives.length > 0;
+  const showMatchups = lines.strong.length > 0 || lines.weak.length > 0;
+  const footerTop = CARD_HEIGHT - PAD - 232;
+
+  const matchupRow = (text: string, left: number, at: number) => {
+    const split = text.indexOf("  ");
+    const pctText = split > 0 ? text.slice(0, split) : "";
+    const nameText = split > 0 ? text.slice(split + 2) : text;
+    ctx.font = `700 25px ${fontStack}`;
+    ctx.fillStyle = ink;
+    ctx.fillText(pctText, left, at);
+    const pctWidth = ctx.measureText(pctText).width;
+    if (nameText !== "") {
+      ctx.font = `500 25px ${fontStack}`;
+      ctx.fillStyle = ink;
+      ctx.fillText(truncate(ctx, nameText, 160), left + pctWidth + 12, at);
     }
+  };
+
+  const blockTopY = Math.max(y, footerTop - 212);
+
+  if (showAlternatives) {
+    rubric(sectionLabels.alternatives, PAD, blockTopY);
+    lines.alternatives.forEach((text, index) => {
+      bodyLine(text, PAD, blockTopY + 46 + index * 42, 394);
+    });
   }
 
-  if (lines.strong.length > 0 || lines.weak.length > 0) {
-    const matchupY = blockY + 46;
-    const columnX = PAD + (CARD_WIDTH - PAD * 2) / 2;
-    rubric(sectionLabels.strong, PAD, matchupY);
-    rubric(sectionLabels.weak, columnX, matchupY);
-    const rows = Math.max(lines.strong.length, lines.weak.length);
-    for (let index = 0; index < rows; index += 1) {
-      const rowY = matchupY + 44 + index * 42;
-      if (lines.strong[index] !== undefined) {
-        bodyLine(lines.strong[index], PAD, rowY);
-      }
-      if (lines.weak[index] !== undefined) {
-        bodyLine(lines.weak[index], columnX, rowY);
-      }
-    }
+  if (showMatchups) {
+    const matchupLeft = PAD + (showAlternatives ? 434 : 0);
+    const matchupRight = CARD_WIDTH - PAD;
+    const weakLeft = matchupLeft + (matchupRight - matchupLeft) / 2;
+    rubric(sectionLabels.strong, matchupLeft, blockTopY);
+    lines.strong.forEach((text, index) => {
+      matchupRow(text, matchupLeft, blockTopY + 46 + index * 42);
+    });
+    rubric(sectionLabels.weak, weakLeft, blockTopY);
+    lines.weak.forEach((text, index) => {
+      matchupRow(text, weakLeft, blockTopY + 46 + index * 42);
+    });
   }
+
+  y = blockTopY + 132;
 
   if (qr !== null) {
-    const plate = 232;
+    const plate = 218;
     const qrX = CARD_WIDTH - PAD - plate;
-    const qrY = CARD_HEIGHT - PAD - plate - 40;
+    const qrY = blockTopY + 132;
+    rule(qrY - 34);
     ctx.fillStyle = shareCardTokens.plate;
     roundRect(ctx, qrX, qrY, plate, plate, 12);
     ctx.fill();
     ctx.drawImage(qr, qrX + 16, qrY + 16, plate - 32, plate - 32);
 
-    ctx.font = `600 19px ${fontStack}`;
-    ctx.fillStyle = faint;
-    ctx.fillText(scanLabel, qrX, qrY + plate + 34);
+    ctx.font = `600 18px ${fontStack}`;
+    ctx.fillStyle = muted;
+    ctx.fillText(scanLabel, qrX, qrY + plate + 32);
   }
 
   ctx.font = `500 18px ${fontStack}`;
-  ctx.fillStyle = faint;
-  ctx.fillText(site, PAD, CARD_HEIGHT - PAD);
+  ctx.fillStyle = muted;
+  ctx.fillText(site, PAD, CARD_HEIGHT - PAD - 8);
 };
 
 interface Props {
@@ -316,37 +423,71 @@ const ShareDeckOverview = ({ model, deckName, deckCode }: Props) => {
 
   const site = "pocketdecks.top";
 
-  const build = useCallback(() => {
+  const build = useCallback(async (): Promise<HTMLCanvasElement | null> => {
     const canvas = canvasRef.current;
     if (canvas === null) return null;
+
+    const cardRows = shareOverviewLines(model, {
+      winRate: t("compare.winRate"),
+      metaShare: t("deckPage.metaShare"),
+      games: t("deckPage.shareOverviewGames"),
+      alternatives: t("deckPage.alternatives"),
+      strong: t("deckPage.strongAgainst"),
+      weak: t("deckPage.weakAgainst"),
+      cards: t("deckPage.cards"),
+    }).cards;
+
+    const images = await Promise.all(
+      cardRows.map((card) => {
+        const cardId = cardIdFromImage(card.image);
+        return loadCardImage(cardId === null ? card.image : cardThumbUrl(cardId, CARD_THUMB_WIDTH));
+      })
+    );
+    const cardImages = new Map<string, HTMLImageElement | null>(
+      cardRows.map((card, index) => [card.image, images[index] ?? null])
+    );
+
     const qr = qrRef.current?.querySelector("canvas") ?? null;
-    drawCard(
+    drawCard({
       canvas,
       model,
-      {
+      labels: {
         winRate: t("compare.winRate"),
         metaShare: t("deckPage.metaShare"),
         games: t("deckPage.shareOverviewGames"),
         alternatives: t("deckPage.alternatives"),
         strong: t("deckPage.strongAgainst"),
         weak: t("deckPage.weakAgainst"),
+        cards: t("deckPage.cards"),
       },
-      {
+      sectionLabels: {
+        cards: t("deckPage.cards"),
         alternatives: t("deckPage.alternatives"),
         strong: t("deckPage.strongAgainst"),
         weak: t("deckPage.weakAgainst"),
       },
       qr,
       site,
-      t("deckPage.shareQrHeading")
-    );
+      scanLabel: t("deckPage.shareQrHeading"),
+      cardImages,
+    });
     return canvas;
   }, [model, t]);
 
   useEffect(() => {
     if (!open) return;
-    const canvas = build();
-    setImage(canvas === null ? null : canvas.toDataURL("image/png"));
+    let cancelled = false;
+    build()
+      .then(async (canvas) => {
+        if (cancelled || canvas === null) return;
+        setImage(canvas.toDataURL("image/png"));
+      })
+      .catch(() => {
+        if (!cancelled) setImage(null);
+      });
+    return () => {
+      cancelled = true;
+    };
   }, [open, build]);
 
   const download = () => {
@@ -421,5 +562,7 @@ const ShareDeckOverview = ({ model, deckName, deckCode }: Props) => {
     </>
   );
 };
+
+export type { ShareOverviewCard };
 
 export default ShareDeckOverview;

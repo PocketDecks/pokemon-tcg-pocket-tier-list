@@ -327,14 +327,13 @@ export const SubHeader = styled.h2<{ $backgroundColor: string }>`
 export const MatchupSection = styled.section`
   display: flex;
   flex-direction: column;
-  align-items: center;
+  align-items: flex-start;
   flex: 1;
-  gap: 2rem;
+  gap: 1.6rem;
+  width: 100%;
   height: auto;
-  padding: 2rem;
-  border-radius: 1.6rem;
-  background: var(--surface-sunk);
-  border: 1px solid var(--fill-hover);
+  padding: 2.8rem 0 0;
+  border-top: 1px solid var(--line);
 
   @media (max-width: 900px) {
     width: 100%;
@@ -465,7 +464,7 @@ export const AlternativeSwap = styled.div`
   align-items: center;
   gap: 1.2rem;
   padding-top: 1.6rem;
-  border-top: 1px solid var(--fill-hover);
+  border-top: 1px solid var(--line);
 
   &:first-of-type {
     padding-top: 0;
@@ -478,6 +477,7 @@ export const SwapSide = styled.div<{ $out: boolean }>`
   flex-direction: column;
   gap: 0.8rem;
   min-width: 0;
+  max-width: 28rem;
 
   img {
     width: 100%;

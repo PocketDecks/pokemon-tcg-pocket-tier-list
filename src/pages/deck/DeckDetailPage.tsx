@@ -221,6 +221,11 @@ const DeckDetailPage = () => {
             winRate: winRatePct === null ? null : winRatePct / 100,
             metaShare: shareEntry?.share ?? null,
             games: shareEntry ? Math.round(shareEntry.windowGames) : null,
+            cards: uniqueCards.map((card) => ({
+              name: card.name,
+              count: cardCounts.get(card.id) ?? 0,
+              image: card.image,
+            })),
             alternatives: alternatives.map(({ diff }) => ({
               removed: diff.removed[0]?.name ?? "",
               added: diff.added[0]?.name ?? "",

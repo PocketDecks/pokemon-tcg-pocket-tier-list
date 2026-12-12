@@ -15,6 +15,10 @@ const model = {
   winRate: 0.58,
   metaShare: 0.092,
   games: 604,
+  cards: [
+    { name: "Hoopa ex", count: 2, image: "https://cdn/cards/b4-103.webp" },
+    { name: "Mega Absol ex", count: 1, image: "https://cdn/cards/b4-105.webp" },
+  ],
   alternatives: [{ removed: "Cyrus", added: "Sabrina" }],
   strong: [{ name: "Entei ex / Charizard", winRate: 0.66 }],
   weak: [{ name: "Miraidon ex / Magnezone", winRate: 0.34 }],

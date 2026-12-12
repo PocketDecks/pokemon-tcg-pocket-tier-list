@@ -8,6 +8,12 @@ export interface ShareOverviewAlternative {
   added: string;
 }
 
+export interface ShareOverviewCard {
+  name: string;
+  count: number;
+  image: string;
+}
+
 export interface ShareOverviewModel {
   deckName: string;
   tierLabel: string | null;
@@ -15,6 +21,7 @@ export interface ShareOverviewModel {
   winRate: number | null;
   metaShare: number | null;
   games: number | null;
+  cards: ShareOverviewCard[];
   alternatives: ShareOverviewAlternative[];
   strong: ShareOverviewMatchup[];
   weak: ShareOverviewMatchup[];
@@ -27,16 +34,37 @@ export interface ShareOverviewLabels {
   alternatives: string;
   strong: string;
   weak: string;
+  cards: string;
 }
 
 export interface ShareOverviewLines {
   stats: { label: string; value: string }[];
+  cards: ShareOverviewCard[];
   alternatives: string[];
   strong: string[];
   weak: string[];
 }
 
 const pct = (value: number): string => `${Math.round(value * 100)}%`;
+
+const CARD_LIMIT = 18;
+
+/** Collapses repeats into counts, orders the heaviest lines first and caps the card face. */
+export const shareCardRows = (cards: ShareOverviewCard[]): ShareOverviewCard[] => {
+  const byKey = new Map<string, ShareOverviewCard>();
+  for (const card of cards) {
+    const key = `${card.image}\n${card.name}`;
+    const held = byKey.get(key);
+    if (held === undefined) {
+      byKey.set(key, { ...card });
+    } else {
+      held.count += card.count;
+    }
+  }
+  return [...byKey.values()]
+    .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name))
+    .slice(0, CARD_LIMIT);
+};
 
 /** The text a share card carries, kept away from the canvas so it can be checked. */
 export const shareOverviewLines = (
@@ -56,6 +84,7 @@ export const shareOverviewLines = (
 
   return {
     stats,
+    cards: shareCardRows(model.cards),
     alternatives: model.alternatives
       .slice(0, 3)
       .map(({ removed, added }) => `− ${removed}  →  + ${added}`),

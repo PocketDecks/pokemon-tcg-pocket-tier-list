@@ -150,7 +150,8 @@
     "shareOverviewShare": "分享",
     "shareOverviewDownload": "下載圖片",
     "shareOverviewGames": "對局數",
-    "shareOverviewClose": "關閉"
+    "shareOverviewClose": "關閉",
+    "cards": "卡牌"
   },
   "energyDropdown": {
     "all": "所有能量屬性",

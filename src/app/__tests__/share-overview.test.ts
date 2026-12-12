@@ -1,5 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { shareOverviewLines, type ShareOverviewLabels, type ShareOverviewModel } from "../share-overview";
+import {
+  shareCardRows,
+  shareOverviewLines,
+  type ShareOverviewCard,
+  type ShareOverviewLabels,
+  type ShareOverviewModel,
+} from "../share-overview";
 
 const labels: ShareOverviewLabels = {
   winRate: "Win rate",
@@ -8,7 +14,15 @@ const labels: ShareOverviewLabels = {
   alternatives: "Alternatives",
   strong: "Strong against",
   weak: "Weak against",
+  cards: "Cards",
 };
+
+const cards: ShareOverviewCard[] = [
+  { name: "Charmander", count: 1, image: "https://cdn/cards/b1a-001.webp" },
+  { name: "Charizard", count: 2, image: "https://cdn/cards/b1a-008.webp" },
+  { name: "Charizard", count: 1, image: "https://cdn/cards/b1a-008.webp" },
+  { name: "Entei ex", count: 2, image: "https://cdn/cards/b1a-012.webp" },
+];
 
 const model: ShareOverviewModel = {
   deckName: "Mega Charizard Y ex / Charizard",
@@ -17,6 +31,7 @@ const model: ShareOverviewModel = {
   winRate: 0.5,
   metaShare: 0.10713210953957268,
   games: 712,
+  cards,
   alternatives: [
     { removed: "Blue's Provocation", added: "Copycat" },
     { removed: "Cyrus", added: "Sabrina" },
@@ -55,12 +70,29 @@ describe("shareOverviewLines", () => {
     expect(lines.weak).toEqual(["31%  Mega Altaria ex / Espeon", "42%  Entei ex / Charizard"]);
   });
 
+  it("collapses repeats, orders heaviest first and caps at 18", () => {
+    const rows = shareCardRows(cards);
+
+    expect(rows).toEqual([
+      { name: "Charizard", count: 3, image: "https://cdn/cards/b1a-008.webp" },
+      { name: "Entei ex", count: 2, image: "https://cdn/cards/b1a-012.webp" },
+      { name: "Charmander", count: 1, image: "https://cdn/cards/b1a-001.webp" },
+    ]);
+
+    const many: ShareOverviewCard[] = Array.from({ length: 24 }, (_, index) => ({
+      name: `Card ${index}`,
+      count: 1,
+      image: `https://cdn/cards/a1-${String(index).padStart(3, "0")}.webp`,
+    }));
+    expect(shareCardRows(many)).toHaveLength(18);
+  });
+
   it("drops figures it does not have instead of printing empty values", () => {
     const lines = shareOverviewLines(
-      { ...model, winRate: null, metaShare: null, games: null, alternatives: [], strong: [], weak: [] },
+      { ...model, winRate: null, metaShare: null, games: null, cards: [], alternatives: [], strong: [], weak: [] },
       labels
     );
 
-    expect(lines).toEqual({ stats: [], alternatives: [], strong: [], weak: [] });
+    expect(lines).toEqual({ stats: [], cards: [], alternatives: [], strong: [], weak: [] });
   });
 });

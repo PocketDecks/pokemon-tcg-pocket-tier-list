@@ -150,7 +150,8 @@
     "shareOverviewShare": "共有",
     "shareOverviewDownload": "画像を保存",
     "shareOverviewGames": "試合数",
-    "shareOverviewClose": "閉じる"
+    "shareOverviewClose": "閉じる",
+    "cards": "カード"
   },
   "energyDropdown": {
     "all": "すべてのエネルギータイプ",

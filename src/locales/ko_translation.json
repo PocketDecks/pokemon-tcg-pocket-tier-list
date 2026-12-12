@@ -150,7 +150,8 @@
     "shareOverviewShare": "공유",
     "shareOverviewDownload": "이미지 다운로드",
     "shareOverviewGames": "경기 수",
-    "shareOverviewClose": "닫기"
+    "shareOverviewClose": "닫기",
+    "cards": "카드"
   },
   "energyDropdown": {
     "all": "모든 에너지 타입",

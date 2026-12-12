@@ -190,6 +190,31 @@ test("captures data-backed routes after their pathname is ready", async () => {
   delete global.document;
   delete global.window;
 });
+test("captures the comparison route after its pathname is ready", async () => {
+  const events = [];
+  const page = {
+    waitForFunction: async (predicate, options) => {
+      events.push("wait");
+      assert.strictEqual(options.timeout, 20_000);
+      global.document = { documentElement: { dataset: { routeReady: "/statistics" } } };
+      global.window = { location: { pathname: "/compare" } };
+      assert.strictEqual(predicate(), false);
+      global.document.documentElement.dataset.routeReady = "/compare";
+      assert.strictEqual(predicate(), true);
+      events.push("ready");
+    },
+  };
+
+  const html = await captureAfterRouteReady(page, "/compare", () => {
+    events.push("capture");
+    return "<html>compare</html>";
+  });
+
+  assert.strictEqual(html, "<html>compare</html>");
+  assert.deepStrictEqual(events, ["wait", "ready", "capture"]);
+  delete global.document;
+  delete global.window;
+});
 
 const { buildRouteMeta, buildJaRouteMeta, JA_ROUTE_META } = require("../prerender-routes");
 const { stampHead } = require("../meta-stamp");

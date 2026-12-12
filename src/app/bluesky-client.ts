@@ -5,6 +5,20 @@ export const BLUESKY_CLIENT_ID = "https://pocketdecks.top/client-metadata.json";
 export const BLUESKY_HANDLE_RESOLVER = "https://handle.pocketdecks.top";
 export const BLUESKY_REDIRECT_URI = "https://pocketdecks.top/deck/";
 
+const CLIENT_METADATA = {
+  client_id: BLUESKY_CLIENT_ID,
+  client_name: "PocketDecks",
+  client_uri: "https://pocketdecks.top",
+  logo_uri: "https://pocketdecks.top/logo.png",
+  redirect_uris: [BLUESKY_REDIRECT_URI] as [string, ...string[]],
+  scope: "atproto blob:image/* include:app.bsky.authCreatePosts",
+  grant_types: ["authorization_code", "refresh_token"] as ["authorization_code", "refresh_token"],
+  response_types: ["code"] as ["code"],
+  token_endpoint_auth_method: "none" as const,
+  application_type: "web" as const,
+  dpop_bound_access_tokens: true,
+};
+
 export interface BlueskyPostResult {
   uri: string;
   cid: string;
@@ -13,27 +27,36 @@ export interface BlueskyPostResult {
 let clientPromise: Promise<BrowserOAuthClient> | null = null;
 
 const loadClient = (): Promise<BrowserOAuthClient> => {
-  clientPromise ??= BrowserOAuthClient.load({
-    clientId: BLUESKY_CLIENT_ID,
-    handleResolver: BLUESKY_HANDLE_RESOLVER,
-  });
+  clientPromise ??= Promise.resolve(
+    new BrowserOAuthClient({
+      clientMetadata: CLIENT_METADATA,
+      handleResolver: BLUESKY_HANDLE_RESOLVER,
+    })
+  );
   return clientPromise;
 };
 
 export const restoreBlueskySession = async (): Promise<{ did: string } | null> => {
   const client = await loadClient();
-  const result = await client.init();
-  return result === undefined ? null : { did: result.session.sub };
+  await client.init();
+  try {
+    const session = await client.restore(window.localStorage.getItem("pocketdecks-bluesky-did") ?? "");
+    return { did: session.sub };
+  } catch {
+    return null;
+  }
 };
 
 export const signInToBluesky = async (handle: string): Promise<void> => {
   const client = await loadClient();
-  await client.signInRedirect(handle.trim(), { state: "bluesky-publish" });
+  const session = await client.signIn(handle.trim(), { state: "bluesky-publish" });
+  window.localStorage.setItem("pocketdecks-bluesky-did", session.sub);
 };
 
 export const disconnectBluesky = async (did: string): Promise<void> => {
   const client = await loadClient();
   await client.revoke(did);
+  window.localStorage.removeItem("pocketdecks-bluesky-did");
 };
 
 export const postToBlueskyAccount = async ({

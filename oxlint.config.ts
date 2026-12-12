@@ -103,6 +103,7 @@ export default defineConfig({
       files: ["analysis/**/*.{ts,cjs}"],
       rules: {
         "eslint/prefer-object-has-own": "off",
+        "typescript/no-unnecessary-type-assertion": "off",
       },
     },
     {

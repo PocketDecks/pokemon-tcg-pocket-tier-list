@@ -1,4 +1,4 @@
-const MAX_BODY_BYTES = 16384;
+const MAX_BODY_BYTES = 16_384;
 
 export const readBody = async (request: Request): Promise<string | null> => {
   const declared = request.headers.get("content-length");

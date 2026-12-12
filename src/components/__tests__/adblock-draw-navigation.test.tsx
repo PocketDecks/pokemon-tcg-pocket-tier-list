@@ -107,8 +107,8 @@ beforeEach(() => {
     const index = randomCalls.length;
     const pairs = [
       [0, 0],
-      [1, 17000],
-      [2, 150000],
+      [1, 17_000],
+      [2, 150_000],
     ];
     const pair = pairs[Math.min(Math.floor(index / 2), pairs.length - 1)];
     view.set([pair[index % 2]]);

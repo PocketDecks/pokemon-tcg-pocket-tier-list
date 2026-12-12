@@ -138,7 +138,7 @@ test("openDocument sets the explicit selector timeout", async () => {
   assert.deepStrictEqual(calls[1], [
     "selector",
     "#app-root > *, #root > *",
-    { timeout: 20000 },
+    { timeout: 20_000 },
   ]);
 });
 

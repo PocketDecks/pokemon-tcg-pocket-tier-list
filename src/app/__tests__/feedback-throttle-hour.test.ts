@@ -6,7 +6,7 @@ import { FEEDBACK_THROTTLE_MS } from "../feedback";
 const rules = readFileSync(resolve(process.cwd(), "firestore.rules"), "utf8");
 
 const UNIT_MS = {
-  s: 1_000,
+  s: 1000,
   m: 60_000,
   h: 3_600_000,
   d: 86_400_000,

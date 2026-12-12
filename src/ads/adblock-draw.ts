@@ -6,10 +6,10 @@
  * boundary exact instead of relying on floating point.
  */
 
-export const RANGE = 204800;
+export const RANGE = 204_800;
 const SHINY = RANGE / 4096; // 50
 const EACH_PLACEHOLDER = RANGE / 25; // 8192
-const EACH_SHARE = 94183; // the equal remainder, (204800 - 50 - 2*8192) / 2
+const EACH_SHARE = 94_183; // the equal remainder, (204800 - 50 - 2*8192) / 2
 const PLACEHOLDER_1_END = SHINY + EACH_PLACEHOLDER;
 const PLACEHOLDER_2_END = PLACEHOLDER_1_END + EACH_PLACEHOLDER;
 const SHARE_END = PLACEHOLDER_2_END + EACH_SHARE;
@@ -32,7 +32,7 @@ export const cryptoRandom: Random32 = () => crypto.getRandomValues(new Uint32Arr
 
 /** Uniform integer in [0, bound) without modulo bias. */
 export const drawIn = (bound: number, random: Random32 = cryptoRandom): number => {
-  const limit = Math.floor(4294967296 / bound) * bound;
+  const limit = Math.floor(4_294_967_296 / bound) * bound;
   for (;;) {
     const value = random();
     if (value < limit) return value % bound;

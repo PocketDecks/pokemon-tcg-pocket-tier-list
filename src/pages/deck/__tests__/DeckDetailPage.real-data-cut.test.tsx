@@ -147,5 +147,5 @@ describe.each(
       if (!after) return;
       expect(Number(after.textContent)).toBeLessThan(before);
     });
-  }, 10000);
+  }, 10_000);
 });

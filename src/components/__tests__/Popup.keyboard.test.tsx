@@ -543,7 +543,7 @@ describe("Popup keyboard accessibility", () => {
       const trigger = screen.getByRole("button", { name: "Open panel" });
       fireEvent.pointerDown(trigger);
 
-      now.mockReturnValue(60000);
+      now.mockReturnValue(60_000);
       fireEvent.click(trigger);
       expect(screen.getByRole("dialog", { name: "Panel title" })).toBeInTheDocument();
 

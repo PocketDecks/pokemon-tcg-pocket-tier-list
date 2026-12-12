@@ -29,9 +29,9 @@ describe("monthsForPayment", () => {
   });
 
   it("grants up to 120 months and nothing above", () => {
-    expect(monthsForPayment(12000)).toBe(120);
-    expect(monthsForPayment(12099)).toBe(120);
-    expect(monthsForPayment(12100)).toBe(0);
+    expect(monthsForPayment(12_000)).toBe(120);
+    expect(monthsForPayment(12_099)).toBe(120);
+    expect(monthsForPayment(12_100)).toBe(0);
   });
 });
 

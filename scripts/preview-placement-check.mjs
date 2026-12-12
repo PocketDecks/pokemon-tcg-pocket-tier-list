@@ -540,7 +540,7 @@ const waitVisible = async (page) => {
       const image = document.querySelector('[data-testid="card-preview-image"]');
       return image && image.getAttribute("data-visible") === "true";
     },
-    { timeout: 30000 }
+    { timeout: 30_000 }
   );
   await wait(350);
 };

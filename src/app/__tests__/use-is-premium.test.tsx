@@ -138,7 +138,7 @@ describe("entitlement access", () => {
     vi.useFakeTimers();
     vi.setSystemTime(100_000);
     const maxTimeout = 2_147_483_647;
-    const expiry = Date.now() + maxTimeout + 5_000;
+    const expiry = Date.now() + maxTimeout + 5000;
     queryClient.setQueryData(["entitlement", "u1"], { premium: true, expiresAtMs: expiry });
     renderProbe();
     expect(screen.getByText(`true:${expiry}`)).toBeInTheDocument();
@@ -149,7 +149,7 @@ describe("entitlement access", () => {
     expect(screen.getByText(`true:${expiry}`)).toBeInTheDocument();
 
     await act(async () => {
-      await vi.advanceTimersByTimeAsync(5_000);
+      await vi.advanceTimersByTimeAsync(5000);
     });
     expect(screen.getByText(`false:${expiry}`)).toBeInTheDocument();
     expect(firestore.getDoc).not.toHaveBeenCalled();

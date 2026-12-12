@@ -1,5 +1,5 @@
 const RELOAD_STAMP = "chunk-reload-at";
-const THROTTLE_MS = 10000;
+const THROTTLE_MS = 10_000;
 
 /**
  * A deploy replaces every hashed chunk, so a tab opened before it asks for a

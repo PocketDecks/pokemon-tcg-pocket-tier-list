@@ -21,7 +21,7 @@ export interface LockWait {
 
 const LOCK_WAIT: LockWait = { retries: 8, delayMs: 250 };
 
-const MAX_LOCK_DELAY_MS = 5_000;
+const MAX_LOCK_DELAY_MS = 5000;
 
 export const lockDelays = ({ retries, delayMs }: LockWait): number[] =>
   Array.from({ length: retries }, (_, retry) => Math.min(delayMs * 2 ** retry, MAX_LOCK_DELAY_MS));

@@ -95,7 +95,7 @@ describe("deck store", () => {
   });
 
   it("plans a shard of 130,002 decks without overflowing the stack", () => {
-    const bulk = Array.from({ length: 130000 }, (_, index) =>
+    const bulk = Array.from({ length: 130_000 }, (_, index) =>
       makeDeck(`bulk-${index}`, "2026-09-03T10:00:00.000Z")
     );
     const earliest = makeDeck("earliest", "2026-08-30T10:00:00.000Z");

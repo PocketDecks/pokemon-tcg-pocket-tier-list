@@ -236,7 +236,7 @@ export const classifyDownloadFailure = (output: string): DownloadDecision => {
 
 const MAX_ERROR_LINES = 5;
 const MAX_ERROR_LINE_CHARS = 500;
-const MAX_ERROR_REPORT_CHARS = 3_000;
+const MAX_ERROR_REPORT_CHARS = 3000;
 
 const firstErrorReport = (entries: string[]): string[] => {
   const lines = entries

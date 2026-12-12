@@ -32,7 +32,7 @@ export interface RadarColors {
 export const RADAR_MARGIN = { top: 8, right: 24, bottom: 8, left: 24 } as const;
 
 export const radarOuterRadius = (width: number, height: number): number =>
-  Math.min(width - RADAR_MARGIN.left - RADAR_MARGIN.right, height - RADAR_MARGIN.top - RADAR_MARGIN.bottom) * 0.31;
+  Math.min(width - RADAR_MARGIN.left - RADAR_MARGIN.right, height - RADAR_MARGIN.top - RADAR_MARGIN.bottom) * 0.62;
 
 export const radarReferenceRadius = (width: number, height: number): number =>
   radarOuterRadius(width, height) * 0.5;
@@ -40,11 +40,11 @@ export const radarReferenceRadius = (width: number, height: number): number =>
 const ChartFrame = styled.div`
   position: relative;
   width: 100%;
-  height: 34rem;
+  height: 52rem;
   font-size: 1.2rem;
 
   @media (max-width: 900px) {
-    height: 30rem;
+    height: 44rem;
   }
 `;
 

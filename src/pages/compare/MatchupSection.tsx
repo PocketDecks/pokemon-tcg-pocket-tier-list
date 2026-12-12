@@ -22,10 +22,10 @@ import {
 const MatchupRadar = lazy(() => import("./MatchupRadar"));
 
 const RadarFallback = styled.div`
-  height: 34rem;
+  height: 52rem;
 
   @media (max-width: 900px) {
-    height: 30rem;
+    height: 44rem;
   }
 `;
 

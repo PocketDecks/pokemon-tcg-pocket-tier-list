@@ -81,14 +81,14 @@ describe("MatchupRadar", () => {
 
     expect(chartSpy.containerHeight).toBe("100%");
     const frame = screen.getByRole("img", { name: "Altaria / Espeon vs Charizard ex / Pidgeot" });
-    expect(frame).toHaveStyle({ height: "544px" });
+    expect(frame).toHaveStyle({ height: "832px" });
   });
 
   it("places the 50% reference halfway between centre and the 100% boundary", () => {
-    expect(radarOuterRadius(1052, 340)).toBeCloseTo(100.44, 2);
-    expect(radarReferenceRadius(1052, 340)).toBeCloseTo(50.22, 2);
-    expect(radarOuterRadius(358, 300)).toBeCloseTo(88.04, 2);
-    expect(radarReferenceRadius(358, 300)).toBeCloseTo(44.02, 2);
-    expect(radarReferenceRadius(1052, 340) * 2).toBeCloseTo(radarOuterRadius(1052, 340), 6);
+    expect(radarOuterRadius(1052, 520)).toBeCloseTo(312.48, 2);
+    expect(radarReferenceRadius(1052, 520)).toBeCloseTo(156.24, 2);
+    expect(radarOuterRadius(358, 440)).toBeCloseTo(192.2, 2);
+    expect(radarReferenceRadius(358, 440)).toBeCloseTo(96.1, 2);
+    expect(radarReferenceRadius(1052, 520) * 2).toBeCloseTo(radarOuterRadius(1052, 520), 6);
   });
 });

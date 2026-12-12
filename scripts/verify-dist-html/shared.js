@@ -85,13 +85,15 @@ const deckDetailEntries = (dist, shellSlugs = premiumDeckSlugList()) => {
 
 const loadDecks = (dataDir = DATA_DIR) => {
   const decksPath = path.join(dataDir, "best-decks.json");
+  let primary;
   try {
-    return JSON.parse(fs.readFileSync(decksPath, "utf8"));
+    primary = JSON.parse(fs.readFileSync(decksPath, "utf8"));
   } catch (error) {
     throw new Error(`Unable to load deck data from ${decksPath}: ${error.message}`, {
       cause: error,
     });
   }
+  return primary;
 };
 
 const loadArchive = (dataDir = DATA_DIR) =>

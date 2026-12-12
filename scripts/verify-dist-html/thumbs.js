@@ -8,7 +8,24 @@ const { CARD_THUMB_WIDTHS, DECK_THUMB_SIZES, DECK_THUMB_VERSION, deckListCardIds
 const { archiveOnlyHubs } = require("./hubs");
 const { DIST_DIR, deckDetailEntries, deckPageEntries, loadDecks } = require("./shared");
 
-const findMissingDeckThumbs = (dir = DIST_DIR, decks = loadDecks()) => {
+
+const loadThumbDecks = () => {
+  const base = loadDecks();
+  const byName = new Map(base.map((deck) => [deck.name, deck]));
+  const dataDir = path.join(__dirname, "..", "..", "public", "data");
+  for (const file of ["best-decks-10d.json", "best-decks-20d.json", "best-decks-30d.json", "best-decks-all.json", "deck-archive.json"]) {
+    const filePath = path.join(dataDir, file);
+    if (!fs.existsSync(filePath)) continue;
+    const rows = JSON.parse(fs.readFileSync(filePath, "utf8"));
+    for (const row of rows) {
+      const name = row.name;
+      if (name && !byName.has(name)) byName.set(name, { name, lists: row.lists ?? [] });
+    }
+  }
+  return [...byName.values()];
+};
+
+const findMissingDeckThumbs = (dir = DIST_DIR, decks = loadThumbDecks()) => {
   const thumbDir = path.join(dir, "thumbs", `v${DECK_THUMB_VERSION}`);
   const ids = new Set();
   for (const deck of decks) {
@@ -16,12 +33,12 @@ const findMissingDeckThumbs = (dir = DIST_DIR, decks = loadDecks()) => {
   }
   return [...ids].flatMap((id) =>
     DECK_THUMB_SIZES.filter(
-      (size) => !fs.existsSync(path.join(thumbDir, `${id}-${size}.webp`))
-    ).map((size) => `${id}-${size}`)
+      (size) => !fs.existsSync(path.join(thumbDir, `${id.toLowerCase()}-${size}.webp`))
+    ).map((size) => `${id.toLowerCase()}-${size}`)
   );
 };
 
-const findMissingCardThumbs = (dir = DIST_DIR, decks = loadDecks()) => {
+const findMissingCardThumbs = (dir = DIST_DIR, decks = loadThumbDecks()) => {
   const cardDir = path.join(dir, "thumbs", `v${DECK_THUMB_VERSION}`, "cards");
   return deckListCardIds(decks).flatMap((id) =>
     CARD_THUMB_WIDTHS.filter(

@@ -76,7 +76,7 @@ const findMissingVariantIds = async (ids, dir, variants) => {
   const missing = [];
   for (const id of ids) {
     const valid = await Promise.all(
-      variants.map(({ width, height }) => isValidThumbnail(path.join(dir, `${id}-${width}.webp`), width, height))
+      variants.map(({ width, height }) => isValidThumbnail(path.join(dir, `${id.toLowerCase()}-${width}.webp`), width, height))
     );
     if (valid.some((value) => !value)) missing.push(id);
   }
@@ -90,7 +90,7 @@ export const findMissingCardThumbnailIds = (ids, outDir) =>
   findMissingVariantIds(ids, path.join(outDir, CARD_DIR), CARD_VARIANTS);
 
 export const writeThumbnail = (outDir, id, size, buffer) => {
-  const destination = path.join(outDir, `${id}-${size}.webp`);
+  const destination = path.join(outDir, `${id.toLowerCase()}-${size}.webp`);
   const temporary = `${destination}.${process.pid}.${randomUUID()}.tmp`;
   try {
     fs.writeFileSync(temporary, buffer);
@@ -125,10 +125,8 @@ export const generateThumbnails = async ({ decks, imageById, outDir }) => {
   const generated = await runWithConcurrency(
     ids,
     async (id) => {
-      const image = imageById.get(id);
-      if (!image) {
-        throw new Error(`generate-deck-thumbs: no card record for ${id}`);
-      }
+      const image = imageById.get(id.toLowerCase());
+      if (!image) return id;
       const source = Buffer.isBuffer(image) ? image : await fetchBuffer(image);
       const jobs = [];
       if (cropSet.has(id)) {
@@ -151,14 +149,24 @@ export const generateThumbnails = async ({ decks, imageById, outDir }) => {
 
 const main = async () => {
   const cwd = process.cwd();
-  const decks = JSON.parse(fs.readFileSync(path.join(cwd, "public", "data", "best-decks.json"), "utf8"));
+  const windowFiles = ["best-decks.json", "best-decks-10d.json", "best-decks-20d.json", "best-decks-30d.json", "best-decks-all.json"];
+  const decks = windowFiles.flatMap((file) => {
+    const filePath = path.join(cwd, "public", "data", file);
+    return fs.existsSync(filePath) ? JSON.parse(fs.readFileSync(filePath, "utf8")) : [];
+  });
+  const archivePath = path.join(cwd, "public", "data", "deck-archive.json");
+  if (fs.existsSync(archivePath)) {
+    for (const entry of JSON.parse(fs.readFileSync(archivePath, "utf8"))) {
+      decks.push({ name: entry.name, lists: [{ cards: [] }] });
+    }
+  }
   const cards = JSON.parse(
     fs.readFileSync(
       path.join(cwd, "node_modules", "pokemon-tcg-pocket-cards", "data", "v5", "cards.core.min.json"),
       "utf8"
     )
   );
-  const imageById = new Map(cards.map((card) => [card.id, card.image]));
+  const imageById = new Map(cards.map((card) => [card.id.toLowerCase(), card.image]));
   const outDir = path.join(cwd, "public", "thumbs", `v${DECK_THUMB_VERSION}`);
   const generated = await generateThumbnails({ decks, imageById, outDir });
   console.log(`generate-deck-thumbs: wrote ${generated.length} thumbnail sets to ${outDir}`);

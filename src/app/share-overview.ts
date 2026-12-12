@@ -36,16 +36,7 @@ export const buildShareText = (deckName: string, origin: string, href: string): 
   return `${deckName}\n${page}`;
 };
 
-export const BLUESKY_IMAGE_MAX_BYTES = 2_000_000;
 
-export const buildShareAltText = (model: ShareOverviewModel, labels: ShareOverviewLabels): string => {
-  const lines = shareOverviewLines(model, labels);
-  const parts = [model.deckName];
-  if (lines.contextLine !== null && lines.contextLine !== "") parts.push(lines.contextLine);
-  for (const stat of lines.stats) parts.push(`${stat.label} ${stat.value}`);
-  parts.push(`${labels.cards} ${lines.cards.reduce((total, card) => total + card.count, 0)}`);
-  return parts.join(". ");
-};
 
 export interface ShareOverviewLabels {
   winRate: string;

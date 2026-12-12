@@ -155,17 +155,7 @@
     "shareOverviewFailed": "Teilen fehlgeschlagen. Lade das Bild stattdessen herunter.",
     "shareOnTwitter": "Auf Twitter posten",
     "shareOnBluesky": "Auf Bluesky posten",
-    "shareOverviewAction": "Deck-Übersicht",
-    "reviewText": "Beitragstext",
-    "publish": "Veröffentlichen",
-    "connectBluesky": "Bluesky verbinden",
-    "connectedBluesky": "Verbunden",
-    "disconnectBluesky": "Trennen",
-    "posting": "Wird veröffentlicht…",
-    "posted": "Veröffentlicht",
-    "postFailed": "Veröffentlichung fehlgeschlagen. Text und Bild bleiben erhalten. Bitte erneut versuchen.",
-    "notConnected": "Verbinde zuerst dein Konto. Nichts wird veröffentlicht, bevor du bestätigst.",
-    "alreadyPosted": "Sieht bereits veröffentlicht aus. Trotzdem erneut veröffentlichen?"
+    "shareOverviewAction": "Deck-Übersicht"
   },
   "energyDropdown": {
     "all": "Alle Energietypen",

@@ -155,17 +155,7 @@
     "shareOverviewFailed": "Condivisione non riuscita. Scarica invece l’immagine.",
     "shareOnTwitter": "Posta su Twitter",
     "shareOnBluesky": "Posta su Bluesky",
-    "shareOverviewAction": "Panoramica del mazzo",
-    "reviewText": "Testo del post",
-    "publish": "Pubblica",
-    "connectBluesky": "Collega Bluesky",
-    "connectedBluesky": "Collegato",
-    "disconnectBluesky": "Disconnetti",
-    "posting": "Pubblicazione…",
-    "posted": "Pubblicato",
-    "postFailed": "Pubblicazione non riuscita. Testo e immagine sono conservati. Riprova.",
-    "notConnected": "Collega prima il tuo account. Nulla viene pubblicato finché non confermi.",
-    "alreadyPosted": "Sembra già pubblicato. Pubblicare di nuovo comunque?"
+    "shareOverviewAction": "Panoramica del mazzo"
   },
   "energyDropdown": {
     "all": "Tutti i Tipi di Energia",

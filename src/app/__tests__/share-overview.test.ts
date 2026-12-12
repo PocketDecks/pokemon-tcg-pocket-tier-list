@@ -1,7 +1,5 @@
 import { describe, expect, it } from "vitest";
 import {
-  BLUESKY_IMAGE_MAX_BYTES,
-  buildShareAltText,
   buildShareText,
   shareCardRows,
   shareOverviewLines,
@@ -132,19 +130,6 @@ describe("shareOverviewLines", () => {
     );
   });
 
-  it("caps Bluesky images at the lexicon limit", () => {
-    expect(BLUESKY_IMAGE_MAX_BYTES).toBe(2_000_000);
-  });
 
-  it("builds alt text from the model figures", () => {
-    expect(buildShareAltText(model, labels)).toBe(
-      "Mega Charizard Y ex / Charizard. 20 Days · Last updated: 10 December 2026 at 21:01 UTC. Win rate 50%. Meta share 10.7%. Games 712. Cards 6"
-    );
-  });
 
-  it("omits missing context and figures from alt text", () => {
-    expect(
-      buildShareAltText({ ...model, winRate: null, metaShare: null, games: null, contextLine: null }, labels)
-    ).toBe("Mega Charizard Y ex / Charizard. Cards 6");
-  });
 });

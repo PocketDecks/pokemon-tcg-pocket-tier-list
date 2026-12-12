@@ -155,17 +155,7 @@
     "shareOverviewFailed": "共有できませんでした。代わりに画像をダウンロードしてください。",
     "shareOnTwitter": "Twitterに投稿",
     "shareOnBluesky": "Blueskyに投稿",
-    "shareOverviewAction": "デッキ概要",
-    "reviewText": "投稿テキスト",
-    "publish": "投稿する",
-    "connectBluesky": "Blueskyを接続",
-    "connectedBluesky": "接続済み",
-    "disconnectBluesky": "切断",
-    "posting": "投稿中…",
-    "posted": "投稿済み",
-    "postFailed": "投稿に失敗しました。テキストと画像は保持されています。もう一度お試しください。",
-    "notConnected": "まずアカウントを接続してください。確認するまで投稿されません。",
-    "alreadyPosted": "すでに投稿されているようです。それでも再投稿しますか？"
+    "shareOverviewAction": "デッキ概要"
   },
   "energyDropdown": {
     "all": "すべてのエネルギータイプ",

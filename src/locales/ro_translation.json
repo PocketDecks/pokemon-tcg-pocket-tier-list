@@ -155,17 +155,7 @@
     "shareOverviewFailed": "Partajarea a eșuat. Descarcă imaginea în schimb.",
     "shareOnTwitter": "Postează pe Twitter",
     "shareOnBluesky": "Postează pe Bluesky",
-    "shareOverviewAction": "Prezentarea deck-ului",
-    "reviewText": "Textul postării",
-    "publish": "Publică",
-    "connectBluesky": "Conectează Bluesky",
-    "connectedBluesky": "Conectat",
-    "disconnectBluesky": "Deconectează",
-    "posting": "Se publică…",
-    "posted": "Publicat",
-    "postFailed": "Publicarea a eșuat. Textul și imaginea sunt păstrate. Încearcă din nou.",
-    "notConnected": "Conectează mai întâi contul. Nimic nu se publică până confirmi.",
-    "alreadyPosted": "Pare deja publicat. Publici din nou oricum?"
+    "shareOverviewAction": "Prezentarea deck-ului"
   },
   "energyDropdown": {
     "all": "Toate tipurile de energie",

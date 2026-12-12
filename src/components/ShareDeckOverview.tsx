@@ -10,8 +10,7 @@ import { deckSlug } from "../app/deck-slug";
 import { deckHref } from "../app/deck-window-link";
 import { useMetaWindow } from "../app/use-meta-window";
 import { drawCard, loadCardImage, loadCardRowImage } from "./share-deck-renderer";
-import { buildShareAltText, buildShareText, BLUESKY_IMAGE_MAX_BYTES, shareOverviewLines } from "../app/share-overview";
-import { canvasToCappedPngBlob } from "./share-deck-renderer";
+import { buildShareText, shareOverviewLines } from "../app/share-overview";
 import type { ShareOverviewCard } from "../app/share-overview";
 import type { ShareOverviewModel } from "../app/share-overview";
 import { brandTokens, shareCardTokens, themeTokens } from "../styles/theme-tokens";
@@ -64,11 +63,11 @@ const Overlay = styled.div`
 
 const Dialog = styled.div`
   display: grid;
-  gap: 0.8rem;
+  gap: 1.6rem;
   width: min(46rem, 100%);
   max-height: 100%;
   overflow: auto;
-  padding: 1.2rem;
+  padding: 2rem;
   border: 1px solid var(--line-strong);
   border-radius: 1.2rem;
   background: var(--bg);
@@ -89,8 +88,6 @@ const Preview = styled.img`
   display: block;
   width: 100%;
   height: auto;
-  max-height: 44vh;
-  object-fit: contain;
   border-radius: 0.8rem;
   cursor: pointer;
 
@@ -104,56 +101,6 @@ const DialogActions = styled.div`
   display: flex;
   flex-wrap: wrap;
   gap: 1rem;
-`;
-
-const ReviewText = styled.textarea`
-  width: 100%;
-  min-height: 4rem;
-  padding: 0.8rem 1.2rem;
-  border: 1px solid var(--line-strong);
-  border-radius: 0.8rem;
-  background: var(--bg);
-  color: var(--main);
-  font: inherit;
-  font-size: 1.4rem;
-  resize: vertical;
-
-  &:focus-visible {
-    outline: 2px solid var(--main);
-    outline-offset: 2px;
-  }
-`;
-
-const ReviewLabel = styled.label`
-  display: block;
-  margin-bottom: 0.6rem;
-  font-size: 1.3rem;
-  font-weight: 600;
-  color: var(--main);
-`;
-
-const ConnectRow = styled.div`
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 1rem;
-`;
-
-const HandleInput = styled.input`
-  flex: 1 1 18rem;
-  min-height: 4.4rem;
-  padding: 0 1.2rem;
-  border: 1px solid var(--line-strong);
-  border-radius: 999px;
-  background: var(--bg);
-  color: var(--main);
-  font: inherit;
-  font-size: 1.4rem;
-
-  &:focus-visible {
-    outline: 2px solid var(--main);
-    outline-offset: 2px;
-  }
 `;
 
 const DialogButton = styled.button<{ $primary?: boolean }>`
@@ -241,26 +188,7 @@ const ShareDeckOverview = ({ model, deckName, deckCode }: Props) => {
   const closeDialog = useCallback(() => setOpen(false), []);
   closeRef.current = closeDialog;
 
-  const [reviewText, setReviewText] = useState("");
-  const [blueskyDid, setBlueskyDid] = useState<string | null>(null);
-  const [blueskyHandle, setBlueskyHandle] = useState("");
-  const [posting, setPosting] = useState(false);
-  const [postedUri, setPostedUri] = useState<string | null>(null);
-  const [postError, setPostError] = useState(false);
-  const [publishedHash, setPublishedHash] = useState<string | null>(null);
   const { window: metaWindow } = useMetaWindow();
-  const labels = useCallback(
-    () => ({
-      winRate: t("compare.winRate"),
-      metaShare: t("deckPage.metaShare"),
-      games: t("deckPage.shareOverviewGames"),
-      alternatives: t("deckPage.alternatives"),
-      strong: t("deckPage.strongAgainst"),
-      weak: t("deckPage.weakAgainst"),
-      cards: t("deckPage.cards"),
-    }),
-    [t]
-  );
 
   const site = "pocketdecks.top";
 
@@ -317,8 +245,6 @@ const ShareDeckOverview = ({ model, deckName, deckCode }: Props) => {
       setImageUrl(null);
       setBuildState("loading");
       setShareError(false);
-      setPostedUri(null);
-      setPostError(false);
       return;
     }
     let cancelled = false;
@@ -327,20 +253,9 @@ const ShareDeckOverview = ({ model, deckName, deckCode }: Props) => {
     setImageUrl(null);
     setBuildState("loading");
     setShareError(false);
-    setPostedUri(null);
-    setPostError(false);
-    import("../app/bluesky-client")
-      .then((module) => module.restoreBlueskySession())
-      .then((restored: { did: string } | null) => {
-        if (!cancelled && restored !== null) setBlueskyDid(restored.did);
-      })
-      .catch(() => {});
     build()
       .then(async (canvas) => {
         if (cancelled || canvas === null) return;
-        setReviewText(
-          buildShareText(model.deckName, window.location.origin, deckHref(deckSlug(deckName), metaWindow))
-        );
         const blob = await new Promise<Blob | null>((resolve) => {
           canvas.toBlob(resolve, "image/png");
         });
@@ -377,104 +292,20 @@ const ShareDeckOverview = ({ model, deckName, deckCode }: Props) => {
   const shareText = (): string =>
     buildShareText(model.deckName, window.location.origin, deckHref(deckSlug(deckName), metaWindow));
 
-  const overviewFile = async (): Promise<File | null> => {
-    if (imageUrl === null) return null;
-    const response = await fetch(imageUrl);
-    const blob = await response.blob();
-    return new File([blob], `${deckSlug(deckName)}-overview.png`, { type: "image/png" });
-  };
-
-  const postWithFile = async (url: string): Promise<void> => {
-    if (imageUrl === null || buildState !== "ready") return;
-    setShareError(false);
-    try {
-      const file = await overviewFile();
-      if (file !== null && navigator.canShare?.({ files: [file] })) {
-        await navigator.share({ files: [file], title: deckName, text: shareText() });
-        return;
-      }
-      download();
-      window.open(url, "_blank", "noopener");
-    } catch (error) {
-      const name =
-        typeof error === "object" && error !== null && "name" in error && typeof error.name === "string"
-          ? error.name
-          : "";
-      if (name !== "AbortError") setShareError(true);
-    }
-  };
-
   const postToTwitter = (): void => {
-    void postWithFile(
-      `https://twitter.com/intent/tweet?text=${encodeURIComponent(shareText())}`
+    window.open(
+      `https://twitter.com/intent/tweet?text=${encodeURIComponent(shareText())}`,
+      "_blank",
+      "noopener"
     );
   };
 
   const postToBluesky = (): void => {
-    void postWithFile(
-      `https://bsky.app/intent/compose?text=${encodeURIComponent(reviewText || shareText())}`
+    window.open(
+      `https://bsky.app/intent/compose?text=${encodeURIComponent(shareText())}`,
+      "_blank",
+      "noopener"
     );
-  };
-
-  const loadBluesky = async (): Promise<typeof import("../app/bluesky-client")> =>
-    import("../app/bluesky-client");
-
-  const connectBluesky = async (): Promise<void> => {
-    if (blueskyHandle.trim() === "") return;
-    try {
-      await (await loadBluesky()).signInToBluesky(blueskyHandle);
-    } catch {
-      setPostError(true);
-    }
-  };
-
-  const disconnectCurrentBluesky = async (): Promise<void> => {
-    if (blueskyDid === null) return;
-    try {
-      await (await loadBluesky()).disconnectBluesky(blueskyDid);
-    } catch {
-      // Local state clears either way so the visitor can reconnect cleanly.
-    }
-    setBlueskyDid(null);
-    setPostedUri(null);
-  };
-
-  const publishHash = (): string => {
-    const source = `${blueskyDid ?? ""}\n${reviewText}\n${model.deckName}`;
-    let hash = 5381;
-    for (let i = 0; i < source.length; i += 1) {
-      hash = ((hash << 5) + hash + source.charCodeAt(i)) >>> 0;
-    }
-    return hash.toString(36);
-  };
-
-  const publishToBluesky = async (): Promise<void> => {
-    if (posting || buildState !== "ready" || blueskyDid === null) return;
-    const canvas = canvasRef.current;
-    if (canvas === null) return;
-    const nextHash = publishHash();
-    if (publishedHash === nextHash && !window.confirm(t("deckPage.alreadyPosted"))) return;
-    setPosting(true);
-    setPostError(false);
-    try {
-      const blob = await canvasToCappedPngBlob(canvas, BLUESKY_IMAGE_MAX_BYTES);
-      if (blob === null) throw new Error("export failed");
-      const bytes = new Uint8Array(await blob.arrayBuffer());
-      const text = reviewText.trim() === "" ? shareText() : reviewText;
-      const result = await (await loadBluesky()).postToBlueskyAccount({
-        did: blueskyDid,
-        text,
-        imageBytes: bytes,
-        altText: buildShareAltText(model, labels()),
-        aspectRatio: { width: canvas.width, height: canvas.height },
-      });
-      setPublishedHash(nextHash);
-      setPostedUri(result.uri);
-    } catch {
-      setPostError(true);
-    } finally {
-      setPosting(false);
-    }
   };
 
   useEffect(trackPresses, []);
@@ -532,12 +363,6 @@ const ShareDeckOverview = ({ model, deckName, deckCode }: Props) => {
             {buildState === "loading" && <p role="status">{t("common.loading")}</p>}
             {buildState === "failed" && <p role="alert">{t("common.loadError", { message: t("deckPage.shareOverviewTitle") })}</p>}
             {shareError && <p role="alert">{t("deckPage.shareOverviewFailed")}</p>}
-            {postError && <p role="alert">{t("deckPage.postFailed")}</p>}
-            {postedUri !== null && (
-              <p role="status">
-                {t("deckPage.posted")}: <a href={postedUri}>{postedUri}</a>
-              </p>
-            )}
             {image === null ? null : (
               <Preview
                 src={image}
@@ -553,49 +378,6 @@ const ShareDeckOverview = ({ model, deckName, deckCode }: Props) => {
                   }
                 }}
               />
-            )}
-            <div>
-              <ReviewLabel htmlFor="share-review-text">{t("deckPage.reviewText")}</ReviewLabel>
-              <ReviewText
-                id="share-review-text"
-                value={reviewText}
-                onChange={(event) => setReviewText(event.target.value)}
-                disabled={posting}
-              />
-            </div>
-            {blueskyDid === null ? (
-              <ConnectRow>
-                <HandleInput
-                  aria-label={t("deckPage.connectBluesky")}
-                  placeholder="you.bsky.social"
-                  value={blueskyHandle}
-                  onChange={(event) => setBlueskyHandle(event.target.value)}
-                  disabled={posting}
-                />
-                <DialogButton
-                  type="button"
-                  disabled={buildState !== "ready" || posting || blueskyHandle.trim() === ""}
-                  onClick={() => void connectBluesky()}
-                >
-                  {t("deckPage.connectBluesky")}
-                </DialogButton>
-                <span aria-hidden="true">{t("deckPage.notConnected")}</span>
-              </ConnectRow>
-            ) : (
-              <ConnectRow>
-                <span>{t("deckPage.connectedBluesky")}</span>
-                <DialogButton type="button" disabled={posting} onClick={() => void disconnectCurrentBluesky()}>
-                  {t("deckPage.disconnectBluesky")}
-                </DialogButton>
-                <DialogButton
-                  type="button"
-                  $primary
-                  disabled={buildState !== "ready" || posting}
-                  onClick={() => void publishToBluesky()}
-                >
-                  {posting ? t("deckPage.posting") : t("deckPage.publish")}
-                </DialogButton>
-              </ConnectRow>
             )}
             <DialogActions>
               <DialogButton type="button" $primary disabled={buildState !== "ready"} onClick={download}>

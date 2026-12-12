@@ -472,7 +472,9 @@
     "needTwo": "Zum Vergleichen brauchst du zwei gerankte Decks.",
     "compareThis": "Dieses Deck vergleichen",
     "matchupHeading": "Matchup-Tabelle",
-    "opponent": "Gegner"
+    "opponent": "Gegner",
+    "profileHeading": "Siegquote je Gegner",
+    "profileHint": "Die {{count}} schwersten Matchups nach Meta-Anteil. Für beide Quoten darüberfahren oder tippen."
   },
   "common": {
     "loading": "Wird geladen...",

@@ -104,36 +104,59 @@ describe("compareMatchupProfiles", () => {
       { name: "Total", winRate: 0.5, totalGames: 300 },
     ],
   };
+  const shares = {
+    suicune: { share: 0.12 },
+    hoopa: { share: 0.03 },
+  };
 
-  it("lists every opponent either deck faced with both rates", () => {
-    const rows = compareMatchupProfiles(matchups, "altaria", "charizard");
+  it("lists every opponent either deck faced with both rates and the opponent's share", () => {
+    const rows = compareMatchupProfiles(matchups, "altaria", "charizard", shares);
 
     expect(rows.map((row) => row.opponent)).toEqual(["suicune", "hoopa"]);
     expect(rows[0]).toEqual({
       opponent: "suicune",
       a: { winRate: 0.4, games: 10 },
       b: { winRate: 0.55, games: 30 },
+      share: 0.12,
     });
     expect(rows[1]).toEqual({
       opponent: "hoopa",
       a: null,
       b: { winRate: 0.5, games: 5 },
+      share: 0.03,
     });
   });
 
-  it("orders by the combined sample and drops the Total row and both decks", () => {
-    const rows = compareMatchupProfiles(matchups, "altaria", "charizard");
+  it("orders by meta share before sample size and leaves an unknown share null", () => {
+    const rows = compareMatchupProfiles(
+      {
+        altaria: [
+          { name: "heavy", winRate: 0.5, totalGames: 4 },
+          { name: "light", winRate: 0.5, totalGames: 400 },
+        ],
+        charizard: [{ name: "heavy", winRate: 0.5, totalGames: 4 }],
+      },
+      "altaria",
+      "charizard",
+      { heavy: { share: 0.2 } }
+    );
+
+    expect(rows.map((row) => [row.opponent, row.share])).toEqual([
+      ["heavy", 0.2],
+      ["light", null],
+    ]);
+  });
+
+  it("drops the Total row and both decks, respects the limit and handles missing data", () => {
+    const rows = compareMatchupProfiles(matchups, "altaria", "charizard", shares);
 
     expect(rows).toHaveLength(2);
     expect(rows.some((row) => row.opponent === "Total")).toBe(false);
     expect(rows.some((row) => row.opponent === "altaria" || row.opponent === "charizard")).toBe(
       false
     );
-  });
-
-  it("respects the limit and returns nothing without matchup data", () => {
-    expect(compareMatchupProfiles(matchups, "altaria", "charizard", 1)).toHaveLength(1);
-    expect(compareMatchupProfiles(null, "altaria", "charizard")).toEqual([]);
+    expect(compareMatchupProfiles(matchups, "altaria", "charizard", shares, 1)).toHaveLength(1);
+    expect(compareMatchupProfiles(null, "altaria", "charizard", shares)).toEqual([]);
   });
 });
 

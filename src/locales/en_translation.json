@@ -472,7 +472,9 @@
     "needTwo": "Two ranked decks are needed to compare.",
     "compareThis": "Compare this deck",
     "matchupHeading": "Matchup table",
-    "opponent": "Opponent"
+    "opponent": "Opponent",
+    "profileHeading": "Win rate by opponent",
+    "profileHint": "The {{count}} heaviest matchups by meta share. Hover or tap a point for both rates."
   },
   "common": {
     "loading": "Loading...",

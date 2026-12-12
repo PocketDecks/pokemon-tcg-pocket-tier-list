@@ -183,6 +183,12 @@ export const Section = styled.section`
   flex-direction: column;
 `;
 
+export const ProfileHint = styled.p`
+  font-size: 1.4rem;
+  color: var(--text-muted);
+  margin: -0.4rem 0 1.2rem;
+`;
+
 export const SectionHead = styled.h2`
   font-size: 1.4rem;
   font-weight: 600;
@@ -371,7 +377,7 @@ export const MatchupTable = styled.table`
   }
 
   tbody th[scope="row"] {
-    width: 46%;
+    width: 40%;
     font-weight: 500;
     color: var(--white-82);
     white-space: normal;
@@ -381,6 +387,14 @@ export const MatchupTable = styled.table`
   tbody tr:hover th,
   tbody tr:hover td {
     background: var(--fill-hover);
+  }
+
+  thead th:nth-child(2),
+  tbody td.share {
+    width: 14%;
+    color: var(--text-muted);
+    font-size: 1.3rem;
+    font-weight: 500;
   }
 
   tbody tr:last-child th,

@@ -472,7 +472,9 @@
     "needTwo": "Servono due deck classificati per confrontare.",
     "compareThis": "Confronta questo deck",
     "matchupHeading": "Tabella degli scontri",
-    "opponent": "Avversario"
+    "opponent": "Avversario",
+    "profileHeading": "Vittorie per avversario",
+    "profileHint": "Gli {{count}} scontri più presenti nel meta. Passa il mouse o tocca per entrambe le percentuali."
   },
   "common": {
     "loading": "Caricamento...",

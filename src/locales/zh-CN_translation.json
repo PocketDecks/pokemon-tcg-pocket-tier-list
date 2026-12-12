@@ -471,7 +471,9 @@
     "needTwo": "对比需要两个已排名的卡组。",
     "compareThis": "对比这个卡组",
     "matchupHeading": "对局表",
-    "opponent": "对手"
+    "opponent": "对手",
+    "profileHeading": "按对手的胜率",
+    "profileHint": "环境占比最高的{{count}}个对手。悬停或点击可查看两个卡组的胜率。"
   },
   "common": {
     "loading": "加载中...",

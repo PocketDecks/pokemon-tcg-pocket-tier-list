@@ -20,6 +20,7 @@ import { useMarkContentReady } from "../../ads/ContentReadyContext";
 import { resolveDeckDetail, rawDeckId, type ResolvedDeck } from "../../app/deck-resolution";
 import useWindowSearchParam from "../../app/use-window-search-param";
 import { matrixScale } from "../../styles/theme-tokens";
+import MatchupRadar, { type RadarPoint } from "./MatchupRadar";
 import DeckArt from "../../components/DeckArt";
 import Dropdown from "../../components/Dropdown";
 import SeoContent from "../../components/SeoContent";
@@ -44,6 +45,7 @@ import {
   MatchupTable,
   Notice,
   PageHead,
+  ProfileHint,
   RateChip,
   RateGames,
   Section,
@@ -141,8 +143,16 @@ const ComparePage = () => {
   );
 
   const matchupRows = useMemo(
-    () => (deckA && deckB ? compareMatchupProfiles(matchupsByName, deckA.name, deckB.name) : []),
-    [deckA, deckB, matchupsByName]
+    () =>
+      deckA && deckB
+        ? compareMatchupProfiles(
+            matchupsByName,
+            deckA.name,
+            deckB.name,
+            decksState.metaShareBySlug
+          )
+        : [],
+    [deckA, deckB, matchupsByName, decksState.metaShareBySlug]
   );
 
   const selectDeck = (side: "a" | "b", id: string) => {
@@ -283,9 +293,10 @@ const ComparePage = () => {
   ) : (
     <TableFrame>
       <MatchupTable>
-        <thead>
+      <thead>
         <tr>
           <th scope="col">{t("compare.opponent")}</th>
+          <th scope="col">{t("compare.metaShare")}</th>
           <th scope="col">{nameA}</th>
           <th scope="col">{nameB}</th>
         </tr>
@@ -298,15 +309,28 @@ const ComparePage = () => {
               <th scope="row" title={label}>
                 {label}
               </th>
+              <td className="share">{row.share === null ? notAvailable : percent(row.share)}</td>
               <td>{rateChip(row.a)}</td>
               <td>{rateChip(row.b)}</td>
             </tr>
           );
         })}
-        </tbody>
-      </MatchupTable>
+      </tbody>
+    </MatchupTable>
     </TableFrame>
   );
+
+  const profilePoints: RadarPoint[] = matchupRows
+    .filter((row) => row.a !== null && row.b !== null)
+    .map((row, index) => ({
+      label: `${index + 1}`,
+      opponent: variantDisplayName(row.opponent),
+      a: Math.round(row.a!.winRate * 100),
+      b: Math.round(row.b!.winRate * 100),
+      aGames: row.a!.games,
+      bGames: row.b!.games,
+      share: row.share === null ? null : percent(row.share),
+    }));
 
   const diffRow = (entry: ComparedCard, counts: string) => (
     <CardRow key={entry.card.id}>
@@ -418,6 +442,22 @@ const ComparePage = () => {
         <Section data-compare-head-to-head={headToHeadStatus}>
           <SectionHead>{t("compare.headToHead")}</SectionHead>
           {headToHeadBody}
+        </Section>
+
+        <Section>
+          <SectionHead>{t("compare.profileHeading")}</SectionHead>
+          <ProfileHint>{t("compare.profileHint", { count: profilePoints.length })}</ProfileHint>
+          {profilePoints.length >= 3 ? (
+            <MatchupRadar
+              points={profilePoints}
+              nameA={nameA}
+              nameB={nameB}
+              shareLabel={t("compare.metaShare")}
+              gamesLabel={(count) => t("deckPage.matchupGameCount", { ns: "seo", count })}
+            />
+          ) : (
+            <Notice>{t("compare.noGames")}</Notice>
+          )}
         </Section>
 
         <Section>

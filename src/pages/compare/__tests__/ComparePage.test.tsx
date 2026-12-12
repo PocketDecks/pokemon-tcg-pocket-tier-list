@@ -100,6 +100,9 @@ vi.mock("../../../app/use-decks", () => ({
     metaShareBySlug: {
       "altaria-espeon": { share: 0.2 },
       "charizard-pidgeot": { share: 0.1 },
+      "suicune-a4a-020&baxcalibur-b2a-036": { share: 0.08 },
+      "miraidon-a2-040&magnezone-a2-050": { share: 0.06 },
+      "entei-ex-a4a-010&charizard-c1-018": { share: 0.04 },
     },
     status: state.status,
     error: state.error,
@@ -222,15 +225,19 @@ describe("ComparePage", () => {
     expect(screen.getByRole("cell", { name: "51%" })).toBeInTheDocument();
   });
 
-  it("prints the matchup table for the opponents both decks faced", () => {
+  it("prints the matchup table with each opponent's meta share", () => {
     state.matchupsByName = {
       "altaria-b1-184&espeon-b3a-020": [
         { name: "suicune-a4a-020&baxcalibur-b2a-036", winRate: 0.6, totalGames: 40 },
+        { name: "miraidon-a2-040&magnezone-a2-050", winRate: 0.5, totalGames: 30 },
+        { name: "entei-ex-a4a-010&charizard-c1-018", winRate: 0.45, totalGames: 25 },
         { name: "charizard-b1a-014&pidgeot-a1-001", winRate: 0.5, totalGames: 20 },
         { name: "Total", winRate: 0.55, totalGames: 400 },
       ],
       "charizard-b1a-014&pidgeot-a1-001": [
         { name: "suicune-a4a-020&baxcalibur-b2a-036", winRate: 0.35, totalGames: 60 },
+        { name: "miraidon-a2-040&magnezone-a2-050", winRate: 0.55, totalGames: 35 },
+        { name: "entei-ex-a4a-010&charizard-c1-018", winRate: 0.5, totalGames: 28 },
         { name: "altaria-b1-184&espeon-b3a-020", winRate: 0.5, totalGames: 20 },
         { name: "Total", winRate: 0.51, totalGames: 300 },
       ],
@@ -241,10 +248,37 @@ describe("ComparePage", () => {
     const section = screen.getByRole("heading", { name: "Matchup table" }).parentElement;
     expect(section).not.toBeNull();
     const row = within(section as HTMLElement).getByRole("row", { name: /Suicune/ });
+    expect(within(row).getByText("8.0%")).toBeInTheDocument();
     expect(within(row).getByText("60%")).toBeInTheDocument();
     expect(within(row).getByText("35%")).toBeInTheDocument();
     expect(within(row).getByText("40 games")).toBeInTheDocument();
     expect(within(row).getByText("60 games")).toBeInTheDocument();
+  });
+
+  it("draws the matchup profile from the opponents both decks played", () => {
+    state.matchupsByName = {
+      "altaria-b1-184&espeon-b3a-020": [
+        { name: "suicune-a4a-020&baxcalibur-b2a-036", winRate: 0.6, totalGames: 40 },
+        { name: "miraidon-a2-040&magnezone-a2-050", winRate: 0.5, totalGames: 30 },
+        { name: "entei-ex-a4a-010&charizard-c1-018", winRate: 0.45, totalGames: 25 },
+        { name: "Total", winRate: 0.55, totalGames: 400 },
+      ],
+      "charizard-b1a-014&pidgeot-a1-001": [
+        { name: "suicune-a4a-020&baxcalibur-b2a-036", winRate: 0.35, totalGames: 60 },
+        { name: "miraidon-a2-040&magnezone-a2-050", winRate: 0.55, totalGames: 35 },
+        { name: "entei-ex-a4a-010&charizard-c1-018", winRate: 0.5, totalGames: 28 },
+        { name: "Total", winRate: 0.51, totalGames: 300 },
+      ],
+    };
+
+    renderPage();
+
+    expect(
+      screen.getByRole("img", {
+        name: "Altaria / Espeon vs Charizard ex / Pidgeot",
+      })
+    ).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Win rate by opponent" })).toBeInTheDocument();
   });
 
   it("says when the window holds no games between the two decks", () => {

@@ -81,7 +81,18 @@ export interface MatchupComparisonRow {
   opponent: string;
   a: WinRateSample | null;
   b: WinRateSample | null;
+  /** The opponent's slice of the ranked field, or null when the field has no entry for it. */
+  share: number | null;
 }
+
+/** Reads a deck's meta share out of the published share map. */
+export const metaShareOf = (
+  shares: Record<string, { share: number } | undefined> | null,
+  deckName: string
+): number | null => {
+  const entry = shares ? shares[deckName] : undefined;
+  return typeof entry?.share === "number" ? entry.share : null;
+};
 
 const sampleFor = (
   matchupsByName: Record<string, readonly MatchupRow[] | undefined> | null,
@@ -91,14 +102,16 @@ const sampleFor = (
 
 /**
  * The shared slice of two decks' matchup tables: every opponent either deck has
- * played, with both win rates, ordered by the combined sample size so the rows
- * with the most evidence come first.
+ * played, with both win rates and the opponent's meta share. Rows are ordered by
+ * how much of the field the opponent occupies, then by the combined sample size,
+ * so the heaviest matchups lead.
  */
 export const compareMatchupProfiles = (
   matchupsByName: Record<string, readonly MatchupRow[] | undefined> | null,
   from: string,
   to: string,
-  limit = 8
+  shares: Record<string, { share: number } | undefined> | null = null,
+  limit = 6
 ): MatchupComparisonRow[] => {
   if (!matchupsByName) return [];
   const opponents = new Set<string>();
@@ -116,8 +129,11 @@ export const compareMatchupProfiles = (
       opponent,
       a: sampleFor(matchupsByName, from, opponent),
       b: sampleFor(matchupsByName, to, opponent),
+      share: metaShareOf(shares, opponent),
     }))
     .sort((left, right) => {
+      const byShare = (right.share ?? -1) - (left.share ?? -1);
+      if (byShare !== 0) return byShare;
       const leftGames = (left.a?.games ?? 0) + (left.b?.games ?? 0);
       const rightGames = (right.a?.games ?? 0) + (right.b?.games ?? 0);
       return rightGames - leftGames || left.opponent.localeCompare(right.opponent);

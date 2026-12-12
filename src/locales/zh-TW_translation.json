@@ -471,7 +471,9 @@
     "needTwo": "對比需要兩個已排名的牌組。",
     "compareThis": "對比這個牌組",
     "matchupHeading": "對局表",
-    "opponent": "對手"
+    "opponent": "對手",
+    "profileHeading": "依對手的勝率",
+    "profileHint": "環境佔比最高的{{count}}個對手。懸停或點擊可查看兩個牌組的勝率。"
   },
   "common": {
     "loading": "載入中...",

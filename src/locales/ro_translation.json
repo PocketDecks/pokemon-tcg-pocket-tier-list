@@ -473,7 +473,9 @@
     "needTwo": "Sunt necesare două deck-uri clasate pentru comparație.",
     "compareThis": "Compară acest deck",
     "matchupHeading": "Tabela de matchup-uri",
-    "opponent": "Adversar"
+    "opponent": "Adversar",
+    "profileHeading": "Victorii pe adversar",
+    "profileHint": "Cele {{count}} matchup-uri cu cea mai mare pondere în meta. Treci cu mouse-ul sau atinge pentru ambele rate."
   },
   "common": {
     "loading": "Se încarcă...",

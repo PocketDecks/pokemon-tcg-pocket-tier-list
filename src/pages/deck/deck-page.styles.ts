@@ -17,27 +17,55 @@ export const StyledDeckPage = styled.div`
   }
 `;
 
+export const DeckActions = styled.nav`
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem 1.4rem;
+  margin: 2.4rem auto 0;
+  width: min(160rem, calc(100% - 6rem));
+
+  @media (max-width: 900px) {
+    width: calc(100% - 4.8rem);
+    margin-top: 2rem;
+  }
+`;
+
 export const BackToTierList = styled(Link)`
   display: inline-flex;
   align-items: center;
   gap: 0.6rem;
-  align-self: flex-start;
-  margin: 2.4rem 3rem 0;
+  margin-left: auto;
   min-height: 4.4rem;
   color: var(--text-muted);
   font-size: 1.4rem;
   font-weight: 600;
-  text-decoration: underline;
-  text-decoration-color: var(--line-strong);
-  text-underline-offset: 0.3rem;
+  text-decoration: none;
 
   &:hover {
     color: var(--main);
-    text-decoration-color: var(--main);
+  }
+`;
+
+export const CompareDeckLink = styled(Link)`
+  display: inline-flex;
+  align-items: center;
+  min-height: 4.4rem;
+  padding: 0 2rem;
+  border-radius: 999px;
+  background: var(--main);
+  color: var(--bg);
+  font-size: 1.5rem;
+  font-weight: 600;
+  text-decoration: none;
+
+  &:hover {
+    opacity: 0.88;
   }
 
-  @media (max-width: 900px) {
-    margin: 2rem 2.4rem 0;
+  &:focus-visible {
+    outline: 2px solid var(--main);
+    outline-offset: 3px;
   }
 `;
 
@@ -299,14 +327,13 @@ export const SubHeader = styled.h2<{ $backgroundColor: string }>`
 export const MatchupSection = styled.section`
   display: flex;
   flex-direction: column;
-  align-items: center;
+  align-items: flex-start;
   flex: 1;
-  gap: 2rem;
+  gap: 1.6rem;
+  width: 100%;
   height: auto;
-  padding: 2rem;
-  border-radius: 1.6rem;
-  background: var(--surface-sunk);
-  border: 1px solid var(--fill-hover);
+  padding: 2.8rem 0 0;
+  border-top: 1px solid var(--line);
 
   @media (max-width: 900px) {
     width: 100%;
@@ -401,51 +428,33 @@ export const MatchupSampleCount = styled.span`
 `;
 
 export const KeyStats = styled.div`
-  display: grid;
-  grid-template-columns: 16rem 9rem auto;
-  align-items: center;
-  justify-items: start;
-  gap: 2rem 1.2rem;
-  justify-content: center;
-
-  @media (max-width: 900px) {
-    grid-template-columns: 14rem 8rem auto;
-  }
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  border-top: 1px solid var(--line);
 `;
 
-/* Rows share fixed label/value column widths so the tooltip icons line
-   up in one vertical column regardless of how wide each value is. */
 export const KeyStatRow = styled.div`
-  font-size: 2.4rem;
-  font-weight: 400;
-  display: contents;
-
-  span {
-    grid-column: 1;
-  }
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  padding: 1.1rem 0;
+  border-bottom: 1px solid var(--line);
 
   > :first-child {
-    font-size: 1.6rem;
+    font-size: 1.4rem;
+    color: var(--text-muted);
   }
 
   > :nth-child(2) {
-    grid-column: 2;
-  }
-
-  /* Rows without a tooltip still leave the third column free, so the next
-     row's label cannot slide into it. */
-  > :nth-child(3) {
-    grid-column: 3;
-  }
-
-  @media (max-width: 900px) {
-    font-size: 2rem;
+    margin-left: auto;
   }
 `;
 
 export const KeyStatValue = styled.span`
-  font-size: 2.4rem;
-  font-weight: 500;
+  font-size: 1.8rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
 `;
 
 export const AlternativeSwap = styled.div`
@@ -455,7 +464,7 @@ export const AlternativeSwap = styled.div`
   align-items: center;
   gap: 1.2rem;
   padding-top: 1.6rem;
-  border-top: 1px solid var(--fill-hover);
+  border-top: 1px solid var(--line);
 
   &:first-of-type {
     padding-top: 0;
@@ -468,6 +477,7 @@ export const SwapSide = styled.div<{ $out: boolean }>`
   flex-direction: column;
   gap: 0.8rem;
   min-width: 0;
+  max-width: 28rem;
 
   img {
     width: 100%;

@@ -39,6 +39,8 @@ vi.mock("../../../app/use-decks", () => ({
   useMatchups: () => ({ matchupsByName: null, loading: false, error: null }),
 }));
 
+vi.mock("../../../app/use-theme", () => ({ useTheme: () => ({ theme: "dark", toggle: () => {} }) }));
+
 vi.mock("../../../ads/ContentReadyContext", () => ({ useMarkContentReady: () => {} }));
 
 const renderHub = (window: "20d" | "30d") => {

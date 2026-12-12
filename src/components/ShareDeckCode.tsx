@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type KeyboardEvent } from "react";
+import { useRef } from "react";
 import styled from "styled-components";
 import { useTranslation } from "react-i18next";
 import { QRCodeCanvas } from "qrcode.react";
@@ -29,23 +29,15 @@ const QRTile = styled.div`
 `;
 
 const RawCode = styled.code`
-  font-size: 1.3rem;
+  font-size: 1.2rem;
   line-height: 1.5;
   word-break: break-all;
   text-align: center;
   width: fit-content;
   max-width: 100%;
   margin: 0 auto;
-  padding: 1rem;
-  border-radius: 0.8rem;
-  background: var(--card, var(--fill-hover));
+  color: var(--text-muted);
   user-select: all;
-  cursor: pointer;
-
-  &:focus-visible {
-    outline: 2px solid var(--main);
-    outline-offset: 2px;
-  }
 `;
 
 const Actions = styled.div`
@@ -93,25 +85,9 @@ interface ShareDeckCodeProps {
 
 const ShareDeckCode = ({ deckName, code, energyCount }: ShareDeckCodeProps) => {
   const { t } = useTranslation();
-  const [copied, setCopied] = useState(false);
   const tileRef = useRef<HTMLDivElement>(null);
-  const codeRef = useRef(code);
-  codeRef.current = code;
-
-  useEffect(() => {
-    setCopied(false);
-  }, [code]);
 
   if (!code) return null;
-
-  const handleCopy = async () => {
-    if (!navigator.clipboard) return;
-    const target = code;
-    await navigator.clipboard.writeText(target);
-    if (codeRef.current === target) {
-      setCopied(true);
-    }
-  };
 
   const handleDownload = () => {
     const canvas = tileRef.current?.querySelector("canvas");
@@ -120,13 +96,6 @@ const ShareDeckCode = ({ deckName, code, energyCount }: ShareDeckCodeProps) => {
     link.download = `${deckSlug(deckName)}.png`;
     link.href = canvas.toDataURL("image/png");
     link.click();
-  };
-
-  const handleCodeActivation = (event: KeyboardEvent) => {
-    if (event.key === "Enter" || event.key === " ") {
-      event.preventDefault();
-      handleCopy();
-    }
   };
 
   return (
@@ -149,21 +118,8 @@ const ShareDeckCode = ({ deckName, code, energyCount }: ShareDeckCodeProps) => {
           }}
         />
       </QRTile>
-      <RawCode
-        onClick={() => { void handleCopy(); }}
-        role="button"
-        tabIndex={0}
-        onKeyDown={handleCodeActivation}
-        title={t("deckPage.shareQrCopyTitle")}
-      >
-        {code}
-      </RawCode>
+      <RawCode>{code}</RawCode>
       <Actions>
-        <ActionButton onClick={() => { void handleCopy(); }}>
-          {copied
-            ? t("deckPage.shareQrCopied")
-            : t("deckPage.shareQrCopy")}
-        </ActionButton>
         <ActionButton onClick={handleDownload}>
           {t("deckPage.shareQrDownload")}
         </ActionButton>

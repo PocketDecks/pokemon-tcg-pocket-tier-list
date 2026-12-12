@@ -896,6 +896,8 @@ const placements = async () => {
     await waitVisible(page);
     await page.setViewport({ width: 320, height: 568 });
     await wait(600);
+    await eye.evaluate((el) => el.scrollIntoView({ block: "center", behavior: "instant" }));
+    await wait(400);
     const box = await panelBox(page);
     const hit = await hitEye(page);
     await pressEye(page);

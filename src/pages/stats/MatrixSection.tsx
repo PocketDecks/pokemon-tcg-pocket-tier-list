@@ -7,7 +7,8 @@ import { buildTiers } from "../../app/tier-helper";
 import { sortByPowerScore } from "../../app/score-baseline";
 import { rankedDecks } from "../../app/ranked-deck";
 import type { FullDeckType } from "../../app/deck-types";
-import { matrixScale, mixOklab, type MatrixScale } from "../../styles/theme-tokens";
+import { matrixScale } from "../../styles/theme-tokens";
+import { matrixColourFor } from "../../app/matrix-colour";
 import { MatchupUnavailable, VisuallyHidden } from "../deck/deck-page.styles";
 import MatchupMatrix from "./MatchupMatrix";
 import { Section, SectionHeader, SectionTitle } from "./stats-section.styles";
@@ -38,14 +39,6 @@ const MatchupSkeleton = styled.div`
     border-radius: 0.8rem;
     background: var(--fill-hover);
 `;
-
-const matrixColour =
-    (scale: MatrixScale) =>
-    (winRate: number): string => {
-        const t = Math.max(-1, Math.min(1, (winRate - 0.5) / 0.25));
-        const pole = t >= 0 ? scale.favoured : scale.unfavoured;
-        return mixOklab(scale.even, pole, Math.abs(t));
-    };
 
 const MatrixSection = ({ decks }: { decks: FullDeckType[] }) => {
     const { t } = useTranslation();
@@ -88,7 +81,7 @@ const MatrixSection = ({ decks }: { decks: FullDeckType[] }) => {
                 <MatchupMatrix
                     decks={sortedDecks}
                     tierMap={tierMap}
-                    matrixColour={matrixColour(scale)}
+                    matrixColour={matrixColourFor(scale)}
                     matchupsByName={matchupsByName}
                 />
             )}

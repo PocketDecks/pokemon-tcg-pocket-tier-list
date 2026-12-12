@@ -109,5 +109,13 @@
   },
   "deckPage": {
     "matchupGameCount": "{{count}} games"
+  },
+  "comparePage": {
+    "heading": "Pokémon TCG Pocket | Compare two decks",
+    "intro": "Put two Pokémon TCG Pocket decks next to each other and see where they differ. The comparison shows rank, power score, meta share and observed win rate side by side, then plots both decks against up to six opponents with the largest meta share that both decks have played, dropping the plot when fewer than three shared samples exist, so a strong record against a fringe deck stands out from one against a deck people actually play.",
+    "statsHeading": "Read the numbers row by row",
+    "statsBody": "Meta share is the deck's slice of the games counted in the selected window. Overall win rate uses every recorded matchup for that deck. Head to head counts only the games the two decks played against each other, so a small sample there is weaker evidence than the rows above it.",
+    "cardsHeading": "See the gap between the card lists",
+    "cardsBody": "Each card column counts copies from the highest-scoring list the current filters keep. A card in both decks shows both counts, so a 2 / 1 split is visible before you rebuild either list. A comparison link can still resolve a deck the active filter hides, so a linked list may not satisfy that filter. Open a deck page from its panel to check the full profile, swaps and matchup data."
   }
 }

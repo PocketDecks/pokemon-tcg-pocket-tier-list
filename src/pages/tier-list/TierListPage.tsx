@@ -29,7 +29,6 @@ const DeckAmountContainer = styled.label`
   color: var(--main);
 `;
 
-// Sits above LastUpdated, which owns the very bottom-right corner.
 const WindowToggleCorner = styled.div`
   position: fixed;
   bottom: 5.4rem;
@@ -112,6 +111,7 @@ const TierListPage = () => {
   if (decksState.status === "error") {
     return (
       <>
+        <LastUpdated />
         <WindowToggleCorner>
           <WindowToggle />
         </WindowToggleCorner>
@@ -212,13 +212,9 @@ const TierListPage = () => {
           />
         )}
         filters={filters}
-        footer={
-          <>
-            <AdInContent placement="tierList" mobileOnly />
-            <LastUpdated />
-          </>
-        }
+        footer={<AdInContent placement="tierList" mobileOnly />}
       />
+      <LastUpdated />
       <WindowToggleCorner>
         <WindowToggle />
       </WindowToggleCorner>

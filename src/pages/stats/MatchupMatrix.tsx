@@ -2,7 +2,8 @@ import styled from "styled-components";
 import { deckDisplayName, formatArchetypeId } from "../../app/deck-display";
 import type { FullDeckType, MatchupType } from "../../app/deck-types";
 import DeckArt from "../../components/DeckArt";
-import { matrixScale, type MatrixScale } from "../../styles/theme-tokens";
+import { matrixScale } from "../../styles/theme-tokens";
+import { matrixInk } from "../../app/matrix-colour";
 import { useTheme } from "../../app/use-theme";
 
 const MatrixWrapper = styled.div`
@@ -168,25 +169,6 @@ interface Props {
     matchupsByName: Record<string, MatchupType[]> | null;
 }
 
-// Relative luminance (WCAG) of an sRGB hex, used to pick a readable ink for a
-// populated cell instead of a fixed one.
-const hexLuminance = (hex: string): number => {
-    const value = hex.replace("#", "");
-    const channels = [0, 2, 4].map((offset) => Number.parseInt(value.slice(offset, offset + 2), 16) / 255);
-    const [r, g, b] = channels.map((channel) =>
-        channel <= 0.03928 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4
-    );
-    return 0.2126 * r + 0.7152 * g + 0.0722 * b;
-};
-
-// A populated cell whose resolved colour is a concrete hex flips to the
-// light-cell ink once its luminance climbs past the point where the dark-cell
-// ink stops being readable.
-const readableText = (scale: MatrixScale, colour: string | undefined): string => {
-    if (!colour || !/^#[0-9a-f]{6}$/i.test(colour)) return scale.textOnDarkCell;
-    return hexLuminance(colour) > 0.45 ? scale.textOnLightCell : scale.textOnDarkCell;
-};
-
 const MatchupMatrix = ({ decks, tierMap, matrixColour, matchupsByName }: Props) => {
     const { theme } = useTheme();
     const scale = matrixScale[theme];
@@ -257,7 +239,7 @@ const MatchupMatrix = ({ decks, tierMap, matrixColour, matchupsByName }: Props) 
                                 <MatrixCell
                                     key={colDeck.id}
                                     $bg={cellBg}
-                                    $text={isPopulated ? readableText(scale, cellBg) : scale.emptyText}
+                                    $text={isPopulated ? matrixInk(scale, cellBg) : scale.emptyText}
                                     $hover={scale.hover}
                                     title={hoverText}
                                 >

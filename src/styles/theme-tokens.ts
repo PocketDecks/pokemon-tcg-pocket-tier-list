@@ -205,6 +205,26 @@ export const chartChrome: Record<ThemeName, ChartChrome> = {
   },
 };
 
+// The two inks the matrix switches between, resolved from their theme variables
+// so contrast can be measured in script.
+export const matrixInkHex: Record<string, string> = {
+  "var(--text-inverse)": "#FFFFFF",
+  "var(--on-accent)": "#1A1A17",
+};
+
+// Canvas output cannot read CSS variables, so the share card carries its own
+// resolved palette here with the rest of the colour tokens.
+export const shareCardTokens = {
+  background: "#0E0E0C",
+  ink: "#FFFFFF",
+  muted: "rgba(255, 255, 255, 0.62)",
+  faint: "rgba(255, 255, 255, 0.38)",
+  line: "rgba(255, 255, 255, 0.14)",
+  plate: "#FFFFFF",
+  plateInk: "#111111",
+  scrim: "rgba(0, 0, 0, 0.72)",
+};
+
 export type MatrixScale = {
   even: string;
   favoured: string;
@@ -234,8 +254,8 @@ export const matrixScale: Record<ThemeName, MatrixScale> = {
   },
   light: {
     even: "#f0efec",
-    favoured: "#2a78d6",
-    unfavoured: "#e34948",
+    favoured: "#3b87de",
+    unfavoured: "#e85457",
     frame: "#ECE9E2",
     empty: "#FFFFFF",
     textOnDarkCell: "var(--text-inverse)",

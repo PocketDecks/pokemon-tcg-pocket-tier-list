@@ -1,3 +1,6 @@
+import { DEFAULT_WINDOW } from "../types/meta-windows";
+import { parseMetaWindow } from "./meta-window";
+
 let contentReadyHandler: (() => void) | null = null;
 const visibilityListeners = new Set<() => void>();
 
@@ -25,6 +28,24 @@ export const notifyContentReady = (): void => {
   contentReadyHandler?.();
 };
 
+const COMPARE_PAIR_SELECTOR = "[data-compare-pair]";
+
+export const asksForAnotherComparison = (search: string): boolean => {
+  const params = new URLSearchParams(search);
+  const picked = (key: string): boolean => (params.get(key) ?? "").trim() !== "";
+  if (picked("a") || picked("b")) return true;
+  const requested = parseMetaWindow(params.get("window"));
+  return requested !== null && requested !== DEFAULT_WINDOW;
+};
+
+export const dropStaleComparison = (rootElement: HTMLElement, search: string): boolean => {
+  if (!asksForAnotherComparison(search)) return false;
+  const blocks = Array.from(rootElement.querySelectorAll(COMPARE_PAIR_SELECTOR));
+  if (blocks.length === 0) return false;
+  for (const block of blocks) block.remove();
+  return true;
+};
+
 export interface AppMount {
   mount: HTMLElement;
   prerendered: boolean;
@@ -32,7 +53,10 @@ export interface AppMount {
   startCap: (delay: number) => () => void;
 }
 
-export const prepareAppMount = (rootElement: HTMLElement): AppMount => {
+export const prepareAppMount = (
+  rootElement: HTMLElement,
+  search: string = window.location.search
+): AppMount => {
   if (!rootElement.hasChildNodes()) {
     setAppVisible();
     return {
@@ -42,6 +66,8 @@ export const prepareAppMount = (rootElement: HTMLElement): AppMount => {
       startCap: () => () => {},
     };
   }
+
+  dropStaleComparison(rootElement, search);
 
   const appRoot = document.createElement("div");
   appRoot.id = "app-root";

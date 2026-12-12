@@ -1,4 +1,5 @@
 import { describe, it, expect } from "vitest";
+import { createInstance } from "i18next";
 import en from "../en_translation.json";
 import de from "../de_translation.json";
 import es from "../es_translation.json";
@@ -27,6 +28,8 @@ const locales: Record<string, object> = {
   "zh-TW": zhTW,
 };
 
+type LocaleData = Record<string, unknown>;
+
 const canadaNames: Record<string, string> = {
   de: "Kanada",
   en: "Canada",
@@ -50,10 +53,15 @@ export const flattenKeys = (obj: Record<string, unknown>, prefix = ""): string[]
     return [path];
   });
 
-const RATE_LIMIT_PATTERN = /^feedback\.rateLimitedFor(?:_(?:zero|one|two|few|many|other))?$/;
+// Plural categories are one message family, so parity compares their base key
+// and a separate check proves each locale carries the categories it needs.
+const PLURAL_PATTERN =
+  /^(?:feedback\.rateLimitedFor|compare\.gameCount)(?:_(?:zero|one|two|few|many|other))?$/;
 
 const comparableKeys = (obj: Record<string, unknown>) =>
-  flattenKeys(obj).map((key) => (RATE_LIMIT_PATTERN.test(key) ? "feedback.rateLimitedFor" : key));
+  flattenKeys(obj).map((key) =>
+    PLURAL_PATTERN.test(key) ? key.replace(/_(?:zero|one|two|few|many|other)$/, "") : key
+  );
 
 describe("translation key parity", () => {
   const englishKeys = comparableKeys(en).sort();
@@ -183,4 +191,79 @@ describe("weeklyUpdates copy", () => {
     expect(text).not.toMatch(MONDAY);
     expect(text).toMatch(CADENCE[localeName]);
   });
+});
+
+describe("plural families", () => {
+  const COUNTS = [1, 2, 19, 20, 101];
+  const SUFFIX_PATTERN = /_(zero|one|two|few|many|other)$/;
+
+  const pluralSuffixes = (localeData: LocaleData): string[] =>
+    flattenKeys(localeData)
+      .flatMap((key) => (key.startsWith("compare.gameCount") ? [key.match(SUFFIX_PATTERN)?.[1]] : []))
+      .filter((suffix): suffix is string => suffix !== undefined);
+
+  it.each(Object.entries(locales))(
+    "%s carries every game count plural category its language needs",
+    (locale, localeData) => {
+      const needed = new Set(COUNTS.map((count) => new Intl.PluralRules(locale).select(count)));
+      const present = new Set(pluralSuffixes(localeData as LocaleData));
+
+      expect([...needed].filter((category) => !present.has(category))).toEqual([]);
+    }
+  );
+
+  it.each(Object.entries(locales))(
+    "%s renders every game count with its number visible",
+    async (locale, localeData) => {
+      const instance = createInstance();
+      await instance.init({
+        lng: locale,
+        fallbackLng: false,
+        resources: { [locale]: { translation: localeData } },
+        interpolation: { escapeValue: false },
+      });
+
+      for (const count of COUNTS) {
+        const rendered = instance.t("compare.gameCount", { count });
+        expect(rendered).toContain(String(count));
+        expect(rendered).not.toBe("compare.gameCount");
+      }
+    }
+  );
+
+  it("renders Romanian game counts in the few and other forms", async () => {
+    const instance = createInstance();
+    await instance.init({
+      lng: "ro",
+      fallbackLng: false,
+      resources: { ro: { translation: ro } },
+      interpolation: { escapeValue: false },
+    });
+
+    const render = (count: number) => instance.t("compare.gameCount", { count });
+
+    expect(render(1)).toBe("1 meci");
+    expect(render(2)).toBe("2 meciuri");
+    expect(render(19)).toBe("19 meciuri");
+    expect(render(20)).toBe("20 de meciuri");
+    expect(render(101)).toBe("101 meciuri");
+  });
+});
+
+describe("hub stat labels", () => {
+  const STAT_KEYS = ["statWinRate", "statMetaShare"] as const;
+
+  const readLabel = (localeData: LocaleData, key: (typeof STAT_KEYS)[number]): string =>
+    (localeData.deckHub as Record<string, string>)[key];
+
+  it.each(Object.entries(locales).filter(([locale]) => locale !== "en"))(
+    "%s names the top-ranked variant instead of the English superlative",
+    (_locale, localeData) => {
+      for (const key of STAT_KEYS) {
+        const label = readLabel(localeData as LocaleData, key);
+        expect(label.trim()).not.toBe("");
+        expect(label).not.toBe(readLabel(en, key));
+      }
+    }
+  );
 });

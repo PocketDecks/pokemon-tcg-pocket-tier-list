@@ -15,11 +15,9 @@ import { uniqueCardsById } from "../../app/unique-cards";
 import DeckPageSkeleton from "./DeckPageSkeleton";
 import useDeckTiers, { tierForDeck } from "../../app/use-deck-tiers";
 import { useMetaWindow } from "../../app/use-meta-window";
-import { buildShareContextLine } from "../../app/share-context";
+import { buildShareModel } from "../../app/share-model";
 import ShareDeckCode from "../../components/ShareDeckCode";
 import ShareDeckOverview from "../../components/ShareDeckOverview";
-import { oneSwapAlternatives } from "../../app/deck-diff";
-import { MIN_MATCHUP_GAMES } from "../../app/config";
 import PageTitle from "../../components/PageTitle";
 import AdInContent from "../../ads/AdInContent";
 import SeoContent from "../../components/SeoContent";
@@ -28,7 +26,7 @@ import { CARDS_BY_ID } from "../../app/cards-api";
 import { LocaleLink } from "../../app/locale-link";
 import useDeckHref from "../../app/use-deck-href";
 import DeckArt from "../../components/DeckArt";
-import { deckDisplayName, variantDisplayName } from "../../app/deck-display";
+import { deckDisplayName } from "../../app/deck-display";
 import { countById } from "../../app/deck-diff";
 import {
   CardSection,
@@ -197,36 +195,20 @@ const DeckFinderPage = () => {
           <ShareDeckOverview
             deckName={deck.name}
             deckCode={deck.bestList.deckCode}
-            model={{
+            model={buildShareModel({
+              t,
+              language: i18n.language,
+              window: metaWindow,
+              deck,
               deckName: deckDisplayName(deck),
               tierLabel: tierForDeck(tiers, deck.id)?.label ?? null,
               tierColour: tierHex(tierForDeck(tiers, deck.id)?.color ?? null),
-              winRate: totalMatchup && !matchupsError ? totalMatchup.winRate : null,
+              winRate: totalMatchup ? totalMatchup.winRate : null,
               metaShare: share ?? null,
               games: metaShareBySlug?.[deck.name] ? Math.round(metaShareBySlug[deck.name].windowGames) : metaShareBySlug?.[deck.id] ? Math.round(metaShareBySlug[deck.id].windowGames) : null,
-              cards: uniqueCards.map((card) => ({
-                name: card.name,
-                count: cardCounts.get(card.id) ?? 0,
-                image: card.image,
-              })),
-              alternatives: oneSwapAlternatives(deck.bestList, deck.lists, 3).map(({ diff }) => ({
-                removed: diff.removed[0]?.name ?? "",
-                added: diff.added[0]?.name ?? "",
-                removedCount: diff.removed.length,
-                addedCount: diff.added.length,
-              })),
-              strong: (deckMatchups ?? [])
-                .filter((m) => m.name !== "Total" && m.totalGames > MIN_MATCHUP_GAMES && m.winRate > 0.6)
-                .sort((a, b) => b.winRate - a.winRate)
-                .slice(0, 10)
-                .map((matchup) => ({ name: variantDisplayName(matchup.name), winRate: matchup.winRate })),
-              weak: (deckMatchups ?? [])
-                .filter((m) => m.name !== "Total" && m.totalGames > MIN_MATCHUP_GAMES && m.winRate < 0.4)
-                .sort((a, b) => a.winRate - b.winRate)
-                .slice(0, 10)
-                .map((matchup) => ({ name: variantDisplayName(matchup.name), winRate: matchup.winRate })),
-              contextLine: buildShareContextLine(t, i18n.language, metaWindow),
-            }}
+              matchups: deckMatchups,
+              matchupsError,
+            })}
           />
         </CardSection>
       </StyledDeckPage>

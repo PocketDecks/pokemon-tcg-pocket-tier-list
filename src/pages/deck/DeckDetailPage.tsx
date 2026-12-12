@@ -15,7 +15,7 @@ import { MIN_MATCHUP_GAMES } from "../../app/config";
 import useIsPremium from "../../app/use-is-premium";
 import { DEFAULT_WINDOW, isPremiumWindow } from "../../types/meta-windows";
 import { useMetaWindow } from "../../app/use-meta-window";
-import { buildShareContextLine } from "../../app/share-context";
+import { buildShareModel } from "../../app/share-model";
 import useWindowSearchParam from "../../app/use-window-search-param";
 import ShareDeckCode from "../../components/ShareDeckCode";
 import ShareDeckOverview from "../../components/ShareDeckOverview";
@@ -27,7 +27,7 @@ import SeoContent from "../../components/SeoContent";
 import PilotGuideSection from "./PilotGuideSection";
 import { useMarkContentReady } from "../../ads/ContentReadyContext";
 import { countById, oneSwapAlternatives } from "../../app/deck-diff";
-import { deckDisplayName, variantDisplayName } from "../../app/deck-display";
+import { deckDisplayName } from "../../app/deck-display";
 import DeckHero from "./DeckHero";
 import DeckEmptyState from "./DeckEmptyState";
 import MatchupListSection from "./MatchupListSection";
@@ -214,34 +214,21 @@ const DeckDetailPage = () => {
         <ShareDeckOverview
           deckName={deck.name}
           deckCode={deck.bestList.deckCode}
-          model={{
+          model={buildShareModel({
+            t,
+            language: i18n.language,
+            window: metaWindow,
+            deck,
             deckName: displayName,
             tierLabel: tierForDeck(tiers, deck.id)?.label ?? null,
             tierColour: tierHex(tierForDeck(tiers, deck.id)?.color ?? null),
             winRate: winRatePct === null ? null : winRatePct / 100,
             metaShare: shareEntry?.share ?? null,
             games: shareEntry ? Math.round(shareEntry.windowGames) : null,
-            cards: uniqueCards.map((card) => ({
-              name: card.name,
-              count: cardCounts.get(card.id) ?? 0,
-              image: card.image,
-            })),
-            alternatives: alternatives.map(({ diff }) => ({
-              removed: diff.removed[0]?.name ?? "",
-              added: diff.added[0]?.name ?? "",
-              removedCount: diff.removed.length,
-              addedCount: diff.added.length,
-            })),
-            strong: strongAgainst.map((matchup) => ({
-              name: variantDisplayName(matchup.name, deckMap.get(matchup.name)),
-              winRate: matchup.winRate,
-            })),
-            weak: weakAgainst.map((matchup) => ({
-              name: variantDisplayName(matchup.name, deckMap.get(matchup.name)),
-              winRate: matchup.winRate,
-            })),
-            contextLine: buildShareContextLine(t, i18n.language, metaWindow),
-          }}
+            matchups: deckMatchups,
+            matchupsError,
+            deckMap,
+          })}
         />
         <DeckHubLink variant={deckId ?? ""} />
         <BackToTierList to={tierListHref}>

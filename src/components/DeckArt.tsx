@@ -20,6 +20,11 @@ const Art = styled.img`
     width: 100%;
     height: 100%;
     object-fit: cover;
+
+    &[data-fallback="true"] {
+        transform: scale(2.8);
+        transform-origin: 50% 29.4%;
+    }
 `;
 
 const DeckArt = ({ src, size }: { src?: string; size: number }) => {

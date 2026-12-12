@@ -495,7 +495,8 @@
     "gameCount_one": "{{count}}경기",
     "gameCount_other": "{{count}}경기",
     "vs": "대",
-    "noProfileGames": "이 덱들의 공통 상대와의 대결 기록은 이 기간에 없습니다."
+    "noProfileGames": "이 덱들의 공통 상대와의 대결 기록은 이 기간에 없습니다.",
+    "profileHintBySamples": "기록된 경기 수가 많은 {{count}}개 상대입니다. 번호는 표의 행과 같고, 고리는 50%를 나타냅니다."
   },
   "common": {
     "loading": "불러오는 중...",

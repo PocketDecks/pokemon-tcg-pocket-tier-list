@@ -173,7 +173,14 @@ const wrapText = (
     }
     if (current === "") {
       const word = words[start] ?? "";
-      lines.push(word.length > 4 && ctx.measureText(`${word}…`).width <= maxWidth ? `${word}…` : word);
+      if (ctx.measureText(word).width > maxWidth) {
+        let cut = word;
+        while (cut.length > 1 && ctx.measureText(cut).width > maxWidth) cut = cut.slice(0, -1);
+        lines.push(cut);
+        if (cut.length < word.length) return lines;
+      } else {
+        lines.push(word.length > 4 && ctx.measureText(`${word}…`).width <= maxWidth ? `${word}…` : word);
+      }
       start += 1;
       continue;
     }
@@ -585,7 +592,7 @@ const ShareDeckOverview = ({ model, deckName, deckCode }: Props) => {
         }
         objectUrl = URL.createObjectURL(blob);
         setImageUrl(objectUrl);
-        setImage(canvas.toDataURL("image/png"));
+        setImage(objectUrl);
         setBuildState("ready");
       })
       .catch(() => {

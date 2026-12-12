@@ -496,7 +496,8 @@
     "gameCount_one": "{{count}} partie",
     "gameCount_other": "{{count}} parties",
     "vs": "vs",
-    "noProfileGames": "Aucune partie contre des adversaires communs n’est enregistrée pour ces decks sur cette période."
+    "noProfileGames": "Aucune partie contre des adversaires communs n’est enregistrée pour ces decks sur cette période.",
+    "profileHintBySamples": "Les {{count}} adversaires avec le plus de parties enregistrées. Les numéros correspondent aux lignes, l’anneau marque 50%."
   },
   "common": {
     "loading": "Chargement...",

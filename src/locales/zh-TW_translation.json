@@ -495,7 +495,8 @@
     "gameCount_one": "{{count}} 場對局",
     "gameCount_other": "{{count}} 場對局",
     "vs": "對",
-    "noProfileGames": "此期間沒有這兩副牌組與共同對手的對局記錄。"
+    "noProfileGames": "此期間沒有這兩副牌組與共同對手的對局記錄。",
+    "profileHintBySamples": "有記錄對局最多的{{count}}個對手。編號與表格列對應，圓環表示 50%。"
   },
   "common": {
     "loading": "載入中...",

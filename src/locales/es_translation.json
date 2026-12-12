@@ -496,7 +496,8 @@
     "gameCount_one": "{{count}} partida",
     "gameCount_other": "{{count}} partidas",
     "vs": "vs",
-    "noProfileGames": "No hay partidas registradas contra rivales comunes para estos mazos en este periodo."
+    "noProfileGames": "No hay partidas registradas contra rivales comunes para estos mazos en este periodo.",
+    "profileHintBySamples": "Los {{count}} rivales con más partidas registradas. Los números coinciden con las filas y el anillo marca el 50%."
   },
   "common": {
     "loading": "Cargando...",

@@ -495,7 +495,8 @@
     "gameCount_one": "{{count}} 試合",
     "gameCount_other": "{{count}} 試合",
     "vs": "対",
-    "noProfileGames": "このデッキ同士の共通の対戦相手との対戦記録は、この期間にはありません。"
+    "noProfileGames": "このデッキ同士の共通の対戦相手との対戦記録は、この期間にはありません。",
+    "profileHintBySamples": "記録された対戦数が多い{{count}}件の対戦相手です。番号は表の行に対応し、リングは50%を示します。"
   },
   "common": {
     "loading": "読み込み中...",

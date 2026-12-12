@@ -510,7 +510,11 @@ const ComparePage = () => {
               fewer than three shared samples there is no ring to describe. */}
           {profilePoints.length >= 3 && (
             <>
-              <ProfileHint>{t("compare.profileHint", { count: matchupRows.length })}</ProfileHint>
+              <ProfileHint>
+                {opponentShares === null
+                  ? t("compare.profileHintBySamples", { count: matchupRows.length })
+                  : t("compare.profileHint", { count: matchupRows.length })}
+              </ProfileHint>
               <MatchupRadar
                 points={profilePoints}
                 nameA={nameA}

@@ -212,12 +212,12 @@ const DeckFinderPage = () => {
                 addedCount: diff.added.length,
               })),
               strong: (deckMatchups ?? [])
-                .filter((m) => m.totalGames > MIN_MATCHUP_GAMES && m.winRate > 0.6)
+                .filter((m) => m.name !== "Total" && m.totalGames > MIN_MATCHUP_GAMES && m.winRate > 0.6)
                 .sort((a, b) => b.winRate - a.winRate)
                 .slice(0, 10)
                 .map((matchup) => ({ name: variantDisplayName(matchup.name), winRate: matchup.winRate })),
               weak: (deckMatchups ?? [])
-                .filter((m) => m.totalGames > MIN_MATCHUP_GAMES && m.winRate < 0.4)
+                .filter((m) => m.name !== "Total" && m.totalGames > MIN_MATCHUP_GAMES && m.winRate < 0.4)
                 .sort((a, b) => a.winRate - b.winRate)
                 .slice(0, 10)
                 .map((matchup) => ({ name: variantDisplayName(matchup.name), winRate: matchup.winRate })),

@@ -266,6 +266,10 @@ describe("DeckHubPage content", () => {
     expect(charmander.closest("li")?.textContent).toBe("2Charmander");
     expect(screen.getByAltText("Greninja ex").closest("li")?.textContent).toBe("1Greninja ex");
     expect(screen.getByAltText("Venusaur ex").closest("li")?.textContent).toBe("2Venusaur ex");
+    for (const img of [charmander, screen.getByAltText("Greninja ex"), screen.getByAltText("Venusaur ex")]) {
+      expect(img.getAttribute("src")).toBeTruthy();
+      expect(img.getAttribute("src")).toContain("/thumbs/");
+    }
   });
 
   it("lists the cards of the most recently seen variant with cards when the hub is retired", async () => {

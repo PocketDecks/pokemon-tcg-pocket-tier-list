@@ -498,7 +498,8 @@
     "gameCount_few": "{{count}} meciuri",
     "gameCount_other": "{{count}} de meciuri",
     "vs": "vs",
-    "noProfileGames": "Nu sunt înregistrate meciuri împotriva unor adversari comuni pentru aceste deck-uri în această perioadă."
+    "noProfileGames": "Nu sunt înregistrate meciuri împotriva unor adversari comuni pentru aceste deck-uri în această perioadă.",
+    "profileHintBySamples": "Cei {{count}} adversari cu cele mai multe meciuri înregistrate. Numerele corespund rândurilor, iar inelul marchează 50%."
   },
   "common": {
     "loading": "Se încarcă...",

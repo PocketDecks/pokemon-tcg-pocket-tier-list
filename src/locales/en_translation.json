@@ -496,7 +496,8 @@
     "gameCount_one": "{{count}} game",
     "gameCount_other": "{{count}} games",
     "vs": "vs",
-    "noProfileGames": "No shared opponent games are recorded for these decks in this window."
+    "noProfileGames": "No shared opponent games are recorded for these decks in this window.",
+    "profileHintBySamples": "The {{count}} opponents with the most recorded games. Numbers match the rows, and the ring marks 50%."
   },
   "common": {
     "loading": "Loading...",

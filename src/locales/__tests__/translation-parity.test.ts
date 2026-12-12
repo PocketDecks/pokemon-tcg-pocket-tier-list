@@ -212,6 +212,25 @@ describe("plural families", () => {
     }
   );
 
+  it.each(Object.entries(locales))(
+    "%s renders every game count with its number visible",
+    async (locale, localeData) => {
+      const instance = createInstance();
+      await instance.init({
+        lng: locale,
+        fallbackLng: false,
+        resources: { [locale]: { translation: localeData } },
+        interpolation: { escapeValue: false },
+      });
+
+      for (const count of COUNTS) {
+        const rendered = instance.t("compare.gameCount", { count });
+        expect(rendered).toContain(String(count));
+        expect(rendered).not.toBe("compare.gameCount");
+      }
+    }
+  );
+
   it("renders Romanian game counts in the few and other forms", async () => {
     const instance = createInstance();
     await instance.init({
@@ -241,7 +260,9 @@ describe("hub stat labels", () => {
     "%s names the top-ranked variant instead of the English superlative",
     (_locale, localeData) => {
       for (const key of STAT_KEYS) {
-        expect(readLabel(localeData as LocaleData, key)).not.toBe(readLabel(en, key));
+        const label = readLabel(localeData as LocaleData, key);
+        expect(label.trim()).not.toBe("");
+        expect(label).not.toBe(readLabel(en, key));
       }
     }
   );

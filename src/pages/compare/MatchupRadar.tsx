@@ -31,8 +31,10 @@ export interface RadarColors {
 
 export const RADAR_MARGIN = { top: 8, right: 24, bottom: 8, left: 24 } as const;
 
-export const radarOuterRadius = (width: number, height: number): number =>
-  Math.min(width - RADAR_MARGIN.left - RADAR_MARGIN.right, height - RADAR_MARGIN.top - RADAR_MARGIN.bottom) * 0.62;
+export const radarOuterRadius = (width: number, height: number): number => {
+  const scale = width >= 700 ? 0.62 : 0.42;
+  return Math.min(width - RADAR_MARGIN.left - RADAR_MARGIN.right, height - RADAR_MARGIN.top - RADAR_MARGIN.bottom) * scale;
+};
 
 export const radarReferenceRadius = (width: number, height: number): number =>
   radarOuterRadius(width, height) * 0.5;
@@ -142,7 +144,11 @@ const MatchupRadar = ({ points, nameA, nameB, colors, shareLabel, gamesLabel, vs
     <ChartFrame ref={frameRef} role="img" aria-label={`${nameA} ${vsLabel} ${nameB}`}>
       {isPrerender ? null : (
         <ResponsiveContainer width="100%" height="100%">
-          <RadarChart data={points} outerRadius="62%" margin={RADAR_MARGIN}>
+          <RadarChart
+            data={points}
+            outerRadius={frameSize !== null ? radarOuterRadius(frameSize.width, frameSize.height) : "62%"}
+            margin={RADAR_MARGIN}
+          >
             <PolarGrid stroke={chrome.grid} />
             <PolarAngleAxis dataKey="label" tick={{ fill: chrome.tick, fontSize: 11 }} />
             <PolarRadiusAxis

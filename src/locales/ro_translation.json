@@ -482,7 +482,9 @@
     "compareThis": "Compară acest deck",
     "matchupHeading": "Matchup-uri",
     "opponent": "Adversar",
-    "profileHint": "Cei {{count}} adversari cu cea mai mare pondere în meta. Numerele corespund rândurilor, iar inelul marchează 50%."
+    "profileHint": "Cei {{count}} adversari cu cea mai mare pondere în meta. Numerele corespund rândurilor, iar inelul marchează 50%.",
+    "gameCount_one": "{{count}} meci",
+    "gameCount_other": "{{count}} meciuri"
   },
   "common": {
     "loading": "Se încarcă...",

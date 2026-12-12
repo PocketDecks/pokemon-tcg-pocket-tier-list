@@ -481,7 +481,9 @@
     "compareThis": "Comparar este deck",
     "matchupHeading": "Enfrentamientos",
     "opponent": "Rival",
-    "profileHint": "Los {{count}} rivales con más peso en el meta. Los números coinciden con las filas y el anillo marca el 50%."
+    "profileHint": "Los {{count}} rivales con más peso en el meta. Los números coinciden con las filas y el anillo marca el 50%.",
+    "gameCount_one": "{{count}} partida",
+    "gameCount_other": "{{count}} partidas"
   },
   "common": {
     "loading": "Cargando...",

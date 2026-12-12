@@ -481,7 +481,9 @@
     "compareThis": "Dieses Deck vergleichen",
     "matchupHeading": "Matchups",
     "opponent": "Gegner",
-    "profileHint": "Die {{count}} schwersten Gegner nach Meta-Anteil. Nummern entsprechen den Zeilen, der Ring markiert 50%."
+    "profileHint": "Die {{count}} schwersten Gegner nach Meta-Anteil. Nummern entsprechen den Zeilen, der Ring markiert 50%.",
+    "gameCount_one": "{{count}} Spiel",
+    "gameCount_other": "{{count}} Spiele"
   },
   "common": {
     "loading": "Wird geladen...",

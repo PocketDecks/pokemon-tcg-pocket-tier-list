@@ -147,6 +147,24 @@ describe("compareMatchupProfiles", () => {
     ]);
   });
 
+  it("keeps a heavy opponent neither deck has played, with its samples left empty", () => {
+    const rows = compareMatchupProfiles(
+      {
+        altaria: [{ name: "light", winRate: 0.5, totalGames: 400 }],
+        charizard: [{ name: "light", winRate: 0.5, totalGames: 300 }],
+      },
+      "altaria",
+      "charizard",
+      { heavy: { share: 0.3 }, light: { share: 0.1 } },
+      2
+    );
+
+    expect(rows.map((row) => [row.opponent, row.a?.games ?? null, row.b?.games ?? null, row.share])).toEqual([
+      ["heavy", null, null, 0.3],
+      ["light", 400, 300, 0.1],
+    ]);
+  });
+
   it("drops the Total row and both decks, respects the limit and handles missing data", () => {
     const rows = compareMatchupProfiles(matchups, "altaria", "charizard", shares);
 

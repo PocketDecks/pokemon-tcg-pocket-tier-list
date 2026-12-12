@@ -481,7 +481,9 @@
     "compareThis": "Confronta questo deck",
     "matchupHeading": "Scontri",
     "opponent": "Avversario",
-    "profileHint": "Gli {{count}} avversari più presenti nel meta. I numeri corrispondono alle righe e l’anello segna il 50%."
+    "profileHint": "Gli {{count}} avversari più presenti nel meta. I numeri corrispondono alle righe e l’anello segna il 50%.",
+    "gameCount_one": "{{count}} partita",
+    "gameCount_other": "{{count}} partite"
   },
   "common": {
     "loading": "Caricamento...",

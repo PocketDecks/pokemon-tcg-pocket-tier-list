@@ -1,4 +1,4 @@
-import { useMemo } from "react";
+import { useMemo, type ReactNode } from "react";
 import { useSearchParams } from "react-router";
 import { useTranslation } from "react-i18next";
 import { useDecks, useMatchups } from "../../app/use-decks";
@@ -12,6 +12,8 @@ import {
   type WinRateSample,
 } from "../../app/compare-decks";
 import { deckDisplayName, variantDisplayName } from "../../app/deck-display";
+import { deckHref } from "../../app/deck-window-link";
+import { useMetaWindow } from "../../app/use-meta-window";
 import { cardThumbHeight, cardThumbSrcSet, cardThumbUrl, onDeckThumbError } from "../../app/deck-thumb";
 import { matrixColourFor, matrixInk } from "../../app/matrix-colour";
 import useDeckTiers, { tierForDeck } from "../../app/use-deck-tiers";
@@ -73,6 +75,44 @@ const percent = (value: number): string => `${(value * 100).toFixed(1)}%`;
 
 const winRate = (value: number): string => `${Math.round(value * 100)}%`;
 
+interface DeckPanelProps {
+  deck: ResolvedDeck;
+  name: string;
+  tier: ReturnType<typeof tierForDeck>;
+  label: string;
+  controlId: string;
+  options: ReactNode;
+  href: string;
+  onChange: (id: string) => void;
+}
+
+const DeckPanel = ({ deck, name, tier, label, controlId, options, href, onChange }: DeckPanelProps) => {
+  const { t } = useTranslation();
+  return (
+    <DeckSlot>
+      <SlotTop>
+        <ArtPair>
+          {deck.iconPrimary && <DeckArt src={deck.iconPrimary.image} size={8} />}
+          {deck.iconSecondary && <DeckArt src={deck.iconSecondary.image} size={8} />}
+        </ArtPair>
+        <SlotBody>
+          <SlotName>{name}</SlotName>
+          <SlotMeta>
+            {tier && <TierChip $color={tier.color}>{tier.label}</TierChip>}
+            <SlotLink to={href}>{t("compare.openDeck")}</SlotLink>
+          </SlotMeta>
+        </SlotBody>
+      </SlotTop>
+      <SlotSelect>
+        <SlotLabel htmlFor={controlId}>{label}</SlotLabel>
+        <Dropdown id={controlId} value={deck.id} onChange={(event) => onChange(event.target.value)}>
+          {options}
+        </Dropdown>
+      </SlotSelect>
+    </DeckSlot>
+  );
+};
+
 const ComparePage = () => {
   const { t } = useTranslation();
   const { theme } = useTheme();
@@ -83,6 +123,7 @@ const ComparePage = () => {
   const { matchupsByName, loading: matchupsLoading, error: matchupsError } = useMatchups();
   const tiers = useDeckTiers(decksState.decks);
   const [params, setParams] = useSearchParams();
+  const { window } = useMetaWindow();
   useWindowSearchParam();
 
   const ranked = useMemo(() => rankedDecks(decksState.decks ?? []), [decksState.decks]);
@@ -145,17 +186,26 @@ const ComparePage = () => {
     [deckA, deckB]
   );
 
+  // The share map carries the comparison's own decks too; leaving them in would
+  // let a deck rank itself as an opponent with no sample behind the row.
+  const opponentShares = useMemo(() => {
+    const shares = decksState.metaShareBySlug;
+    if (!shares) return null;
+    const own = new Set([
+      deckA?.id,
+      deckB?.id,
+      deckA?.name,
+      deckB?.name,
+    ]);
+    return Object.fromEntries(Object.entries(shares).filter(([key]) => !own.has(key)));
+  }, [decksState.metaShareBySlug, deckA, deckB]);
+
   const matchupRows = useMemo(
     () =>
       deckA && deckB
-        ? compareMatchupProfiles(
-            matchupsByName,
-            deckA.name,
-            deckB.name,
-            decksState.metaShareBySlug
-          )
+        ? compareMatchupProfiles(matchupsByName, deckA.name, deckB.name, opponentShares)
         : [],
-    [deckA, deckB, matchupsByName, decksState.metaShareBySlug]
+    [deckA, deckB, matchupsByName, opponentShares]
   );
 
   const selectDeck = (side: "a" | "b", id: string) => {
@@ -260,9 +310,7 @@ const ComparePage = () => {
       <RateChip $bg={background} $ink={matrixInk(scale, background)}>
         {winRate(sample.winRate)}
         <RateGames aria-hidden="true">({sample.games})</RateGames>
-        <VisuallyHidden>
-          {t("deckPage.matchupGameCount", { ns: "seo", count: sample.games })}
-        </VisuallyHidden>
+        <VisuallyHidden>{t("compare.gameCount", { count: sample.games })}</VisuallyHidden>
       </RateChip>
     );
   };
@@ -333,16 +381,18 @@ const ComparePage = () => {
   const coreName = (part: string): string =>
     part.replace(/^Mega\s+/i, "").replace(/\s+ex$/i, "").trim();
 
-  const profileRows = matchupRows.filter((row) => row.a !== null && row.b !== null);
-  const displayNames = profileRows.map((row) => variantDisplayName(row.opponent).split(" / "));
+  const profileRows = matchupRows
+    .map((row, index) => ({ row, index }))
+    .filter((entry) => entry.row.a !== null && entry.row.b !== null);
+  const displayNames = profileRows.map((entry) => variantDisplayName(entry.row.opponent).split(" / "));
   const coreCounts = new Map<string, number>();
   for (const [first] of displayNames) {
     const core = coreName(first ?? "");
     coreCounts.set(core, (coreCounts.get(core) ?? 0) + 1);
   }
 
-  const profilePoints: RadarPoint[] = profileRows.map((row, index) => {
-    const [first, second] = displayNames[index];
+  const profilePoints: RadarPoint[] = profileRows.map(({ row, index }, position) => {
+    const [first, second] = displayNames[position];
     const core = coreName(first ?? "");
     const label = (coreCounts.get(core) ?? 0) > 1 && second ? `${core}/${coreName(second)}` : core;
     return {
@@ -382,61 +432,31 @@ const ComparePage = () => {
         </PageHead>
 
         <DeckBar>
-          <DeckSlot>
-            <SlotTop>
-              <ArtPair>
-                {deckA.iconPrimary && <DeckArt src={deckA.iconPrimary.image} size={8} />}
-                {deckA.iconSecondary && <DeckArt src={deckA.iconSecondary.image} size={8} />}
-              </ArtPair>
-              <SlotBody>
-                <SlotName>{nameA}</SlotName>
-                <SlotMeta>
-                  {tierA && <TierChip $color={tierA.color}>{tierA.label}</TierChip>}
-                  <SlotLink to={`/deck/${deckA.id}`}>{t("compare.openDeck")}</SlotLink>
-                </SlotMeta>
-              </SlotBody>
-            </SlotTop>
-            <SlotSelect>
-              <SlotLabel htmlFor="compare-deck-a">{t("compare.deckA")}</SlotLabel>
-              <Dropdown
-                id="compare-deck-a"
-                value={deckA.id}
-                onChange={(event) => selectDeck("a", event.target.value)}
-              >
-                {options}
-              </Dropdown>
-            </SlotSelect>
-          </DeckSlot>
+          <DeckPanel
+            deck={deckA}
+            name={nameA}
+            tier={tierA}
+            label={t("compare.deckA")}
+            controlId="compare-deck-a"
+            options={options}
+            href={deckHref(deckA.id, window)}
+            onChange={(id) => selectDeck("a", id)}
+          />
 
           <SwapButton type="button" onClick={swapDecks}>
             {t("compare.swap")}
           </SwapButton>
 
-          <DeckSlot>
-            <SlotTop>
-              <ArtPair>
-                {deckB.iconPrimary && <DeckArt src={deckB.iconPrimary.image} size={8} />}
-                {deckB.iconSecondary && <DeckArt src={deckB.iconSecondary.image} size={8} />}
-              </ArtPair>
-              <SlotBody>
-                <SlotName>{nameB}</SlotName>
-                <SlotMeta>
-                  {tierB && <TierChip $color={tierB.color}>{tierB.label}</TierChip>}
-                  <SlotLink to={`/deck/${deckB.id}`}>{t("compare.openDeck")}</SlotLink>
-                </SlotMeta>
-              </SlotBody>
-            </SlotTop>
-            <SlotSelect>
-              <SlotLabel htmlFor="compare-deck-b">{t("compare.deckB")}</SlotLabel>
-              <Dropdown
-                id="compare-deck-b"
-                value={deckB.id}
-                onChange={(event) => selectDeck("b", event.target.value)}
-              >
-                {options}
-              </Dropdown>
-            </SlotSelect>
-          </DeckSlot>
+          <DeckPanel
+            deck={deckB}
+            name={nameB}
+            tier={tierB}
+            label={t("compare.deckB")}
+            controlId="compare-deck-b"
+            options={options}
+            href={deckHref(deckB.id, window)}
+            onChange={(id) => selectDeck("b", id)}
+          />
         </DeckBar>
 
         <Section aria-busy={matchupsLoading}>
@@ -471,17 +491,15 @@ const ComparePage = () => {
         <Section>
           <SectionHead>{t("compare.matchupHeading")}</SectionHead>
           <ProfileHint>{t("compare.profileHint", { count: profilePoints.length })}</ProfileHint>
-          {profilePoints.length >= 3 ? (
+          {profilePoints.length >= 3 && (
             <MatchupRadar
               points={profilePoints}
               nameA={nameA}
               nameB={nameB}
               colors={{ theme, first: series[0], second: series[1] }}
               shareLabel={t("compare.metaShare")}
-              gamesLabel={(count) => t("deckPage.matchupGameCount", { ns: "seo", count })}
+              gamesLabel={(count) => t("compare.gameCount", { count })}
             />
-          ) : (
-            <Notice>{t("compare.noGames")}</Notice>
           )}
           {matchupBody}
         </Section>

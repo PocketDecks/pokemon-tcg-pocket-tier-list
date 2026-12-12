@@ -1,0 +1,54 @@
+import { describe, expect, it, vi } from "vitest";
+import { render, screen } from "@testing-library/react";
+import MatchupRadar, { type RadarPoint } from "../MatchupRadar";
+
+const chartSpy = vi.hoisted(() => ({
+  data: [] as unknown[],
+  angleKey: "",
+  seriesKeys: [] as string[],
+}));
+
+vi.mock("recharts", () => ({
+  ResponsiveContainer: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
+  RadarChart: ({ children, data }: { children: React.ReactNode; data: unknown[] }) => {
+    chartSpy.data = data;
+    return <div>{children}</div>;
+  },
+  PolarGrid: () => null,
+  PolarAngleAxis: ({ dataKey }: { dataKey: string }) => {
+    chartSpy.angleKey = dataKey;
+    return null;
+  },
+  PolarRadiusAxis: () => null,
+  Radar: ({ dataKey }: { dataKey: string }) => {
+    chartSpy.seriesKeys.push(dataKey);
+    return null;
+  },
+  Tooltip: () => null,
+}));
+
+const points: RadarPoint[] = [
+  { label: "1 Suicune", opponent: "Suicune ex / Baxcalibur", a: 60, b: 35, aGames: 40, bGames: 60, share: "8.0%" },
+  { label: "2 Miraidon", opponent: "Miraidon ex / Magnezone", a: 50, b: 55, aGames: 30, bGames: 35, share: "6.0%" },
+  { label: "3 Entei", opponent: "Entei ex / Charizard", a: 45, b: 50, aGames: 25, bGames: 28, share: null },
+];
+
+describe("MatchupRadar", () => {
+  it("plots every point on the label axis with one series per deck", () => {
+    render(
+      <MatchupRadar
+        points={points}
+        nameA="Altaria / Espeon"
+        nameB="Charizard ex / Pidgeot"
+        colors={{ theme: "dark", first: "#256abf", second: "#b8312f" }}
+        shareLabel="Meta share"
+        gamesLabel={(count) => `${count} games`}
+      />
+    );
+
+    expect(chartSpy.data).toEqual(points);
+    expect(chartSpy.angleKey).toBe("label");
+    expect(chartSpy.seriesKeys).toEqual(["a", "b"]);
+    expect(screen.getByRole("img", { name: "Altaria / Espeon vs Charizard ex / Pidgeot" })).toBeInTheDocument();
+  });
+});

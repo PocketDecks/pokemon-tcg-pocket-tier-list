@@ -101,10 +101,10 @@ const sampleFor = (
 ): WinRateSample | null => headToHead(matchupsByName, from, opponent);
 
 /**
- * The shared slice of two decks' matchup tables: every opponent either deck has
- * played, with both win rates and the opponent's meta share. Rows are ordered by
- * how much of the field the opponent occupies, then by the combined sample size,
- * so the heaviest matchups lead.
+ * The heaviest matchups across two decks: opponents ranked by their slice of the
+ * field first, carrying both win rates when they exist and null where a deck has
+ * no sample. Ranking by share keeps a big opponent in the list even when neither
+ * deck has played it, so a missing sample never promotes a smaller one.
  */
 export const compareMatchupProfiles = (
   matchupsByName: Record<string, readonly MatchupRow[] | undefined> | null,
@@ -119,9 +119,12 @@ export const compareMatchupProfiles = (
     const rows = Object.hasOwn(matchupsByName, name) ? matchupsByName[name] : undefined;
     for (const row of rows ?? []) {
       if (row.name === "Total" || row.name === from || row.name === to) continue;
-      if (row.totalGames <= 0) continue;
       opponents.add(row.name);
     }
+  }
+  for (const name of Object.keys(shares ?? {})) {
+    if (name === from || name === to || name === "Total") continue;
+    opponents.add(name);
   }
 
   return [...opponents]

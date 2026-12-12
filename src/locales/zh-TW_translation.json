@@ -480,7 +480,9 @@
     "compareThis": "對比這個牌組",
     "matchupHeading": "對局",
     "opponent": "對手",
-    "profileHint": "環境佔比最高的{{count}}個對手。編號與表格列對應，圓環表示 50%。"
+    "profileHint": "環境佔比最高的{{count}}個對手。編號與表格列對應，圓環表示 50%。",
+    "gameCount_one": "{{count}} 場對局",
+    "gameCount_other": "{{count}} 場對局"
   },
   "common": {
     "loading": "載入中...",

@@ -480,7 +480,9 @@
     "compareThis": "이 덱 비교하기",
     "matchupHeading": "상성",
     "opponent": "상대",
-    "profileHint": "메타 점유율이 큰 {{count}}개 상대입니다. 번호는 표의 행과 같고, 고리는 50%를 나타냅니다."
+    "profileHint": "메타 점유율이 큰 {{count}}개 상대입니다. 번호는 표의 행과 같고, 고리는 50%를 나타냅니다.",
+    "gameCount_one": "{{count}}경기",
+    "gameCount_other": "{{count}}경기"
   },
   "common": {
     "loading": "불러오는 중...",

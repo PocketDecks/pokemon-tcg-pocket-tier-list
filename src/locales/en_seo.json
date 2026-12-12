@@ -116,6 +116,6 @@
     "statsHeading": "Read the numbers row by row",
     "statsBody": "Meta share is the deck's slice of the games counted in the selected window. Overall win rate uses every recorded matchup for that deck. Head to head counts only the games the two decks played against each other, so a small sample there is weaker evidence than the rows above it.",
     "cardsHeading": "See the gap between the card lists",
-    "cardsBody": "Each card column counts copies from the highest-scoring list the current filters keep. A card in both decks shows both counts, so a 2 / 1 split is visible before you rebuild either list. Open a deck page from its panel to check the full profile, swaps and matchup data."
+    "cardsBody": "Each card column counts copies from the highest-scoring list the current filters keep. A card in both decks shows both counts, so a 2 / 1 split is visible before you rebuild either list. A comparison link can still resolve a deck the active filter hides, so a linked list may not satisfy that filter. Open a deck page from its panel to check the full profile, swaps and matchup data."
   }
 }

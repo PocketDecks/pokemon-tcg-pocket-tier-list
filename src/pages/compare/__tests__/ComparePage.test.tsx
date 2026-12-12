@@ -89,6 +89,13 @@ const state = vi.hoisted(() => ({
   status: "ready" as "ready" | "loading" | "error",
   error: new Error("boom"),
   matchupsByName: null as Record<string, unknown> | null,
+  shares: {
+    "altaria-espeon": { share: 0.2 },
+    "charizard-pidgeot": { share: 0.1 },
+    "suicune-a4a-020&baxcalibur-b2a-036": { share: 0.08 },
+    "miraidon-a2-040&magnezone-a2-050": { share: 0.06 },
+    "entei-ex-a4a-010&charizard-c1-018": { share: 0.04 },
+  } as Record<string, { share: number }>,
   matchupsLoading: false,
   matchupsError: null as Error | null,
 }));
@@ -97,13 +104,7 @@ vi.mock("../../../app/use-decks", () => ({
   useDecks: () => ({
     decks: state.status === "ready" ? state.decks : null,
     rawDecks: state.status === "ready" ? state.rawDecks : null,
-    metaShareBySlug: {
-      "altaria-espeon": { share: 0.2 },
-      "charizard-pidgeot": { share: 0.1 },
-      "suicune-a4a-020&baxcalibur-b2a-036": { share: 0.08 },
-      "miraidon-a2-040&magnezone-a2-050": { share: 0.06 },
-      "entei-ex-a4a-010&charizard-c1-018": { share: 0.04 },
-    },
+    metaShareBySlug: state.shares,
     status: state.status,
     error: state.error,
     scoreBaseline: null,
@@ -118,6 +119,24 @@ vi.mock("../../../app/use-decks", () => ({
 vi.mock("../../../ads/ContentReadyContext", () => ({ useMarkContentReady: vi.fn() }));
 
 vi.mock("../../../app/use-theme", () => ({ useTheme: () => ({ theme: "dark", toggle: vi.fn() }) }));
+
+vi.mock("../MatchupRadar", () => ({
+  default: ({
+    points,
+    nameA,
+    nameB,
+  }: {
+    points: { label: string; a: number; b: number }[];
+    nameA: string;
+    nameB: string;
+  }) => (
+    <div role="img" aria-label={`${nameA} vs ${nameB}`} data-points={points.length}>
+      {points.map((point) => (
+        <span key={point.label}>{`${point.label} ${point.a}/${point.b}`}</span>
+      ))}
+    </div>
+  ),
+}));
 
 const LocationProbe = () => {
   const location = useLocation();
@@ -255,7 +274,7 @@ describe("ComparePage", () => {
     expect(within(row).getByText("60 games")).toBeInTheDocument();
   });
 
-  it("draws the matchup profile from the opponents both decks played", () => {
+  it("plots both decks' rates for the opponents they share, labelled with the table row numbers", () => {
     state.matchupsByName = {
       "altaria-b1-184&espeon-b3a-020": [
         { name: "suicune-a4a-020&baxcalibur-b2a-036", winRate: 0.6, totalGames: 40 },
@@ -273,12 +292,44 @@ describe("ComparePage", () => {
 
     renderPage();
 
-    expect(
-      screen.getByRole("img", {
-        name: "Altaria / Espeon vs Charizard ex / Pidgeot",
-      })
-    ).toBeInTheDocument();
+    const chart = screen.getByRole("img", {
+      name: "Altaria / Espeon vs Charizard ex / Pidgeot",
+    });
+    expect(chart).toHaveAttribute("data-points", "3");
+    expect(chart).toHaveTextContent("1 Suicune 60/35");
+    expect(chart).toHaveTextContent("2 Miraidon 50/55");
+    expect(chart).toHaveTextContent("3 Entei 45/50");
     expect(screen.getByRole("heading", { name: "Matchups" })).toBeInTheDocument();
+  });
+
+  it("keeps the table numbering when a one-sided opponent cannot be plotted", () => {
+    const oneSided = "venusaur-a1-004&pikachu-a1-010";
+    state.shares = { ...state.shares, [oneSided]: { share: 0.09 } };
+    state.matchupsByName = {
+      "altaria-b1-184&espeon-b3a-020": [
+        { name: "miraidon-a2-040&magnezone-a2-050", winRate: 0.5, totalGames: 30 },
+        { name: "suicune-a4a-020&baxcalibur-b2a-036", winRate: 0.6, totalGames: 40 },
+        { name: "entei-ex-a4a-010&charizard-c1-018", winRate: 0.45, totalGames: 25 },
+        { name: oneSided, winRate: 0.7, totalGames: 12 },
+      ],
+      "charizard-b1a-014&pidgeot-a1-001": [
+        { name: "suicune-a4a-020&baxcalibur-b2a-036", winRate: 0.35, totalGames: 60 },
+        { name: "miraidon-a2-040&magnezone-a2-050", winRate: 0.55, totalGames: 35 },
+        { name: "entei-ex-a4a-010&charizard-c1-018", winRate: 0.5, totalGames: 28 },
+      ],
+    };
+
+    renderPage();
+
+    const chart = screen.getByRole("img", {
+      name: "Altaria / Espeon vs Charizard ex / Pidgeot",
+    });
+    expect(chart).toHaveAttribute("data-points", "3");
+    expect(chart).toHaveTextContent("2 Suicune 60/35");
+    expect(chart).toHaveTextContent("3 Miraidon 50/55");
+    expect(chart).toHaveTextContent("4 Entei 45/50");
+    const firstMatchupRow = chart.closest("section")?.querySelectorAll("tbody tr")[0];
+    expect(firstMatchupRow?.textContent).toContain("Venusaur");
   });
 
   it("says when the window holds no games between the two decks", () => {

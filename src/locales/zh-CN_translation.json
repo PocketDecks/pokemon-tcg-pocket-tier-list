@@ -480,7 +480,9 @@
     "compareThis": "对比这个卡组",
     "matchupHeading": "对局",
     "opponent": "对手",
-    "profileHint": "环境占比最高的{{count}}个对手。编号与表格行对应，圆环表示 50%。"
+    "profileHint": "环境占比最高的{{count}}个对手。编号与表格行对应，圆环表示 50%。",
+    "gameCount_one": "{{count}} 场对局",
+    "gameCount_other": "{{count}} 场对局"
   },
   "common": {
     "loading": "加载中...",

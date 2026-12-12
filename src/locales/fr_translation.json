@@ -481,7 +481,9 @@
     "compareThis": "Comparer ce deck",
     "matchupHeading": "Confrontations",
     "opponent": "Adversaire",
-    "profileHint": "Les {{count}} adversaires les plus présents dans le méta. Les numéros correspondent aux lignes, l’anneau marque 50%."
+    "profileHint": "Les {{count}} adversaires les plus présents dans le méta. Les numéros correspondent aux lignes, l’anneau marque 50%.",
+    "gameCount_one": "{{count}} partie",
+    "gameCount_other": "{{count}} parties"
   },
   "common": {
     "loading": "Chargement...",

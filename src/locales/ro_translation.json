@@ -144,7 +144,13 @@
     "sourceWonderPick": "prin Wonder Pick",
     "sourceCampaign": "dintr-o campanie",
     "sourcePromo": "un card promoțional",
-    "moreDecks": "Alte deck-uri puternice"
+    "moreDecks": "Alte deck-uri puternice",
+    "shareOverview": "Partajează",
+    "shareOverviewTitle": "Prezentarea deck-ului",
+    "shareOverviewShare": "Partajează",
+    "shareOverviewDownload": "Descarcă imaginea",
+    "shareOverviewGames": "Meciuri",
+    "shareOverviewClose": "Închide"
   },
   "energyDropdown": {
     "all": "Toate tipurile de energie",
@@ -430,7 +436,8 @@
     "statVariants": "Variante urmărite",
     "peakShareValue": "Vârf de {{value}}%",
     "winRateCompact": "{{value}}% victorii",
-    "metaShareCompact": "{{value}}% meta"
+    "metaShareCompact": "{{value}}% meta",
+    "allVariantsShort": "Toate variantele"
   },
   "expansionPage": {
     "home": "Acasă",

@@ -144,7 +144,13 @@
     "sourceWonderPick": "par Wonder Pick",
     "sourceCampaign": "d'une campagne",
     "sourcePromo": "une carte promo",
-    "moreDecks": "Autres decks solides"
+    "moreDecks": "Autres decks solides",
+    "shareOverview": "Partager",
+    "shareOverviewTitle": "Aperçu du deck",
+    "shareOverviewShare": "Partager",
+    "shareOverviewDownload": "Télécharger l’image",
+    "shareOverviewGames": "Parties",
+    "shareOverviewClose": "Fermer"
   },
   "energyDropdown": {
     "all": "Tous les types d'énergie",
@@ -429,7 +435,8 @@
     "statVariants": "Variantes suivies",
     "peakShareValue": "Pic à {{value}}%",
     "winRateCompact": "{{value}}% de wins",
-    "metaShareCompact": "{{value}}% du méta"
+    "metaShareCompact": "{{value}}% du méta",
+    "allVariantsShort": "Toutes les variantes"
   },
   "expansionPage": {
     "home": "Accueil",

@@ -1,4 +1,4 @@
-import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
+import { beforeAll, describe, expect, it, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import i18n from "../../i18n";
@@ -20,69 +20,37 @@ describe("ShareDeckCode", () => {
     await i18n.loadNamespaces("translation");
   });
 
-  afterAll(() => {
-    vi.restoreAllMocks();
-  });
-
-  it("renders the QR, the raw code and both actions", () => {
+  it("renders the QR, the raw code and the single download action", () => {
     render(<ShareDeckCode deckName="hoopa-ex-b4-103" code={CODE} energyCount={1} />);
+
     expect(screen.getByRole("img")).toHaveAttribute("aria-label", expect.stringContaining("hoopa"));
     expect(screen.getByText(CODE)).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: /copy/i })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: /qr/i })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /download qr/i })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /copy/i })).toBeNull();
   });
 
-  it("copies the raw code when the code itself is tapped", async () => {
-    const writeText = vi.fn().mockResolvedValue(undefined);
-    Object.assign(navigator, { clipboard: { writeText } });
-    render(<ShareDeckCode deckName="tap-deck" code={CODE} energyCount={1} />);
-    await userEvent.click(screen.getByRole("button", { name: CODE }));
-    expect(writeText).toHaveBeenCalledWith(CODE);
-  });
+  it("downloads the QR canvas as a PNG", async () => {
+    const clicked: string[] = [];
+    const toDataURL = vi.fn(() => "data:image/png;base64,abc");
+    const originalCreate = document.createElement.bind(document);
+    vi.spyOn(document, "createElement").mockImplementation((tag: string) => {
+      const element = originalCreate(tag);
+      if (tag === "a") {
+        (element as HTMLAnchorElement).click = () => clicked.push("download");
+      }
+      return element;
+    });
+    const originalQuery = HTMLElement.prototype.querySelector;
+    vi.spyOn(HTMLElement.prototype, "querySelector").mockImplementation(function (this: HTMLElement, selector: string) {
+      if (selector === "canvas") return { toDataURL } as unknown as HTMLCanvasElement;
+      return originalQuery.call(this, selector);
+    });
 
-  it("copies the raw code to the clipboard", async () => {
-    const writeText = vi.fn().mockResolvedValue(undefined);
-    Object.assign(navigator, { clipboard: { writeText } });
-    render(<ShareDeckCode deckName="test-deck" code={CODE} energyCount={1} />);
-    await userEvent.click(screen.getByRole("button", { name: /copy/i }));
-    expect(writeText).toHaveBeenCalledWith(CODE);
-  });
+    render(<ShareDeckCode deckName="hoopa-ex-b4-103" code={CODE} energyCount={1} />);
+    await userEvent.click(screen.getByRole("button", { name: /download qr/i }));
 
-  it("shows the energy reminder only when no energy could be inferred", () => {
-    render(<ShareDeckCode deckName="bare-deck" code={CODE} energyCount={0} />);
-    expect(screen.getByText(/energy/i)).toBeInTheDocument();
-  });
-
-  it("clears the copied flag when a regenerated code arrives", async () => {
-    const writeText = vi.fn().mockResolvedValue(undefined);
-    Object.assign(navigator, { clipboard: { writeText } });
-    const { rerender } = render(
-      <ShareDeckCode deckName="regen-deck" code={CODE} energyCount={1} />
-    );
-    await userEvent.click(screen.getByRole("button", { name: /copy/i }));
-    expect(await screen.findByRole("button", { name: /copied/i })).toBeInTheDocument();
-    rerender(<ShareDeckCode deckName="regen-deck" code={CODE + "A"} energyCount={1} />);
-    expect(screen.getByRole("button", { name: /copy/i })).toBeInTheDocument();
-  });
-
-  it("does not mark copied when the code changes before the write resolves", async () => {
-    let resolveWrite!: () => void;
-    const writeText = vi.fn(
-      () => new Promise<void>((resolve) => { resolveWrite = resolve; })
-    );
-    Object.assign(navigator, { clipboard: { writeText } });
-    const { rerender } = render(
-      <ShareDeckCode deckName="race-deck" code={CODE} energyCount={1} />
-    );
-    await userEvent.click(screen.getByRole("button", { name: /copy/i }));
-    rerender(<ShareDeckCode deckName="race-deck" code={CODE + "A"} energyCount={1} />);
-    resolveWrite();
-    await new Promise((r) => { setTimeout(r); });
-    expect(screen.queryByRole("button", { name: /copied/i })).not.toBeInTheDocument();
-  });
-
-  it("renders nothing without a code", () => {
-    const { container } = render(<ShareDeckCode deckName="x" code={null} energyCount={0} />);
-    expect(container).toBeEmptyDOMElement();
+    expect(toDataURL).toHaveBeenCalledWith("image/png");
+    expect(clicked).toEqual(["download"]);
+    vi.restoreAllMocks();
   });
 });

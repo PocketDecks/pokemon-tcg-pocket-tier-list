@@ -144,7 +144,13 @@
     "sourceWonderPick": "ワンダーピック",
     "sourceCampaign": "キャンペーン",
     "sourcePromo": "プロモカード",
-    "moreDecks": "他の有力デッキ"
+    "moreDecks": "他の有力デッキ",
+    "shareOverview": "共有",
+    "shareOverviewTitle": "デッキ概要",
+    "shareOverviewShare": "共有",
+    "shareOverviewDownload": "画像を保存",
+    "shareOverviewGames": "試合数",
+    "shareOverviewClose": "閉じる"
   },
   "energyDropdown": {
     "all": "すべてのエネルギータイプ",
@@ -428,7 +434,8 @@
     "statVariants": "記録された変種",
     "peakShareValue": "ピーク {{value}}%",
     "winRateCompact": "勝率{{value}}%",
-    "metaShareCompact": "メタ{{value}}%"
+    "metaShareCompact": "メタ{{value}}%",
+    "allVariantsShort": "すべての変種"
   },
   "expansionPage": {
     "home": "ホーム",

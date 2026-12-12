@@ -212,6 +212,19 @@ export const matrixInkHex: Record<string, string> = {
   "var(--on-accent)": "#1A1A17",
 };
 
+// Canvas output cannot read CSS variables, so the share card carries its own
+// resolved palette here with the rest of the colour tokens.
+export const shareCardTokens = {
+  background: "#0E0E0C",
+  ink: "#FFFFFF",
+  muted: "rgba(255, 255, 255, 0.62)",
+  faint: "rgba(255, 255, 255, 0.38)",
+  line: "rgba(255, 255, 255, 0.14)",
+  plate: "#FFFFFF",
+  plateInk: "#111111",
+  scrim: "rgba(0, 0, 0, 0.72)",
+};
+
 export type MatrixScale = {
   even: string;
   favoured: string;

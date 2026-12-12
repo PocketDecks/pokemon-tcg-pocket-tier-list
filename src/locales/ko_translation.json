@@ -144,7 +144,13 @@
     "sourceWonderPick": "원더 픽",
     "sourceCampaign": "캠페인",
     "sourcePromo": "프로모 카드",
-    "moreDecks": "다른 강력한 덱"
+    "moreDecks": "다른 강력한 덱",
+    "shareOverview": "공유",
+    "shareOverviewTitle": "덱 요약",
+    "shareOverviewShare": "공유",
+    "shareOverviewDownload": "이미지 다운로드",
+    "shareOverviewGames": "경기 수",
+    "shareOverviewClose": "닫기"
   },
   "energyDropdown": {
     "all": "모든 에너지 타입",
@@ -428,7 +434,8 @@
     "statVariants": "기록된 변형",
     "peakShareValue": "최고 {{value}}%",
     "winRateCompact": "승률 {{value}}%",
-    "metaShareCompact": "메타 {{value}}%"
+    "metaShareCompact": "메타 {{value}}%",
+    "allVariantsShort": "모든 변형"
   },
   "expansionPage": {
     "home": "홈",

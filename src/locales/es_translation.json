@@ -144,7 +144,13 @@
     "sourceWonderPick": "por Wonder Pick",
     "sourceCampaign": "de una campaña",
     "sourcePromo": "una carta promocional",
-    "moreDecks": "Otros mazos fuertes"
+    "moreDecks": "Otros mazos fuertes",
+    "shareOverview": "Compartir",
+    "shareOverviewTitle": "Resumen del mazo",
+    "shareOverviewShare": "Compartir",
+    "shareOverviewDownload": "Descargar imagen",
+    "shareOverviewGames": "Partidas",
+    "shareOverviewClose": "Cerrar"
   },
   "energyDropdown": {
     "all": "Todos los tipos de Energía",
@@ -429,7 +435,8 @@
     "statVariants": "Variantes registradas",
     "peakShareValue": "Máximo {{value}}%",
     "winRateCompact": "{{value}}% victorias",
-    "metaShareCompact": "{{value}}% meta"
+    "metaShareCompact": "{{value}}% meta",
+    "allVariantsShort": "Todas las variantes"
   },
   "expansionPage": {
     "home": "Inicio",

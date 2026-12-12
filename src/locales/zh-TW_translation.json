@@ -144,7 +144,13 @@
     "sourceWonderPick": "神奇選取",
     "sourceCampaign": "活動",
     "sourcePromo": "宣傳卡",
-    "moreDecks": "其他強勢牌組"
+    "moreDecks": "其他強勢牌組",
+    "shareOverview": "分享",
+    "shareOverviewTitle": "牌組概覽",
+    "shareOverviewShare": "分享",
+    "shareOverviewDownload": "下載圖片",
+    "shareOverviewGames": "對局數",
+    "shareOverviewClose": "關閉"
   },
   "energyDropdown": {
     "all": "所有能量屬性",
@@ -428,7 +434,8 @@
     "statVariants": "記錄變體",
     "peakShareValue": "峰值 {{value}}%",
     "winRateCompact": "勝率 {{value}}%",
-    "metaShareCompact": "環境 {{value}}%"
+    "metaShareCompact": "環境 {{value}}%",
+    "allVariantsShort": "全部變體"
   },
   "expansionPage": {
     "home": "首頁",

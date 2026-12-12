@@ -16,6 +16,7 @@ import { DEFAULT_WINDOW, isPremiumWindow } from "../../types/meta-windows";
 import { useMetaWindow } from "../../app/use-meta-window";
 import useWindowSearchParam from "../../app/use-window-search-param";
 import ShareDeckCode from "../../components/ShareDeckCode";
+import ShareDeckOverview from "../../components/ShareDeckOverview";
 import Tooltip from "../../components/Tooltip";
 import type { MetaShareEntry } from "../../types/pipeline-data";
 import NavIcon from "../../components/NavIcon";
@@ -24,7 +25,7 @@ import SeoContent from "../../components/SeoContent";
 import PilotGuideSection from "./PilotGuideSection";
 import { useMarkContentReady } from "../../ads/ContentReadyContext";
 import { countById, oneSwapAlternatives } from "../../app/deck-diff";
-import { deckDisplayName } from "../../app/deck-display";
+import { deckDisplayName, variantDisplayName } from "../../app/deck-display";
 import DeckHero from "./DeckHero";
 import DeckEmptyState from "./DeckEmptyState";
 import MatchupListSection from "./MatchupListSection";
@@ -46,6 +47,7 @@ import {
   BackToTierList,
   CompareDeckLink,
   CardSection,
+  DeckActions,
   KeyStats,
   KeyStatRow,
   KeyStatValue,
@@ -207,14 +209,38 @@ const DeckDetailPage = () => {
     <>
       <DeckHeadTags deck={deck} />
       <DeckHero deck={deck} tier={tierForDeck(tiers, deck.id)} stats={heroStats} />
-      <BackToTierList to={tierListHref}>
-        <BackIcon name="arrowRight" size={18} />
-        {t("notFound.backToTierList", "Back to the tier list")}
-      </BackToTierList>
-      <CompareDeckLink to={compareTo}>
-        {t("compare.compareThis")}
-      </CompareDeckLink>
-      <DeckHubLink variant={deckId ?? ""} />
+      <DeckActions>
+        <CompareDeckLink to={compareTo}>{t("compare.compareThis")}</CompareDeckLink>
+        <ShareDeckOverview
+          deckName={deck.name}
+          deckCode={deck.bestList.deckCode}
+          model={{
+            deckName: displayName,
+            tierLabel: tierForDeck(tiers, deck.id)?.label ?? null,
+            tierColour: tierForDeck(tiers, deck.id)?.color ?? null,
+            winRate: winRatePct === null ? null : winRatePct / 100,
+            metaShare: shareEntry?.share ?? null,
+            games: shareEntry ? Math.round(shareEntry.windowGames) : null,
+            alternatives: alternatives.map(({ diff }) => ({
+              removed: diff.removed[0]?.name ?? "",
+              added: diff.added[0]?.name ?? "",
+            })),
+            strong: strongAgainst.map((matchup) => ({
+              name: variantDisplayName(matchup.name, deckMap.get(matchup.name)),
+              winRate: matchup.winRate,
+            })),
+            weak: weakAgainst.map((matchup) => ({
+              name: variantDisplayName(matchup.name, deckMap.get(matchup.name)),
+              winRate: matchup.winRate,
+            })),
+          }}
+        />
+        <DeckHubLink variant={deckId ?? ""} />
+        <BackToTierList to={tierListHref}>
+          <BackIcon name="arrowRight" size={18} />
+          {t("notFound.backToTierList", "Back to the tier list")}
+        </BackToTierList>
+      </DeckActions>
       <StyledDeckPage>
         <CardSection>
           <DeckCardGrid cards={uniqueCards} counts={cardCounts} />
@@ -232,7 +258,7 @@ const DeckDetailPage = () => {
               </SubHeader>
               <KeyStats>
                 <KeyStatRow>
-                  <span>{t("deckPage.powerScore")}:</span>
+                  <span>{t("deckPage.powerScore")}</span>
                   <KeyStatValue>
                     {deck.powerScore === null
                       ? t("deckPage.unranked")
@@ -244,7 +270,7 @@ const DeckDetailPage = () => {
                   />
                 </KeyStatRow>
                 <KeyStatRow>
-                  <span>{t("deckPage.freqScore")}:</span>
+                  <span>{t("deckPage.freqScore")}</span>
                   <KeyStatValue>{deck.freqScore.toFixed(1)}</KeyStatValue>
                   <Tooltip
                     text={t("deckPage.freqScoreTooltip")}
@@ -252,7 +278,7 @@ const DeckDetailPage = () => {
                   />
                 </KeyStatRow>
                 <KeyStatRow>
-                  <span>{t("deckPage.metaScore")}:</span>
+                  <span>{t("deckPage.metaScore")}</span>
                   <KeyStatValue>
                     {deck.metaScore === null
                       ? t("deckPage.unranked")
@@ -264,7 +290,7 @@ const DeckDetailPage = () => {
                   />
                 </KeyStatRow>
                 <KeyStatRow>
-                  <span>{t("deckPage.cardScore")}:</span>
+                  <span>{t("deckPage.cardScore")}</span>
                   <KeyStatValue>{formatCardScore(deck.strength)}</KeyStatValue>
                   <Tooltip
                     text={t("deckPage.cardScoreTooltip")}
@@ -273,7 +299,7 @@ const DeckDetailPage = () => {
                 </KeyStatRow>
                 <KeyStatRow>
                   <span>
-                    {t("deckPage.popularity")} ({t(`windowDays.${metaWindow}`)}):
+                    {t("deckPage.popularity")} ({t(`windowDays.${metaWindow}`)})
                   </span>
                   <KeyStatValue>
                     {shareEntry ? Math.round(shareEntry.windowGames).toLocaleString() : "—"}

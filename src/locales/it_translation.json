@@ -144,7 +144,13 @@
     "sourceWonderPick": "tramite Wonder Pick",
     "sourceCampaign": "da una campagna",
     "sourcePromo": "una carta promozionale",
-    "moreDecks": "Altri mazzi solidi"
+    "moreDecks": "Altri mazzi solidi",
+    "shareOverview": "Condividi",
+    "shareOverviewTitle": "Panoramica del mazzo",
+    "shareOverviewShare": "Condividi",
+    "shareOverviewDownload": "Scarica immagine",
+    "shareOverviewGames": "Partite",
+    "shareOverviewClose": "Chiudi"
   },
   "energyDropdown": {
     "all": "Tutti i Tipi di Energia",
@@ -429,7 +435,8 @@
     "statVariants": "Varianti monitorate",
     "peakShareValue": "Picco {{value}}%",
     "winRateCompact": "{{value}}% vittorie",
-    "metaShareCompact": "{{value}}% meta"
+    "metaShareCompact": "{{value}}% meta",
+    "allVariantsShort": "Tutte le varianti"
   },
   "expansionPage": {
     "home": "Pagina iniziale",

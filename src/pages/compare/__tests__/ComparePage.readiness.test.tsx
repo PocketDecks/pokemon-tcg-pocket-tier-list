@@ -10,6 +10,8 @@ const notifyContentReady = vi.hoisted(() => vi.fn());
 
 vi.mock("../../../app/app-bootstrap", () => ({ notifyContentReady }));
 
+vi.mock("../../../app/use-is-premium", () => ({ default: () => false }));
+
 vi.mock("../../../app/use-decks", () => ({
   useDecks: () => ({
     decks: [

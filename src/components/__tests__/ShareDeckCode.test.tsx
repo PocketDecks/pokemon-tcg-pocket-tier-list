@@ -42,7 +42,7 @@ describe("ShareDeckCode", () => {
     });
 
     render(<ShareDeckCode deckName="hoopa-ex-b4-103" code={CODE} energyCount={1} />);
-    const rendered = screen.getByTestId("qr-canvas") as HTMLCanvasElement;
+    const rendered = screen.getByTestId<HTMLCanvasElement>("qr-canvas");
     Object.defineProperty(rendered, "toDataURL", { value: toDataURL });
     await userEvent.click(screen.getByRole("button", { name: /download qr/i }));
 

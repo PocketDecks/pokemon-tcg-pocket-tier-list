@@ -245,7 +245,7 @@ describe("ComparePage", () => {
 
     renderPage();
 
-    const section = screen.getByRole("heading", { name: "Matchup table" }).parentElement;
+    const section = screen.getByRole("heading", { name: "Matchups" }).parentElement;
     expect(section).not.toBeNull();
     const row = within(section as HTMLElement).getByRole("row", { name: /Suicune/ });
     expect(within(row).getByText("8.0%")).toBeInTheDocument();
@@ -278,7 +278,7 @@ describe("ComparePage", () => {
         name: "Altaria / Espeon vs Charizard ex / Pidgeot",
       })
     ).toBeInTheDocument();
-    expect(screen.getByRole("heading", { name: "Win rate by opponent" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Matchups" })).toBeInTheDocument();
   });
 
   it("says when the window holds no games between the two decks", () => {

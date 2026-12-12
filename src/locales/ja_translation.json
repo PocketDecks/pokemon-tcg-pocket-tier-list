@@ -470,10 +470,9 @@
     "notAvailable": "データなし",
     "needTwo": "比較するにはランク付けされたデッキが2つ必要です。",
     "compareThis": "このデッキを比較",
-    "matchupHeading": "相性表",
+    "matchupHeading": "相性",
     "opponent": "対戦相手",
-    "profileHeading": "対戦相手別の勝率",
-    "profileHint": "メタシェアの大きい{{count}}件の対戦相手です。ポイントに合わせるかタップすると両デッキの勝率を確認できます。"
+    "profileHint": "メタシェアの大きい{{count}}件の対戦相手です。番号は表の行に対応し、リングは50%を示します。"
   },
   "common": {
     "loading": "読み込み中...",

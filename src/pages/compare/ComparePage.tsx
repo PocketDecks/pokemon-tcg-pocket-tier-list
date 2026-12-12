@@ -19,7 +19,7 @@ import { useTheme } from "../../app/use-theme";
 import { useMarkContentReady } from "../../ads/ContentReadyContext";
 import { resolveDeckDetail, rawDeckId, type ResolvedDeck } from "../../app/deck-resolution";
 import useWindowSearchParam from "../../app/use-window-search-param";
-import { matrixScale } from "../../styles/theme-tokens";
+import { chartSeries, matrixScale } from "../../styles/theme-tokens";
 import MatchupRadar, { type RadarPoint } from "./MatchupRadar";
 import DeckArt from "../../components/DeckArt";
 import Dropdown from "../../components/Dropdown";
@@ -38,6 +38,7 @@ import {
   DiffColumnTitle,
   DiffColumns,
   DiffList,
+  Dot,
   EmptyNote,
   H2HName,
   H2HRow,
@@ -48,6 +49,7 @@ import {
   ProfileHint,
   RateChip,
   RateGames,
+  RowIndex,
   Section,
   SectionHead,
   SlotBody,
@@ -75,6 +77,7 @@ const ComparePage = () => {
   const { t } = useTranslation();
   const { theme } = useTheme();
   const scale = matrixScale[theme];
+  const series = chartSeries[theme];
   const cellColour = matrixColourFor(scale);
   const decksState = useDecks();
   const { matchupsByName, loading: matchupsLoading, error: matchupsError } = useMatchups();
@@ -297,16 +300,23 @@ const ComparePage = () => {
         <tr>
           <th scope="col">{t("compare.opponent")}</th>
           <th scope="col">{t("compare.metaShare")}</th>
-          <th scope="col">{nameA}</th>
-          <th scope="col">{nameB}</th>
+          <th scope="col">
+            <Dot $color={series[0]} aria-hidden="true" />
+            {nameA}
+          </th>
+          <th scope="col">
+            <Dot $color={series[1]} aria-hidden="true" />
+            {nameB}
+          </th>
         </tr>
       </thead>
       <tbody>
-        {matchupRows.map((row) => {
+        {matchupRows.map((row, index) => {
           const label = variantDisplayName(row.opponent);
           return (
             <tr key={row.opponent}>
               <th scope="row" title={label}>
+                <RowIndex aria-hidden="true">{index + 1}</RowIndex>
                 {label}
               </th>
               <td className="share">{row.share === null ? notAvailable : percent(row.share)}</td>
@@ -320,17 +330,31 @@ const ComparePage = () => {
     </TableFrame>
   );
 
-  const profilePoints: RadarPoint[] = matchupRows
-    .filter((row) => row.a !== null && row.b !== null)
-    .map((row, index) => ({
-      label: `${index + 1}`,
+  const coreName = (part: string): string =>
+    part.replace(/^Mega\s+/i, "").replace(/\s+ex$/i, "").trim();
+
+  const profileRows = matchupRows.filter((row) => row.a !== null && row.b !== null);
+  const displayNames = profileRows.map((row) => variantDisplayName(row.opponent).split(" / "));
+  const coreCounts = new Map<string, number>();
+  for (const [first] of displayNames) {
+    const core = coreName(first ?? "");
+    coreCounts.set(core, (coreCounts.get(core) ?? 0) + 1);
+  }
+
+  const profilePoints: RadarPoint[] = profileRows.map((row, index) => {
+    const [first, second] = displayNames[index];
+    const core = coreName(first ?? "");
+    const label = (coreCounts.get(core) ?? 0) > 1 && second ? `${core}/${coreName(second)}` : core;
+    return {
+      label: `${index + 1} ${label}`,
       opponent: variantDisplayName(row.opponent),
       a: Math.round(row.a!.winRate * 100),
       b: Math.round(row.b!.winRate * 100),
       aGames: row.a!.games,
       bGames: row.b!.games,
       share: row.share === null ? null : percent(row.share),
-    }));
+    };
+  });
 
   const diffRow = (entry: ComparedCard, counts: string) => (
     <CardRow key={entry.card.id}>
@@ -445,23 +469,20 @@ const ComparePage = () => {
         </Section>
 
         <Section>
-          <SectionHead>{t("compare.profileHeading")}</SectionHead>
+          <SectionHead>{t("compare.matchupHeading")}</SectionHead>
           <ProfileHint>{t("compare.profileHint", { count: profilePoints.length })}</ProfileHint>
           {profilePoints.length >= 3 ? (
             <MatchupRadar
               points={profilePoints}
               nameA={nameA}
               nameB={nameB}
+              colors={{ theme, first: series[0], second: series[1] }}
               shareLabel={t("compare.metaShare")}
               gamesLabel={(count) => t("deckPage.matchupGameCount", { ns: "seo", count })}
             />
           ) : (
             <Notice>{t("compare.noGames")}</Notice>
           )}
-        </Section>
-
-        <Section>
-          <SectionHead>{t("compare.matchupHeading")}</SectionHead>
           {matchupBody}
         </Section>
 

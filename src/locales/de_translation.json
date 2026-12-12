@@ -471,10 +471,9 @@
     "notAvailable": "k. A.",
     "needTwo": "Zum Vergleichen brauchst du zwei gerankte Decks.",
     "compareThis": "Dieses Deck vergleichen",
-    "matchupHeading": "Matchup-Tabelle",
+    "matchupHeading": "Matchups",
     "opponent": "Gegner",
-    "profileHeading": "Siegquote je Gegner",
-    "profileHint": "Die {{count}} schwersten Matchups nach Meta-Anteil. Für beide Quoten darüberfahren oder tippen."
+    "profileHint": "Die {{count}} schwersten Gegner nach Meta-Anteil. Nummern entsprechen den Zeilen, der Ring markiert 50%."
   },
   "common": {
     "loading": "Wird geladen...",

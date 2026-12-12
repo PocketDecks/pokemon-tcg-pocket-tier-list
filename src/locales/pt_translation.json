@@ -471,10 +471,9 @@
     "notAvailable": "n/d",
     "needTwo": "São precisos dois decks classificados para comparar.",
     "compareThis": "Comparar este deck",
-    "matchupHeading": "Tabela de confrontos",
+    "matchupHeading": "Confrontos",
     "opponent": "Adversário",
-    "profileHeading": "Vitórias por adversário",
-    "profileHint": "Os {{count}} confrontos com mais peso no meta. Passa o cursor ou toca para ver ambas as taxas."
+    "profileHint": "Os {{count}} adversários com mais peso no meta. Os números correspondem às linhas e o anel marca 50%."
   },
   "common": {
     "loading": "A carregar...",

@@ -183,6 +183,23 @@ export const Section = styled.section`
   flex-direction: column;
 `;
 
+export const Dot = styled.span<{ $color: string }>`
+  display: inline-block;
+  width: 0.9rem;
+  height: 0.9rem;
+  margin-right: 0.6rem;
+  border-radius: 50%;
+  background: ${(props) => props.$color};
+  vertical-align: baseline;
+`;
+
+export const RowIndex = styled.span`
+  display: inline-block;
+  min-width: 1.6rem;
+  color: var(--text-subtle);
+  font-variant-numeric: tabular-nums;
+`;
+
 export const ProfileHint = styled.p`
   font-size: 1.4rem;
   color: var(--text-muted);

@@ -472,10 +472,9 @@
     "notAvailable": "indisponibil",
     "needTwo": "Sunt necesare două deck-uri clasate pentru comparație.",
     "compareThis": "Compară acest deck",
-    "matchupHeading": "Tabela de matchup-uri",
+    "matchupHeading": "Matchup-uri",
     "opponent": "Adversar",
-    "profileHeading": "Victorii pe adversar",
-    "profileHint": "Cele {{count}} matchup-uri cu cea mai mare pondere în meta. Treci cu mouse-ul sau atinge pentru ambele rate."
+    "profileHint": "Cei {{count}} adversari cu cea mai mare pondere în meta. Numerele corespund rândurilor, iar inelul marchează 50%."
   },
   "common": {
     "loading": "Se încarcă...",

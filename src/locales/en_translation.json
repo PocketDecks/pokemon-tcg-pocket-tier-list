@@ -471,10 +471,9 @@
     "notAvailable": "n/a",
     "needTwo": "Two ranked decks are needed to compare.",
     "compareThis": "Compare this deck",
-    "matchupHeading": "Matchup table",
+    "matchupHeading": "Matchups",
     "opponent": "Opponent",
-    "profileHeading": "Win rate by opponent",
-    "profileHint": "The {{count}} heaviest matchups by meta share. Hover or tap a point for both rates."
+    "profileHint": "The {{count}} heaviest opponents by meta share. Numbers match the rows, and the ring marks 50%."
   },
   "common": {
     "loading": "Loading...",

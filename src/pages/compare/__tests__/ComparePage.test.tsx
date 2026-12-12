@@ -285,7 +285,7 @@ describe("ComparePage", () => {
     expect(within(row).getByText("60 games")).toBeInTheDocument();
   });
 
-  it("plots both decks' rates for the opponents they share, labelled with the table row numbers", () => {
+  it("plots both decks' rates for the opponents they share, labelled with the table row numbers", async () => {
     state.matchupsByName = {
       "altaria-b1-184&espeon-b3a-020": [
         { name: "suicune-a4a-020&baxcalibur-b2a-036", winRate: 0.6, totalGames: 40 },
@@ -303,7 +303,7 @@ describe("ComparePage", () => {
 
     renderPage();
 
-    const chart = screen.getByRole("img", {
+    const chart = await screen.findByRole("img", {
       name: "Altaria / Espeon vs Charizard ex / Pidgeot",
     });
     expect(chart).toHaveAttribute("data-points", "3");
@@ -313,7 +313,7 @@ describe("ComparePage", () => {
     expect(screen.getByRole("heading", { name: "Matchups" })).toBeInTheDocument();
   });
 
-  it("keeps the table numbering when a one-sided opponent cannot be plotted", () => {
+  it("keeps the table numbering when a one-sided opponent cannot be plotted", async () => {
     const oneSided = "venusaur-a1-004&pikachu-a1-010";
     state.shares = { ...state.shares, [oneSided]: { share: 0.09 } };
     state.matchupsByName = {
@@ -332,7 +332,7 @@ describe("ComparePage", () => {
 
     renderPage();
 
-    const chart = screen.getByRole("img", {
+    const chart = await screen.findByRole("img", {
       name: "Altaria / Espeon vs Charizard ex / Pidgeot",
     });
     expect(chart).toHaveAttribute("data-points", "3");

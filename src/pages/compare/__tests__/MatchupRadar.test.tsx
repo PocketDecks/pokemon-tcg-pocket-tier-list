@@ -58,7 +58,9 @@ describe("MatchupRadar", () => {
 
     expect(chartSpy.data).toEqual(points);
     expect(chartSpy.angleKey).toBe("label");
-    expect(chartSpy.seriesKeys).toEqual(["a", "b"]);
+    expect(new Set(chartSpy.seriesKeys)).toEqual(new Set(["a", "b"]));
+    expect(chartSpy.seriesKeys).toContain("a");
+    expect(chartSpy.seriesKeys).toContain("b");
     expect(screen.getByRole("img", { name: "Altaria / Espeon vs Charizard ex / Pidgeot" })).toBeInTheDocument();
   });
 

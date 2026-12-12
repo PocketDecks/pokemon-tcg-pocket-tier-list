@@ -100,10 +100,8 @@ export const adaptPremiumDb = (firestore: PremiumFirestore): PremiumDb => ({
   runTransaction: (callback) => firestore.runTransaction((transaction) => callback({
     get: async (ref) => {
       const snapshot = await transaction.get(ref as never);
-      return {
-        exists: !snapshot.empty,
-        get: (field: string) => snapshot.docs[0]?.get(field) as DocumentValue | undefined,
-      };
+      const doc = snapshot as unknown as { exists: boolean; get(field: string): DocumentValue | undefined };
+      return { exists: doc.exists, get: (field: string) => doc.get(field) };
     },
     create: (ref, data) => {
       transaction.create(ref as never, data);

@@ -1,5 +1,9 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { buildShareContextLine } from "../share-context";
+
+vi.mock("../last-updated", () => ({
+  LAST_UPDATED: new Date("2026-12-10T21:01:14.676Z"),
+}));
 
 describe("buildShareContextLine", () => {
   it("carries the active window label and the snapshot timestamp", () => {

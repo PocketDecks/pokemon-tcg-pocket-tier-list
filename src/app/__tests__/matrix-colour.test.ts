@@ -99,7 +99,7 @@ describe("matrix ramp contrast", () => {
         const ink = resolvedInk(matrixInk(scale, fill));
         const ratio = contrast(ink, fill);
 
-        if (ratio < 4.5) failures.push(`${rate.toFixed(3)} ${fill} ${ink} ${ratio.toFixed(3)}:1`);
+        if (!Number.isFinite(ratio) || ratio < 4.5) failures.push(`${rate.toFixed(3)} ${fill} ${ink} ${ratio.toFixed(3)}:1`);
       }
 
       expect(failures).toEqual([]);

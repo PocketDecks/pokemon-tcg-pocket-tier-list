@@ -3,6 +3,7 @@ import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import i18n from "../../i18n";
 import ShareDeckOverview from "../ShareDeckOverview";
+import { brandTokens } from "../../styles/theme-tokens";
 
 vi.mock("qrcode.react", () => ({
   QRCodeCanvas: () => <canvas aria-hidden="true" />,
@@ -49,6 +50,10 @@ describe("ShareDeckOverview", () => {
 
     const button = screen.getByRole("button", { name: "Post on Bluesky" });
     expect(button).toBeInTheDocument();
+    const icon = button.querySelector("svg");
+    expect(icon).not.toBeNull();
+    const expectedFill = brandTokens.blueskyBlue === "#006AFF" ? "rgb(0, 106, 255)" : brandTokens.blueskyBlue;
+    expect(window.getComputedStyle(icon as Element).fill).toBe(expectedFill);
     expect(button.querySelector("svg")).toHaveAttribute("viewBox", "0 0 568 501");
     const path = button.querySelector("path");
     expect(path?.getAttribute("d")).toContain("M123.121 33.6637");

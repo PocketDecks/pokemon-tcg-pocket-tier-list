@@ -6,7 +6,7 @@ const puppeteer = require("puppeteer");
 const PORT = 4173;
 const ORIGIN = `http://127.0.0.1:${PORT}`;
 const PRERENDER_USER_AGENT = "prerender-routes";
-const ROUTE_READY_TIMEOUT = 20000;
+const ROUTE_READY_TIMEOUT = 20_000;
 const CARD_DB_ORIGIN = "https://raw.githubusercontent.com/PocketDecks/pokemon-tcg-pocket-cards/";
 const CARD_IMAGE_STUB = Buffer.from(
   "UklGRkAAAABXRUJQVlA4WAoAAAAQAAAAAAAAAAAAQUxQSAIAAAAAAFZQOCAYAAAAMAEAnQEqAQABAAFAJiWkAANwAP79NmgA",

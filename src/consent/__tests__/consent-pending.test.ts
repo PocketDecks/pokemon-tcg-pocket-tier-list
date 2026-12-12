@@ -95,7 +95,7 @@ describe("consent pending head script", () => {
 
     expect(mismatches).toEqual([]);
     expect(zones.some((zone) => timeZoneCountries[zone] !== undefined)).toBe(true);
-  }, 120000);
+  }, 120_000);
 
   it("treats an unavailable time zone like an unmapped one", async () => {
     await prepare();

@@ -126,7 +126,7 @@ describe("deck missing section (T06)", () => {
     expect(text).toContain("Ruler of the Skies");
     expect(text).toContain(`${i18n.t("deckPage.packPoints")}: 500`);
     expect(text).toContain(`${i18n.t("deckPage.viaTrade")}: 5000`);
-  }, 30000);
+  }, 30_000);
 
   it("labels unknown acquisition data honestly instead of inventing amounts", async () => {
     renderSection([NO_DATA], [NO_DATA]);
@@ -390,7 +390,7 @@ describe("deck missing section (T06)", () => {
     });
     expect(screen.getByTestId("deck-missing-section").textContent).toContain("500");
     expect(screen.getByTestId("deck-missing-section").textContent).toContain("costs can change between sets");
-  }, 30000);
+  }, 30_000);
 
   it("renders the trade amount under the reader's own trade label (F30)", async () => {
     renderSection([HOOPA], [HOOPA]);
@@ -408,7 +408,7 @@ describe("deck missing section (T06)", () => {
     });
     expect(screen.getByTestId("deck-missing-section").textContent).toContain("pack points: 500");
     expect(screen.getByTestId("deck-missing-section").textContent).toContain("via trade: 5000");
-  }, 30000);
+  }, 30_000);
 
   it("translates generic acquisition sources instead of showing the catalogue value (F36)", async () => {
     // pa-007 is recorded with the generic source "Shop" in the collection export
@@ -429,7 +429,7 @@ describe("deck missing section (T06)", () => {
     await act(async () => {
       await i18n.changeLanguage("en");
     });
-  }, 30000);
+  }, 30_000);
 
   it("keeps proper pack names verbatim while translating generic ones (F36)", async () => {
     renderSection([HOOPA], [HOOPA]);
@@ -440,7 +440,7 @@ describe("deck missing section (T06)", () => {
       await i18n.changeLanguage("ja");
     });
     expect(screen.getByTestId("deck-missing-section").textContent).toContain("パック: Ruler of the Skies");
-  }, 30000);
+  }, 30_000);
 
   it("sends nothing anywhere: no transport call during render or collection updates", async () => {
     const transportCalls: string[] = [];
@@ -470,7 +470,7 @@ describe("deck missing section (T06)", () => {
     assertNoTransportDom(second.getByTestId("deck-missing-section"));
     expect(transportCalls).toHaveLength(0);
     if (send) expect(send).not.toHaveBeenCalled();
-  }, 30000);
+  }, 30_000);
 
   it("labels no swap without marks: an empty map is not an ownership claim", () => {
     renderTag([], [CHARMANDER]);

@@ -55,7 +55,6 @@ const disabledRules = {
   "typescript/consistent-type-imports": "off",
   "typescript/no-floating-promises": "off",
   "typescript/no-non-null-assertion": "off",
-  "typescript/no-unnecessary-type-assertion": "off",
   "typescript/no-unsafe-argument": "off",
   "typescript/no-unsafe-assignment": "off",
   "typescript/no-unsafe-call": "off",
@@ -63,8 +62,6 @@ const disabledRules = {
   "typescript/no-unsafe-return": "off",
   "typescript/no-unsafe-type-assertion": "off",
   "unicorn/consistent-function-scoping": "off",
-  "unicorn/numeric-separators-style": "off",
-  "unicorn/prefer-string-replace-all": "off",
   "unicorn/prefer-top-level-await": "off",} as const;
 
 export default defineConfig({
@@ -202,13 +199,16 @@ export default defineConfig({
     "typescript/no-misused-promises": "error",
     "typescript/no-misused-spread": "error",
     "typescript/require-array-sort-compare": "error",
+    "typescript/no-unnecessary-type-assertion": "error",
     "@nkzw/no-instanceof": "error",
     "typescript/use-unknown-in-catch-callback-variable": "error",
     "unicorn/catch-error-name": "error",
     "unicorn/prefer-at": "error",
+    "unicorn/numeric-separators-style": "error",
     "unicorn/prefer-import-meta-properties": "error",
     "unicorn/prefer-single-call": "error",
     "unicorn/prefer-string-raw": "error",
+    "unicorn/prefer-string-replace-all": "error",
     "eslint/eqeqeq": ["error", "always", { "null": "ignore" }],
     "eslint/no-promise-executor-return": "error",
     "oxc/approx-constant": "error",

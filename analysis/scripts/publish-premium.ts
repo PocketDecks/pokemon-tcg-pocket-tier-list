@@ -83,7 +83,7 @@ const releasePublishLock = async (db: PremiumDb, owner: string): Promise<void> =
 
 export const adaptPremiumDb = (firestore: Firestore): PremiumDb => ({
   collection: (name) =>
-    firestore.collection(name) as unknown as PremiumDb["collection"] extends (name: string) => infer T ? T : never,
+    firestore.collection(name),
   doc: (path) => {
     const ref = firestore.doc(path);
     return {

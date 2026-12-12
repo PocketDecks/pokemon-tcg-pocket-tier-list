@@ -79,7 +79,7 @@ describe("frontend card payload", () => {
         "https://raw.githubusercontent.com/PocketDecks/pokemon-tcg-pocket-cards/refs/heads/main/images/webp/cards/a1/219.webp",
       ex: false,
       set: "a1",
-      deckBuilderNr: 1000011,
+      deckBuilderNr: 1_000_011,
     });
 
     expect(cardById("pc-013")).toEqual({

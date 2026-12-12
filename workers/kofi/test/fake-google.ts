@@ -48,7 +48,7 @@ const decodeValue = (value: Record<string, unknown>): string | number | boolean 
 };
 
 const fromBase64Url = (segment: string): Uint8Array => {
-  const binary = atob(segment.replace(/-/g, "+").replace(/_/g, "/"));
+  const binary = atob(segment.replaceAll("-", "+").replaceAll("_", "/"));
   return Uint8Array.from(binary, (char) => char.charCodeAt(0));
 };
 
@@ -299,7 +299,7 @@ export const createFakeGoogle = (options: FakeGoogleOptions) => {
   };
 
   return {
-    fetch: fetchImpl as typeof fetch,
+    fetch: fetchImpl,
     calls,
     commitWrites,
     rollbacks,

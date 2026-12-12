@@ -37,7 +37,7 @@ const repositoryOf = (remoteUrl: string): string | undefined => {
       return undefined;
     }
   }
-  return pathname.replace(/^\/+|\/+$/g, "").replace(/\.git$/i, "").toLowerCase();
+  return pathname.replaceAll(/^\/+|\/+$/g, "").replace(/\.git$/i, "").toLowerCase();
 };
 
 export const resolveCanonicalMainRef = (

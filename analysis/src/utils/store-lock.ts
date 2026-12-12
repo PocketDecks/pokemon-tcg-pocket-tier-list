@@ -7,7 +7,7 @@ export const lockFileFor = (dir: string): string => `${path.resolve(dir)}.lock`;
 
 const claimDirectoryFor = (lockFile: string): string => `${lockFile}.claims`;
 
-export const LOCK_CONTENT_GRACE_MS = 5_000;
+export const LOCK_CONTENT_GRACE_MS = 5000;
 
 const ACQUIRE_ATTEMPTS = 5;
 

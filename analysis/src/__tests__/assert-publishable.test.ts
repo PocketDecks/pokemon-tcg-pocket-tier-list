@@ -54,7 +54,7 @@ const healthy = (): PublishCheckInput => {
     currentSet: "B4a",
     newestSet: "B4a",
     currentSetListingCount: 40,
-    unmatchedDecks: { decks: 6, games: 54, qualifiedGames: 13344 },
+    unmatchedDecks: { decks: 6, games: 54, qualifiedGames: 13_344 },
     daysOfData: 30,
   };
 };
@@ -172,7 +172,7 @@ describe("publishFailures", () => {
   it("blocks a swollen unmatched bucket", () => {
     const input = {
       ...healthy(),
-      unmatchedDecks: { decks: 400, games: 4800, qualifiedGames: 13344 },
+      unmatchedDecks: { decks: 400, games: 4800, qualifiedGames: 13_344 },
     };
     expect(publishFailures(input)).toEqual([
       "400 decks matched no listing, 36.0% of the qualified games in 20d, the limit is 25%",
@@ -182,7 +182,7 @@ describe("publishFailures", () => {
   it("accepts an unmatched share exactly at the limit", () => {
     const input = {
       ...healthy(),
-      unmatchedDecks: { decks: 300, games: 3336, qualifiedGames: 13344 },
+      unmatchedDecks: { decks: 300, games: 3336, qualifiedGames: 13_344 },
     };
     expect(publishFailures(input)).toEqual([]);
   });
@@ -190,7 +190,7 @@ describe("publishFailures", () => {
   it("blocks an unmatched share a tenth of a point past the limit", () => {
     const input = {
       ...healthy(),
-      unmatchedDecks: { decks: 300, games: 3350, qualifiedGames: 13344 },
+      unmatchedDecks: { decks: 300, games: 3350, qualifiedGames: 13_344 },
     };
     expect(publishFailures(input)).toEqual([
       "300 decks matched no listing, 25.1% of the qualified games in 20d, the limit is 25%",

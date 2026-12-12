@@ -9,7 +9,7 @@ describe("createDeckCode", () => {
   });
 
   it("stores trainer numbers times ten, like pokémon numbers", () => {
-    expect(createDeckCode([1000008])).toBe("AZiW0AA=");
+    expect(createDeckCode([1_000_008])).toBe("AZiW0AA=");
   });
 
   it("collapses duplicate numbers into one entry", () => {
@@ -21,7 +21,7 @@ describe("createDeckCode", () => {
   });
 
   it("separates trainers from pokémon across segments", () => {
-    expect(createDeckCode([2064, 1000004, 1000004, 89], [4, 7])).toBe(
+    expect(createDeckCode([2064, 1_000_004, 1_000_004, 89], [4, 7])).toBe(
       "ApiWqJiWqAIAA3oAUKACBAc="
     );
   });
@@ -49,8 +49,8 @@ describe("createDeckCode", () => {
       createDeckCode(
         [
           2064, 2064, 87, 87, 89, 89, 1233,
-          1000002, 1000003, 1000003, 1000048, 1000048, 1000128,
-          1000152, 1000152, 1000004, 1000004, 1000032, 1000099, 1000099,
+          1_000_002, 1_000_003, 1_000_003, 1_000_048, 1_000_048, 1_000_128,
+          1_000_152, 1_000_152, 1_000_004, 1_000_004, 1_000_032, 1_000_099, 1_000_099,
         ],
         [7]
       )

@@ -291,7 +291,7 @@ describe("link annotations in headings, titles and expansion routes", () => {
         ],
       } satisfies PilotGuideArticle,
     };
-    return { ...base, article: { ...base.article, ...overrides } } as PilotGuideRecord;
+    return { ...base, article: { ...base.article, ...overrides } };
   };
 
   it("accepts an expansion-list route as an internal segment destination", () => {

@@ -142,14 +142,14 @@ describe("translation key parity", () => {
 // Only en and ja ship SEO prose; the other nine fall back to English.
 describe("seo namespace key parity", () => {
   it("ja_seo.json has every key that en_seo.json has", () => {
-    const englishKeys = new Set(flattenKeys(enSeo as Record<string, unknown>));
-    const japaneseKeys = new Set(flattenKeys(jaSeo as Record<string, unknown>));
+    const englishKeys = new Set(flattenKeys(enSeo));
+    const japaneseKeys = new Set(flattenKeys(jaSeo));
     expect(englishKeys.size).toBeGreaterThan(0);
     expect([...englishKeys].filter((key) => !japaneseKeys.has(key))).toEqual([]);
   });
 
   it("ja_seo.json has no keys that en_seo.json lacks", () => {
-    const englishKeys = new Set(flattenKeys(enSeo as Record<string, unknown>));
+    const englishKeys = new Set(flattenKeys(enSeo));
     const stale = flattenKeys(jaSeo as Record<string, unknown>).filter(
       (key) => !englishKeys.has(key)
     );

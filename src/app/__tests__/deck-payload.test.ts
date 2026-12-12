@@ -46,7 +46,7 @@ describe("loadMetaShare", () => {
   });
 
   it("rejects a failed fetch instead of returning null", async () => {
-    fetchSpy.mockResolvedValue({ ok: false, status: 404, statusText: "Not Found" } as Response);
+    fetchSpy.mockResolvedValue({ ok: false, status: 404, statusText: "Not Found" });
 
     await expect(loadMetaShare("20d", "public")).rejects.toThrow(/meta-share\.json/);
   });
@@ -68,7 +68,7 @@ describe("loadMetaShare", () => {
     ["a missing name", { name: undefined }],
     ["a non-finite windowGames", { windowGames: Number.NaN }],
     ["a non-boolean isNew", { isNew: "yes" }],
-    ["a non-string firstSeen", { firstSeen: 20261001 }],
+    ["a non-string firstSeen", { firstSeen: 20_261_001 }],
   ])("rejects a file with %s in one entry", async (_label, override) => {
     fetchSpy.mockResolvedValue(okResponse(shareFile([entry(), entry(override)])));
 

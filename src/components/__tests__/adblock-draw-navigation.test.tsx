@@ -64,7 +64,7 @@ const TierPage = lazy(() => {
   tierChunk.promise ??= new Promise((resolve) => {
     tierChunk.resolve = resolve;
   });
-  return tierChunk.promise as Promise<{ default: ComponentType }>;
+  return tierChunk.promise;
 });
 
 const TierContent = () => (
@@ -107,8 +107,8 @@ beforeEach(() => {
     const index = randomCalls.length;
     const pairs = [
       [0, 0],
-      [1, 17000],
-      [2, 150000],
+      [1, 17_000],
+      [2, 150_000],
     ];
     const pair = pairs[Math.min(Math.floor(index / 2), pairs.length - 1)];
     view.set([pair[index % 2]]);
@@ -128,7 +128,7 @@ const drawOf = () => screen.getByTestId("adblock-notice").getAttribute("data-dra
 
 const copyOf = () => screen.getByTestId("adblock-notice").textContent ?? "";
 const adblocker = (await import("../../locales/en_translation.json")).default.adblocker as Record<string, string>;
-const plain = (value: string): string => value.replace(/<\/?em>/g, "").replace(/<\/?link>/g, "");
+const plain = (value: string): string => value.replaceAll(/<\/?em>/g, "").replaceAll(/<\/?link>/g, "");
 
 describe("the notice's draw survives uncommitted and repeated renders", () => {
   it("keeps the draw through an abandoned lazy navigation and a same-route rerender", async () => {

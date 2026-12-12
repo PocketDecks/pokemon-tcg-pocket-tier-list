@@ -201,7 +201,7 @@ export const buildPrBody = (input: PublishingValues): string =>
   ].join("\n");
 
 export const commandSpecFor = (execPath: string, npmExecPath: string, args: string[], cwd?: string): CommandSpec => {
-  const yarnScript = npmExecPath.replace(/\\/g, "/");
+  const yarnScript = npmExecPath.replaceAll("\\", "/");
   if (!/(^|\/)yarn\.(js|cjs)$/.test(yarnScript)) {
     throw new Error(`npm_execpath must point at yarn.js or yarn.cjs, got ${npmExecPath}`);
   }
@@ -236,7 +236,7 @@ export const classifyDownloadFailure = (output: string): DownloadDecision => {
 
 const MAX_ERROR_LINES = 5;
 const MAX_ERROR_LINE_CHARS = 500;
-const MAX_ERROR_REPORT_CHARS = 3_000;
+const MAX_ERROR_REPORT_CHARS = 3000;
 
 const firstErrorReport = (entries: string[]): string[] => {
   const lines = entries

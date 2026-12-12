@@ -10,7 +10,7 @@ describe("createFirestoreClient paths", () => {
       fetch: (async (input: RequestInfo | URL) => {
         urls.push(String(input));
         return new Response(JSON.stringify({ fields: {} }), { status: 200 });
-      }) as typeof fetch,
+      }),
     });
     await client.getDocument("entitlements/ash#1?x");
     expect(urls[0]).toBe(

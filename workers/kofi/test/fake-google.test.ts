@@ -18,8 +18,8 @@ beforeAll(async () => {
 
 const base64Url = (bytes: Uint8Array): string =>
   btoa(String.fromCharCode(...bytes))
-    .replace(/\+/g, "-")
-    .replace(/\//g, "_")
+    .replaceAll("+", "-")
+    .replaceAll("/", "_")
     .replace(/=+$/, "");
 
 const encodeJson = (value: unknown): string =>
@@ -27,7 +27,7 @@ const encodeJson = (value: unknown): string =>
 
 const signClaims = async (claims: Record<string, unknown>): Promise<string> => {
   const der = Uint8Array.from(
-    atob(keys.privateKeyPem.replace(/-----[A-Z ]+-----/g, "").replace(/\s+/g, "")),
+    atob(keys.privateKeyPem.replaceAll(/-----[A-Z ]+-----/g, "").replaceAll(/\s+/g, "")),
     (char) => char.charCodeAt(0),
   );
   const key = await crypto.subtle.importKey(
@@ -119,9 +119,9 @@ describe("fake access tokens", () => {
       tokenLifetimeSeconds: 600,
     });
     const account = parseServiceAccount(serviceAccountJson(keys.privateKeyPem));
-    const granted = (await (await exchange(google, await signJwt(account, clock / 1000))).json()) as {
+    const granted = await (await exchange(google, await signJwt(account, clock / 1000))).json<{
       access_token: string;
-    };
+    }>();
     const call = () =>
       google.fetch(
         "https://firestore.googleapis.com/v1/projects/demo-project/databases/(default)/documents/a/b",

@@ -32,7 +32,7 @@ const run = (
     paymentId: "p1",
     uid: "uid123",
     dryRun: true,
-    fetch: fetchSpy as unknown as typeof fetch,
+    fetch: fetchSpy,
     ...overrides,
   });
   return { promise, fetchSpy };

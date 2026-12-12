@@ -62,7 +62,7 @@ describe("loadWindowArtefact", () => {
   );
 
   it("reports the status of a failed public fetch by file name", async () => {
-    fetchSpy.mockResolvedValue({ ok: false, status: 500, statusText: "Internal Server Error" } as Response);
+    fetchSpy.mockResolvedValue({ ok: false, status: 500, statusText: "Internal Server Error" });
 
     await expect(loadWindowArtefact("matchup-data", "20d")).rejects.toThrow(
       "Failed to fetch matchup-data.json: 500 Internal Server Error"
@@ -114,7 +114,7 @@ describe("loadTieredArtefact", () => {
 
   it("rejects when the public fallback fails too", async () => {
     spies.loadPremiumArtefact.mockRejectedValue(new Error("offline"));
-    fetchSpy.mockResolvedValue({ ok: false, status: 500, statusText: "Boom" } as Response);
+    fetchSpy.mockResolvedValue({ ok: false, status: 500, statusText: "Boom" });
 
     await expect(loadTieredArtefact("meta-share", "10d", "full")).rejects.toThrow(
       "Failed to fetch meta-share-10d.json: 500 Boom"

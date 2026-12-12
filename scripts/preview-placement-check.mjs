@@ -181,7 +181,7 @@ const openPage = async (route, width, height, { touch = false, hold = null } = {
         (terms.pointer === null || terms.pointer === want.pointer);
       // the rest of the query is still the browser's to answer
       const rest = query
-        .replace(/\(\s*(?:hover|pointer)\s*:\s*[a-z-]+\s*\)/gi, "")
+        .replaceAll(/\(\s*(?:hover|pointer)\s*:\s*[a-z-]+\s*\)/gi, "")
         .replace(/^\s*and\s+/i, "")
         .replace(/\s+and\s*$/i, "")
         .trim();
@@ -540,7 +540,7 @@ const waitVisible = async (page) => {
       const image = document.querySelector('[data-testid="card-preview-image"]');
       return image && image.getAttribute("data-visible") === "true";
     },
-    { timeout: 30000 }
+    { timeout: 30_000 }
   );
   await wait(350);
 };

@@ -15,11 +15,11 @@ const listHtml = (dir = DIST_DIR) =>
 
 const decodeXmlEntities = (value) =>
   value
-    .replace(/&apos;/g, "'")
-    .replace(/&quot;/g, '"')
-    .replace(/&lt;/g, "<")
-    .replace(/&gt;/g, ">")
-    .replace(/&amp;/g, "&");
+    .replaceAll('&apos;', "'")
+    .replaceAll('&quot;', '"')
+    .replaceAll('&lt;', "<")
+    .replaceAll('&gt;', ">")
+    .replaceAll('&amp;', "&");
 
 const canonicals = (html) =>
   [...html.matchAll(/<link\b[^>]*\brel=["']canonical["'][^>]*>/gi)].map((m) =>
@@ -36,10 +36,10 @@ const documentLang = (html) => html.match(/<html\b[^>]*\blang=["']([^"']*)["']/i
 
 const visibleText = (html) =>
   html
-    .replace(/<script[\s\S]*?<\/script>/gi, " ")
-    .replace(/<style[\s\S]*?<\/style>/gi, " ")
-    .replace(/<[^>]+>/g, " ")
-    .replace(/\s+/g, " ")
+    .replaceAll(/<script[\s\S]*?<\/script>/gi, " ")
+    .replaceAll(/<style[\s\S]*?<\/style>/gi, " ")
+    .replaceAll(/<[^>]+>/g, " ")
+    .replaceAll(/\s+/g, " ")
     .trim();
 
 const robotsOf = (html) => html.match(/<meta name="robots" content="([^"]*)"/)?.[1] ?? null;

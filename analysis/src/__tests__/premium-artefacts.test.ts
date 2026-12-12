@@ -31,7 +31,7 @@ const matchupData = (): PipelineMatchupData =>
         { name: "Total", winRate: 0.55, totalGames: 99 },
       ],
     ])
-  ) as unknown as PipelineMatchupData;
+  );
 
 const metaShare = (window: string): WindowMetaShare =>
   ({
@@ -46,7 +46,7 @@ const metaShare = (window: string): WindowMetaShare =>
       firstSeen: "2026-10-01",
       isNew: index % 2 === 0,
     })),
-  }) as unknown as WindowMetaShare;
+  });
 
 const DIR = "../public/data/";
 

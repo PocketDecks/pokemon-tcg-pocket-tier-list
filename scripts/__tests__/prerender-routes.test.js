@@ -170,7 +170,7 @@ test("captures data-backed routes after their pathname is ready", async () => {
   const page = {
     waitForFunction: async (predicate, options) => {
       events.push("wait");
-      assert.strictEqual(options.timeout, 20000);
+      assert.strictEqual(options.timeout, 20_000);
       global.document = { documentElement: { dataset: { routeReady: "/wrong" } } };
       global.window = { location: { pathname: "/statistics" } };
       assert.strictEqual(predicate(), false);

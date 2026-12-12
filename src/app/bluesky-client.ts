@@ -37,6 +37,7 @@ const loadClient = (): Promise<BrowserOAuthClient> => {
 };
 
 export const restoreBlueskySession = async (): Promise<{ did: string } | null> => {
+  if (typeof indexedDB === "undefined") return null;
   const client = await loadClient();
   await client.init();
   try {

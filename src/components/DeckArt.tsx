@@ -38,6 +38,7 @@ const DeckArt = ({ src, size }: { src?: string; size: number }) => {
         <ArtFrame $size={size}>
             {src && (
                 <Art
+                    key={cardId ? deckThumbUrl(cardId, thumbSize) : src}
                     src={cardId ? deckThumbUrl(cardId, thumbSize) : src}
                     srcSet={srcSet}
                     sizes={small ? "3.2rem" : "7.2rem"}

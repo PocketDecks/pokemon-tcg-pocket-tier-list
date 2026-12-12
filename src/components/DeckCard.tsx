@@ -273,7 +273,7 @@ const DeckCard = ({ deck, metaShare, metaShareLabel, guideLabel = null, linkTo, 
                 aria-label={accessibleName}
             >
                 <DeckImage
-                    key={deck.iconPrimary.id}
+                    key={deckThumbUrl(deck.iconPrimary.id, THUMB_SIZES.large)}
                     loading={lazy ? "lazy" : undefined}
                     src={deckThumbUrl(deck.iconPrimary.id, THUMB_SIZES.large)}
                     srcSet={`${deckThumbUrl(deck.iconPrimary.id, THUMB_SIZES.small)} ${THUMB_SIZES.small}w, ${deckThumbUrl(deck.iconPrimary.id, THUMB_SIZES.large)} ${THUMB_SIZES.large}w`}
@@ -304,7 +304,7 @@ const DeckCard = ({ deck, metaShare, metaShareLabel, guideLabel = null, linkTo, 
             {deck.iconSecondary && (
                 <SubCard to={target} tabIndex={-1} aria-hidden="true">
                     <DeckImage
-                        key={deck.iconSecondary.id}
+                        key={deckThumbUrl(deck.iconSecondary.id, THUMB_SIZES.large)}
                         loading={lazy ? "lazy" : undefined}
                         src={deckThumbUrl(deck.iconSecondary.id, THUMB_SIZES.large)}
                         srcSet={`${deckThumbUrl(deck.iconSecondary.id, THUMB_SIZES.small)} ${THUMB_SIZES.small}w, ${deckThumbUrl(deck.iconSecondary.id, THUMB_SIZES.large)} ${THUMB_SIZES.large}w`}

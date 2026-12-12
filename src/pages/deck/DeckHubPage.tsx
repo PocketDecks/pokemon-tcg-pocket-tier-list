@@ -65,8 +65,8 @@ const Summary = styled.p`
 `;
 
 const History = styled.p`
-  color: var(--text-subtle);
-  font-size: 1.3rem;
+  color: var(--text-muted);
+  font-size: 1.4rem;
   font-variant-numeric: tabular-nums;
 `;
 

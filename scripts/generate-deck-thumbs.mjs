@@ -149,11 +149,12 @@ export const generateThumbnails = async ({ decks, imageById, outDir }) => {
 
 const main = async () => {
   const cwd = process.cwd();
-  const windowFiles = ["best-decks.json", "best-decks-10d.json", "best-decks-20d.json", "best-decks-30d.json", "best-decks-all.json"];
-  const decks = windowFiles.flatMap((file) => {
+  const primaryPath = path.join(cwd, "public", "data", "best-decks.json");
+  const decks = JSON.parse(fs.readFileSync(primaryPath, "utf8"));
+  for (const file of ["best-decks-10d.json", "best-decks-20d.json", "best-decks-30d.json", "best-decks-all.json"]) {
     const filePath = path.join(cwd, "public", "data", file);
-    return fs.existsSync(filePath) ? JSON.parse(fs.readFileSync(filePath, "utf8")) : [];
-  });
+    if (fs.existsSync(filePath)) decks.push(...JSON.parse(fs.readFileSync(filePath, "utf8")));
+  }
   const archivePath = path.join(cwd, "public", "data", "deck-archive.json");
   if (fs.existsSync(archivePath)) {
     for (const entry of JSON.parse(fs.readFileSync(archivePath, "utf8"))) {

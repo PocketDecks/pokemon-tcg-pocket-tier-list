@@ -14,6 +14,8 @@ import { buildHeroStats } from "./hero-stats";
 import { uniqueCardsById } from "../../app/unique-cards";
 import DeckPageSkeleton from "./DeckPageSkeleton";
 import useDeckTiers, { tierForDeck } from "../../app/use-deck-tiers";
+import { useMetaWindow } from "../../app/use-meta-window";
+import { buildShareContextLine } from "../../app/share-context";
 import ShareDeckCode from "../../components/ShareDeckCode";
 import ShareDeckOverview from "../../components/ShareDeckOverview";
 import { oneSwapAlternatives } from "../../app/deck-diff";
@@ -105,7 +107,8 @@ const DeckFinderPage = () => {
   const { matchupsByName, loading: matchupsLoading, error: matchupsError } = useMatchups();
   const tiers = useDeckTiers(decks);
   const { undoMissing, canUndo, lastRemovedId } = useMissing();
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const { window: metaWindow } = useMetaWindow();
 
   const lastCutName = lastRemovedId
     ? (CARDS_BY_ID.get(lastRemovedId)?.name ?? null)
@@ -114,7 +117,7 @@ const DeckFinderPage = () => {
   const deckHref = useDeckHref();
   const ranked = decks ? sortByPowerScore(decks) : [];
   const deck = ranked[0];
-  const shelf = ranked.slice(1, 7);
+  const shelf = ranked.filter((candidate) => typeof candidate.powerScore === "number").slice(1, 7);
 
   // Ready (for showing ads) only once a real deck is resolved, never on the
   // loading or "not enough cards" screens.
@@ -222,6 +225,7 @@ const DeckFinderPage = () => {
                 .sort((a, b) => a.winRate - b.winRate)
                 .slice(0, 10)
                 .map((matchup) => ({ name: variantDisplayName(matchup.name), winRate: matchup.winRate })),
+              contextLine: buildShareContextLine(t, i18n.language, metaWindow),
             }}
           />
         </CardSection>

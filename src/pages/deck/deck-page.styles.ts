@@ -36,8 +36,6 @@ export const BackToTierList = styled(Link)`
   align-items: center;
   gap: 0.6rem;
   margin-left: auto;
-  padding-left: 1.8rem;
-  border-left: 1px solid var(--line);
   min-height: 4.4rem;
   color: var(--text-muted);
   font-size: 1.4rem;

@@ -439,3 +439,70 @@ export const drawCard = ({
     ctx.fillText(site, PAD, footerY);
   }
 };
+
+const PALETTE_COLOURS = 256;
+
+const quantiseToPalette = (ctx: CanvasRenderingContext2D, width: number, height: number): void => {
+  const imageData = ctx.getImageData(0, 0, width, height);
+  const px = imageData.data;
+  const counts = new Map<number, number>();
+  for (let i = 0; i < px.length; i += 4) {
+    const key = ((px[i] >> 4) << 8) | ((px[i + 1] >> 4) << 4) | (px[i + 2] >> 4);
+    counts.set(key, (counts.get(key) ?? 0) + 1);
+  }
+  const palette = [...counts.entries()]
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, PALETTE_COLOURS)
+    .map(([key]) => [
+      (((key >> 8) & 15) * 17 + 8),
+      (((key >> 4) & 15) * 17 + 8),
+      ((key & 15) * 17 + 8),
+    ]);
+  const lookup = new Map<number, number>();
+  for (let i = 0; i < px.length; i += 4) {
+    const key = ((px[i] >> 4) << 8) | ((px[i + 1] >> 4) << 4) | (px[i + 2] >> 4);
+    let index = lookup.get(key);
+    if (index === undefined) {
+      let best = 0;
+      let bestDistance = Number.POSITIVE_INFINITY;
+      for (let j = 0; j < palette.length; j += 1) {
+        const dr = px[i] - palette[j][0];
+        const dg = px[i + 1] - palette[j][1];
+        const db = px[i + 2] - palette[j][2];
+        const distance = dr * dr + dg * dg + db * db;
+        if (distance < bestDistance) {
+          bestDistance = distance;
+          best = j;
+        }
+      }
+      index = best;
+      lookup.set(key, index);
+    }
+    px[i] = palette[index][0];
+    px[i + 1] = palette[index][1];
+    px[i + 2] = palette[index][2];
+  }
+  ctx.putImageData(imageData, 0, 0);
+};
+
+export const canvasToBlob = (canvas: HTMLCanvasElement): Promise<Blob | null> =>
+  new Promise((resolve) => {
+    canvas.toBlob(resolve, "image/png");
+  });
+
+export const canvasToCappedPngBlob = async (
+  source: HTMLCanvasElement,
+  maxBytes: number
+): Promise<Blob | null> => {
+  const plain = await canvasToBlob(source);
+  if (plain !== null && plain.size <= maxBytes) return plain;
+  const copy = document.createElement("canvas");
+  copy.width = source.width;
+  copy.height = source.height;
+  const ctx = copy.getContext("2d", { willReadFrequently: true });
+  if (ctx === null) return plain;
+  ctx.drawImage(source, 0, 0);
+  quantiseToPalette(ctx, copy.width, copy.height);
+  const quantised = await canvasToBlob(copy);
+  return quantised !== null && quantised.size <= maxBytes ? quantised : plain;
+};

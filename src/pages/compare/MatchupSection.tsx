@@ -1,9 +1,11 @@
+import { lazy, Suspense } from "react";
+import styled from "styled-components";
 import { useTranslation } from "react-i18next";
 import { variantDisplayName } from "../../app/deck-display";
 import { matrixColourFor, matrixInk } from "../../app/matrix-colour";
 import type { MatchupComparisonRow, WinRateSample } from "../../app/compare-decks";
 import { matrixScale, type ThemeName } from "../../styles/theme-tokens";
-import MatchupRadar, { type RadarPoint } from "./MatchupRadar";
+import type { RadarPoint } from "./MatchupRadar";
 import {
   Dot,
   MatchupTable,
@@ -16,6 +18,16 @@ import {
   TableFrame,
   VisuallyHidden,
 } from "./compare-page.styles";
+
+const MatchupRadar = lazy(() => import("./MatchupRadar"));
+
+const RadarFallback = styled.div`
+  height: 34rem;
+
+  @media (max-width: 900px) {
+    height: 30rem;
+  }
+`;
 
 const percentText = (value: number): string => `${(value * 100).toFixed(1)}%`;
 const winRateText = (value: number): string => `${Math.round(value * 100)}%`;
@@ -141,15 +153,17 @@ const MatchupSection = ({
               ? t("compare.profileHint", { count: matchupRows.length })
               : t("compare.profileHintBySamples", { count: matchupRows.length })}
           </ProfileHint>
-          <MatchupRadar
-            points={profilePoints}
-            nameA={nameA}
-            nameB={nameB}
-            colors={{ theme, first: series[0], second: series[1] }}
-            shareLabel={t("compare.metaShare")}
-            gamesLabel={(count) => t("compare.gameCount", { count })}
-            vsLabel={t("compare.vsAccessible")}
-          />
+          <Suspense fallback={<RadarFallback />}>
+            <MatchupRadar
+              points={profilePoints}
+              nameA={nameA}
+              nameB={nameB}
+              colors={{ theme, first: series[0], second: series[1] }}
+              shareLabel={t("compare.metaShare")}
+              gamesLabel={(count) => t("compare.gameCount", { count })}
+              vsLabel={t("compare.vsAccessible")}
+            />
+          </Suspense>
         </>
       )}
       {matchupBody}

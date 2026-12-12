@@ -98,6 +98,16 @@ const state = vi.hoisted(() => ({
   } as Record<string, { share: number }>,
   matchupsLoading: false,
   matchupsError: null as Error | null,
+  isPremium: false as boolean | null,
+}));
+
+vi.mock("../../../app/use-is-premium", () => ({
+  default: () => state.isPremium,
+}));
+
+vi.mock("../../../app/premium-deck-slugs", () => ({
+  premiumWindowsForSlug: (slug: string) =>
+    slug === "venusaur-a1-004&pikachu-a1-010" ? ["30d"] : [],
 }));
 
 vi.mock("../../../app/use-decks", () => ({
@@ -163,6 +173,7 @@ describe("ComparePage", () => {
     state.matchupsByName = null;
     state.matchupsLoading = false;
     state.matchupsError = null;
+    state.isPremium = false;
   });
 
   it("compares the two highest ranked decks by default", () => {
@@ -345,6 +356,7 @@ describe("ComparePage", () => {
   });
 
   it("keeps a preselected deck that the tier-list filters hide", () => {
+    state.isPremium = true;
     state.decks = [altariaDeck, charizardDeck];
 
     renderPage(`/compare?a=${encodeURIComponent(HIDDEN_DECK_ID)}&b=charizard-pidgeot`);
@@ -354,6 +366,7 @@ describe("ComparePage", () => {
   });
 
   it("ranks a preselected deck against the whole ranked field", () => {
+    state.isPremium = true;
     state.rawDecks = [
       rawDeck("suicune-ex-a4a-020&baxcalibur-b2a-036", ["2:a4a-020"], 95),
       rawDeck(HIDDEN_DECK_ID, ["2:a1-004", "2:a1-010"], 60),
@@ -385,6 +398,7 @@ describe("ComparePage", () => {
   });
 
   it("skips raw candidates that cannot resolve while filling a default", () => {
+    state.isPremium = true;
     state.decks = [];
     state.rawDecks = [
       rawDeck("broken-zz-001&broken-zz-002", ["2:zzz-999"], 99),
@@ -560,5 +574,23 @@ describe("ComparePage matchup population", () => {
     expect(section?.querySelector("[data-points]")).toBeNull();
     expect(screen.queryByText(/heaviest opponents/)).toBeNull();
     expect(section?.querySelectorAll("tbody tr")).toHaveLength(6);
+  });
+
+  it("does not resolve a Supporter-only deck for a non-premium receiver", () => {
+    state.isPremium = false;
+    renderPage(`/compare?a=${encodeURIComponent(HIDDEN_DECK_ID)}&b=charizard-pidgeot`);
+
+    expect(screen.queryByText("Venusaur / Pikachu")).toBeNull();
+    expect(screen.queryByRole("cell", { name: "60.0" })).toBeNull();
+    expect(screen.getAllByText("Charizard ex / Pidgeot").length).toBeGreaterThan(0);
+    expect(screen.getAllByText("Altaria / Espeon").length).toBeGreaterThan(0);
+  });
+
+  it("resolves a filtered-out Supporter deck for a premium receiver", () => {
+    state.isPremium = true;
+    renderPage(`/compare?a=${encodeURIComponent(HIDDEN_DECK_ID)}&b=charizard-pidgeot`);
+
+    expect(screen.getByLabelText("First deck")).toHaveValue(HIDDEN_DECK_ID);
+    expect(screen.getByRole("cell", { name: "60.0" })).toBeInTheDocument();
   });
 });

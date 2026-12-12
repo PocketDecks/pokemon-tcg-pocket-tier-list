@@ -21,6 +21,8 @@ import { useTheme } from "../../app/use-theme";
 import { useMarkContentReady } from "../../ads/ContentReadyContext";
 import { resolveDeckDetail, rawDeckId, type ResolvedDeck } from "../../app/deck-resolution";
 import useWindowSearchParam from "../../app/use-window-search-param";
+import useIsPremium from "../../app/use-is-premium";
+import { premiumWindowsForSlug } from "../../app/premium-deck-slugs";
 import { chartSeries, matrixScale } from "../../styles/theme-tokens";
 import MatchupSection from "./MatchupSection";
 import DeckArt from "../../components/DeckArt";
@@ -136,12 +138,14 @@ const ComparePage = () => {
   const requestedA = params.get("a");
   const requestedB = params.get("b");
 
+  const isPremium = useIsPremium();
   const { deckA, deckB } = useMemo(() => {
     const raw = decksState.rawDecks ?? [];
     const resolve = (id: string | null, other: ResolvedDeck | null): ResolvedDeck | null => {
       if (id === null || id === other?.id) return null;
       const listed = rankedById.get(id);
       if (listed) return listed;
+      if (premiumWindowsForSlug(id).length > 0 && isPremium !== true) return null;
       return resolveDeckDetail(raw, id, {})?.deck ?? null;
     };
     const fallback = (other: ResolvedDeck | null): ResolvedDeck | null => {
@@ -149,6 +153,7 @@ const ComparePage = () => {
       if (listed) return listed;
       for (const id of rawRankedIds) {
         if (id === other?.id) continue;
+        if (premiumWindowsForSlug(id).length > 0 && isPremium !== true) continue;
         const resolved = resolveDeckDetail(raw, id, {})?.deck;
         if (resolved) return resolved;
       }
@@ -159,7 +164,7 @@ const ComparePage = () => {
     const first = explicitA ?? fallback(explicitB);
     const second = explicitB ?? fallback(first);
     return { deckA: first, deckB: second };
-  }, [requestedA, requestedB, ranked, rankedById, rawRankedIds, decksState.rawDecks]);
+  }, [requestedA, requestedB, ranked, rankedById, rawRankedIds, decksState.rawDecks, isPremium]);
 
   const comparison = useMemo(
     () => (deckA && deckB ? compareDeckCards(deckA.bestList.cards, deckB.bestList.cards) : null),

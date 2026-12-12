@@ -430,6 +430,7 @@ const ComparePage = () => {
           data-compare-pair=""
           data-compare-head-to-head={headToHeadStatus}
           data-compare-samples={usableSamples}
+          data-compare-ranking={opponentShares === null ? "samples" : "share"}
         >
           <SectionHead>{t("compare.headToHead")}</SectionHead>
           {headToHeadBody}

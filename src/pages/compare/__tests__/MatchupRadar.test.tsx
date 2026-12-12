@@ -32,7 +32,7 @@ vi.mock("recharts", () => ({
   PolarRadiusAxis: () => null,
   Radar: ({ dataKey }: { dataKey: string }) => {
     chartSpy.seriesKeys.push(dataKey);
-    return null;
+    return <span data-testid={`series-${dataKey}`} />;
   },
   Tooltip: () => null,
 }));
@@ -62,6 +62,9 @@ describe("MatchupRadar", () => {
     expect(chartSpy.seriesKeys).toContain("a");
     expect(chartSpy.seriesKeys).toContain("b");
     expect(screen.getByRole("img", { name: "Altaria / Espeon vs Charizard ex / Pidgeot" })).toBeInTheDocument();
+    expect(screen.getByTestId("series-a")).toBeInTheDocument();
+    expect(screen.getByTestId("series-b")).toBeInTheDocument();
+    expect(chartSpy.data).toHaveLength(3);
   });
 
   it("sizes the chart container at a non-zero height", () => {
@@ -77,5 +80,7 @@ describe("MatchupRadar", () => {
     );
 
     expect(chartSpy.containerHeight).toBe("100%");
+    const frame = screen.getByRole("img", { name: "Altaria / Espeon vs Charizard ex / Pidgeot" });
+    expect(frame).toHaveStyle({ height: "544px" });
   });
 });

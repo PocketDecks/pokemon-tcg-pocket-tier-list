@@ -16,6 +16,8 @@ const comparePageIssues = (dist) =>
     const samples = section.getAttribute("data-compare-samples");
     if (samples === null) return [`${entry}: no recorded sample count`];
     if (!/^\d+$/.test(samples) || Number(samples) < 1) return [`${entry}: no usable samples`];
+    const ranking = section.getAttribute("data-compare-ranking");
+    if (ranking !== "share" && ranking !== "samples") return [`${entry}: no recorded ranking source`];
     return [];
   });
 

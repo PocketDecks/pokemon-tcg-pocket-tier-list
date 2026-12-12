@@ -4,10 +4,9 @@ import userEvent from "@testing-library/user-event";
 import i18n from "../../i18n";
 import ShareDeckCode from "../ShareDeckCode";
 
-// jsdom lacks canvas; stand in a labelled image.
 vi.mock("qrcode.react", () => ({
   QRCodeCanvas: (props: { title?: string }) => (
-    <img aria-label={props.title ?? ""} alt={props.title ?? ""} />
+    <canvas aria-label={props.title ?? ""} data-testid="qr-canvas" />
   ),
 }));
 
@@ -23,7 +22,7 @@ describe("ShareDeckCode", () => {
   it("renders the QR, the raw code and the single download action", () => {
     render(<ShareDeckCode deckName="hoopa-ex-b4-103" code={CODE} energyCount={1} />);
 
-    expect(screen.getByRole("img")).toHaveAttribute("aria-label", expect.stringContaining("hoopa"));
+    expect(screen.getByTestId("qr-canvas")).toHaveAttribute("aria-label", expect.stringContaining("hoopa"));
     expect(screen.getByText(CODE)).toBeInTheDocument();
     expect(screen.getByRole("button", { name: /download qr/i })).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: /copy/i })).toBeNull();
@@ -32,8 +31,6 @@ describe("ShareDeckCode", () => {
   it("downloads the QR canvas as a PNG", async () => {
     const clicked: { href: string; download: string }[] = [];
     const toDataURL = vi.fn(() => "data:image/png;base64,abc");
-    const sendCanvas = document.createElement("canvas");
-    Object.defineProperty(sendCanvas, "toDataURL", { value: toDataURL });
     const originalCreate = document.createElement.bind(document);
     vi.spyOn(document, "createElement").mockImplementation((tag: string) => {
       const element = originalCreate(tag);
@@ -43,13 +40,10 @@ describe("ShareDeckCode", () => {
       }
       return element;
     });
-    const originalTileQuery = HTMLButtonElement.prototype.querySelector;
-    vi.spyOn(HTMLButtonElement.prototype, "querySelector").mockImplementation(function (this: HTMLButtonElement, selector: string) {
-      if (selector === "canvas") return sendCanvas;
-      return originalTileQuery.call(this, selector);
-    });
 
     render(<ShareDeckCode deckName="hoopa-ex-b4-103" code={CODE} energyCount={1} />);
+    const rendered = screen.getByTestId("qr-canvas") as HTMLCanvasElement;
+    Object.defineProperty(rendered, "toDataURL", { value: toDataURL });
     await userEvent.click(screen.getByRole("button", { name: /download qr/i }));
 
     expect(toDataURL).toHaveBeenCalledWith("image/png");

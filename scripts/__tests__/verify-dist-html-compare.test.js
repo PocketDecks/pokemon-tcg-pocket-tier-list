@@ -7,8 +7,8 @@ const fakeDist = (pages) => ({
   read: (entry) => pages[entry],
 });
 
-const page = (state, samples = 3) =>
-  `<html><body><section data-compare-head-to-head="${state}" data-compare-samples="${samples}"></section></body></html>`;
+const page = (state, samples = 3, ranking = "share") =>
+  `<html><body><section data-compare-head-to-head="${state}" data-compare-samples="${samples}" data-compare-ranking="${ranking}"></section></body></html>`;
 
 test("passes when both locales captured the head-to-head section as ready", () => {
   const dist = fakeDist({
@@ -94,6 +94,25 @@ test("flags markers that only exist inside a comment", () => {
   assert.deepStrictEqual(comparePageIssues(dist), [
     "compare/index.html: no head-to-head section",
   ]);
+});
+
+test("flags a ready snapshot with no ranking source recorded", () => {
+  const dist = fakeDist({
+    "compare/index.html":
+      '<html><body><section data-compare-head-to-head="ready" data-compare-samples="3"></section></body></html>',
+    "ja/compare/index.html": page("ready"),
+  });
+  assert.deepStrictEqual(comparePageIssues(dist), [
+    "compare/index.html: no recorded ranking source",
+  ]);
+});
+
+test("accepts a samples-ranked snapshot with usable samples", () => {
+  const dist = fakeDist({
+    "compare/index.html": page("ready", 3, "samples"),
+    "ja/compare/index.html": page("ready", 3, "samples"),
+  });
+  assert.deepStrictEqual(comparePageIssues(dist), []);
 });
 
 test("accepts a comparison with no mutual games but usable opponent samples", () => {

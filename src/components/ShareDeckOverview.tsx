@@ -11,12 +11,6 @@ import { deckHref } from "../app/deck-window-link";
 import { useMetaWindow } from "../app/use-meta-window";
 import { drawCard, loadCardImage, loadCardRowImage } from "./share-deck-renderer";
 import { buildShareAltText, buildShareText, BLUESKY_IMAGE_MAX_BYTES, shareOverviewLines } from "../app/share-overview";
-import {
-  disconnectBluesky,
-  postToBlueskyAccount,
-  restoreBlueskySession,
-  signInToBluesky,
-} from "../app/bluesky-client";
 import { canvasToCappedPngBlob } from "./share-deck-renderer";
 import type { ShareOverviewCard } from "../app/share-overview";
 import type { ShareOverviewModel } from "../app/share-overview";
@@ -333,8 +327,9 @@ const ShareDeckOverview = ({ model, deckName, deckCode }: Props) => {
     setShareError(false);
     setPostedUri(null);
     setPostError(false);
-    restoreBlueskySession()
-      .then((restored) => {
+    import("../app/bluesky-client")
+      .then((module) => module.restoreBlueskySession())
+      .then((restored: { did: string } | null) => {
         if (!cancelled && restored !== null) setBlueskyDid(restored.did);
       })
       .catch(() => {});
@@ -419,10 +414,13 @@ const ShareDeckOverview = ({ model, deckName, deckCode }: Props) => {
     );
   };
 
+  const loadBluesky = async (): Promise<typeof import("../app/bluesky-client")> =>
+    import("../app/bluesky-client");
+
   const connectBluesky = async (): Promise<void> => {
     if (blueskyHandle.trim() === "") return;
     try {
-      await signInToBluesky(blueskyHandle);
+      await (await loadBluesky()).signInToBluesky(blueskyHandle);
     } catch {
       setPostError(true);
     }
@@ -431,7 +429,7 @@ const ShareDeckOverview = ({ model, deckName, deckCode }: Props) => {
   const disconnectCurrentBluesky = async (): Promise<void> => {
     if (blueskyDid === null) return;
     try {
-      await disconnectBluesky(blueskyDid);
+      await (await loadBluesky()).disconnectBluesky(blueskyDid);
     } catch {
       // Local state clears either way so the visitor can reconnect cleanly.
     }
@@ -461,7 +459,7 @@ const ShareDeckOverview = ({ model, deckName, deckCode }: Props) => {
       if (blob === null) throw new Error("export failed");
       const bytes = new Uint8Array(await blob.arrayBuffer());
       const text = reviewText.trim() === "" ? shareText() : reviewText;
-      const result = await postToBlueskyAccount({
+      const result = await (await loadBluesky()).postToBlueskyAccount({
         did: blueskyDid,
         text,
         imageBytes: bytes,

@@ -1,5 +1,5 @@
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
-import { render, screen, waitFor } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { MemoryRouter, Route, Routes } from "react-router";
 import i18n from "../../../i18n";
@@ -264,12 +264,15 @@ describe("DeckHubPage content", () => {
     renderAt("/deck/mega-greninja-ex");
     const charmander = await screen.findByAltText("Charmander");
     expect(charmander.closest("li")?.textContent).toBe("2Charmander");
+    expect(charmander).toHaveAttribute("srcset");
+    fireEvent.error(charmander);
+    const fallenBack = charmander.getAttribute("src") ?? "";
+    expect(fallenBack).toBeTruthy();
+    expect(fallenBack).not.toContain("/thumbs/");
+    expect(charmander).not.toHaveAttribute("srcset");
     expect(screen.getByAltText("Greninja ex").closest("li")?.textContent).toBe("1Greninja ex");
     expect(screen.getByAltText("Venusaur ex").closest("li")?.textContent).toBe("2Venusaur ex");
-    for (const img of [charmander, screen.getByAltText("Greninja ex"), screen.getByAltText("Venusaur ex")]) {
-      expect(img.getAttribute("src")).toBeTruthy();
-      expect(img.getAttribute("src")).toContain("/thumbs/");
-    }
+    expect(charmander.getAttribute("src")).toBeTruthy();
   });
 
   it("lists the cards of the most recently seen variant with cards when the hub is retired", async () => {

@@ -11,7 +11,7 @@ import {
   type ComparedCard,
   type WinRateSample,
 } from "../../app/compare-decks";
-import { deckDisplayName, variantDisplayName } from "../../app/deck-display";
+import { deckDisplayName } from "../../app/deck-display";
 import { deckHref } from "../../app/deck-window-link";
 import { useMetaWindow } from "../../app/use-meta-window";
 import { cardThumbHeight, cardThumbSrcSet, cardThumbUrl, onDeckThumbError } from "../../app/deck-thumb";
@@ -22,7 +22,7 @@ import { useMarkContentReady } from "../../ads/ContentReadyContext";
 import { resolveDeckDetail, rawDeckId, type ResolvedDeck } from "../../app/deck-resolution";
 import useWindowSearchParam from "../../app/use-window-search-param";
 import { chartSeries, matrixScale } from "../../styles/theme-tokens";
-import MatchupRadar, { type RadarPoint } from "./MatchupRadar";
+import MatchupSection from "./MatchupSection";
 import DeckArt from "../../components/DeckArt";
 import Dropdown from "../../components/Dropdown";
 import SeoContent from "../../components/SeoContent";
@@ -40,18 +40,14 @@ import {
   DiffColumnTitle,
   DiffColumns,
   DiffList,
-  Dot,
   EmptyNote,
   H2HName,
   H2HRow,
   H2HSide,
-  MatchupTable,
   Notice,
   PageHead,
-  ProfileHint,
   RateChip,
   RateGames,
-  RowIndex,
   Section,
   SectionHead,
   SlotBody,
@@ -346,76 +342,7 @@ const ComparePage = () => {
     </H2HRow>
   );
 
-  const matchupBody = matchupsError ? (
-    <Notice>{t("compare.matchupsUnavailable")}</Notice>
-  ) : matchupsLoading ? (
-    <Notice role="status">{t("compare.matchupsLoading")}</Notice>
-  ) : matchupRows.length === 0 ? (
-    <Notice>{t("compare.noProfileGames")}</Notice>
-  ) : (
-    <TableFrame>
-      <MatchupTable>
-      <thead>
-        <tr>
-          <th scope="col">{t("compare.opponent")}</th>
-          <th scope="col">{t("compare.metaShare")}</th>
-          <th scope="col">
-            <Dot $color={series[0]} aria-hidden="true" />
-            {nameA}
-          </th>
-          <th scope="col">
-            <Dot $color={series[1]} aria-hidden="true" />
-            {nameB}
-          </th>
-        </tr>
-      </thead>
-      <tbody>
-        {matchupRows.map((row, index) => {
-          const label = variantDisplayName(row.opponent);
-          return (
-            <tr key={row.opponent}>
-              <th scope="row" title={label}>
-                <RowIndex aria-hidden="true">{index + 1}</RowIndex>
-                {label}
-              </th>
-              <td className="share">{row.share === null ? notAvailable : percent(row.share)}</td>
-              <td>{rateChip(row.a)}</td>
-              <td>{rateChip(row.b)}</td>
-            </tr>
-          );
-        })}
-      </tbody>
-    </MatchupTable>
-    </TableFrame>
-  );
 
-  const coreName = (part: string): string =>
-    part.replace(/^Mega\s+/i, "").replace(/\s+ex$/i, "").trim();
-
-  const profileRows = matchupRows
-    .map((row, index) => ({ row, index }))
-    .filter((entry) => entry.row.a !== null && entry.row.b !== null);
-  const displayNames = profileRows.map((entry) => variantDisplayName(entry.row.opponent).split(" / "));
-  const coreCounts = new Map<string, number>();
-  for (const [first] of displayNames) {
-    const core = coreName(first ?? "");
-    coreCounts.set(core, (coreCounts.get(core) ?? 0) + 1);
-  }
-
-  const profilePoints: RadarPoint[] = profileRows.map(({ row, index }, position) => {
-    const [first, second] = displayNames[position];
-    const core = coreName(first ?? "");
-    const label = (coreCounts.get(core) ?? 0) > 1 && second ? `${core}/${coreName(second)}` : core;
-    return {
-      label: `${index + 1} ${label}`,
-      opponent: variantDisplayName(row.opponent),
-      a: Math.round(row.a!.winRate * 100),
-      b: Math.round(row.b!.winRate * 100),
-      aGames: row.a!.games,
-      bGames: row.b!.games,
-      share: row.share === null ? null : percent(row.share),
-    };
-  });
 
   const diffRow = (entry: ComparedCard, counts: string) => (
     <CardRow key={entry.card.id}>
@@ -504,29 +431,16 @@ const ComparePage = () => {
         </Section>
 
         <Section data-compare-pair="">
-          <SectionHead>{t("compare.matchupHeading")}</SectionHead>
-          {/* The hint describes the ring, so it renders only with the ring, and
-              counts the table population the reader can actually see. With
-              fewer than three shared samples there is no ring to describe. */}
-          {profilePoints.length >= 3 && (
-            <>
-              <ProfileHint>
-                {opponentShares === null
-                  ? t("compare.profileHintBySamples", { count: matchupRows.length })
-                  : t("compare.profileHint", { count: matchupRows.length })}
-              </ProfileHint>
-              <MatchupRadar
-                points={profilePoints}
-                nameA={nameA}
-                nameB={nameB}
-                colors={{ theme, first: series[0], second: series[1] }}
-                shareLabel={t("compare.metaShare")}
-                gamesLabel={(count) => t("compare.gameCount", { count })}
-                vsLabel={t("compare.vs")}
-              />
-            </>
-          )}
-          {matchupBody}
+          <MatchupSection
+            theme={theme}
+            nameA={nameA}
+            nameB={nameB}
+            series={[series[0], series[1]]}
+            matchupRows={matchupRows}
+            sharesAvailable={opponentShares !== null}
+            loading={matchupsLoading}
+            failed={matchupsError !== null}
+          />
         </Section>
 
         {comparison && (

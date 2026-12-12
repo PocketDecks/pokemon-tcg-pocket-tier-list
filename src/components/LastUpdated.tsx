@@ -34,9 +34,9 @@ const StyledLastUpdated = styled.div`
   pointer-events: none;
 
   @media (max-width: 900px) {
-    left: 2rem;
-    right: 2rem;
-    bottom: 1rem;
+    position: static;
+    width: fit-content;
+    margin: 0 2rem 1.2rem auto;
   }
 `;
 

@@ -497,7 +497,8 @@
     "gameCount_other": "{{count}} jogos",
     "vs": "vs",
     "noProfileGames": "Não há jogos registados contra adversários comuns para estes decks neste período.",
-    "profileHintBySamples": "Os {{count}} adversários com mais jogos registados. Os números correspondem às linhas e o anel marca 50%."
+    "profileHintBySamples": "Os {{count}} adversários com mais jogos registados. Os números correspondem às linhas e o anel marca 50%.",
+    "vsAccessible": "contra"
   },
   "common": {
     "loading": "A carregar...",

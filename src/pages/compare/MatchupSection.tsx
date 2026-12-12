@@ -148,7 +148,7 @@ const MatchupSection = ({
             colors={{ theme, first: series[0], second: series[1] }}
             shareLabel={t("compare.metaShare")}
             gamesLabel={(count) => t("compare.gameCount", { count })}
-            vsLabel={t("compare.vs")}
+            vsLabel={t("compare.vsAccessible")}
           />
         </>
       )}

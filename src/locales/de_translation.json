@@ -497,7 +497,8 @@
     "gameCount_other": "{{count}} Spiele",
     "vs": "gegen",
     "noProfileGames": "Für diese Decks sind in diesem Zeitraum keine Spiele gegen gemeinsame Gegner erfasst.",
-    "profileHintBySamples": "Die {{count}} Gegner mit den meisten erfassten Spielen. Nummern entsprechen den Zeilen, der Ring markiert 50%."
+    "profileHintBySamples": "Die {{count}} Gegner mit den meisten erfassten Spielen. Nummern entsprechen den Zeilen, der Ring markiert 50%.",
+    "vsAccessible": "gegen"
   },
   "common": {
     "loading": "Wird geladen...",

@@ -497,7 +497,8 @@
     "gameCount_other": "{{count}} partite",
     "vs": "vs",
     "noProfileGames": "Nessuna partita contro avversari comuni è registrata per questi mazzi in questo periodo.",
-    "profileHintBySamples": "I {{count}} avversari con più partite registrate. I numeri corrispondono alle righe e l’anello segna il 50%."
+    "profileHintBySamples": "I {{count}} avversari con più partite registrate. I numeri corrispondono alle righe e l’anello segna il 50%.",
+    "vsAccessible": "contro"
   },
   "common": {
     "loading": "Caricamento...",

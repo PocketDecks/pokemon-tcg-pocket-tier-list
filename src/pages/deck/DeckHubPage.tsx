@@ -16,6 +16,14 @@ import { CARDS_BY_ID } from "../../app/cards-api";
 import { MIN_MATCHUP_GAMES } from "../../app/config";
 import { newestCoveredExpansion } from "../../app/expansion-feed.mjs";
 import { ALL_EXPANSIONS } from "../../app/constants";
+import {
+  cardThumbHeight,
+  cardThumbSrcSet,
+  cardThumbUrl,
+  DECK_CARD_SIZES,
+  onDeckThumbError,
+} from "../../app/deck-thumb";
+import DeckArt from "../../components/DeckArt";
 import SeoContent from "../../components/SeoContent";
 import DeckHubHeadTags, { type HubHeadStatus } from "./DeckHubHeadTags";
 import NotFoundPage from "../not-found/NotFoundPage";
@@ -28,6 +36,8 @@ import {
   similarDecks,
 } from "./hub-content";
 
+const THUMB_WIDTH = 240;
+
 const Page = styled.div`
   width: 100%;
   max-width: 100rem;
@@ -38,8 +48,8 @@ const Page = styled.div`
 const Header = styled.header`
   display: flex;
   flex-direction: column;
-  gap: 1.2rem;
-  margin-bottom: 3.2rem;
+  gap: 1rem;
+  margin-bottom: 2.8rem;
 `;
 
 const Title = styled.h1`
@@ -55,8 +65,43 @@ const Summary = styled.p`
 `;
 
 const History = styled.p`
-  color: var(--text-muted);
-  font-size: 1.4rem;
+  color: var(--text-subtle);
+  font-size: 1.3rem;
+  font-variant-numeric: tabular-nums;
+`;
+
+const Stats = styled.dl`
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+  gap: 1px;
+  margin: 0 0 0.4rem;
+  border: 1px solid var(--line);
+  border-radius: 1rem;
+  overflow: hidden;
+  background: var(--line);
+`;
+
+const Stat = styled.div`
+  display: grid;
+  gap: 0.4rem;
+  padding: 1.4rem 1.6rem;
+  background: var(--surface);
+`;
+
+const StatValue = styled.dd`
+  order: -1;
+  margin: 0;
+  font-size: 2.4rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+`;
+
+const StatLabel = styled.dt`
+  color: var(--text-subtle);
+  font-size: 1.2rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
 `;
 
 const List = styled.div`
@@ -114,14 +159,67 @@ const Columns = styled.div`
   }
 `;
 
-const CardGrid = styled.ul`
+const CoreGrid = styled.ul`
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(22rem, 1fr));
-  gap: 0.8rem 1.6rem;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.8rem 1.4rem;
+  max-width: 76rem;
   margin: 0;
   padding: 0;
   list-style: none;
-  font-size: 1.5rem;
+
+  @media (min-width: 600px) {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  @media (min-width: 900px) {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+`;
+
+const CoreItem = styled.li`
+  display: grid;
+  gap: 0.6rem;
+  container-type: inline-size;
+`;
+
+const CoreFrame = styled.div`
+  position: relative;
+  border-radius: 0.8rem;
+  overflow: hidden;
+  border: 1px solid var(--line);
+`;
+
+const CoreImage = styled.img`
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 63 / 88;
+`;
+
+const CoreCount = styled.span`
+  position: absolute;
+  right: 0.5rem;
+  bottom: 0.5rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 2.2em;
+  height: 1.7em;
+  padding: 0 0.5em;
+  border-radius: 0.85em;
+  background: var(--main);
+  color: var(--bg);
+  font-size: 1.2rem;
+  font-weight: 700;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+`;
+
+const CoreName = styled.span`
+  color: var(--main);
+  font-size: 1.4rem;
+  line-height: 1.3;
 `;
 
 const Rows = styled.ul`
@@ -142,6 +240,75 @@ const Row = styled.li`
   border-radius: 0.8rem;
   background: var(--surface);
   font-size: 1.5rem;
+`;
+
+const HistoryRow = styled(LocaleLink)`
+  display: grid;
+  gap: 0.7rem;
+  padding: 1.3rem 1.6rem;
+  border: 1px solid var(--line);
+  border-radius: 0.8rem;
+  background: var(--surface);
+  color: inherit;
+  text-decoration: none;
+
+  &:hover {
+    border-color: var(--main);
+  }
+`;
+
+const DeckRow = styled(LocaleLink)`
+  display: flex;
+  align-items: center;
+  gap: 1.4rem;
+  padding: 1.2rem 1.6rem;
+  border: 1px solid var(--line);
+  border-radius: 0.8rem;
+  background: var(--surface);
+  color: inherit;
+  text-decoration: none;
+
+  &:hover {
+    border-color: var(--main);
+  }
+`;
+
+const DeckRowBody = styled.span`
+  display: grid;
+  gap: 0.4rem;
+  min-width: 0;
+  margin-right: auto;
+
+  & > strong {
+    margin-bottom: 0;
+  }
+`;
+
+const Chevron = styled.span`
+  color: var(--text-subtle);
+  font-size: 1.8rem;
+`;
+
+const StaticRow = styled.div`
+  display: grid;
+  gap: 0.7rem;
+  padding: 1.3rem 1.6rem;
+  border: 1px solid var(--line);
+  border-radius: 0.8rem;
+  background: var(--surface);
+`;
+
+const HistoryHead = styled.span`
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1.2rem;
+  font-size: 1.6rem;
+
+  & > span {
+    color: var(--text-muted);
+    font-variant-numeric: tabular-nums;
+  }
 `;
 
 const Muted = styled.p`
@@ -220,8 +387,8 @@ const HubPage = () => {
     : newestFirst(records).find((record) => record.cards.length > 0);
   const coreCards = coreCardsOf(coreRecord?.cards ?? []);
   const namedCore = coreCards.flatMap((card) => {
-    const cardName = CARDS_BY_ID.get(card.id)?.name;
-    return cardName ? [{ ...card, name: cardName }] : [];
+    const entry = CARDS_BY_ID.get(card.id);
+    return entry ? [{ ...card, name: entry.name, image: entry.image }] : [];
   });
   const coreIds = new Set(coreCards.map((card) => card.id));
   const matchups = strongestDeck
@@ -276,7 +443,35 @@ const HubPage = () => {
           cards: new Intl.ListFormat(i18n.language, { style: "long", type: "conjunction" }).format(topCards),
         });
 
-  const renderMatchups = (list: { name: string; winRate: number }[]) =>
+  const stats: { label: string; value: string; note?: string }[] = [];
+  if (strongestDeck) {
+    stats.push({
+      label: t("deckHub.statWinRate"),
+      value: `${percent(strongestDeck.expectedWinRate)}%`,
+    });
+  }
+  if (strongestShare !== undefined) {
+    stats.push({ label: t("deckHub.statMetaShare"), value: `${shareText(strongestShare)}%` });
+  }
+  if (peak !== null) {
+    stats.push({
+      label: t("deckHub.statPeakShare"),
+      value: `${shareText(peak.share)}%`,
+      note: formatDate(peak.date, i18n.language),
+    });
+  }
+  if (records.length > 0) {
+    stats.push({
+      label: t("deckHub.statVariants"),
+      value: String(records.length),
+      note: t("deckHub.seenFrom", {
+        from: formatDate(recordSeen.firstSeen, i18n.language),
+        to: formatDate(recordSeen.lastSeen, i18n.language),
+      }),
+    });
+  }
+
+    const renderMatchups = (list: { name: string; winRate: number }[]) =>
     list.map((matchup) => (
       <Row key={matchup.name}>
         <span>{variantDisplayName(matchup.name, deckByName.get(matchup.name))}</span>
@@ -305,6 +500,17 @@ const HubPage = () => {
           })}
         </History>
       </Header>
+      {stats.length > 0 && (
+        <Stats>
+          {stats.map((stat) => (
+            <Stat key={stat.label}>
+              <StatLabel>{stat.label}</StatLabel>
+              <StatValue>{stat.value}</StatValue>
+              {stat.note === undefined ? null : <VariantMeta>{stat.note}</VariantMeta>}
+            </Stat>
+          ))}
+        </Stats>
+      )}
       {liveVariants.length > 0 && (
         <List>
           {liveVariants.map((entry) => {
@@ -333,11 +539,26 @@ const HubPage = () => {
             {namedCore.length === 0 ? (
               <Muted>{t("deckHub.noCoreCards")}</Muted>
             ) : (
-              <CardGrid>
-                {namedCore.map((card) => (
-                  <li key={card.id}>{t("deckHub.cardLine", { count: card.count, name: card.name })}</li>
+              <CoreGrid>
+                {namedCore.map((card, index) => (
+                  <CoreItem key={card.id}>
+                    <CoreFrame>
+                      <CoreImage
+                        src={cardThumbUrl(card.id, THUMB_WIDTH)}
+                        srcSet={cardThumbSrcSet(card.id)}
+                        sizes={DECK_CARD_SIZES}
+                        width={THUMB_WIDTH}
+                        height={cardThumbHeight(THUMB_WIDTH)}
+                        alt={card.name}
+                        loading={index < 4 ? undefined : "lazy"}
+                        onError={onDeckThumbError(card.image)}
+                      />
+                      <CoreCount>{card.count}</CoreCount>
+                    </CoreFrame>
+                    <CoreName>{card.name}</CoreName>
+                  </CoreItem>
                 ))}
-              </CardGrid>
+              </CoreGrid>
             )}
           </Section>
           {strongestDeck && hasMatchups && (
@@ -363,10 +584,14 @@ const HubPage = () => {
               <Rows>
                 {similar.map(({ deck, shared }) => (
                   <li key={deck.name}>
-                    <Variant to={deckHref(deck.id)}>
-                      <VariantName>{deckDisplayName(deck)}</VariantName>
-                      <VariantMeta>{t("deckHub.sharedCards", { count: shared })}</VariantMeta>
-                    </Variant>
+                    <DeckRow to={deckHref(deck.id)}>
+                      <DeckArt src={deck.iconPrimary?.image} size={4.4} />
+                      <DeckRowBody>
+                        <VariantName>{deckDisplayName(deck)}</VariantName>
+                        <VariantMeta>{t("deckHub.sharedCards", { count: shared })}</VariantMeta>
+                      </DeckRowBody>
+                      <Chevron aria-hidden="true">→</Chevron>
+                    </DeckRow>
                   </li>
                 ))}
               </Rows>
@@ -382,26 +607,27 @@ const HubPage = () => {
                   from: formatDate(record.firstSeen, i18n.language),
                   to: formatDate(record.lastSeen, i18n.language),
                 });
-                const peakText =
-                  record.peakShare === null || record.peakDate === null
+                const peakLabel =
+                  record.peakShare === null
                     ? null
-                    : t("deckHub.peakShare", {
-                        value: shareText(record.peakShare),
-                        date: formatDate(record.peakDate, i18n.language),
-                      });
-                const historyLine = [seenText, peakText].filter(Boolean).join(" · ");
+                    : t("deckHub.peakShareValue", { value: shareText(record.peakShare) });
+                const body = (
+                  <>
+                    <HistoryHead>
+                      <strong>{label}</strong>
+                      {peakLabel === null ? null : <span>{peakLabel}</span>}
+                    </HistoryHead>
+                    <VariantMeta>{seenText}</VariantMeta>
+                  </>
+                );
                 return deck ? (
                   <li key={record.variant}>
-                    <Variant to={deckHref(record.variant)}>
-                      <VariantName>{label}</VariantName>
-                      <VariantMeta>{historyLine}</VariantMeta>
-                    </Variant>
+                    <HistoryRow to={deckHref(record.variant)}>{body}</HistoryRow>
                   </li>
                 ) : (
-                  <Row key={record.variant}>
-                    <strong>{label}</strong>
-                    <span>{historyLine}</span>
-                  </Row>
+                  <li key={record.variant}>
+                    <StaticRow>{body}</StaticRow>
+                  </li>
                 );
               })}
             </Rows>

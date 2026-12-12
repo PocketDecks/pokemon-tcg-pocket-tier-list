@@ -143,7 +143,8 @@
     "sourcePremiumMissions": "de missions premium",
     "sourceWonderPick": "par Wonder Pick",
     "sourceCampaign": "d'une campagne",
-    "sourcePromo": "une carte promo"
+    "sourcePromo": "une carte promo",
+    "moreDecks": "Autres decks solides"
   },
   "energyDropdown": {
     "all": "Tous les types d'énergie",
@@ -421,7 +422,14 @@
     "sharedCards_other": "{{count}} cartes communes",
     "noSimilarDecks": "Aucun deck actuel ne partage de cartes avec cette liste.",
     "variantHistory": "Historique des variantes",
-    "peakShare": "Pic de {{value}} % le {{date}}"
+    "peakShare": "Pic de {{value}} % le {{date}}",
+    "statWinRate": "Meilleur taux de victoire",
+    "statMetaShare": "Meilleure part du méta",
+    "statPeakShare": "Part maximale",
+    "statVariants": "Variantes suivies",
+    "peakShareValue": "Pic à {{value}}%",
+    "winRateCompact": "{{value}}% de wins",
+    "metaShareCompact": "{{value}}% du méta"
   },
   "expansionPage": {
     "home": "Accueil",

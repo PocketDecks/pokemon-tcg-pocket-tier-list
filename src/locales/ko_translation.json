@@ -143,7 +143,8 @@
     "sourcePremiumMissions": "프리미엄 미션 보상",
     "sourceWonderPick": "원더 픽",
     "sourceCampaign": "캠페인",
-    "sourcePromo": "프로모 카드"
+    "sourcePromo": "프로모 카드",
+    "moreDecks": "다른 강력한 덱"
   },
   "energyDropdown": {
     "all": "모든 에너지 타입",
@@ -420,7 +421,14 @@
     "sharedCards_other": "공통 카드 {{count}}장",
     "noSimilarDecks": "이 목록과 카드를 공유하는 현재 덱이 없습니다.",
     "variantHistory": "변형 기록",
-    "peakShare": "최고 {{value}}% ({{date}})"
+    "peakShare": "최고 {{value}}% ({{date}})",
+    "statWinRate": "최고 승률",
+    "statMetaShare": "최고 메타 점유율",
+    "statPeakShare": "최고 점유율",
+    "statVariants": "기록된 변형",
+    "peakShareValue": "최고 {{value}}%",
+    "winRateCompact": "승률 {{value}}%",
+    "metaShareCompact": "메타 {{value}}%"
   },
   "expansionPage": {
     "home": "홈",

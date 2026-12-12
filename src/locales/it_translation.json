@@ -143,7 +143,8 @@
     "sourcePremiumMissions": "da missioni premium",
     "sourceWonderPick": "tramite Wonder Pick",
     "sourceCampaign": "da una campagna",
-    "sourcePromo": "una carta promozionale"
+    "sourcePromo": "una carta promozionale",
+    "moreDecks": "Altri mazzi solidi"
   },
   "energyDropdown": {
     "all": "Tutti i Tipi di Energia",
@@ -421,7 +422,14 @@
     "sharedCards_other": "{{count}} carte in comune",
     "noSimilarDecks": "Nessun mazzo attuale condivide carte con questa lista.",
     "variantHistory": "Storico delle varianti",
-    "peakShare": "Picco del {{value}} % il {{date}}"
+    "peakShare": "Picco del {{value}} % il {{date}}",
+    "statWinRate": "Miglior percentuale di vittorie",
+    "statMetaShare": "Miglior quota meta",
+    "statPeakShare": "Quota massima",
+    "statVariants": "Varianti monitorate",
+    "peakShareValue": "Picco {{value}}%",
+    "winRateCompact": "{{value}}% vittorie",
+    "metaShareCompact": "{{value}}% meta"
   },
   "expansionPage": {
     "home": "Pagina iniziale",

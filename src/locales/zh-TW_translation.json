@@ -143,7 +143,8 @@
     "sourcePremiumMissions": "高級任務獎勵",
     "sourceWonderPick": "神奇選取",
     "sourceCampaign": "活動",
-    "sourcePromo": "宣傳卡"
+    "sourcePromo": "宣傳卡",
+    "moreDecks": "其他強勢牌組"
   },
   "energyDropdown": {
     "all": "所有能量屬性",
@@ -420,7 +421,14 @@
     "sharedCards_other": "{{count}} 張相同卡牌",
     "noSimilarDecks": "沒有當前牌組與此卡表共享卡牌。",
     "variantHistory": "變體歷史",
-    "peakShare": "峰值 {{value}}%（{{date}}）"
+    "peakShare": "峰值 {{value}}%（{{date}}）",
+    "statWinRate": "最高勝率",
+    "statMetaShare": "最高環境佔比",
+    "statPeakShare": "峰值佔比",
+    "statVariants": "記錄變體",
+    "peakShareValue": "峰值 {{value}}%",
+    "winRateCompact": "勝率 {{value}}%",
+    "metaShareCompact": "環境 {{value}}%"
   },
   "expansionPage": {
     "home": "首頁",

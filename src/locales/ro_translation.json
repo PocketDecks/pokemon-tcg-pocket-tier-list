@@ -143,7 +143,8 @@
     "sourcePremiumMissions": "din misiuni premium",
     "sourceWonderPick": "prin Wonder Pick",
     "sourceCampaign": "dintr-o campanie",
-    "sourcePromo": "un card promoțional"
+    "sourcePromo": "un card promoțional",
+    "moreDecks": "Alte deck-uri puternice"
   },
   "energyDropdown": {
     "all": "Toate tipurile de energie",
@@ -422,7 +423,14 @@
     "sharedCards_other": "{{count}} carduri comune",
     "noSimilarDecks": "Niciun deck actual nu are carduri comune cu această listă.",
     "variantHistory": "Istoricul variantelor",
-    "peakShare": "Vârf de {{value}}% pe {{date}}"
+    "peakShare": "Vârf de {{value}}% pe {{date}}",
+    "statWinRate": "Cea mai bună rată de victorii",
+    "statMetaShare": "Cea mai bună pondere în meta",
+    "statPeakShare": "Pondere maximă",
+    "statVariants": "Variante urmărite",
+    "peakShareValue": "Vârf de {{value}}%",
+    "winRateCompact": "{{value}}% victorii",
+    "metaShareCompact": "{{value}}% meta"
   },
   "expansionPage": {
     "home": "Acasă",

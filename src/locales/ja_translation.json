@@ -143,7 +143,8 @@
     "sourcePremiumMissions": "プレミアムミッション報酬",
     "sourceWonderPick": "ワンダーピック",
     "sourceCampaign": "キャンペーン",
-    "sourcePromo": "プロモカード"
+    "sourcePromo": "プロモカード",
+    "moreDecks": "他の有力デッキ"
   },
   "energyDropdown": {
     "all": "すべてのエネルギータイプ",
@@ -420,7 +421,14 @@
     "sharedCards_other": "共通カード {{count}} 枚",
     "noSimilarDecks": "このリストとカードを共有する現在のデッキはありません。",
     "variantHistory": "バリエーションの履歴",
-    "peakShare": "ピーク {{value}}%（{{date}}）"
+    "peakShare": "ピーク {{value}}%（{{date}}）",
+    "statWinRate": "最高勝率",
+    "statMetaShare": "最高メタシェア",
+    "statPeakShare": "ピークシェア",
+    "statVariants": "記録された変種",
+    "peakShareValue": "ピーク {{value}}%",
+    "winRateCompact": "勝率{{value}}%",
+    "metaShareCompact": "メタ{{value}}%"
   },
   "expansionPage": {
     "home": "ホーム",

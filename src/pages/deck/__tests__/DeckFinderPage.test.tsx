@@ -184,6 +184,25 @@ describe("DeckFinderPage", () => {
     expect(screen.queryByText("Matchup data didn't load. Refresh the page to try again.")).not.toBeInTheDocument();
   });
 
+  it("lists the next strongest decks under the recommended list, linking to each deck page", async () => {
+    vi.spyOn(global, "fetch").mockImplementation((input) => {
+      const url = String(input);
+      if (url.endsWith("best-decks.json")) return jsonResponse(GLOBAL_DECKS_JSON);
+      if (url.endsWith("matchup-data.json")) {
+        return jsonResponse({ [BASELINE_DECK_ID]: [], [GLOBAL_LEADER_ID]: [] });
+      }
+      if (url.endsWith("meta-share.json")) {
+        return jsonResponse({ generatedAt: "2026-08-24T00:00:00Z", windowDays: 7, decks: [] });
+      }
+      return jsonResponse(rawCards);
+    });
+    renderFinder();
+
+    expect(await screen.findByRole("heading", { name: "Other strong decks" })).toBeInTheDocument();
+    const shelfLink = screen.getByRole("link", { name: /Bulbasaur/ });
+    expect(shelfLink.getAttribute("href")).toBe("/deck/bulbasaur-a1-001/");
+  });
+
   it("uses the tier-list leader as the relative-strength baseline", async () => {
     vi.spyOn(global, "fetch").mockImplementation((input) => {
       const url = String(input);

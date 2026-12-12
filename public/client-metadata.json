@@ -1,0 +1,13 @@
+{
+  "client_id": "https://pocketdecks.top/client-metadata.json",
+  "client_name": "PocketDecks",
+  "client_uri": "https://pocketdecks.top",
+  "logo_uri": "https://pocketdecks.top/logo.png",
+  "redirect_uris": ["https://pocketdecks.top/deck/"],
+  "scope": "atproto blob:image/* include:app.bsky.authCreatePosts",
+  "grant_types": ["authorization_code", "refresh_token"],
+  "response_types": ["code"],
+  "token_endpoint_auth_method": "none",
+  "application_type": "web",
+  "dpop_bound_access_tokens": true
+}

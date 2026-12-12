@@ -27,7 +27,14 @@ export interface ShareOverviewModel {
   alternatives: ShareOverviewAlternative[];
   strong: ShareOverviewMatchup[];
   weak: ShareOverviewMatchup[];
+  contextLine: string | null;
 }
+
+export const buildShareText = (deckName: string, origin: string, href: string): string => {
+  const [pathPart, queryPart] = href.split("?");
+  const page = queryPart === undefined ? `${origin}${pathPart}/` : `${origin}${pathPart}/?${queryPart}`;
+  return `${deckName}\n${page}`;
+};
 
 export interface ShareOverviewLabels {
   winRate: string;
@@ -45,6 +52,7 @@ export interface ShareOverviewLines {
   alternatives: string[];
   strong: string[];
   weak: string[];
+  contextLine: string | null;
 }
 
 const pct = (value: number): string => `${Math.round(value * 100)}%`;
@@ -94,5 +102,6 @@ export const shareOverviewLines = (
       }),
     strong: model.strong.slice(0, 10).map(({ name, winRate }) => `${pct(winRate)}  ${name}`),
     weak: model.weak.slice(0, 10).map(({ name, winRate }) => `${pct(winRate)}  ${name}`),
+    contextLine: model.contextLine,
   };
 };

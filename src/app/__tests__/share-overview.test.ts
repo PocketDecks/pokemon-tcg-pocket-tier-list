@@ -1,11 +1,13 @@
 import { describe, expect, it } from "vitest";
 import {
+  buildShareText,
   shareCardRows,
   shareOverviewLines,
   type ShareOverviewCard,
   type ShareOverviewLabels,
   type ShareOverviewModel,
 } from "../share-overview";
+import { deckHref } from "../deck-window-link";
 
 const labels: ShareOverviewLabels = {
   winRate: "Win rate",
@@ -48,6 +50,7 @@ const model: ShareOverviewModel = {
     { name: "Entei ex / Charizard", winRate: 0.42 },
     { name: "Mega Altaria ex / Greninja", winRate: 0.45 },
   ],
+  contextLine: "20 Days · Last updated: 10 December 2026 at 21:01 UTC",
 };
 
 describe("shareOverviewLines", () => {
@@ -106,6 +109,24 @@ describe("shareOverviewLines", () => {
       labels
     );
 
-    expect(lines).toEqual({ stats: [], cards: [], alternatives: [], strong: [], weak: [] });
+    expect(lines).toEqual({ stats: [], cards: [], alternatives: [], strong: [], weak: [], contextLine: "20 Days · Last updated: 10 December 2026 at 21:01 UTC" });
+  });
+
+  it("keeps the requested window valid in the shared link", () => {
+    expect(buildShareText("Mega Charizard Y ex / Charizard", "https://pocketdecks.top", deckHref("charmander", "10d"))).toBe(
+      "Mega Charizard Y ex / Charizard\nhttps://pocketdecks.top/deck/charmander/?window=10d"
+    );
+    expect(buildShareText("Mega Charizard Y ex / Charizard", "https://pocketdecks.top", deckHref("charmander", "30d"))).toBe(
+      "Mega Charizard Y ex / Charizard\nhttps://pocketdecks.top/deck/charmander/?window=30d"
+    );
+    expect(buildShareText("Mega Charizard Y ex / Charizard", "https://pocketdecks.top", deckHref("charmander", "all"))).toBe(
+      "Mega Charizard Y ex / Charizard\nhttps://pocketdecks.top/deck/charmander/?window=all"
+    );
+  });
+
+  it("keeps the default-window link valid with its trailing slash", () => {
+    expect(buildShareText("Mega Charizard Y ex / Charizard", "https://pocketdecks.top", deckHref("charmander", "20d"))).toBe(
+      "Mega Charizard Y ex / Charizard\nhttps://pocketdecks.top/deck/charmander/"
+    );
   });
 });

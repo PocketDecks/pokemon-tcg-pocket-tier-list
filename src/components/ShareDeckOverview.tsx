@@ -10,7 +10,7 @@ import { deckSlug } from "../app/deck-slug";
 import { deckHref } from "../app/deck-window-link";
 import { useMetaWindow } from "../app/use-meta-window";
 import { drawCard, loadCardImage, loadCardRowImage } from "./share-deck-renderer";
-import { shareOverviewLines } from "../app/share-overview";
+import { buildShareText, shareOverviewLines } from "../app/share-overview";
 import type { ShareOverviewCard } from "../app/share-overview";
 import type { ShareOverviewModel } from "../app/share-overview";
 import { brandTokens, shareCardTokens, themeTokens } from "../styles/theme-tokens";
@@ -288,10 +288,8 @@ const ShareDeckOverview = ({ model, deckName, deckCode }: Props) => {
   };
 
   const { window: metaWindow } = useMetaWindow();
-  const shareText = (): string => {
-    const page = `${window.location.origin}${deckHref(deckSlug(deckName), metaWindow)}/`;
-    return `${model.deckName}\n${page}`;
-  };
+  const shareText = (): string =>
+    buildShareText(model.deckName, window.location.origin, deckHref(deckSlug(deckName), metaWindow));
 
   const overviewFile = async (): Promise<File | null> => {
     if (imageUrl === null) return null;
@@ -359,7 +357,7 @@ const ShareDeckOverview = ({ model, deckName, deckCode }: Props) => {
   return (
     <>
       <ShareButton type="button" onClick={() => setOpen(true)}>
-        {t("deckPage.shareOverview")}
+        {t("deckPage.shareOverviewAction")}
       </ShareButton>
       <canvas ref={canvasRef} width={0} height={0} style={{ display: "none" }} aria-hidden="true" />
       {deckCode !== null && (

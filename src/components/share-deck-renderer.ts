@@ -405,10 +405,10 @@ export const drawCard = ({
 
     ctx.fillStyle = muted;
     const captionWidth = CARD_WIDTH - PAD - qrX;
-    const captionPx = [18, 16, 14].find((px) => {
+    const captionPx = [18, 16, 14, 12, 11].find((px) => {
       ctx.font = `600 ${px}px ${fontStack}`;
       return ctx.measureText(scanLabel).width <= captionWidth;
-    }) ?? 14;
+    }) ?? 11;
     ctx.font = `600 ${captionPx}px ${fontStack}`;
     const captionText = truncate(ctx, scanLabel, captionWidth);
     ctx.textAlign = "center";

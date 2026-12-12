@@ -1,4 +1,5 @@
 import { useParams } from "react-router";
+import { tierHex } from "../../components/share-deck-renderer";
 import { useTranslation } from "react-i18next";
 import { useMemo } from "react";
 import { useDecks, useDeckDetail, useMatchups } from "../../app/use-decks";
@@ -215,7 +216,7 @@ const DeckDetailPage = () => {
           model={{
             deckName: displayName,
             tierLabel: tierForDeck(tiers, deck.id)?.label ?? null,
-            tierColour: tierForDeck(tiers, deck.id)?.color ?? null,
+            tierColour: tierHex(tierForDeck(tiers, deck.id)?.color ?? null),
             winRate: winRatePct === null ? null : winRatePct / 100,
             metaShare: shareEntry?.share ?? null,
             games: shareEntry ? Math.round(shareEntry.windowGames) : null,

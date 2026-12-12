@@ -21,11 +21,18 @@ const Title = styled.h3`
   text-align: center;
 `;
 
-const QRTile = styled.div`
+const QRTile = styled.button`
   padding: 1.2rem;
   background: var(--text);
+  border: none;
   border-radius: 0.8rem;
   line-height: 0;
+  cursor: pointer;
+
+  &:focus-visible {
+    outline: 2px solid var(--main);
+    outline-offset: 3px;
+  }
 `;
 
 const RawCode = styled.code`
@@ -85,7 +92,7 @@ interface ShareDeckCodeProps {
 
 const ShareDeckCode = ({ deckName, code, energyCount }: ShareDeckCodeProps) => {
   const { t } = useTranslation();
-  const tileRef = useRef<HTMLDivElement>(null);
+  const tileRef = useRef<HTMLButtonElement>(null);
 
   if (!code) return null;
 
@@ -101,7 +108,7 @@ const ShareDeckCode = ({ deckName, code, energyCount }: ShareDeckCodeProps) => {
   return (
     <Wrapper aria-label={`${deckName} ${t("deckPage.shareQrTitle")}`}>
       <Title>{t("deckPage.shareQrHeading")}</Title>
-      <QRTile ref={tileRef}>
+      <QRTile ref={tileRef} type="button" onClick={handleDownload} aria-label={t("deckPage.shareQrTitle")}>
         <QRCodeCanvas
           value={code}
           size={220}

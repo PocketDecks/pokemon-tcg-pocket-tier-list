@@ -1,3 +1,4 @@
+import { useEffect, useRef, useState } from "react";
 import styled from "styled-components";
 import {
   PolarAngleAxis,
@@ -29,6 +30,7 @@ export interface RadarColors {
 }
 
 const ChartFrame = styled.div`
+  position: relative;
   width: 100%;
   height: 34rem;
   font-size: 1.2rem;
@@ -83,8 +85,13 @@ interface Props {
   vsLabel?: string;
 }
 
+
+
+
 const MatchupRadar = ({ points, nameA, nameB, colors, shareLabel, gamesLabel, vsLabel = "vs" }: Props) => {
   const chrome = chartChrome[colors.theme];
+  const frameRef = useRef<HTMLDivElement | null>(null);
+  const [frameSize, setFrameSize] = useState<{ width: number; height: number } | null>(null);
   const { first, second } = colors;
 
   const renderTooltip = ({ active, payload }: TooltipContentProps) => {
@@ -109,8 +116,21 @@ const MatchupRadar = ({ points, nameA, nameB, colors, shareLabel, gamesLabel, vs
     );
   };
 
+  useEffect(() => {
+    const node = frameRef.current;
+    if (node === null) return;
+    const measure = () => {
+      const box = node.getBoundingClientRect();
+      setFrameSize({ width: box.width, height: box.height });
+    };
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, []);
+
   return (
-    <ChartFrame role="img" aria-label={`${nameA} ${vsLabel} ${nameB}`}>
+    <ChartFrame ref={frameRef} role="img" aria-label={`${nameA} ${vsLabel} ${nameB}`}>
       {isPrerender ? null : (
         <ResponsiveContainer width="100%" height="100%">
           <RadarChart data={points} outerRadius="62%" margin={{ top: 8, right: 24, bottom: 8, left: 24 }}>
@@ -122,7 +142,7 @@ const MatchupRadar = ({ points, nameA, nameB, colors, shareLabel, gamesLabel, vs
               ticks={[50]}
               tick={{ fill: chrome.tick, fontSize: 12 }}
               axisLine={false}
-              tickFormatter={(value: number) => `${value}%`}
+              tickFormatter={() => ""}
             />
             <Radar
               name={nameA}
@@ -146,6 +166,26 @@ const MatchupRadar = ({ points, nameA, nameB, colors, shareLabel, gamesLabel, vs
           </RadarChart>
         </ResponsiveContainer>
       )}
+      {!isPrerender && frameSize !== null && (() => {
+        const available = Math.min(frameSize.width, frameSize.height);
+        const outer = available * 0.62;
+        const ringRadius = outer * 0.5;
+        const cx = frameSize.width / 2;
+        const cy = frameSize.height / 2;
+        return (
+          <svg
+            aria-hidden="true"
+            focusable="false"
+            style={{ position: "absolute", inset: 0, width: "100%", height: "100%", pointerEvents: "none" }}
+            viewBox={`0 0 ${frameSize.width} ${frameSize.height}`}
+          >
+            <circle cx={cx} cy={cy} r={ringRadius} fill="none" stroke={chrome.referenceRing} strokeWidth={2} />
+            <text x={cx + ringRadius + 8} y={cy + 4} fill={chrome.tick} fontSize={12} fontWeight={600}>
+              50%
+            </text>
+          </svg>
+        );
+      })()}
     </ChartFrame>
   );
 };

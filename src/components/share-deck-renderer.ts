@@ -4,7 +4,22 @@ import {
   type ShareOverviewCard,
   type ShareOverviewModel,
 } from "../app/share-overview";
-import { shareCardTokens } from "../styles/theme-tokens";
+import { shareCardTokens, themeTokens } from "../styles/theme-tokens";
+
+const TIER_HEX: Record<string, string> = {
+  "var(--s)": themeTokens.dark.s,
+  "var(--a)": themeTokens.dark.a,
+  "var(--b)": themeTokens.dark.b,
+  "var(--c)": themeTokens.dark.c,
+  "var(--d)": themeTokens.dark.d,
+  "var(--f)": themeTokens.dark.f,
+};
+
+export const tierHex = (colour: string | null): string | null => {
+  if (colour === null) return null;
+  if (colour.startsWith("#")) return colour;
+  return TIER_HEX[colour] ?? colour;
+};
 
 const CARD_WIDTH = 1080;
 const PAD = 76;
@@ -55,8 +70,6 @@ export const wrapText = (
   const lines: string[] = [];
   const start = 0;
   for (let lineIndex = 0; lineIndex < maxLines; lineIndex += 1) {
-    // Flatten the remaining words into one string so an over-wide token can
-    // fill the line by characters instead of overflowing the canvas.
     const remaining = words.slice(start).join(" ");
     if (remaining === "") break;
     const lastLine = lineIndex === maxLines - 1;
@@ -71,7 +84,6 @@ export const wrapText = (
     const first = takeToken(remaining, maxWidth);
     lines.push(first.text);
     if (first.rest === "") break;
-    // Re-enter with the unbroken remainder as its own single word list.
     words.splice(start, words.length - start, first.rest);
   }
   return lines;
@@ -150,6 +162,23 @@ interface DrawCardArgs {
   logoImage: HTMLImageElement | null;
 }
 
+const fitTitleSize = (
+  ctx: CanvasRenderingContext2D,
+  text: string,
+  maxWidth: number,
+  startSize: number,
+  floorSize: number,
+  fontStack: string
+): number => {
+  let size = startSize;
+  while (size > floorSize) {
+    ctx.font = `700 ${size}px ${fontStack}`;
+    if (ctx.measureText(text).width <= maxWidth) return size;
+    size -= 2;
+  }
+  return floorSize;
+};
+
 export const drawCard = ({
   canvas,
   model,
@@ -171,7 +200,7 @@ export const drawCard = ({
         42 +
         Math.max(previewLines.strong.length, previewLines.weak.length) * 38
       : 0);
-  const previewQrSpace = qr !== null ? 44 + 162 + 26 + 2 * 22 : 0;
+  const previewQrSpace = qr !== null ? 44 + 248 + 26 + 22 : 0;
   const previewGridHeight =
     previewRows > 0 ? 18 + 32 + (previewRows - 1) * (CARD_TILE_HEIGHT + CARD_GRID_STEP - 24) + CARD_TILE_HEIGHT + 20 : 0;
   const contentHeight = Math.ceil(
@@ -217,19 +246,20 @@ export const drawCard = ({
   }
 
   y += 92;
-  ctx.font = `700 62px ${fontStack}`;
   ctx.fillStyle = ink;
+  const nameFontSize = fitTitleSize(ctx, model.deckName, CONTENT_WIDTH, 62, 40, fontStack);
+  ctx.font = `700 ${nameFontSize}px ${fontStack}`;
   const nameLines = wrapText(ctx, model.deckName, CONTENT_WIDTH, 2);
   const nameTop = y;
   for (const lineText of nameLines) {
     ctx.fillText(lineText, PAD, y);
-    y += 72;
+    y += (nameFontSize * 72) / 62 + 6;
   }
 
   const lines = shareOverviewLines(model, labels);
   if (nameLines.length === 2 || lines.stats.length === 0) {
     y -= 12;
-  } else if (nameTop !== y - 72) {
+  } else if (nameTop !== y - Math.round((nameFontSize * 72) / 62 + 6)) {
     y += 14;
   }
 
@@ -306,11 +336,17 @@ export const drawCard = ({
     ctx.fillText(pctText, left, at);
     const pctWidth = ctx.measureText(pctText).width;
     const nameWidth = maxWidth - pctWidth - 12;
-    if (nameText !== "" && nameWidth > 0) {
-      ctx.font = `500 25px ${fontStack}`;
-      ctx.fillStyle = ink;
-      ctx.fillText(truncate(ctx, nameText, nameWidth), left + pctWidth + 12, at);
+    if (nameText === "" || nameWidth <= 0) return;
+    ctx.fillStyle = ink;
+    for (const px of [25, 21]) {
+      ctx.font = `500 ${px}px ${fontStack}`;
+      if (ctx.measureText(nameText).width <= nameWidth) {
+        ctx.fillText(nameText, left + pctWidth + 12, at);
+        return;
+      }
     }
+    ctx.font = `500 21px ${fontStack}`;
+    ctx.fillText(truncate(ctx, nameText, nameWidth), left + pctWidth + 12, at);
   };
 
   const matchupRowsCount = Math.max(lines.strong.length, lines.weak.length);
@@ -319,8 +355,8 @@ export const drawCard = ({
     (showMatchups && showAlternatives ? 26 : 0) +
     (showMatchups ? 42 + matchupRowsCount * blockRowHeight : 0);
   const blockTopY = y;
-  const qrPlate = 162;
-  const captionHeight = qr === null ? 0 : 26 + wrapText(ctx, scanLabel, CONTENT_WIDTH - (CARD_WIDTH - PAD - qrPlate), 2).length * 22;
+  const qrPlate = 248;
+  const captionHeight = qr === null ? 0 : 26 + 22;
 
   if (showAlternatives) {
     rubric(sectionLabels.alternatives, PAD, blockTopY);
@@ -357,14 +393,14 @@ export const drawCard = ({
     ctx.fill();
     ctx.drawImage(qr, qrX + 12, qrY + 12, qrPlate - 24, qrPlate - 24);
 
-    ctx.font = `600 18px ${fontStack}`;
     ctx.fillStyle = muted;
-    const captionLines = wrapText(ctx, scanLabel, CARD_WIDTH - PAD - qrX, 2);
-    let captionY = qrY + qrPlate + 26;
-    for (const captionLine of captionLines) {
-      ctx.fillText(captionLine, qrX, captionY);
-      captionY += 22;
-    }
+    const captionWidth = CARD_WIDTH - PAD - qrX;
+    const captionPx = [18, 16, 14].find((px) => {
+      ctx.font = `600 ${px}px ${fontStack}`;
+      return ctx.measureText(scanLabel).width <= captionWidth;
+    }) ?? 14;
+    ctx.font = `600 ${captionPx}px ${fontStack}`;
+    ctx.fillText(truncate(ctx, scanLabel, captionWidth), qrX, qrY + qrPlate + 26);
   }
 
   ctx.font = `500 18px ${fontStack}`;

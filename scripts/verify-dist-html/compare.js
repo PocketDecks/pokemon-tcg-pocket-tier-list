@@ -9,8 +9,6 @@ const comparePageIssues = (dist) =>
     const entry = `${prefix}${COMPARE_ENTRY}`;
     if (!dist.has(entry)) return [`${entry}: missing`];
     const html = dist.read(entry);
-    // Read both markers from the parsed section element. Raw text matches
-    // accept markers split across elements or left inside comments.
     const section = new JSDOM(html).window.document.querySelector(HEAD_TO_HEAD_SELECTOR);
     if (section === null) return [`${entry}: no head-to-head section`];
     const state = section.getAttribute("data-compare-head-to-head");

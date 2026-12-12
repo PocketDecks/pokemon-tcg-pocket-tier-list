@@ -1,8 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { asksForAnotherComparison, prepareAppMount } from "../../../app/app-bootstrap";
 
-// Mirrors the served /compare markup: the page head stays for every URL, while
-// the blocks that name a pair belong to the query-free comparison only.
 const served = `
   <header>Site header</header>
   <div>

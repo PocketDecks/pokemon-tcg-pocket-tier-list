@@ -1,4 +1,5 @@
 import styled from "styled-components";
+import { tierHex } from "../../components/share-deck-renderer";
 import { useTranslation } from "react-i18next";
 import { useDecks, useMatchups } from "../../app/use-decks";
 import useMissing from "../../app/use-missing";
@@ -196,7 +197,7 @@ const DeckFinderPage = () => {
             model={{
               deckName: deckDisplayName(deck),
               tierLabel: tierForDeck(tiers, deck.id)?.label ?? null,
-              tierColour: tierForDeck(tiers, deck.id)?.color ?? null,
+              tierColour: tierHex(tierForDeck(tiers, deck.id)?.color ?? null),
               winRate: totalMatchup && !matchupsError ? totalMatchup.winRate : null,
               metaShare: share ?? null,
               games: metaShareBySlug?.[deck.name] ? Math.round(metaShareBySlug[deck.name].windowGames) : metaShareBySlug?.[deck.id] ? Math.round(metaShareBySlug[deck.id].windowGames) : null,

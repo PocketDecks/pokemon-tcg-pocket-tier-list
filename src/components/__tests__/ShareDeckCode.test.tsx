@@ -43,10 +43,8 @@ describe("ShareDeckCode", () => {
       }
       return element;
     });
-    // Replace the tile's own first canvas with the controlled one, so the
-    // production lookup runs for real instead of a global stub supplying it.
-    const originalTileQuery = HTMLDivElement.prototype.querySelector;
-    vi.spyOn(HTMLDivElement.prototype, "querySelector").mockImplementation(function (this: HTMLDivElement, selector: string) {
+    const originalTileQuery = HTMLButtonElement.prototype.querySelector;
+    vi.spyOn(HTMLButtonElement.prototype, "querySelector").mockImplementation(function (this: HTMLButtonElement, selector: string) {
       if (selector === "canvas") return sendCanvas;
       return originalTileQuery.call(this, selector);
     });
@@ -70,14 +68,13 @@ describe("ShareDeckCode", () => {
       }
       return element;
     });
-    // An empty tile stands in for a broken QR ref: the production lookup
-    // finds no canvas, so the click must produce no download at all.
-    vi.spyOn(HTMLDivElement.prototype, "querySelector").mockImplementation(function (
-      this: HTMLDivElement,
+    const originalTileQuery = HTMLButtonElement.prototype.querySelector;
+    vi.spyOn(HTMLButtonElement.prototype, "querySelector").mockImplementation(function (
+      this: HTMLButtonElement,
       selector: string
     ) {
       if (selector === "canvas") return null;
-      return HTMLDivElement.prototype.querySelector.call(this, selector);
+      return originalTileQuery.call(this, selector);
     });
 
     render(<ShareDeckCode deckName="hoopa-ex-b4-103" code={CODE} energyCount={1} />);

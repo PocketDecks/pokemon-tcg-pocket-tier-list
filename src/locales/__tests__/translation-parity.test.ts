@@ -53,8 +53,6 @@ export const flattenKeys = (obj: Record<string, unknown>, prefix = ""): string[]
     return [path];
   });
 
-// Plural categories are one message family, so parity compares their base key
-// and a separate check proves each locale carries the categories it needs.
 const PLURAL_PATTERN =
   /^(?:feedback\.rateLimitedFor|compare\.gameCount)(?:_(?:zero|one|two|few|many|other))?$/;
 

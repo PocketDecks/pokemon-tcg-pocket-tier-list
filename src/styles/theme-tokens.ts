@@ -183,6 +183,7 @@ export type ChartChrome = {
   tick: string;
   cursor: string;
   dotRing: string;
+  referenceRing: string;
 };
 
 export const chartSeries: Record<ThemeName, readonly string[]> = {
@@ -196,24 +197,22 @@ export const chartChrome: Record<ThemeName, ChartChrome> = {
     tick: "rgba(255, 255, 255, 0.6)",
     cursor: "rgba(255, 255, 255, 0.24)",
     dotRing: "#121210",
+    referenceRing: "rgba(255, 255, 255, 0.55)",
   },
   light: {
     grid: "#E1E0D9",
     tick: "#5F5B52",
     cursor: "#C3C2B7",
     dotRing: "#ECE9E2",
+    referenceRing: "#8A867A",
   },
 };
 
-// The two inks the matrix switches between, resolved from their theme variables
-// so contrast can be measured in script.
 export const matrixInkHex: Record<string, string> = {
   "var(--text-inverse)": "#FFFFFF",
   "var(--on-accent)": "#1A1A17",
 };
 
-// Canvas output cannot read CSS variables, so the share card carries its own
-// resolved palette here with the rest of the colour tokens.
 export const shareCardTokens = {
   background: "#0E0E0C",
   ink: "#FFFFFF",

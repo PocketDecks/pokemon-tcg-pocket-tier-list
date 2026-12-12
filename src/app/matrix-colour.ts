@@ -1,7 +1,5 @@
 import { matrixInkHex, mixOklab, type MatrixScale } from "../styles/theme-tokens";
 
-// Relative luminance (WCAG) of an sRGB hex, used to pick a readable ink for a
-// populated cell instead of a fixed one.
 const hexLuminance = (hex: string): number => {
   const value = hex.replace("#", "");
   const channels = [0, 2, 4].map((offset) => Number.parseInt(value.slice(offset, offset + 2), 16) / 255);

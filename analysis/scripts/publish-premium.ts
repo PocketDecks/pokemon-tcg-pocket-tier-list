@@ -96,17 +96,20 @@ export const adaptPremiumDb = (firestore: PremiumFirestore): PremiumDb => ({
       set: (data: unknown) => ref.set(data as Parameters<typeof ref.set>[0]).then(() => {}),
     };
   },
-  recursiveDelete: (ref) => firestore.recursiveDelete(ref as Parameters<typeof firestore.recursiveDelete>[0]),
+  recursiveDelete: (ref) => firestore.recursiveDelete(ref as never),
   runTransaction: (callback) => firestore.runTransaction((transaction) => callback({
     get: async (ref) => {
-      const snapshot = await transaction.get(ref as Parameters<typeof transaction.get>[0]);
-      return snapshot as unknown as { exists: boolean; get(field: string): DocumentValue | undefined };
+      const snapshot = await transaction.get(ref as never);
+      return {
+        exists: !snapshot.empty,
+        get: (field: string) => snapshot.docs[0]?.get(field) as DocumentValue | undefined,
+      };
     },
     create: (ref, data) => {
       transaction.create(ref as never, data);
     },
     delete: (ref) => {
-      transaction.delete(ref as Parameters<typeof transaction.delete>[0]);
+      transaction.delete(ref as never);
     },
   })),
 });

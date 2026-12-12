@@ -89,6 +89,12 @@ const Preview = styled.img`
   width: 100%;
   height: auto;
   border-radius: 0.8rem;
+  cursor: pointer;
+
+  &:focus-visible {
+    outline: 2px solid var(--main);
+    outline-offset: 3px;
+  }
 `;
 
 const DialogActions = styled.div`
@@ -120,6 +126,42 @@ const DialogButton = styled.button<{ $primary?: boolean }>`
   }
 `;
 
+
+const IconButton = styled.button`
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 4.4rem;
+  height: 4.4rem;
+  padding: 0;
+  border-radius: 999px;
+  border: 1px solid var(--line-strong);
+  background: transparent;
+  color: var(--main);
+  cursor: pointer;
+
+  &:focus-visible {
+    outline: 2px solid var(--main);
+    outline-offset: 3px;
+  }
+
+  &:disabled {
+    opacity: 0.5;
+    cursor: default;
+  }
+`;
+
+const BrandIcon = styled.svg`
+  width: 2rem;
+  height: 2rem;
+  fill: currentColor;
+`;
+
+const TWITTER_PATH =
+  "M16 3.038c-.59.26-1.22.437-1.885.517.677-.407 1.198-1.05 1.443-1.816-.634.375-1.337.648-2.085.795-.598-.638-1.45-1.036-2.396-1.036-1.812 0-3.282 1.468-3.282 3.28 0 .258.03.51.085.75C5.152 5.39 2.733 4.182 1.114 2.1.83 2.583.665 3.147.665 3.75c0 1.14.58 2.143 1.46 2.732-.538-.017-1.045-.165-1.487-.41v.04c0 1.59 1.13 2.918 2.633 3.22-.276.074-.566.114-.865.114-.21 0-.416-.02-.617-.058.418 1.304 1.63 2.253 3.067 2.28-1.124.88-2.54 1.404-4.077 1.404-.265 0-.526-.015-.783-.045 1.453.93 3.178 1.474 5.032 1.474 6.038 0 9.34-5 9.34-9.338 0-.143-.004-.284-.01-.425.64-.463 1.198-1.04 1.638-1.7z";
+
+const BLUESKY_PATH =
+  "M12 10.803c-1.061-1.8-2.938-3.476-5.981-4.826C4.397 5.175 2.774 4.9 1.85 5.69c-.695.598-.926 1.461-.968 2.225-.047.845-.23 3.754 1.36 5.848 1.642 2.16 4.176 1.807 4.962 1.621-.08.345-.15.709-.208 1.09-.017.11-.03.217-.043.323-.143 1.19-.045 2.17.625 2.68.633.482 1.593.443 2.19-.065.47-.4.78-1.025 1.085-1.677.287-.61.8-1.684 1.14-2.498.342.815.855 1.888 1.141 2.498.305.652.616 1.277 1.086 1.677.596.508 1.557.547 2.19.065.67-.51.768-1.49.625-2.68-.013-.106-.026-.213-.043-.323-.058-.381-.128-.745-.208-1.09.786.186 3.32.539 4.962-1.621 1.59-2.094 1.407-5.003 1.36-5.848-.042-.764-.273-1.627-.968-2.225C21.226 4.9 19.603 5.175 17.981 5.977 14.938 7.327 13.061 9.003 12 10.803Z";
 
 interface Props {
   model: ShareOverviewModel;
@@ -247,47 +289,43 @@ const ShareDeckOverview = ({ model, deckName, deckCode }: Props) => {
     return `${model.deckName}\n${page}`;
   };
 
-  const downloadThen = (url: string) => {
-    download();
-    window.open(url, "_blank", "noopener");
+  const overviewFile = async (): Promise<File | null> => {
+    if (imageUrl === null) return null;
+    const response = await fetch(imageUrl);
+    const blob = await response.blob();
+    return new File([blob], `${deckSlug(deckName)}-overview.png`, { type: "image/png" });
   };
 
-  const postToTwitter = () => {
-    if (imageUrl === null || buildState !== "ready") return;
-    downloadThen(`https://twitter.com/intent/tweet?text=${encodeURIComponent(shareText())}`);
-  };
-
-  const postToBluesky = () => {
-    if (imageUrl === null || buildState !== "ready") return;
-    downloadThen(`https://bsky.app/intent/compose?text=${encodeURIComponent(shareText())}`);
-  };
-
-  const share = async () => {
+  const postWithFile = async (url: string): Promise<void> => {
     if (imageUrl === null || buildState !== "ready") return;
     setShareError(false);
     try {
-      const response = await fetch(imageUrl);
-      const blob = await response.blob();
-      const file = new File([blob], `${deckSlug(deckName)}-overview.png`, { type: "image/png" });
-      if (navigator.canShare?.({ files: [file] })) {
-        await navigator.share({ files: [file], title: deckName });
+      const file = await overviewFile();
+      if (file !== null && navigator.canShare?.({ files: [file] })) {
+        await navigator.share({ files: [file], title: deckName, text: shareText() });
         return;
       }
       download();
+      window.open(url, "_blank", "noopener");
     } catch (error) {
       const name =
         typeof error === "object" && error !== null && "name" in error && typeof error.name === "string"
           ? error.name
           : "";
-      if (name === "AbortError") return;
-      // The native sheet refused the file. A download still gives the user
-      // the image, so fall back instead of dead-ending the press.
-      try {
-        download();
-      } catch {
-        setShareError(true);
-      }
+      if (name !== "AbortError") setShareError(true);
     }
+  };
+
+  const postToTwitter = (): void => {
+    void postWithFile(
+      `https://twitter.com/intent/tweet?text=${encodeURIComponent(shareText())}`
+    );
+  };
+
+  const postToBluesky = (): void => {
+    void postWithFile(
+      `https://bsky.app/intent/compose?text=${encodeURIComponent(shareText())}`
+    );
   };
 
   useEffect(trackPresses, []);
@@ -345,20 +383,48 @@ const ShareDeckOverview = ({ model, deckName, deckCode }: Props) => {
             {buildState === "loading" && <p role="status">{t("common.loading")}</p>}
             {buildState === "failed" && <p role="alert">{t("common.loadError", { message: t("deckPage.shareOverviewTitle") })}</p>}
             {shareError && <p role="alert">{t("deckPage.shareOverviewFailed")}</p>}
-            {image === null ? null : <Preview src={image} alt={t("deckPage.shareOverviewTitle")} />}
+            {image === null ? null : (
+              <Preview
+                src={image}
+                alt={t("deckPage.shareOverviewTitle")}
+                role="button"
+                tabIndex={0}
+                aria-label={t("deckPage.shareOverviewDownload")}
+                onClick={download}
+                onKeyDown={(event) => {
+                  if (event.key === "Enter" || event.key === " ") {
+                    event.preventDefault();
+                    download();
+                  }
+                }}
+              />
+            )}
             <DialogActions>
-              <DialogButton type="button" $primary disabled={buildState !== "ready"} onClick={() => { void share(); }}>
-                {t("deckPage.shareOverviewShare")}
-              </DialogButton>
-              <DialogButton type="button" disabled={buildState !== "ready"} onClick={postToTwitter}>
-                {t("deckPage.shareOnTwitter")}
-              </DialogButton>
-              <DialogButton type="button" disabled={buildState !== "ready"} onClick={postToBluesky}>
-                {t("deckPage.shareOnBluesky")}
-              </DialogButton>
-              <DialogButton type="button" disabled={buildState !== "ready"} onClick={download}>
+              <DialogButton type="button" $primary disabled={buildState !== "ready"} onClick={download}>
                 {t("deckPage.shareOverviewDownload")}
               </DialogButton>
+              <IconButton
+                type="button"
+                disabled={buildState !== "ready"}
+                onClick={postToTwitter}
+                aria-label={t("deckPage.shareOnTwitter")}
+                title={t("deckPage.shareOnTwitter")}
+              >
+                <BrandIcon viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+                  <path d={TWITTER_PATH} />
+                </BrandIcon>
+              </IconButton>
+              <IconButton
+                type="button"
+                disabled={buildState !== "ready"}
+                onClick={postToBluesky}
+                aria-label={t("deckPage.shareOnBluesky")}
+                title={t("deckPage.shareOnBluesky")}
+              >
+                <BrandIcon viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                  <path d={BLUESKY_PATH} />
+                </BrandIcon>
+              </IconButton>
             </DialogActions>
           </Dialog>
         </Overlay>

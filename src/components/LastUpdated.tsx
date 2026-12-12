@@ -41,6 +41,8 @@ const StyledLastUpdated = styled.div`
     justify-content: center;
     box-shadow: none;
     white-space: nowrap;
+    font-size: 1.3rem;
+    padding: 0.7rem 0.8rem;
   }
 `;
 

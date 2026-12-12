@@ -48,6 +48,11 @@ const ToggleButton = styled.button<{ $active: boolean; $locked?: boolean }>`
     padding: 0.8rem 0.4rem;
   }
 
+  @media (max-width: 380px) {
+    padding: 0.8rem 0.2rem;
+    gap: 0.2rem;
+  }
+
   @media (hover: hover) {
     &:hover {
       background: ${(props) =>

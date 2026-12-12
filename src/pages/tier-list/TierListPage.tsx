@@ -48,6 +48,14 @@ const MobileMeta = styled.div`
     margin-top: 2.4rem;
     padding: 1.6rem 2rem 0;
     border-top: 1px solid var(--line);
+    width: 100%;
+    max-width: 100%;
+    box-sizing: border-box;
+
+    & > * {
+      min-width: 0;
+      max-width: 100%;
+    }
   }
 `;
 

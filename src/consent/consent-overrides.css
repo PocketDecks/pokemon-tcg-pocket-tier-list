@@ -30,3 +30,15 @@
     overflow-y: auto;
   }
 }
+
+@media (max-width: 400px) {
+  .c15t-ui-root-hE9Kz {
+    width: calc(100vw - 1.6rem) !important;
+    max-width: calc(100vw - 1.6rem) !important;
+  }
+
+  .c15t-ui-root-hE9Kz .c15t-ui-cardShell-HgKnk {
+    width: 100%;
+    max-width: 100%;
+  }
+}

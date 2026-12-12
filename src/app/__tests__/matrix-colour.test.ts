@@ -30,6 +30,19 @@ describe("matrixInk", () => {
     expect(matrixInk(scale, "#f0efec")).toBe(scale.textOnLightCell);
   });
 
+  it("chooses the higher-contrast ink on a pale light-theme fill", () => {
+    const light = matrixScale.light;
+    const fill = matrixColourFor(light)(0.625);
+
+    expect(matrixInk(light, fill)).toBe(light.textOnLightCell);
+  });
+
+  it("keeps the pale ink on a saturated light-theme fill", () => {
+    const light = matrixScale.light;
+
+    expect(matrixInk(light, matrixColourFor(light)(0.9))).toBe(light.textOnDarkCell);
+  });
+
   it("falls back to dark ink when the colour is not a concrete hex", () => {
     expect(matrixInk(scale, undefined)).toBe(scale.textOnDarkCell);
     expect(matrixInk(scale, "var(--main)")).toBe(scale.textOnDarkCell);

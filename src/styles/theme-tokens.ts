@@ -205,6 +205,13 @@ export const chartChrome: Record<ThemeName, ChartChrome> = {
   },
 };
 
+// The two inks the matrix switches between, resolved from their theme variables
+// so contrast can be measured in script.
+export const matrixInkHex: Record<string, string> = {
+  "var(--text-inverse)": "#FFFFFF",
+  "var(--on-accent)": "#1A1A17",
+};
+
 export type MatrixScale = {
   even: string;
   favoured: string;

@@ -1,4 +1,4 @@
-import { mixOklab, type MatrixScale } from "../styles/theme-tokens";
+import { matrixInkHex, mixOklab, type MatrixScale } from "../styles/theme-tokens";
 
 // Relative luminance (WCAG) of an sRGB hex, used to pick a readable ink for a
 // populated cell instead of a fixed one.
@@ -20,8 +20,23 @@ export const matrixColourFor =
     return mixOklab(scale.even, pole, Math.abs(t));
   };
 
-/** A populated cell whose colour is a concrete hex flips ink once it turns pale. */
+const inkHex = (value: string): string | null =>
+  /^#[0-9a-f]{6}$/i.test(value) ? value : (matrixInkHex[value] ?? null);
+
+const contrastRatio = (left: number, right: number): number => {
+  const lighter = Math.max(left, right);
+  const darker = Math.min(left, right);
+  return (lighter + 0.05) / (darker + 0.05);
+};
+
+/** Picks whichever theme ink stays readable on the cell's own fill. */
 export const matrixInk = (scale: MatrixScale, colour: string | undefined): string => {
   if (!colour || !/^#[0-9a-f]{6}$/i.test(colour)) return scale.textOnDarkCell;
-  return hexLuminance(colour) > 0.45 ? scale.textOnLightCell : scale.textOnDarkCell;
+  const fill = hexLuminance(colour);
+  const darkInk = inkHex(scale.textOnDarkCell);
+  const lightInk = inkHex(scale.textOnLightCell);
+  if (darkInk === null || lightInk === null) return scale.textOnDarkCell;
+  return contrastRatio(fill, hexLuminance(lightInk)) >= contrastRatio(fill, hexLuminance(darkInk))
+    ? scale.textOnLightCell
+    : scale.textOnDarkCell;
 };

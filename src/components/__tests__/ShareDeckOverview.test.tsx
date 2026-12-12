@@ -41,6 +41,24 @@ describe("ShareDeckOverview", () => {
     expect(screen.getByRole("button", { name: "Download image" })).toBeInTheDocument();
   });
 
+  it("contains Tab inside the dialog and restores the trigger on Escape", async () => {
+    const user = userEvent.setup();
+    render(<ShareDeckOverview model={model} deckName="hoopa-ex" deckCode={null} />);
+
+    const trigger = screen.getByRole("button", { name: "Share" });
+    await user.click(trigger);
+
+    const dialog = screen.getByRole("dialog", { name: "Deck overview" });
+    expect(dialog.contains(document.activeElement)).toBe(true);
+
+    await user.tab({ shift: true });
+    expect(dialog.contains(document.activeElement)).toBe(true);
+
+    await user.keyboard("{Escape}");
+    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(document.activeElement).toBe(trigger);
+  });
+
   it("closes the dialog with the close button", async () => {
     render(<ShareDeckOverview model={model} deckName="hoopa-ex" deckCode={null} />);
 

@@ -429,8 +429,8 @@
     "noSimilarDecks": "沒有當前牌組與此卡表共享卡牌。",
     "variantHistory": "變體歷史",
     "peakShare": "峰值 {{value}}%（{{date}}）",
-    "statWinRate": "最高勝率",
-    "statMetaShare": "最高環境佔比",
+    "statWinRate": "排名最高變體勝率",
+    "statMetaShare": "排名最高變體環境佔比",
     "statPeakShare": "峰值佔比",
     "statVariants": "記錄變體",
     "peakShareValue": "峰值 {{value}}%",
@@ -490,7 +490,8 @@
     "opponent": "對手",
     "profileHint": "環境佔比最高的{{count}}個對手。編號與表格列對應，圓環表示 50%。",
     "gameCount_one": "{{count}} 場對局",
-    "gameCount_other": "{{count}} 場對局"
+    "gameCount_other": "{{count}} 場對局",
+    "vs": "對"
   },
   "common": {
     "loading": "載入中...",

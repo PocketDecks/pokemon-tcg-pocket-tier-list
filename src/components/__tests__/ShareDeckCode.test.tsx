@@ -30,13 +30,14 @@ describe("ShareDeckCode", () => {
   });
 
   it("downloads the QR canvas as a PNG", async () => {
-    const clicked: string[] = [];
+    const clicked: { href: string; download: string }[] = [];
     const toDataURL = vi.fn(() => "data:image/png;base64,abc");
     const originalCreate = document.createElement.bind(document);
     vi.spyOn(document, "createElement").mockImplementation((tag: string) => {
       const element = originalCreate(tag);
       if (tag === "a") {
-        (element as HTMLAnchorElement).click = () => clicked.push("download");
+        const anchor = element as HTMLAnchorElement;
+        anchor.click = () => clicked.push({ href: anchor.href, download: anchor.download });
       }
       return element;
     });
@@ -50,7 +51,7 @@ describe("ShareDeckCode", () => {
     await userEvent.click(screen.getByRole("button", { name: /download qr/i }));
 
     expect(toDataURL).toHaveBeenCalledWith("image/png");
-    expect(clicked).toEqual(["download"]);
+    expect(clicked).toEqual([{ href: "data:image/png;base64,abc", download: "hoopa-ex-b4-103.png" }]);
     vi.restoreAllMocks();
   });
 });

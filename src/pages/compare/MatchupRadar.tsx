@@ -80,9 +80,12 @@ interface Props {
   colors: RadarColors;
   shareLabel: string;
   gamesLabel: (count: number) => string;
+  // The word between the two deck names in the accessible name; the parent
+  // supplies the translated form.
+  vsLabel?: string;
 }
 
-const MatchupRadar = ({ points, nameA, nameB, colors, shareLabel, gamesLabel }: Props) => {
+const MatchupRadar = ({ points, nameA, nameB, colors, shareLabel, gamesLabel, vsLabel = "vs" }: Props) => {
   const chrome = chartChrome[colors.theme];
   const { first, second } = colors;
 
@@ -109,7 +112,7 @@ const MatchupRadar = ({ points, nameA, nameB, colors, shareLabel, gamesLabel }: 
   };
 
   return (
-    <ChartFrame role="img" aria-label={`${nameA} vs ${nameB}`}>
+    <ChartFrame role="img" aria-label={`${nameA} ${vsLabel} ${nameB}`}>
       {isPrerender ? null : (
         <ResponsiveContainer width="100%" height="100%">
           <RadarChart data={points} outerRadius="62%" margin={{ top: 8, right: 24, bottom: 8, left: 24 }}>

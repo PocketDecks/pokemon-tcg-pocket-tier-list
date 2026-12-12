@@ -2,6 +2,10 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import styled from "styled-components";
 import { useTranslation } from "react-i18next";
 import { QRCodeCanvas } from "qrcode.react";
+import { isHtmlElement } from "./dom-guards";
+import { focusFirst, trackPresses, trapFocus } from "./popup-focus";
+import { makeOutsideInert } from "./popup-inert";
+import { acquirePopup } from "./popup-state";
 import { deckSlug } from "../app/deck-slug";
 import { cardIdFromImage, cardThumbUrl } from "../app/deck-thumb";
 import {
@@ -13,10 +17,10 @@ import { shareCardTokens, themeTokens } from "../styles/theme-tokens";
 import logo from "../assets/logo.webp";
 
 const CARD_WIDTH = 1080;
-const CARD_HEIGHT = 1350;
+const CARD_HEIGHT = 1755;
 const PAD = 76;
 const CONTENT_WIDTH = CARD_WIDTH - PAD * 2;
-const CARD_GRID_COLUMNS = 6;
+const CARD_GRID_COLUMNS = 7;
 const CARD_TILE_WIDTH = (CONTENT_WIDTH - CARD_GRID_COLUMNS * 10) / CARD_GRID_COLUMNS;
 const CARD_TILE_HEIGHT = (CARD_TILE_WIDTH * 512) / 366;
 const CARD_GRID_STEP = 12 + 24;
@@ -118,6 +122,11 @@ const DialogButton = styled.button<{ $primary?: boolean }>`
     outline: 2px solid var(--main);
     outline-offset: 3px;
   }
+
+  &:disabled {
+    opacity: 0.5;
+    cursor: default;
+  }
 `;
 
 const roundRect = (
@@ -144,19 +153,38 @@ const wrapText = (
   maxLines: number
 ): string[] => {
   const words = text.split(" ");
-  const lines: string[] = [];
-  let current = "";
-  for (const word of words) {
-    const next = current === "" ? word : `${current} ${word}`;
-    if (ctx.measureText(next).width > maxWidth && current !== "") {
-      lines.push(current);
-      current = word;
-      if (lines.length === maxLines - 1) break;
-    } else {
-      current = next;
+  const truncateWords = (remaining: string[]): string => {
+    let cut = remaining.join(" ");
+    while (cut.length > 4 && ctx.measureText(`${cut}…`).width > maxWidth) {
+      cut = cut.slice(0, -1);
     }
+    return `${cut.trimEnd()}…`;
+  };
+  const lines: string[] = [];
+  let start = 0;
+  for (let lineIndex = 0; lineIndex < maxLines && start < words.length; lineIndex += 1) {
+    const lastLine = lineIndex === maxLines - 1;
+    let end = start;
+    let current = "";
+    while (end < words.length) {
+      const next = current === "" ? words[end] : `${current} ${words[end]}`;
+      if (ctx.measureText(next).width > maxWidth && current !== "") break;
+      current = next;
+      end += 1;
+    }
+    if (current === "") {
+      const word = words[start] ?? "";
+      lines.push(word.length > 4 && ctx.measureText(`${word}…`).width <= maxWidth ? `${word}…` : word);
+      start += 1;
+      continue;
+    }
+    if (lastLine && end < words.length) {
+      lines.push(truncateWords(words.slice(start)));
+      return lines;
+    }
+    lines.push(current);
+    start = end;
   }
-  if (current !== "" && lines.length < maxLines) lines.push(current);
   return lines;
 };
 
@@ -178,9 +206,19 @@ const loadCardImage = (src: string): Promise<HTMLImageElement | null> =>
     image.src = src;
   });
 
+const loadCardRowImage = async (card: ShareOverviewCard): Promise<HTMLImageElement | null> => {
+  const cardId = cardIdFromImage(card.image);
+  const thumb = await loadCardImage(cardId === null ? card.image : cardThumbUrl(cardId, CARD_THUMB_WIDTH));
+  if (thumb !== null) return thumb;
+  if (cardId !== null && card.image !== cardThumbUrl(cardId, CARD_THUMB_WIDTH)) {
+    return loadCardImage(card.image);
+  }
+  return null;
+};
+
 const drawCardTile = (
   ctx: CanvasRenderingContext2D,
-  image: HTMLImageElement,
+  image: HTMLImageElement | null,
   left: number,
   top: number,
   count: number
@@ -188,7 +226,12 @@ const drawCardTile = (
   ctx.save();
   roundRect(ctx, left, top, CARD_TILE_WIDTH, CARD_TILE_HEIGHT, 10);
   ctx.clip();
-  ctx.drawImage(image, left, top, CARD_TILE_WIDTH, CARD_TILE_HEIGHT);
+  if (image === null) {
+    ctx.fillStyle = shareCardTokens.plate;
+    ctx.fillRect(left, top, CARD_TILE_WIDTH, CARD_TILE_HEIGHT);
+  } else {
+    ctx.drawImage(image, left, top, CARD_TILE_WIDTH, CARD_TILE_HEIGHT);
+  }
   ctx.restore();
 
   ctx.strokeStyle = shareCardTokens.line;
@@ -318,13 +361,12 @@ const drawCard = ({
   }
 
   if (lines.cards.length > 0) {
-    y += 26;
+    y += 18;
     rubric(sectionLabels.cards, PAD, y);
-    y += 40;
+    y += 32;
     const gridTop = y;
     lines.cards.forEach((card, index) => {
       const image = cardImages.get(card.image) ?? null;
-      if (image === null) return;
       const column = index % CARD_GRID_COLUMNS;
       const row = Math.floor(index / CARD_GRID_COLUMNS);
       const left = PAD + column * (CARD_TILE_WIDTH + 10);
@@ -332,7 +374,8 @@ const drawCard = ({
       drawCardTile(ctx, image, left, top, card.count);
     });
     const rows = Math.ceil(lines.cards.length / CARD_GRID_COLUMNS);
-    y = gridTop + rows * (CARD_TILE_HEIGHT + 28) - 28 + 20;
+    const lastRowTop = gridTop + (rows - 1) * (CARD_TILE_HEIGHT + CARD_GRID_STEP - 24);
+    y = lastRowTop + CARD_TILE_HEIGHT + 20;
   }
 
   const bodyLine = (text: string, left: number, at: number, maxWidth: number) => {
@@ -342,13 +385,13 @@ const drawCard = ({
   };
 
   rule(y + 30);
-  y += 86;
+  y += 52;
 
   const showAlternatives = lines.alternatives.length > 0;
   const showMatchups = lines.strong.length > 0 || lines.weak.length > 0;
-  const footerTop = CARD_HEIGHT - PAD - 232;
+  const blockRowHeight = 38;
 
-  const matchupRow = (text: string, left: number, at: number) => {
+  const matchupRow = (text: string, left: number, at: number, maxWidth: number) => {
     const split = text.indexOf("  ");
     const pctText = split > 0 ? text.slice(0, split) : "";
     const nameText = split > 0 ? text.slice(split + 2) : text;
@@ -356,56 +399,66 @@ const drawCard = ({
     ctx.fillStyle = ink;
     ctx.fillText(pctText, left, at);
     const pctWidth = ctx.measureText(pctText).width;
-    if (nameText !== "") {
+    const nameWidth = maxWidth - pctWidth - 12;
+    if (nameText !== "" && nameWidth > 0) {
       ctx.font = `500 25px ${fontStack}`;
       ctx.fillStyle = ink;
-      ctx.fillText(truncate(ctx, nameText, 160), left + pctWidth + 12, at);
+      ctx.fillText(truncate(ctx, nameText, nameWidth), left + pctWidth + 12, at);
     }
   };
 
-  const blockTopY = Math.max(y, footerTop - 212);
+  const matchupRowsCount = Math.max(lines.strong.length, lines.weak.length);
+  const blockHeightTotal =
+    (showAlternatives ? 42 + lines.alternatives.length * blockRowHeight : 0) +
+    (showMatchups && showAlternatives ? 26 : 0) +
+    (showMatchups ? 42 + matchupRowsCount * blockRowHeight : 0);
+  const blockTopY = y;
+  const qrPlate = 162;
 
   if (showAlternatives) {
     rubric(sectionLabels.alternatives, PAD, blockTopY);
     lines.alternatives.forEach((text, index) => {
-      bodyLine(text, PAD, blockTopY + 46 + index * 42, 394);
+      bodyLine(text, PAD, blockTopY + 42 + index * blockRowHeight, CONTENT_WIDTH);
     });
   }
 
+  let matchupTopY = blockTopY;
   if (showMatchups) {
-    const matchupLeft = PAD + (showAlternatives ? 434 : 0);
+    if (showAlternatives) {
+      matchupTopY = blockTopY + 42 + lines.alternatives.length * blockRowHeight + 26;
+    }
+    const matchupLeft = PAD;
     const matchupRight = CARD_WIDTH - PAD;
     const weakLeft = matchupLeft + (matchupRight - matchupLeft) / 2;
-    rubric(sectionLabels.strong, matchupLeft, blockTopY);
+    rubric(sectionLabels.strong, matchupLeft, matchupTopY);
     lines.strong.forEach((text, index) => {
-      matchupRow(text, matchupLeft, blockTopY + 46 + index * 42);
+      matchupRow(text, matchupLeft, matchupTopY + 42 + index * blockRowHeight, (matchupRight - matchupLeft) / 2 - 16);
     });
-    rubric(sectionLabels.weak, weakLeft, blockTopY);
+    rubric(sectionLabels.weak, weakLeft, matchupTopY);
     lines.weak.forEach((text, index) => {
-      matchupRow(text, weakLeft, blockTopY + 46 + index * 42);
+      matchupRow(text, weakLeft, matchupTopY + 42 + index * blockRowHeight, (matchupRight - matchupLeft) / 2 - 16);
     });
   }
 
-  y = blockTopY + 132;
 
   if (qr !== null) {
-    const plate = 218;
-    const qrX = CARD_WIDTH - PAD - plate;
-    const qrY = blockTopY + 132;
+    const qrX = CARD_WIDTH - PAD - qrPlate;
+    const qrY = blockTopY + blockHeightTotal + 44;
     rule(qrY - 34);
     ctx.fillStyle = shareCardTokens.plate;
-    roundRect(ctx, qrX, qrY, plate, plate, 12);
+    roundRect(ctx, qrX, qrY, qrPlate, qrPlate, 12);
     ctx.fill();
-    ctx.drawImage(qr, qrX + 16, qrY + 16, plate - 32, plate - 32);
+    ctx.drawImage(qr, qrX + 12, qrY + 12, qrPlate - 24, qrPlate - 24);
 
     ctx.font = `600 18px ${fontStack}`;
     ctx.fillStyle = muted;
-    ctx.fillText(scanLabel, qrX, qrY + plate + 32);
+    ctx.fillText(scanLabel, qrX, qrY + qrPlate + 28);
   }
 
   ctx.font = `500 18px ${fontStack}`;
   ctx.fillStyle = muted;
-  ctx.fillText(site, PAD, CARD_HEIGHT - PAD - 8);
+  const footerY = qr !== null ? Math.max(CARD_HEIGHT - PAD - 8, blockTopY + blockHeightTotal + 44 + qrPlate + 28 + 36) : CARD_HEIGHT - PAD - 8;
+  ctx.fillText(site, PAD, footerY);
 };
 
 interface Props {
@@ -418,8 +471,14 @@ const ShareDeckOverview = ({ model, deckName, deckCode }: Props) => {
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
   const [image, setImage] = useState<string | null>(null);
+  const [buildState, setBuildState] = useState<"loading" | "ready" | "failed">("loading");
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const qrRef = useRef<HTMLDivElement>(null);
+  const overlayRef = useRef<HTMLDivElement>(null);
+  const dialogRef = useRef<HTMLDivElement>(null);
+  const closeRef = useRef<() => void>(() => {});
+  const closeDialog = useCallback(() => setOpen(false), []);
+  closeRef.current = closeDialog;
 
   const site = "pocketdecks.top";
 
@@ -437,12 +496,7 @@ const ShareDeckOverview = ({ model, deckName, deckCode }: Props) => {
       cards: t("deckPage.cards"),
     }).cards;
 
-    const images = await Promise.all(
-      cardRows.map((card) => {
-        const cardId = cardIdFromImage(card.image);
-        return loadCardImage(cardId === null ? card.image : cardThumbUrl(cardId, CARD_THUMB_WIDTH));
-      })
-    );
+    const images = await Promise.all(cardRows.map((card) => loadCardRowImage(card)));
     const cardImages = new Map<string, HTMLImageElement | null>(
       cardRows.map((card, index) => [card.image, images[index] ?? null])
     );
@@ -475,15 +529,25 @@ const ShareDeckOverview = ({ model, deckName, deckCode }: Props) => {
   }, [model, t]);
 
   useEffect(() => {
-    if (!open) return;
+    if (!open) {
+      setImage(null);
+      setBuildState("loading");
+      return;
+    }
     let cancelled = false;
+    setImage(null);
+    setBuildState("loading");
     build()
-      .then(async (canvas) => {
+      .then((canvas) => {
         if (cancelled || canvas === null) return;
         setImage(canvas.toDataURL("image/png"));
+        setBuildState("ready");
       })
       .catch(() => {
-        if (!cancelled) setImage(null);
+        if (!cancelled) {
+          setImage(null);
+          setBuildState("failed");
+        }
       });
     return () => {
       cancelled = true;
@@ -499,24 +563,45 @@ const ShareDeckOverview = ({ model, deckName, deckCode }: Props) => {
   };
 
   const share = async () => {
-    if (image === null) return;
-    const response = await fetch(image);
-    const blob = await response.blob();
-    const file = new File([blob], `${deckSlug(deckName)}-overview.png`, { type: "image/png" });
-    if (navigator.canShare?.({ files: [file] })) {
-      await navigator.share({ files: [file], title: deckName });
-      return;
+    if (image === null || buildState !== "ready") return;
+    try {
+      const response = await fetch(image);
+      const blob = await response.blob();
+      const file = new File([blob], `${deckSlug(deckName)}-overview.png`, { type: "image/png" });
+      if (navigator.canShare?.({ files: [file] })) {
+        await navigator.share({ files: [file], title: deckName });
+        return;
+      }
+      download();
+    } catch {
+      // A cancelled or rejected native share sheet leaves the dialog open.
     }
-    download();
   };
+
+  useEffect(trackPresses, []);
+
+  const triggerRef = useRef<HTMLElement | null>(null);
 
   useEffect(() => {
     if (!open) return;
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setOpen(false);
+    const overlay = overlayRef.current;
+    const dialog = dialogRef.current;
+    if (!overlay || !dialog) return;
+    const active = isHtmlElement(document.activeElement) ? document.activeElement : null;
+    if (active !== null && active !== document.body) triggerRef.current = active;
+    focusFirst(dialog);
+    const releaseOutside = makeOutsideInert(overlay);
+    const releasePopup = acquirePopup();
+    const releaseTrap = trapFocus(dialog, () => closeRef.current());
+    return () => {
+      releaseTrap();
+      releaseOutside();
+      releasePopup();
+      // Focus was moved into the dialog on open, so restore the control that
+      // opened it when it is still on the page.
+      const trigger = triggerRef.current;
+      if (trigger?.isConnected) trigger.focus();
     };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
   }, [open]);
 
   return (
@@ -539,20 +624,30 @@ const ShareDeckOverview = ({ model, deckName, deckCode }: Props) => {
         </HiddenQr>
       )}
       {open && (
-        <Overlay role="dialog" aria-modal="true" aria-label={t("deckPage.shareOverviewTitle")}>
-          <Dialog>
+        <Overlay ref={overlayRef} role="dialog" aria-modal="true" aria-label={t("deckPage.shareOverviewTitle")}>
+          <Dialog ref={dialogRef} tabIndex={-1}>
             <DialogHead>
               <DialogTitle>{t("deckPage.shareOverviewTitle")}</DialogTitle>
-              <DialogButton type="button" onClick={() => setOpen(false)}>
+              <DialogButton type="button" onClick={closeDialog}>
                 {t("deckPage.shareOverviewClose")}
               </DialogButton>
             </DialogHead>
+            {buildState === "loading" && (
+              <DialogButton type="button" disabled>
+                {t("common.loading")}
+              </DialogButton>
+            )}
+            {buildState === "failed" && (
+              <DialogButton type="button" disabled>
+                {t("common.loadError", { message: t("deckPage.shareOverviewTitle") })}
+              </DialogButton>
+            )}
             {image === null ? null : <Preview src={image} alt={t("deckPage.shareOverviewTitle")} />}
             <DialogActions>
-              <DialogButton type="button" $primary onClick={() => { void share(); }}>
+              <DialogButton type="button" $primary disabled={buildState !== "ready"} onClick={() => { void share(); }}>
                 {t("deckPage.shareOverviewShare")}
               </DialogButton>
-              <DialogButton type="button" onClick={download}>
+              <DialogButton type="button" disabled={buildState !== "ready"} onClick={download}>
                 {t("deckPage.shareOverviewDownload")}
               </DialogButton>
             </DialogActions>

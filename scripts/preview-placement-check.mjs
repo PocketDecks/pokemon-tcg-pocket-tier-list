@@ -896,6 +896,13 @@ const placements = async () => {
     await waitVisible(page);
     await page.setViewport({ width: 320, height: 568 });
     await wait(600);
+    // The resize reflows the article and carries the eye far from its placed
+    // document position while the scroll offset stays put, so the eye can sit
+    // offscreen with the panel clamped at the edge. Bring the eye back into
+    // view before asserting the hit, exactly as a reader would scroll to the
+    // trigger they just resized away from.
+    await eye.evaluate((el) => el.scrollIntoView({ block: "center", behavior: "instant" }));
+    await wait(400);
     const box = await panelBox(page);
     const hit = await hitEye(page);
     await pressEye(page);

@@ -429,8 +429,8 @@
     "noSimilarDecks": "이 목록과 카드를 공유하는 현재 덱이 없습니다.",
     "variantHistory": "변형 기록",
     "peakShare": "최고 {{value}}% ({{date}})",
-    "statWinRate": "최고 승률",
-    "statMetaShare": "최고 메타 점유율",
+    "statWinRate": "최상위 변형 승률",
+    "statMetaShare": "최상위 변형 메타 점유율",
     "statPeakShare": "최고 점유율",
     "statVariants": "기록된 변형",
     "peakShareValue": "최고 {{value}}%",
@@ -490,7 +490,8 @@
     "opponent": "상대",
     "profileHint": "메타 점유율이 큰 {{count}}개 상대입니다. 번호는 표의 행과 같고, 고리는 50%를 나타냅니다.",
     "gameCount_one": "{{count}}경기",
-    "gameCount_other": "{{count}}경기"
+    "gameCount_other": "{{count}}경기",
+    "vs": "대"
   },
   "common": {
     "loading": "불러오는 중...",

@@ -429,8 +429,8 @@
     "noSimilarDecks": "このリストとカードを共有する現在のデッキはありません。",
     "variantHistory": "バリエーションの履歴",
     "peakShare": "ピーク {{value}}%（{{date}}）",
-    "statWinRate": "最高勝率",
-    "statMetaShare": "最高メタシェア",
+    "statWinRate": "最上位リストの勝率",
+    "statMetaShare": "最上位リストのメタシェア",
     "statPeakShare": "ピークシェア",
     "statVariants": "記録された変種",
     "peakShareValue": "ピーク {{value}}%",
@@ -490,7 +490,8 @@
     "opponent": "対戦相手",
     "profileHint": "メタシェアの大きい{{count}}件の対戦相手です。番号は表の行に対応し、リングは50%を示します。",
     "gameCount_one": "{{count}} 試合",
-    "gameCount_other": "{{count}} 試合"
+    "gameCount_other": "{{count}} 試合",
+    "vs": "対"
   },
   "common": {
     "loading": "読み込み中...",

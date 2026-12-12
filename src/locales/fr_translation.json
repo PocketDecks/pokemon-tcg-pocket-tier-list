@@ -430,12 +430,12 @@
     "noSimilarDecks": "Aucun deck actuel ne partage de cartes avec cette liste.",
     "variantHistory": "Historique des variantes",
     "peakShare": "Pic de {{value}} % le {{date}}",
-    "statWinRate": "Meilleur taux de victoire",
-    "statMetaShare": "Meilleure part du méta",
+    "statWinRate": "Taux de victoire de la variante en tête",
+    "statMetaShare": "Part du méta de la variante en tête",
     "statPeakShare": "Part maximale",
     "statVariants": "Variantes suivies",
     "peakShareValue": "Pic à {{value}}%",
-    "winRateCompact": "{{value}}% de wins",
+    "winRateCompact": "{{value}}% de victoires",
     "metaShareCompact": "{{value}}% du méta",
     "allVariantsShort": "Toutes les variantes"
   },
@@ -491,7 +491,8 @@
     "opponent": "Adversaire",
     "profileHint": "Les {{count}} adversaires les plus présents dans le méta. Les numéros correspondent aux lignes, l’anneau marque 50%.",
     "gameCount_one": "{{count}} partie",
-    "gameCount_other": "{{count}} parties"
+    "gameCount_other": "{{count}} parties",
+    "vs": "vs"
   },
   "common": {
     "loading": "Chargement...",

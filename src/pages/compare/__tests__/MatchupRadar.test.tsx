@@ -6,10 +6,20 @@ const chartSpy = vi.hoisted(() => ({
   data: [] as unknown[],
   angleKey: "",
   seriesKeys: [] as string[],
+  containerHeight: undefined as number | string | undefined,
 }));
 
 vi.mock("recharts", () => ({
-  ResponsiveContainer: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
+  ResponsiveContainer: ({
+    children,
+    height,
+  }: {
+    children: React.ReactNode;
+    height?: number | string;
+  }) => {
+    chartSpy.containerHeight = height;
+    return <div>{children}</div>;
+  },
   RadarChart: ({ children, data }: { children: React.ReactNode; data: unknown[] }) => {
     chartSpy.data = data;
     return <div>{children}</div>;
@@ -50,5 +60,20 @@ describe("MatchupRadar", () => {
     expect(chartSpy.angleKey).toBe("label");
     expect(chartSpy.seriesKeys).toEqual(["a", "b"]);
     expect(screen.getByRole("img", { name: "Altaria / Espeon vs Charizard ex / Pidgeot" })).toBeInTheDocument();
+  });
+
+  it("sizes the chart container at a non-zero height", () => {
+    render(
+      <MatchupRadar
+        points={points}
+        nameA="Altaria / Espeon"
+        nameB="Charizard ex / Pidgeot"
+        colors={{ theme: "dark", first: "#256abf", second: "#b8312f" }}
+        shareLabel="Meta share"
+        gamesLabel={(count) => `${count} games`}
+      />
+    );
+
+    expect(chartSpy.containerHeight).toBe("100%");
   });
 });

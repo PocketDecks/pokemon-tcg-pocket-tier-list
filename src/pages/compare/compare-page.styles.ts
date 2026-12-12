@@ -328,6 +328,8 @@ export const RateChip = styled.span<{ $bg: string; $ink: string }>`
   align-items: baseline;
   gap: 0.4rem;
   min-width: 8.4rem;
+  max-width: 100%;
+  box-sizing: border-box;
   justify-content: center;
   padding: 0.6rem 1rem;
   border-radius: 0.8rem;
@@ -336,12 +338,26 @@ export const RateChip = styled.span<{ $bg: string; $ink: string }>`
   font-size: 1.8rem;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
+
+  @media (max-width: 600px) {
+    flex-direction: column;
+    align-items: center;
+    gap: 0;
+    min-width: 0;
+    padding: 0.4rem 0.3rem;
+    font-size: 1.4rem;
+    line-height: 1.25;
+  }
 `;
 
 export const RateGames = styled.span`
   font-size: 1.2rem;
   font-weight: 500;
   opacity: 0.75;
+
+  @media (max-width: 600px) {
+    font-size: 1.05rem;
+  }
 `;
 
 export const VsLabel = styled.span`
@@ -429,6 +445,23 @@ export const MatchupTable = styled.table`
 
     tbody th[scope="row"] {
       width: 42%;
+    }
+  }
+
+  @media (max-width: 600px) {
+    th,
+    td {
+      padding: 0.6rem 0.4rem;
+    }
+
+    tbody th[scope="row"] {
+      width: 36%;
+    }
+
+    thead th:nth-child(2),
+    tbody td.share {
+      width: 16%;
+      font-size: 1.2rem;
     }
   }
 `;

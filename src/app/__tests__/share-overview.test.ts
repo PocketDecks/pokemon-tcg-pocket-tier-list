@@ -70,7 +70,7 @@ describe("shareOverviewLines", () => {
     expect(lines.weak).toEqual(["31%  Mega Altaria ex / Espeon", "42%  Entei ex / Charizard"]);
   });
 
-  it("collapses repeats, orders heaviest first and caps at 18", () => {
+  it("collapses repeats and orders heaviest first, keeping every distinct card", () => {
     const rows = shareCardRows(cards);
 
     expect(rows).toEqual([
@@ -84,7 +84,7 @@ describe("shareOverviewLines", () => {
       count: 1,
       image: `https://cdn/cards/a1-${String(index).padStart(3, "0")}.webp`,
     }));
-    expect(shareCardRows(many)).toHaveLength(18);
+    expect(shareCardRows(many)).toHaveLength(24);
   });
 
   it("drops figures it does not have instead of printing empty values", () => {

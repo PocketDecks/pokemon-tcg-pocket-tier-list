@@ -1,4 +1,4 @@
-import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import { MemoryRouter, useLocation } from "react-router";
 import ComparePage from "../ComparePage";
@@ -430,5 +430,135 @@ describe("ComparePage", () => {
     renderPage();
 
     expect(screen.getByText("Two ranked decks are needed to compare.")).toBeInTheDocument();
+  });
+
+  it("refuses readiness for a payload that carries no usable sample", () => {
+    state.matchupsByName = { unused: [] };
+
+    renderPage();
+
+    const section = screen.getByRole("heading", { name: "Head to head" }).parentElement;
+    expect(section).toHaveAttribute("data-compare-head-to-head", "empty");
+    expect(section).toHaveAttribute("data-compare-samples", "0");
+    expect(vi.mocked(useMarkContentReady)).toHaveBeenLastCalledWith(false, true);
+  });
+
+  it("keeps a pair valid when they share no games but both played a third deck", () => {
+    state.matchupsByName = {
+      "altaria-b1-184&espeon-b3a-020": [
+        { name: "suicune-a4a-020&baxcalibur-b2a-036", winRate: 0.6, totalGames: 40 },
+      ],
+      "charizard-b1a-014&pidgeot-a1-001": [
+        { name: "suicune-a4a-020&baxcalibur-b2a-036", winRate: 0.35, totalGames: 60 },
+      ],
+    };
+
+    renderPage();
+
+    const section = screen.getByRole("heading", { name: "Head to head" }).parentElement;
+    expect(section).toHaveAttribute("data-compare-head-to-head", "ready");
+    expect(section).toHaveAttribute("data-compare-samples", "1");
+    expect(
+      screen.getAllByText("No games between these decks are recorded in this window.").length
+    ).toBeGreaterThan(0);
+    expect(vi.mocked(useMarkContentReady)).toHaveBeenLastCalledWith(true, true);
+  });
+
+  it("settles the route when one deck is missing and the matchup request is still pending", () => {
+    state.decks = [altariaDeck];
+    state.rawDecks = [];
+    state.matchupsLoading = true;
+
+    renderPage();
+
+    expect(screen.getByText("Two ranked decks are needed to compare.")).toBeInTheDocument();
+    expect(vi.mocked(useMarkContentReady)).toHaveBeenLastCalledWith(false, true);
+  });
+
+  it("marks the blocks that name a pair so the served head can survive another pair", () => {
+    renderPage();
+
+    expect(document.querySelectorAll("[data-compare-pair]")).toHaveLength(5);
+    expect(
+      screen.getByRole("heading", { name: "Compare decks" }).closest("[data-compare-pair]")
+    ).toBeNull();
+    expect(
+      screen.getByRole("heading", { name: "Matchups" }).closest("[data-compare-pair]")
+    ).not.toBeNull();
+  });
+});
+
+describe("ComparePage matchup population", () => {
+  const originalShares = { ...state.shares };
+  const opponents = [
+    "suicune-a4a-020&baxcalibur-b2a-036",
+    "miraidon-a2-040&magnezone-a2-050",
+    "entei-ex-a4a-010&charizard-c1-018",
+    "raichu-a1-100&zapdos-a1-101",
+    "gengar-a1-110&muk-a1-111",
+    "snorlax-a1-120&kangaskhan-a1-121",
+  ];
+
+  beforeAll(async () => {
+    await i18nReady;
+  });
+
+  beforeEach(() => {
+    state.decks = [altariaDeck, charizardDeck, thirdDeck];
+    state.rawDecks = RAW_DECKS;
+    state.status = "ready";
+    state.matchupsLoading = false;
+    state.matchupsError = null;
+    state.shares = Object.fromEntries(
+      opponents.map((name, index) => [name, { share: 0.1 - index * 0.01 }])
+    );
+  });
+
+  afterEach(() => {
+    state.shares = { ...originalShares };
+  });
+
+  it("describes the six table rows and names the ring only when it is plotted", () => {
+    state.matchupsByName = {
+      "altaria-b1-184&espeon-b3a-020": opponents.slice(0, 4).map((name, index) => ({
+        name,
+        winRate: 0.5,
+        totalGames: 30 + index,
+      })),
+      "charizard-b1a-014&pidgeot-a1-001": opponents.slice(0, 3).map((name, index) => ({
+        name,
+        winRate: 0.4,
+        totalGames: 40 + index,
+      })),
+    };
+
+    renderPage();
+
+    const section = screen.getByRole("heading", { name: "Matchups" }).parentElement;
+    expect(section?.querySelectorAll("tbody tr")).toHaveLength(6);
+    expect(screen.getByText(/^The 6 heaviest opponents by meta share\./)).toBeInTheDocument();
+    expect(section?.querySelector("[data-points]")).toHaveAttribute("data-points", "3");
+  });
+
+  it.each([0, 1, 2])("leaves the ring and its sentence out with %i shared opponents", (shared) => {
+    state.matchupsByName = {
+      "altaria-b1-184&espeon-b3a-020": opponents.slice(0, shared).map((name) => ({
+        name,
+        winRate: 0.5,
+        totalGames: 20,
+      })),
+      "charizard-b1a-014&pidgeot-a1-001": opponents.slice(0, shared).map((name) => ({
+        name,
+        winRate: 0.4,
+        totalGames: 20,
+      })),
+    };
+
+    renderPage();
+
+    const section = screen.getByRole("heading", { name: "Matchups" }).parentElement;
+    expect(section?.querySelector("[data-points]")).toBeNull();
+    expect(screen.queryByText(/heaviest opponents/)).toBeNull();
+    expect(section?.querySelectorAll("tbody tr")).toHaveLength(6);
   });
 });

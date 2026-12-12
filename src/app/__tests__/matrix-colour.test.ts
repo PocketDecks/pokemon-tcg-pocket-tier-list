@@ -1,9 +1,25 @@
 import { describe, expect, it } from "vitest";
-import { matrixScale } from "../../styles/theme-tokens";
+import { matrixInkHex, matrixScale } from "../../styles/theme-tokens";
 import { matrixColourFor, matrixInk } from "../matrix-colour";
 
 const scale = matrixScale.dark;
 const colourFor = matrixColourFor(scale);
+
+const luminance = (hex: string): number => {
+  const value = hex.replace("#", "");
+  const [r, g, b] = [0, 2, 4].map((offset) => {
+    const channel = Number.parseInt(value.slice(offset, offset + 2), 16) / 255;
+    return channel <= 0.03928 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4;
+  });
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+};
+
+const contrast = (foreground: string, background: string): number => {
+  const [lighter, darker] = [luminance(foreground), luminance(background)].sort((a, b) => b - a);
+  return (lighter + 0.05) / (darker + 0.05);
+};
+
+const resolvedInk = (ink: string): string => (ink.startsWith("#") ? ink : matrixInkHex[ink]);
 
 describe("matrixColourFor", () => {
   it("reads neutral at an even rate and the full pole past 75%", () => {
@@ -46,5 +62,21 @@ describe("matrixInk", () => {
   it("falls back to dark ink when the colour is not a concrete hex", () => {
     expect(matrixInk(scale, undefined)).toBe(scale.textOnDarkCell);
     expect(matrixInk(scale, "var(--main)")).toBe(scale.textOnDarkCell);
+  });
+});
+
+describe("light-theme matrix contrast", () => {
+  const light = matrixScale.light;
+  const colourForLight = matrixColourFor(light);
+
+  it.each([
+    ["favoured pole", colourForLight(0.75)],
+    ["unfavoured pole", colourForLight(0.25)],
+    ["neutral fill", light.even],
+    ["intermediate rate", colourForLight(0.625)],
+  ])("keeps small text at 4.5:1 on the %s", (_case, fill) => {
+    const ink = resolvedInk(matrixInk(light, fill));
+
+    expect(contrast(ink, fill)).toBeGreaterThanOrEqual(4.5);
   });
 });

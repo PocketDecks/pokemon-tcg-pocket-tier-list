@@ -431,13 +431,13 @@
     "noSimilarDecks": "Niciun deck actual nu are carduri comune cu această listă.",
     "variantHistory": "Istoricul variantelor",
     "peakShare": "Vârf de {{value}}% pe {{date}}",
-    "statWinRate": "Cea mai bună rată de victorii",
-    "statMetaShare": "Cea mai bună pondere în meta",
+    "statWinRate": "Rata de victorii a variantei de top",
+    "statMetaShare": "Ponderea în meta a variantei de top",
     "statPeakShare": "Pondere maximă",
     "statVariants": "Variante urmărite",
     "peakShareValue": "Vârf de {{value}}%",
     "winRateCompact": "{{value}}% victorii",
-    "metaShareCompact": "{{value}}% meta",
+    "metaShareCompact": "{{value}}% pondere",
     "allVariantsShort": "Toate variantele"
   },
   "expansionPage": {
@@ -492,7 +492,9 @@
     "opponent": "Adversar",
     "profileHint": "Cei {{count}} adversari cu cea mai mare pondere în meta. Numerele corespund rândurilor, iar inelul marchează 50%.",
     "gameCount_one": "{{count}} meci",
-    "gameCount_other": "{{count}} meciuri"
+    "gameCount_few": "{{count}} meciuri",
+    "gameCount_other": "{{count}} de meciuri",
+    "vs": "vs"
   },
   "common": {
     "loading": "Se încarcă...",

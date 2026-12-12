@@ -47,9 +47,7 @@ export interface ShareOverviewLines {
 
 const pct = (value: number): string => `${Math.round(value * 100)}%`;
 
-const CARD_LIMIT = 18;
-
-/** Collapses repeats into counts, orders the heaviest lines first and caps the card face. */
+/** Collapses repeats into counts and orders the heaviest lines first. */
 export const shareCardRows = (cards: ShareOverviewCard[]): ShareOverviewCard[] => {
   const byKey = new Map<string, ShareOverviewCard>();
   for (const card of cards) {
@@ -61,9 +59,7 @@ export const shareCardRows = (cards: ShareOverviewCard[]): ShareOverviewCard[] =
       held.count += card.count;
     }
   }
-  return [...byKey.values()]
-    .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name))
-    .slice(0, CARD_LIMIT);
+  return [...byKey.values()].sort((a, b) => b.count - a.count || a.name.localeCompare(b.name));
 };
 
 /** The text a share card carries, kept away from the canvas so it can be checked. */

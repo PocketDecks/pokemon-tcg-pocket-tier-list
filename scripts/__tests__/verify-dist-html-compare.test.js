@@ -7,7 +7,8 @@ const fakeDist = (pages) => ({
   read: (entry) => pages[entry],
 });
 
-const page = (state) => `<html><body><section data-compare-head-to-head="${state}"></section></body></html>`;
+const page = (state, samples = 3) =>
+  `<html><body><section data-compare-head-to-head="${state}" data-compare-samples="${samples}"></section></body></html>`;
 
 test("passes when both locales captured the head-to-head section as ready", () => {
   const dist = fakeDist({
@@ -20,7 +21,7 @@ test("passes when both locales captured the head-to-head section as ready", () =
 test("flags a locale captured while the matchup data was still loading", () => {
   const dist = fakeDist({
     "compare/index.html": page("ready"),
-    "ja/compare/index.html": page("loading"),
+    "ja/compare/index.html": page("loading", 0),
   });
   assert.deepStrictEqual(comparePageIssues(dist), [
     "ja/compare/index.html: head-to-head captured as loading",
@@ -29,7 +30,7 @@ test("flags a locale captured while the matchup data was still loading", () => {
 
 test("flags a locale captured after the matchup request failed", () => {
   const dist = fakeDist({
-    "compare/index.html": page("error"),
+    "compare/index.html": page("error", 0),
     "ja/compare/index.html": page("ready"),
   });
   assert.deepStrictEqual(comparePageIssues(dist), [
@@ -50,4 +51,33 @@ test("flags a captured page with no head-to-head marker", () => {
 test("flags a locale whose comparison page was never written", () => {
   const dist = fakeDist({ "compare/index.html": page("ready") });
   assert.deepStrictEqual(comparePageIssues(dist), ["ja/compare/index.html: missing"]);
+});
+
+test("flags a snapshot captured from a request that carried no usable samples", () => {
+  const dist = fakeDist({
+    "compare/index.html": page("ready", 0),
+    "ja/compare/index.html": page("ready", 4),
+  });
+  assert.deepStrictEqual(comparePageIssues(dist), [
+    "compare/index.html: no usable samples",
+  ]);
+});
+
+test("flags a snapshot that records the resolved section but no sample count", () => {
+  const dist = fakeDist({
+    "compare/index.html":
+      '<html><body><section data-compare-head-to-head="ready"></section></body></html>',
+    "ja/compare/index.html": page("ready"),
+  });
+  assert.deepStrictEqual(comparePageIssues(dist), [
+    "compare/index.html: no recorded sample count",
+  ]);
+});
+
+test("accepts a comparison with no mutual games but usable opponent samples", () => {
+  const dist = fakeDist({
+    "compare/index.html": page("ready", 2),
+    "ja/compare/index.html": page("ready", 6),
+  });
+  assert.deepStrictEqual(comparePageIssues(dist), []);
 });

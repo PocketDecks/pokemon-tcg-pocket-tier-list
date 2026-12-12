@@ -170,17 +170,6 @@ const ComparePage = () => {
     return { deckA: first, deckB: second };
   }, [requestedA, requestedB, ranked, rankedById, rawRankedIds, decksState.rawDecks]);
 
-  const headToHeadStatus = matchupsError ? "error" : matchupsLoading ? "loading" : "ready";
-  const ready =
-    decksState.status === "ready" &&
-    deckA !== null &&
-    deckB !== null &&
-    headToHeadStatus === "ready";
-  const settled =
-    decksState.status === "error" ||
-    (decksState.status === "ready" && !matchupsLoading);
-  useMarkContentReady(ready, settled);
-
   const comparison = useMemo(
     () => (deckA && deckB ? compareDeckCards(deckA.bestList.cards, deckB.bestList.cards) : null),
     [deckA, deckB]
@@ -207,6 +196,42 @@ const ComparePage = () => {
         : [],
     [deckA, deckB, matchupsByName, opponentShares]
   );
+
+  // A finished matchup request can still leave the selected decks without a
+  // sample. Transport state and sample state stay apart, so an empty snapshot
+  // never reports itself ready.
+  const profileSamples = matchupRows.reduce(
+    (count, row) => (row.a !== null || row.b !== null ? count + 1 : count),
+    0
+  );
+  // A directed result between the two decks stands as a sample too, so a pair
+  // with games but no third-opponent rows still compares.
+  const mutual =
+    deckA && deckB
+      ? (headToHead(matchupsByName, deckA.name, deckB.name) ??
+        headToHead(matchupsByName, deckB.name, deckA.name))
+      : null;
+  const usableSamples = profileSamples + (mutual === null ? 0 : 1);
+  const headToHeadStatus = matchupsError
+    ? "error"
+    : matchupsLoading
+      ? "loading"
+      : usableSamples > 0
+        ? "ready"
+        : "empty";
+  const ready =
+    decksState.status === "ready" &&
+    deckA !== null &&
+    deckB !== null &&
+    headToHeadStatus === "ready";
+  // A deck set that cannot fill both sides is terminal on its own. The matchup
+  // request it can never use must not hold the route open.
+  const insufficientDecks = decksState.status === "ready" && (deckA === null || deckB === null);
+  const settled =
+    decksState.status === "error" ||
+    insufficientDecks ||
+    (decksState.status === "ready" && !matchupsLoading);
+  useMarkContentReady(ready, settled);
 
   const selectDeck = (side: "a" | "b", id: string) => {
     if (!deckA || !deckB) return;
@@ -431,7 +456,7 @@ const ComparePage = () => {
           <CompareHint>{t("compare.hint")}</CompareHint>
         </PageHead>
 
-        <DeckBar>
+        <DeckBar data-compare-pair="">
           <DeckPanel
             deck={deckA}
             name={nameA}
@@ -459,7 +484,7 @@ const ComparePage = () => {
           />
         </DeckBar>
 
-        <Section aria-busy={matchupsLoading}>
+        <Section aria-busy={matchupsLoading} data-compare-pair="">
           <TableFrame>
             <StatsTable>
             <caption>{t("compare.statsCaption")}</caption>
@@ -483,29 +508,39 @@ const ComparePage = () => {
           </TableFrame>
         </Section>
 
-        <Section data-compare-head-to-head={headToHeadStatus}>
+        <Section
+          data-compare-pair=""
+          data-compare-head-to-head={headToHeadStatus}
+          data-compare-samples={usableSamples}
+        >
           <SectionHead>{t("compare.headToHead")}</SectionHead>
           {headToHeadBody}
         </Section>
 
-        <Section>
+        <Section data-compare-pair="">
           <SectionHead>{t("compare.matchupHeading")}</SectionHead>
-          <ProfileHint>{t("compare.profileHint", { count: profilePoints.length })}</ProfileHint>
+          {/* The hint describes the ring, so it renders only with the ring, and
+              counts the table population the reader can actually see. With
+              fewer than three shared samples there is no ring to describe. */}
           {profilePoints.length >= 3 && (
-            <MatchupRadar
-              points={profilePoints}
-              nameA={nameA}
-              nameB={nameB}
-              colors={{ theme, first: series[0], second: series[1] }}
-              shareLabel={t("compare.metaShare")}
-              gamesLabel={(count) => t("compare.gameCount", { count })}
-            />
+            <>
+              <ProfileHint>{t("compare.profileHint", { count: matchupRows.length })}</ProfileHint>
+              <MatchupRadar
+                points={profilePoints}
+                nameA={nameA}
+                nameB={nameB}
+                colors={{ theme, first: series[0], second: series[1] }}
+                shareLabel={t("compare.metaShare")}
+                gamesLabel={(count) => t("compare.gameCount", { count })}
+                vsLabel={t("compare.vs")}
+              />
+            </>
           )}
           {matchupBody}
         </Section>
 
         {comparison && (
-          <Section>
+          <Section data-compare-pair="">
             <SectionHead>{t("compare.cardsHeading")}</SectionHead>
             <DiffColumns>
               <DiffColumn>

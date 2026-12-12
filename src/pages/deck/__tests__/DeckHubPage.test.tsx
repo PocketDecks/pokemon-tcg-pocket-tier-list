@@ -66,11 +66,11 @@ const GRENINJA_HUB = {
   ],
 };
 
-const liveDeck = (name: string, powerScore: number, icons: [string, string | null], cardIds: string[] = []) => ({
+const liveDeck = (name: string, powerScore: number, icons: [string, string | null], cardIds: string[] = [], expectedWinRate = 0.52) => ({
   id: name,
   name,
   powerScore,
-  expectedWinRate: 0.52,
+  expectedWinRate,
   iconPrimary: { name: icons[0] },
   iconSecondary: icons[1] === null ? null : { name: icons[1] },
   bestList: { cards: cardIds.map((id) => ({ id })) },
@@ -363,12 +363,32 @@ describe("DeckHubPage content", () => {
     renderAt("/deck/mega-greninja-ex");
 
     expect(await screen.findByText("Peak share")).toBeTruthy();
-    expect(screen.getByText("Best win rate")).toBeTruthy();
+    expect(screen.getByText("Top-ranked variant win rate")).toBeTruthy();
     expect(screen.getByText("52.0%")).toBeTruthy();
-    expect(screen.getByText("Best meta share")).toBeTruthy();
+    expect(screen.getByText("Top-ranked variant meta share")).toBeTruthy();
     expect(screen.getByText("1.5%")).toBeTruthy();
     expect(screen.getAllByText("13.0%").length).toBeGreaterThan(0);
     expect(screen.getByText("Variants tracked")).toBeTruthy();
+  });
+
+  it("keeps the stat band on the top-ranked variant when another variant leads the share and win rate", async () => {
+    const secondVariant = "mega-greninja-ex-c1-042&greninja-a1-089";
+    decksState.value = {
+      decks: [
+        liveDeck(GRENINJA, 70, ["Mega Greninja ex", "Greninja ex"], [], 0.52),
+        liveDeck(secondVariant, 40, ["Mega Greninja ex", "Greninja"], [], 0.6),
+      ],
+      metaShareBySlug: { [GRENINJA]: { share: 0.006 }, [secondVariant]: { share: 0.007 } },
+      status: "ready",
+    };
+    renderAt("/deck/mega-greninja-ex");
+
+    const winRate = await screen.findByText("Top-ranked variant win rate");
+    expect(winRate.parentElement?.textContent).toBe("Top-ranked variant win rate52.0%");
+    const metaShare = screen.getByText("Top-ranked variant meta share");
+    expect(metaShare.parentElement?.textContent).toBe("Top-ranked variant meta share0.6%");
+
+    expect(screen.getByText("60.0% model-expected win rate · 0.7% meta share")).toBeTruthy();
   });
 
   it("writes the summary paragraph from the hub data and the live status", async () => {

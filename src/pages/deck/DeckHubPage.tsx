@@ -502,6 +502,8 @@ const HubPage = () => {
           cards: new Intl.ListFormat(i18n.language, { style: "long", type: "conjunction" }).format(topCards),
         });
 
+  // Both figures belong to the power leader, which the variant list shows
+  // first, so the labels name that variant rather than a hub-wide maximum.
   const stats: { label: string; value: string; note?: string }[] = [];
   if (strongestDeck) {
     stats.push({

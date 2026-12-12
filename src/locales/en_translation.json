@@ -430,8 +430,8 @@
     "noSimilarDecks": "No current deck shares cards with this list.",
     "variantHistory": "Variant history",
     "peakShare": "Peak {{value}}% on {{date}}",
-    "statWinRate": "Best win rate",
-    "statMetaShare": "Best meta share",
+    "statWinRate": "Top-ranked variant win rate",
+    "statMetaShare": "Top-ranked variant meta share",
     "statPeakShare": "Peak share",
     "statVariants": "Variants tracked",
     "peakShareValue": "{{value}}% peak",
@@ -491,7 +491,8 @@
     "opponent": "Opponent",
     "profileHint": "The {{count}} heaviest opponents by meta share. Numbers match the rows, and the ring marks 50%.",
     "gameCount_one": "{{count}} game",
-    "gameCount_other": "{{count}} games"
+    "gameCount_other": "{{count}} games",
+    "vs": "vs"
   },
   "common": {
     "loading": "Loading...",

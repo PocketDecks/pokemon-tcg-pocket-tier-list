@@ -49,6 +49,11 @@ export interface PremiumDb {
   runTransaction<T>(callback: (transaction: PremiumTransaction) => Promise<T>): Promise<T>;
 }
 
+export type PremiumFirestore = Pick<
+  Firestore,
+  "collection" | "doc" | "recursiveDelete" | "runTransaction"
+>;
+
 const PUBLISH_LOCK = "premiumPublishLocks/global";
 
 const acquirePublishLock = async (db: PremiumDb): Promise<string> => {
@@ -81,24 +86,27 @@ const releasePublishLock = async (db: PremiumDb, owner: string): Promise<void> =
   });
 };
 
-export const adaptPremiumDb = (firestore: Firestore): PremiumDb => ({
+export const adaptPremiumDb = (firestore: PremiumFirestore): PremiumDb => ({
   collection: (name) =>
     firestore.collection(name),
   doc: (path) => {
     const ref = firestore.doc(path);
     return {
       ref,
-      set: (data: unknown) => ref.set(data as Record<string, unknown>).then(() => {}),
+      set: (data: unknown) => ref.set(data as Parameters<typeof ref.set>[0]).then(() => {}),
     };
   },
-  recursiveDelete: (ref) => firestore.recursiveDelete(ref as never),
+  recursiveDelete: (ref) => firestore.recursiveDelete(ref as Parameters<typeof firestore.recursiveDelete>[0]),
   runTransaction: (callback) => firestore.runTransaction((transaction) => callback({
-    get: async (ref) => await transaction.get(ref as never) as unknown as { exists: boolean; get(field: string): DocumentValue | undefined },
+    get: async (ref) => {
+      const snapshot = await transaction.get(ref as Parameters<typeof transaction.get>[0]);
+      return snapshot as unknown as { exists: boolean; get(field: string): DocumentValue | undefined };
+    },
     create: (ref, data) => {
-      transaction.create(ref as never, data as never);
+      transaction.create(ref as never, data);
     },
     delete: (ref) => {
-      transaction.delete(ref as never);
+      transaction.delete(ref as Parameters<typeof transaction.delete>[0]);
     },
   })),
 });

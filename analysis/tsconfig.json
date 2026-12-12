@@ -7,7 +7,8 @@
       "ES2021.Promise",
       "ES2021.String",
       "ES2022.Array",
-      "ES2022.Error"
+      "ES2022.Error",
+      "ES2022.Object"
     ],
     "strict": true,
     "esModuleInterop": true,

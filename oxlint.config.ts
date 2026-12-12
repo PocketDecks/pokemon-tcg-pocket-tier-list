@@ -100,13 +100,6 @@ export default defineConfig({
       env: { ...cloudflare.env, node: true },
     },
     {
-      files: ["analysis/**/*.{ts,cjs}"],
-      rules: {
-        "eslint/prefer-object-has-own": "off",
-        "typescript/no-unnecessary-type-assertion": "off",
-      },
-    },
-    {
       files: scriptFiles,
       rules: {
         // the build scripts are CommonJS and load their plugins with require

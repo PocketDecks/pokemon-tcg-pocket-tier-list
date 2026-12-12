@@ -141,7 +141,10 @@ export const stageOgImages = async (decks: OgDeckInput[]): Promise<StagedOgImage
       const cardY = 120;
 
       for (const url of deck.iconUrls) {
-        ctx.drawImage(icons.get(toPngUrl(url))!, x, cardY, cardWidth, cardHeight);
+        const icon = icons.get(toPngUrl(url));
+        if (icon !== undefined) {
+          ctx.drawImage(icon, x, cardY, cardWidth, cardHeight);
+        }
         x += cardWidth + gap;
       }
 

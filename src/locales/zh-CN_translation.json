@@ -155,7 +155,17 @@
     "shareOverviewFailed": "分享失败。请改用下载图片。",
     "shareOnTwitter": "发布到 Twitter",
     "shareOnBluesky": "发布到 Bluesky",
-    "shareOverviewAction": "卡组概览"
+    "shareOverviewAction": "卡组概览",
+    "reviewText": "帖子文本",
+    "publish": "发布",
+    "connectBluesky": "连接 Bluesky",
+    "connectedBluesky": "已连接",
+    "disconnectBluesky": "断开连接",
+    "posting": "正在发布…",
+    "posted": "已发布",
+    "postFailed": "发布失败。文本和图片已保留。请重试。",
+    "notConnected": "请先连接你的账号。确认前不会发布任何内容。",
+    "alreadyPosted": "看起来已经发布过了。仍要再次发布吗？"
   },
   "energyDropdown": {
     "all": "所有能量类型",

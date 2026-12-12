@@ -155,7 +155,17 @@
     "shareOverviewFailed": "No se pudo compartir. Descarga la imagen en su lugar.",
     "shareOnTwitter": "Publicar en Twitter",
     "shareOnBluesky": "Publicar en Bluesky",
-    "shareOverviewAction": "Resumen del deck"
+    "shareOverviewAction": "Resumen del deck",
+    "reviewText": "Texto de la publicación",
+    "publish": "Publicar",
+    "connectBluesky": "Conectar Bluesky",
+    "connectedBluesky": "Conectado",
+    "disconnectBluesky": "Desconectar",
+    "posting": "Publicando…",
+    "posted": "Publicado",
+    "postFailed": "La publicación falló. Tu texto y tu imagen se conservan. Inténtalo de nuevo.",
+    "notConnected": "Conecta primero tu cuenta. Nada se publica hasta que confirmes.",
+    "alreadyPosted": "Parece que ya se publicó. ¿Publicar de nuevo de todos modos?"
   },
   "energyDropdown": {
     "all": "Todos los tipos de Energía",

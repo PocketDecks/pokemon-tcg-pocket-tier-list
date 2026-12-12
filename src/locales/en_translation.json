@@ -155,7 +155,17 @@
     "shareOverviewFailed": "Sharing failed. Try downloading the image instead.",
     "shareOnTwitter": "Post on Twitter",
     "shareOnBluesky": "Post on Bluesky",
-    "shareOverviewAction": "Deck overview"
+    "shareOverviewAction": "Deck overview",
+    "reviewText": "Post text",
+    "publish": "Publish",
+    "connectBluesky": "Connect Bluesky",
+    "connectedBluesky": "Connected",
+    "disconnectBluesky": "Disconnect",
+    "posting": "Posting…",
+    "posted": "Posted",
+    "postFailed": "Posting failed. Your text and image are kept. Try again.",
+    "notConnected": "Connect your account first. Nothing posts until you confirm.",
+    "alreadyPosted": "This looks already posted. Publish again anyway?"
   },
   "energyDropdown": {
     "all": "All Energy Types",

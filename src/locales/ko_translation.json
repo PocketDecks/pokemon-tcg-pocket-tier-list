@@ -433,7 +433,7 @@
     "variantHistory": "변형 기록",
     "peakShare": "최고 {{value}}% ({{date}})",
     "statWinRate": "최상위 변형 승률",
-    "statMetaShare": "최상위 변형 메타 점유율",
+    "statMetaShare": "선두 변형 메타 점유율",
     "statPeakShare": "최고 점유율",
     "statVariants": "기록된 변형",
     "peakShareValue": "최고 {{value}}%",

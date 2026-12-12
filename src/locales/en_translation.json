@@ -434,7 +434,7 @@
     "variantHistory": "Variant history",
     "peakShare": "Peak {{value}}% on {{date}}",
     "statWinRate": "Top-ranked variant win rate",
-    "statMetaShare": "Top-ranked variant meta share",
+    "statMetaShare": "Leading variant meta share",
     "statPeakShare": "Peak share",
     "statVariants": "Variants tracked",
     "peakShareValue": "{{value}}% peak",

@@ -435,7 +435,7 @@
     "variantHistory": "Istoricul variantelor",
     "peakShare": "Vârf de {{value}}% pe {{date}}",
     "statWinRate": "Rata de victorii a variantei de top",
-    "statMetaShare": "Ponderea în meta a variantei de top",
+    "statMetaShare": "Ponderea în meta a variantei fruntașe",
     "statPeakShare": "Pondere maximă",
     "statVariants": "Variante urmărite",
     "peakShareValue": "Vârf de {{value}}%",

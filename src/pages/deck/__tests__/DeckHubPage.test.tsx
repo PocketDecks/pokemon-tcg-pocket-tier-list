@@ -372,7 +372,7 @@ describe("DeckHubPage content", () => {
     expect(await screen.findByText("Peak share")).toBeTruthy();
     expect(screen.getByText("Top-ranked variant win rate")).toBeTruthy();
     expect(screen.getByText("52.0%")).toBeTruthy();
-    expect(screen.getByText("Top-ranked variant meta share")).toBeTruthy();
+    expect(screen.getByText("Leading variant meta share")).toBeTruthy();
     expect(screen.getByText("1.5%")).toBeTruthy();
     expect(screen.getAllByText("13.0%").length).toBeGreaterThan(0);
     const tracked = screen.getByText("Variants tracked");
@@ -393,8 +393,9 @@ describe("DeckHubPage content", () => {
 
     const winRate = await screen.findByText("Top-ranked variant win rate");
     expect(winRate.parentElement?.textContent).toBe("Top-ranked variant win rate52.0%");
-    const metaShare = screen.getByText("Top-ranked variant meta share");
-    expect(metaShare.parentElement?.textContent).toBe("Top-ranked variant meta share0.6%");
+    const metaShare = screen.getByText("Leading variant meta share");
+    expect(metaShare.parentElement?.textContent).toBe("Leading variant meta share0.6%");
+    expect(screen.queryByText(/top-ranked variant meta share|best meta share/i)).toBeNull();
 
     expect(screen.getByText("60.0% model-expected win rate · 0.7% meta share")).toBeTruthy();
   });

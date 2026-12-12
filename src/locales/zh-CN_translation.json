@@ -433,7 +433,7 @@
     "variantHistory": "变体历史",
     "peakShare": "峰值 {{value}}%（{{date}}）",
     "statWinRate": "排名最高变体胜率",
-    "statMetaShare": "排名最高变体环境占比",
+    "statMetaShare": "领先变体环境占比",
     "statPeakShare": "峰值占比",
     "statVariants": "记录变体",
     "peakShareValue": "峰值 {{value}}%",

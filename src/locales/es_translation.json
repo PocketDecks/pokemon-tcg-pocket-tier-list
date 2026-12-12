@@ -145,13 +145,15 @@
     "sourceCampaign": "de una campaña",
     "sourcePromo": "una carta promocional",
     "moreDecks": "Otros mazos fuertes",
-    "shareOverview": "Compartir",
+    "shareOverview": "Compartir imagen del mazo",
     "shareOverviewTitle": "Resumen del mazo",
     "shareOverviewShare": "Compartir",
     "shareOverviewDownload": "Descargar imagen",
     "shareOverviewGames": "Partidas",
     "shareOverviewClose": "Cerrar",
-    "cards": "Cartas"
+    "cards": "Cartas",
+    "shareOverviewFailed": "No se pudo compartir. Descarga la imagen en su lugar.",
+    "shareOverviewHint": "Incluye las cartas, las estadísticas clave, las alternativas y los enfrentamientos."
   },
   "energyDropdown": {
     "all": "Todos los tipos de Energía",
@@ -492,7 +494,8 @@
     "profileHint": "Los {{count}} rivales con más peso en el meta. Los números coinciden con las filas y el anillo marca el 50%.",
     "gameCount_one": "{{count}} partida",
     "gameCount_other": "{{count}} partidas",
-    "vs": "vs"
+    "vs": "vs",
+    "noProfileGames": "No hay partidas registradas contra rivales comunes para estos mazos en este periodo."
   },
   "common": {
     "loading": "Cargando...",

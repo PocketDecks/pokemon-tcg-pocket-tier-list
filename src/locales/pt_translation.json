@@ -145,13 +145,15 @@
     "sourceCampaign": "de uma campanha",
     "sourcePromo": "um cartão promocional",
     "moreDecks": "Outros decks fortes",
-    "shareOverview": "Partilhar",
+    "shareOverview": "Partilhar imagem do baralho",
     "shareOverviewTitle": "Resumo do deck",
     "shareOverviewShare": "Partilhar",
     "shareOverviewDownload": "Transferir imagem",
     "shareOverviewGames": "Jogos",
     "shareOverviewClose": "Fechar",
-    "cards": "Cartas"
+    "cards": "Cartas",
+    "shareOverviewFailed": "A partilha falhou. Descarregue a imagem em vez disso.",
+    "shareOverviewHint": "Inclui as cartas, as estatísticas principais, as alternativas e os confrontos."
   },
   "energyDropdown": {
     "all": "Todos os Tipos de Energia",
@@ -492,7 +494,8 @@
     "profileHint": "Os {{count}} adversários com mais peso no meta. Os números correspondem às linhas e o anel marca 50%.",
     "gameCount_one": "{{count}} jogo",
     "gameCount_other": "{{count}} jogos",
-    "vs": "vs"
+    "vs": "vs",
+    "noProfileGames": "Não há jogos registados contra adversários comuns para estes decks neste período."
   },
   "common": {
     "loading": "A carregar...",

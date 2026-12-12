@@ -145,13 +145,15 @@
     "sourceCampaign": "d'une campagne",
     "sourcePromo": "une carte promo",
     "moreDecks": "Autres decks solides",
-    "shareOverview": "Partager",
+    "shareOverview": "Partager l’image du deck",
     "shareOverviewTitle": "Aperçu du deck",
     "shareOverviewShare": "Partager",
     "shareOverviewDownload": "Télécharger l’image",
     "shareOverviewGames": "Parties",
     "shareOverviewClose": "Fermer",
-    "cards": "Cartes"
+    "cards": "Cartes",
+    "shareOverviewFailed": "Le partage a échoué. Téléchargez plutôt l’image.",
+    "shareOverviewHint": "Comprend les cartes, les statistiques clés, les alternatives et les matchups."
   },
   "energyDropdown": {
     "all": "Tous les types d'énergie",
@@ -492,7 +494,8 @@
     "profileHint": "Les {{count}} adversaires les plus présents dans le méta. Les numéros correspondent aux lignes, l’anneau marque 50%.",
     "gameCount_one": "{{count}} partie",
     "gameCount_other": "{{count}} parties",
-    "vs": "vs"
+    "vs": "vs",
+    "noProfileGames": "Aucune partie contre des adversaires communs n’est enregistrée pour ces decks sur cette période."
   },
   "common": {
     "loading": "Chargement...",

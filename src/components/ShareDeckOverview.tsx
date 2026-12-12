@@ -17,7 +17,6 @@ import { shareCardTokens, themeTokens } from "../styles/theme-tokens";
 import logo from "../assets/logo.webp";
 
 const CARD_WIDTH = 1080;
-const CARD_HEIGHT = 1755;
 const PAD = 76;
 const CONTENT_WIDTH = CARD_WIDTH - PAD * 2;
 const CARD_GRID_COLUMNS = 7;
@@ -258,6 +257,7 @@ interface DrawCardArgs {
   site: string;
   scanLabel: string;
   cardImages: Map<string, HTMLImageElement | null>;
+  logoImage: HTMLImageElement | null;
 }
 
 const drawCard = ({
@@ -269,10 +269,29 @@ const drawCard = ({
   site,
   scanLabel,
   cardImages,
+  logoImage,
 }: DrawCardArgs): void => {
   const scale = 2;
+  // The export height follows the content. The card grid, alternatives and
+  // matchup blocks have fixed row heights, so the total is known up front
+  // and the canvas is sized to fit it exactly.
+  const previewLines = shareOverviewLines(model, labels);
+  const previewRows = previewLines.cards.length > 0 ? Math.ceil(previewLines.cards.length / CARD_GRID_COLUMNS) : 0;
+  const previewBlockHeight =
+    (previewLines.alternatives.length > 0 ? 42 + previewLines.alternatives.length * 38 : 0) +
+    (previewLines.strong.length > 0 || previewLines.weak.length > 0
+      ? (previewLines.alternatives.length > 0 ? 26 : 0) +
+        42 +
+        Math.max(previewLines.strong.length, previewLines.weak.length) * 38
+      : 0);
+  const previewQrSpace = qr !== null ? 44 + 162 + 26 + 2 * 22 : 0;
+  const previewGridHeight =
+    previewRows > 0 ? 18 + 32 + (previewRows - 1) * (CARD_TILE_HEIGHT + CARD_GRID_STEP - 24) + CARD_TILE_HEIGHT + 20 : 0;
+  const contentHeight = Math.ceil(
+    PAD + 30 + 92 + 144 + 38 + 86 + previewGridHeight + 52 + previewBlockHeight + previewQrSpace + PAD
+  );
   canvas.width = CARD_WIDTH * scale;
-  canvas.height = CARD_HEIGHT * scale;
+  canvas.height = contentHeight * scale;
   const ctx = canvas.getContext("2d");
   if (ctx === null) return;
   ctx.scale(scale, scale);
@@ -284,7 +303,7 @@ const drawCard = ({
   const fontStack = '"Inter", "Segoe UI", system-ui, sans-serif';
 
   ctx.fillStyle = shareCardTokens.background;
-  ctx.fillRect(0, 0, CARD_WIDTH, CARD_HEIGHT);
+  ctx.fillRect(0, 0, CARD_WIDTH, canvas.height / scale);
 
   if (model.tierColour !== null) {
     ctx.fillStyle = model.tierColour;
@@ -414,6 +433,7 @@ const drawCard = ({
     (showMatchups ? 42 + matchupRowsCount * blockRowHeight : 0);
   const blockTopY = y;
   const qrPlate = 162;
+  const captionHeight = qr === null ? 0 : 26 + wrapText(ctx, scanLabel, CONTENT_WIDTH - (CARD_WIDTH - PAD - qrPlate), 2).length * 22;
 
   if (showAlternatives) {
     rubric(sectionLabels.alternatives, PAD, blockTopY);
@@ -450,15 +470,28 @@ const drawCard = ({
     ctx.fill();
     ctx.drawImage(qr, qrX + 12, qrY + 12, qrPlate - 24, qrPlate - 24);
 
+    // The caption wraps inside the card so long translations stay on the
+    // canvas instead of running past the right edge.
     ctx.font = `600 18px ${fontStack}`;
     ctx.fillStyle = muted;
-    ctx.fillText(scanLabel, qrX, qrY + qrPlate + 28);
+    const captionLines = wrapText(ctx, scanLabel, CARD_WIDTH - PAD - qrX, 2);
+    let captionY = qrY + qrPlate + 26;
+    for (const captionLine of captionLines) {
+      ctx.fillText(captionLine, qrX, captionY);
+      captionY += 22;
+    }
   }
 
   ctx.font = `500 18px ${fontStack}`;
   ctx.fillStyle = muted;
-  const footerY = qr !== null ? Math.max(CARD_HEIGHT - PAD - 8, blockTopY + blockHeightTotal + 44 + qrPlate + 28 + 36) : CARD_HEIGHT - PAD - 8;
-  ctx.fillText(site, PAD, footerY);
+  const footerY = blockTopY + blockHeightTotal + (qr !== null ? 44 + qrPlate + captionHeight + 20 : 40);
+  if (logoImage !== null) {
+    const logoSize = 30;
+    ctx.drawImage(logoImage, PAD, footerY - logoSize + 6, logoSize, logoSize);
+    ctx.fillText(site, PAD + logoSize + 10, footerY);
+  } else {
+    ctx.fillText(site, PAD, footerY);
+  }
 };
 
 interface Props {
@@ -471,7 +504,9 @@ const ShareDeckOverview = ({ model, deckName, deckCode }: Props) => {
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
   const [image, setImage] = useState<string | null>(null);
+  const [imageUrl, setImageUrl] = useState<string | null>(null);
   const [buildState, setBuildState] = useState<"loading" | "ready" | "failed">("loading");
+  const [shareError, setShareError] = useState(false);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const qrRef = useRef<HTMLDivElement>(null);
   const overlayRef = useRef<HTMLDivElement>(null);
@@ -524,6 +559,7 @@ const ShareDeckOverview = ({ model, deckName, deckCode }: Props) => {
       site,
       scanLabel: t("deckPage.shareQrHeading"),
       cardImages,
+      logoImage: await loadCardImage(logo),
     });
     return canvas;
   }, [model, t]);
@@ -531,41 +567,58 @@ const ShareDeckOverview = ({ model, deckName, deckCode }: Props) => {
   useEffect(() => {
     if (!open) {
       setImage(null);
+      setImageUrl(null);
       setBuildState("loading");
+      setShareError(false);
       return;
     }
     let cancelled = false;
+    let objectUrl: string | null = null;
     setImage(null);
+    setImageUrl(null);
     setBuildState("loading");
+    setShareError(false);
     build()
-      .then((canvas) => {
+      .then(async (canvas) => {
         if (cancelled || canvas === null) return;
+        const blob = await new Promise<Blob | null>((resolve) => {
+          canvas.toBlob(resolve, "image/png");
+        });
+        if (cancelled || blob === null) {
+          if (!cancelled) setBuildState("failed");
+          return;
+        }
+        objectUrl = URL.createObjectURL(blob);
+        setImageUrl(objectUrl);
         setImage(canvas.toDataURL("image/png"));
         setBuildState("ready");
       })
       .catch(() => {
         if (!cancelled) {
           setImage(null);
+          setImageUrl(null);
           setBuildState("failed");
         }
       });
     return () => {
       cancelled = true;
+      if (objectUrl !== null) URL.revokeObjectURL(objectUrl);
     };
   }, [open, build]);
 
   const download = () => {
-    if (image === null) return;
+    if (imageUrl === null) return;
     const link = document.createElement("a");
     link.download = `${deckSlug(deckName)}-overview.png`;
-    link.href = image;
+    link.href = imageUrl;
     link.click();
   };
 
   const share = async () => {
-    if (image === null || buildState !== "ready") return;
+    if (imageUrl === null || buildState !== "ready") return;
+    setShareError(false);
     try {
-      const response = await fetch(image);
+      const response = await fetch(imageUrl);
       const blob = await response.blob();
       const file = new File([blob], `${deckSlug(deckName)}-overview.png`, { type: "image/png" });
       if (navigator.canShare?.({ files: [file] })) {
@@ -573,8 +626,12 @@ const ShareDeckOverview = ({ model, deckName, deckCode }: Props) => {
         return;
       }
       download();
-    } catch {
-      // A cancelled or rejected native share sheet leaves the dialog open.
+    } catch (error) {
+      const name =
+        typeof error === "object" && error !== null && "name" in error && typeof error.name === "string"
+          ? error.name
+          : "";
+      if (name !== "AbortError") setShareError(true);
     }
   };
 
@@ -628,20 +685,14 @@ const ShareDeckOverview = ({ model, deckName, deckCode }: Props) => {
           <Dialog ref={dialogRef} tabIndex={-1}>
             <DialogHead>
               <DialogTitle>{t("deckPage.shareOverviewTitle")}</DialogTitle>
+              <p>{t("deckPage.shareOverviewHint")}</p>
               <DialogButton type="button" onClick={closeDialog}>
                 {t("deckPage.shareOverviewClose")}
               </DialogButton>
             </DialogHead>
-            {buildState === "loading" && (
-              <DialogButton type="button" disabled>
-                {t("common.loading")}
-              </DialogButton>
-            )}
-            {buildState === "failed" && (
-              <DialogButton type="button" disabled>
-                {t("common.loadError", { message: t("deckPage.shareOverviewTitle") })}
-              </DialogButton>
-            )}
+            {buildState === "loading" && <p role="status">{t("common.loading")}</p>}
+            {buildState === "failed" && <p role="alert">{t("common.loadError", { message: t("deckPage.shareOverviewTitle") })}</p>}
+            {shareError && <p role="alert">{t("deckPage.shareOverviewFailed")}</p>}
             {image === null ? null : <Preview src={image} alt={t("deckPage.shareOverviewTitle")} />}
             <DialogActions>
               <DialogButton type="button" $primary disabled={buildState !== "ready"} onClick={() => { void share(); }}>

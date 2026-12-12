@@ -14,6 +14,9 @@ import { uniqueCardsById } from "../../app/unique-cards";
 import DeckPageSkeleton from "./DeckPageSkeleton";
 import useDeckTiers, { tierForDeck } from "../../app/use-deck-tiers";
 import ShareDeckCode from "../../components/ShareDeckCode";
+import ShareDeckOverview from "../../components/ShareDeckOverview";
+import { oneSwapAlternatives } from "../../app/deck-diff";
+import { MIN_MATCHUP_GAMES } from "../../app/config";
 import PageTitle from "../../components/PageTitle";
 import AdInContent from "../../ads/AdInContent";
 import SeoContent from "../../components/SeoContent";
@@ -22,7 +25,7 @@ import { CARDS_BY_ID } from "../../app/cards-api";
 import { LocaleLink } from "../../app/locale-link";
 import useDeckHref from "../../app/use-deck-href";
 import DeckArt from "../../components/DeckArt";
-import { deckDisplayName } from "../../app/deck-display";
+import { deckDisplayName, variantDisplayName } from "../../app/deck-display";
 import { countById } from "../../app/deck-diff";
 import {
   CardSection,
@@ -142,7 +145,7 @@ const DeckFinderPage = () => {
   const cardCounts = countById(deck.bestList.cards);
   const deckMatchups = matchupsByName?.[deck.name];
   const totalMatchup = deckMatchups?.find((m) => m.name === "Total");
-  const share = metaShareBySlug?.[deck.id]?.share;
+  const share = metaShareBySlug?.[deck.name]?.share ?? metaShareBySlug?.[deck.id]?.share;
   const heroStats = buildHeroStats({
     t,
     winRatePct: matchupsLoading
@@ -187,6 +190,39 @@ const DeckFinderPage = () => {
             code={deck.bestList.deckCode}
             energyCount={deck.bestList.energyIds.length}
           />
+          <ShareDeckOverview
+            deckName={deck.name}
+            deckCode={deck.bestList.deckCode}
+            model={{
+              deckName: deckDisplayName(deck),
+              tierLabel: tierForDeck(tiers, deck.id)?.label ?? null,
+              tierColour: tierForDeck(tiers, deck.id)?.color ?? null,
+              winRate: totalMatchup && !matchupsError ? totalMatchup.winRate : null,
+              metaShare: share ?? null,
+              games: metaShareBySlug?.[deck.name] ? Math.round(metaShareBySlug[deck.name].windowGames) : metaShareBySlug?.[deck.id] ? Math.round(metaShareBySlug[deck.id].windowGames) : null,
+              cards: uniqueCards.map((card) => ({
+                name: card.name,
+                count: cardCounts.get(card.id) ?? 0,
+                image: card.image,
+              })),
+              alternatives: oneSwapAlternatives(deck.bestList, deck.lists, 3).map(({ diff }) => ({
+                removed: diff.removed[0]?.name ?? "",
+                added: diff.added[0]?.name ?? "",
+                removedCount: diff.removed.length,
+                addedCount: diff.added.length,
+              })),
+              strong: (deckMatchups ?? [])
+                .filter((m) => m.totalGames > MIN_MATCHUP_GAMES && m.winRate > 0.6)
+                .sort((a, b) => b.winRate - a.winRate)
+                .slice(0, 10)
+                .map((matchup) => ({ name: variantDisplayName(matchup.name), winRate: matchup.winRate })),
+              weak: (deckMatchups ?? [])
+                .filter((m) => m.totalGames > MIN_MATCHUP_GAMES && m.winRate < 0.4)
+                .sort((a, b) => a.winRate - b.winRate)
+                .slice(0, 10)
+                .map((matchup) => ({ name: variantDisplayName(matchup.name), winRate: matchup.winRate })),
+            }}
+          />
         </CardSection>
       </StyledDeckPage>
 
@@ -195,7 +231,7 @@ const DeckFinderPage = () => {
           <ShelfTitle>{t("deckPage.moreDecks")}</ShelfTitle>
           <ShelfList>
             {shelf.map((entry) => {
-              const share = metaShareBySlug?.[entry.id]?.share;
+              const share = metaShareBySlug?.[entry.name]?.share ?? metaShareBySlug?.[entry.id]?.share;
               return (
                 <li key={entry.id}>
                   <ShelfItem to={deckHref(entry.id)}>

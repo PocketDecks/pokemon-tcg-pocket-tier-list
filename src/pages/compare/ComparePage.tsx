@@ -293,8 +293,8 @@ const ComparePage = () => {
   const nameB = deckDisplayName(deckB);
   const tierA = tierForDeck(tiers, deckA.id);
   const tierB = tierForDeck(tiers, deckB.id);
-  const shareA = decksState.metaShareBySlug?.[deckA.id]?.share;
-  const shareB = decksState.metaShareBySlug?.[deckB.id]?.share;
+  const shareA = decksState.metaShareBySlug?.[deckA.name]?.share ?? decksState.metaShareBySlug?.[deckA.id]?.share;
+  const shareB = decksState.metaShareBySlug?.[deckB.name]?.share ?? decksState.metaShareBySlug?.[deckB.id]?.share;
   const overallA = overallWinRate(matchupsByName, deckA.name);
   const overallB = overallWinRate(matchupsByName, deckB.name);
   const aBeatsB = headToHead(matchupsByName, deckA.name, deckB.name);
@@ -352,7 +352,7 @@ const ComparePage = () => {
         <H2HName>{nameA}</H2HName>
         {rateChip(aBeatsB)}
       </H2HSide>
-      <VsLabel aria-hidden="true">vs</VsLabel>
+      <VsLabel aria-hidden="true">{t("compare.vs")}</VsLabel>
       <H2HSide>
         {rateChip(bBeatsA)}
         <H2HName>{nameB}</H2HName>
@@ -365,7 +365,7 @@ const ComparePage = () => {
   ) : matchupsLoading ? (
     <Notice role="status">{t("compare.matchupsLoading")}</Notice>
   ) : matchupRows.length === 0 ? (
-    <Notice>{t("compare.noGames")}</Notice>
+    <Notice>{t("compare.noProfileGames")}</Notice>
   ) : (
     <TableFrame>
       <MatchupTable>

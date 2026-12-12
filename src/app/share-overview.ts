@@ -6,6 +6,8 @@ export interface ShareOverviewMatchup {
 export interface ShareOverviewAlternative {
   removed: string;
   added: string;
+  removedCount?: number;
+  addedCount?: number;
 }
 
 export interface ShareOverviewCard {
@@ -82,9 +84,15 @@ export const shareOverviewLines = (
     stats,
     cards: shareCardRows(model.cards),
     alternatives: model.alternatives
-      .slice(0, 3)
-      .map(({ removed, added }) => `− ${removed}  →  + ${added}`),
-    strong: model.strong.slice(0, 2).map(({ name, winRate }) => `${pct(winRate)}  ${name}`),
-    weak: model.weak.slice(0, 2).map(({ name, winRate }) => `${pct(winRate)}  ${name}`),
+      .slice(0, 10)
+      .map(({ removed, added, removedCount, addedCount }) => {
+        const removedText =
+          removedCount !== undefined && removedCount > 1 ? `${removed} ×${removedCount}` : removed;
+        const addedText =
+          addedCount !== undefined && addedCount > 1 ? `${added} ×${addedCount}` : added;
+        return `− ${removedText}  →  + ${addedText}`;
+      }),
+    strong: model.strong.slice(0, 10).map(({ name, winRate }) => `${pct(winRate)}  ${name}`),
+    weak: model.weak.slice(0, 10).map(({ name, winRate }) => `${pct(winRate)}  ${name}`),
   };
 };

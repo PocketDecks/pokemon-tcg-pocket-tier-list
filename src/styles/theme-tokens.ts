@@ -254,10 +254,8 @@ export const matrixScale: Record<ThemeName, MatrixScale> = {
   },
   light: {
     even: "#f0efec",
-    // Deeper than the light chart series so the pole inks clear 4.5:1 on small
-    // text; the 50% blend still resolves to dark ink on the pale fill.
-    favoured: "#2372cf",
-    unfavoured: "#cd3336",
+    favoured: "#3b87de",
+    unfavoured: "#e85457",
     frame: "#ECE9E2",
     empty: "#FFFFFF",
     textOnDarkCell: "var(--text-inverse)",

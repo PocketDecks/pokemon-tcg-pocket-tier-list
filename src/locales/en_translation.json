@@ -145,13 +145,15 @@
     "sourceCampaign": "from a campaign",
     "sourcePromo": "a promo card",
     "moreDecks": "Other strong decks",
-    "shareOverview": "Share",
+    "shareOverview": "Share deck image",
     "shareOverviewTitle": "Deck overview",
     "shareOverviewShare": "Share",
     "shareOverviewDownload": "Download image",
     "shareOverviewGames": "Games",
     "shareOverviewClose": "Close",
-    "cards": "Cards"
+    "cards": "Cards",
+    "shareOverviewFailed": "Sharing failed. Try downloading the image instead.",
+    "shareOverviewHint": "Includes the cards, key stats, alternatives and matchups."
   },
   "energyDropdown": {
     "all": "All Energy Types",
@@ -492,7 +494,8 @@
     "profileHint": "The {{count}} heaviest opponents by meta share. Numbers match the rows, and the ring marks 50%.",
     "gameCount_one": "{{count}} game",
     "gameCount_other": "{{count}} games",
-    "vs": "vs"
+    "vs": "vs",
+    "noProfileGames": "No shared opponent games are recorded for these decks in this window."
   },
   "common": {
     "loading": "Loading...",

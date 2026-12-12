@@ -145,13 +145,15 @@
     "sourceCampaign": "aus einer Kampagne",
     "sourcePromo": "eine Promokarte",
     "moreDecks": "Weitere starke Decks",
-    "shareOverview": "Teilen",
+    "shareOverview": "Deck-Bild teilen",
     "shareOverviewTitle": "Deck-Übersicht",
     "shareOverviewShare": "Teilen",
     "shareOverviewDownload": "Bild herunterladen",
     "shareOverviewGames": "Spiele",
     "shareOverviewClose": "Schließen",
-    "cards": "Karten"
+    "cards": "Karten",
+    "shareOverviewFailed": "Teilen fehlgeschlagen. Lade das Bild stattdessen herunter.",
+    "shareOverviewHint": "Enthält Karten, Kennzahlen, Alternativen und Matchups."
   },
   "energyDropdown": {
     "all": "Alle Energietypen",
@@ -492,7 +494,8 @@
     "profileHint": "Die {{count}} schwersten Gegner nach Meta-Anteil. Nummern entsprechen den Zeilen, der Ring markiert 50%.",
     "gameCount_one": "{{count}} Spiel",
     "gameCount_other": "{{count}} Spiele",
-    "vs": "gegen"
+    "vs": "gegen",
+    "noProfileGames": "Für diese Decks sind in diesem Zeitraum keine Spiele gegen gemeinsame Gegner erfasst."
   },
   "common": {
     "loading": "Wird geladen...",

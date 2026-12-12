@@ -61,13 +61,26 @@ describe("shareOverviewLines", () => {
     ]);
   });
 
-  it("keeps three alternatives and two matchups each way", () => {
-    const lines = shareOverviewLines(model, labels);
+  it("keeps up to ten alternatives and matchups each way, with swap quantities", () => {
+    const lines = shareOverviewLines(
+      {
+        ...model,
+        alternatives: [
+          { removed: "Blue's Provocation", added: "Copycat" },
+          { removed: "Flame Patch", added: "Earthen Vessel", removedCount: 2, addedCount: 2 },
+        ],
+        strong: Array.from({ length: 12 }, (_, index) => ({ name: `Opponent ${index}`, winRate: 0.9 })),
+        weak: Array.from({ length: 12 }, (_, index) => ({ name: `Opponent ${index}`, winRate: 0.1 })),
+      },
+      labels
+    );
 
-    expect(lines.alternatives).toHaveLength(3);
-    expect(lines.alternatives[0]).toBe("− Blue's Provocation  →  + Copycat");
-    expect(lines.strong).toEqual(["74%  Hoopa ex / Mega Absol ex", "61%  Miraidon ex / Magnezone"]);
-    expect(lines.weak).toEqual(["31%  Mega Altaria ex / Espeon", "42%  Entei ex / Charizard"]);
+    expect(lines.alternatives).toEqual([
+      "− Blue's Provocation  →  + Copycat",
+      "− Flame Patch ×2  →  + Earthen Vessel ×2",
+    ]);
+    expect(lines.strong).toHaveLength(10);
+    expect(lines.weak).toHaveLength(10);
   });
 
   it("collapses repeats and orders heaviest first, keeping every distinct card", () => {

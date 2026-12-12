@@ -10,7 +10,7 @@ import DeckMissingSection from "./DeckMissingSection";
 import SwapCollectionTag from "./SwapCollectionTag";
 import DeckHeadTags from "./DeckHeadTags";
 import DeckHubLink from "./DeckHubLink";
-import { MIN_MATCHUP_GAMES, WINRATE_THRESHOLD } from "../../app/config";
+import { MIN_MATCHUP_GAMES } from "../../app/config";
 import useIsPremium from "../../app/use-is-premium";
 import { DEFAULT_WINDOW, isPremiumWindow } from "../../types/meta-windows";
 import { useMetaWindow } from "../../app/use-meta-window";
@@ -100,7 +100,9 @@ const DeckDetailPage = () => {
     ? (CARDS_BY_ID.get(lastRemovedId)?.name ?? null)
     : null;
   const shareEntry: MetaShareEntry | null =
-    metaShareBySlug?.[deckId ?? ""] ?? null;
+    deck !== null
+      ? (metaShareBySlug?.[deck.name] ?? (deckId ? metaShareBySlug?.[deckId] : undefined) ?? null)
+      : null;
   const deckMatchups = deck ? matchupsByName?.[deck.name] : undefined;
   const matchupsPending =
     matchupsLoading || (isPremium === null && isPremiumWindow(metaWindow));
@@ -144,17 +146,17 @@ const DeckDetailPage = () => {
           deckMap.has(m.name)
       ) || [];
     const strongAgainst = validMatchups
-      .filter((m) => m.winRate > WINRATE_THRESHOLD)
+      .filter((m) => m.winRate > 0.6)
       .sort((a, b) => {
         const scoreDiff =
           deckMap.get(b.name)!.score - deckMap.get(a.name)!.score;
         return scoreDiff !== 0 ? scoreDiff : b.winRate - a.winRate;
       })
-      .slice(0, 6);
+      .slice(0, 10);
     const weakAgainst = validMatchups
-      .filter((m) => m.winRate <= WINRATE_THRESHOLD)
+      .filter((m) => m.winRate < 0.4)
       .sort((a, b) => a.winRate - b.winRate)
-      .slice(0, 6);
+      .slice(0, 10);
     return {
       uniqueCards,
       cardCounts,
@@ -229,6 +231,8 @@ const DeckDetailPage = () => {
             alternatives: alternatives.map(({ diff }) => ({
               removed: diff.removed[0]?.name ?? "",
               added: diff.added[0]?.name ?? "",
+              removedCount: diff.removed.length,
+              addedCount: diff.added.length,
             })),
             strong: strongAgainst.map((matchup) => ({
               name: variantDisplayName(matchup.name, deckMap.get(matchup.name)),

@@ -145,13 +145,15 @@
     "sourceCampaign": "活動",
     "sourcePromo": "宣傳卡",
     "moreDecks": "其他強勢牌組",
-    "shareOverview": "分享",
+    "shareOverview": "分享牌組圖片",
     "shareOverviewTitle": "牌組概覽",
     "shareOverviewShare": "分享",
     "shareOverviewDownload": "下載圖片",
     "shareOverviewGames": "對局數",
     "shareOverviewClose": "關閉",
-    "cards": "卡牌"
+    "cards": "卡牌",
+    "shareOverviewFailed": "分享失敗。請改用下載圖片。",
+    "shareOverviewHint": "包含卡牌、關鍵數據、替代方案和對局。"
   },
   "energyDropdown": {
     "all": "所有能量屬性",
@@ -491,7 +493,8 @@
     "profileHint": "環境佔比最高的{{count}}個對手。編號與表格列對應，圓環表示 50%。",
     "gameCount_one": "{{count}} 場對局",
     "gameCount_other": "{{count}} 場對局",
-    "vs": "對"
+    "vs": "對",
+    "noProfileGames": "此期間沒有這兩副牌組與共同對手的對局記錄。"
   },
   "common": {
     "loading": "載入中...",

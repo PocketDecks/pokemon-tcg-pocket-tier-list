@@ -145,13 +145,15 @@
     "sourceCampaign": "da una campagna",
     "sourcePromo": "una carta promozionale",
     "moreDecks": "Altri mazzi solidi",
-    "shareOverview": "Condividi",
+    "shareOverview": "Condividi l’immagine del mazzo",
     "shareOverviewTitle": "Panoramica del mazzo",
     "shareOverviewShare": "Condividi",
     "shareOverviewDownload": "Scarica immagine",
     "shareOverviewGames": "Partite",
     "shareOverviewClose": "Chiudi",
-    "cards": "Carte"
+    "cards": "Carte",
+    "shareOverviewFailed": "Condivisione non riuscita. Scarica invece l’immagine.",
+    "shareOverviewHint": "Include le carte, le statistiche chiave, le alternative e i matchup."
   },
   "energyDropdown": {
     "all": "Tutti i Tipi di Energia",
@@ -492,7 +494,8 @@
     "profileHint": "Gli {{count}} avversari più presenti nel meta. I numeri corrispondono alle righe e l’anello segna il 50%.",
     "gameCount_one": "{{count}} partita",
     "gameCount_other": "{{count}} partite",
-    "vs": "vs"
+    "vs": "vs",
+    "noProfileGames": "Nessuna partita contro avversari comuni è registrata per questi mazzi in questo periodo."
   },
   "common": {
     "loading": "Caricamento...",

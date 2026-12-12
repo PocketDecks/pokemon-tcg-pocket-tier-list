@@ -145,13 +145,15 @@
     "sourceCampaign": "캠페인",
     "sourcePromo": "프로모 카드",
     "moreDecks": "다른 강력한 덱",
-    "shareOverview": "공유",
+    "shareOverview": "덱 이미지 공유",
     "shareOverviewTitle": "덱 요약",
     "shareOverviewShare": "공유",
     "shareOverviewDownload": "이미지 다운로드",
     "shareOverviewGames": "경기 수",
     "shareOverviewClose": "닫기",
-    "cards": "카드"
+    "cards": "카드",
+    "shareOverviewFailed": "공유에 실패했습니다. 대신 이미지를 다운로드하세요.",
+    "shareOverviewHint": "카드, 주요 통계, 대안, 매치업을 포함합니다."
   },
   "energyDropdown": {
     "all": "모든 에너지 타입",
@@ -491,7 +493,8 @@
     "profileHint": "메타 점유율이 큰 {{count}}개 상대입니다. 번호는 표의 행과 같고, 고리는 50%를 나타냅니다.",
     "gameCount_one": "{{count}}경기",
     "gameCount_other": "{{count}}경기",
-    "vs": "대"
+    "vs": "대",
+    "noProfileGames": "이 덱들의 공통 상대와의 대결 기록은 이 기간에 없습니다."
   },
   "common": {
     "loading": "불러오는 중...",

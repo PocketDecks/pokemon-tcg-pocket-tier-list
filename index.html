@@ -65,6 +65,7 @@
   <body>
     <noscript>Please enable JavaScript to use the interactive features on this site.</noscript>
     <div id="root"></div>
+    <script data-compare-guard="true">(()=>{try{const p=new URLSearchParams(location.search);const had=(k)=>(p.get(k)??"").trim()!=="";let other=had("a")||had("b");if(!other){const w=(p.get("window")??"").trim();other=w!==""&&w!=="20d";}if(!other)return;const hide=()=>{const root=document.getElementById("root");if(!root)return;root.querySelectorAll("[data-compare-pair]").forEach((el)=>el.remove());};const run=()=>{if(document.readyState==="loading"){document.addEventListener("DOMContentLoaded",hide,{once:true});}else{hide();}};run();}catch{}})();</script>
     <script type="application/json" id="csp-bootstrap-template">const script=document.createElement("script");script.type="module";script.src="/app.js";document.head.append(script);</script>
     <script type="module" src="/src/index.tsx"></script>
   </body>

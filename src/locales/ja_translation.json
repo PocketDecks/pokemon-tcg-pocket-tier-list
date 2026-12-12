@@ -145,13 +145,15 @@
     "sourceCampaign": "キャンペーン",
     "sourcePromo": "プロモカード",
     "moreDecks": "他の有力デッキ",
-    "shareOverview": "共有",
+    "shareOverview": "デッキ画像を共有",
     "shareOverviewTitle": "デッキ概要",
     "shareOverviewShare": "共有",
     "shareOverviewDownload": "画像を保存",
     "shareOverviewGames": "試合数",
     "shareOverviewClose": "閉じる",
-    "cards": "カード"
+    "cards": "カード",
+    "shareOverviewFailed": "共有できませんでした。代わりに画像をダウンロードしてください。",
+    "shareOverviewHint": "カード、主要ステータス、代替案、マッチアップを含みます。"
   },
   "energyDropdown": {
     "all": "すべてのエネルギータイプ",
@@ -491,7 +493,8 @@
     "profileHint": "メタシェアの大きい{{count}}件の対戦相手です。番号は表の行に対応し、リングは50%を示します。",
     "gameCount_one": "{{count}} 試合",
     "gameCount_other": "{{count}} 試合",
-    "vs": "対"
+    "vs": "対",
+    "noProfileGames": "このデッキ同士の共通の対戦相手との対戦記録は、この期間にはありません。"
   },
   "common": {
     "loading": "読み込み中...",

@@ -53,10 +53,14 @@ describe("matrixInk", () => {
     expect(matrixInk(light, fill)).toBe(light.textOnLightCell);
   });
 
-  it("keeps the pale ink on a saturated light-theme fill", () => {
+  it("keeps the higher-contrast ink on a saturated light-theme fill", () => {
     const light = matrixScale.light;
+    const fill = matrixColourFor(light)(0.9);
+    const chosen = resolvedInk(matrixInk(light, fill));
+    const candidates = [light.textOnDarkCell, light.textOnLightCell].map(resolvedInk);
 
-    expect(matrixInk(light, matrixColourFor(light)(0.9))).toBe(light.textOnDarkCell);
+    expect(candidates).toContain(chosen);
+    expect(contrast(chosen, fill)).toBe(Math.max(...candidates.map((ink) => contrast(ink, fill))));
   });
 
   it("falls back to dark ink when the colour is not a concrete hex", () => {
@@ -79,4 +83,25 @@ describe("light-theme matrix contrast", () => {
 
     expect(contrast(ink, fill)).toBeGreaterThanOrEqual(4.5);
   });
+});
+
+describe("matrix ramp contrast", () => {
+  for (const theme of ["light", "dark"] as const) {
+    it(`keeps small text at 4.5:1 across every sampled ${theme}-theme rate`, () => {
+      const scale = matrixScale[theme];
+      const colourFor = matrixColourFor(scale);
+      const failures: string[] = [];
+
+      for (let step = 0; step <= 1000; step += 1) {
+        const rate = step / 1000;
+        const fill = colourFor(rate);
+        const ink = resolvedInk(matrixInk(scale, fill));
+        const ratio = contrast(ink, fill);
+
+        if (ratio < 4.5) failures.push(`${rate.toFixed(3)} ${fill} ${ink} ${ratio.toFixed(3)}:1`);
+      }
+
+      expect(failures).toEqual([]);
+    });
+  }
 });

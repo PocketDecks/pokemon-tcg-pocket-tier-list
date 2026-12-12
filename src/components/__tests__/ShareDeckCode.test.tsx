@@ -32,6 +32,8 @@ describe("ShareDeckCode", () => {
   it("downloads the QR canvas as a PNG", async () => {
     const clicked: { href: string; download: string }[] = [];
     const toDataURL = vi.fn(() => "data:image/png;base64,abc");
+    const sendCanvas = document.createElement("canvas");
+    Object.defineProperty(sendCanvas, "toDataURL", { value: toDataURL });
     const originalCreate = document.createElement.bind(document);
     vi.spyOn(document, "createElement").mockImplementation((tag: string) => {
       const element = originalCreate(tag);
@@ -41,10 +43,12 @@ describe("ShareDeckCode", () => {
       }
       return element;
     });
-    const originalQuery = HTMLElement.prototype.querySelector;
-    vi.spyOn(HTMLElement.prototype, "querySelector").mockImplementation(function (this: HTMLElement, selector: string) {
-      if (selector === "canvas") return { toDataURL } as unknown as HTMLCanvasElement;
-      return originalQuery.call(this, selector);
+    // Replace the tile's own first canvas with the controlled one, so the
+    // production lookup runs for real instead of a global stub supplying it.
+    const originalTileQuery = HTMLDivElement.prototype.querySelector;
+    vi.spyOn(HTMLDivElement.prototype, "querySelector").mockImplementation(function (this: HTMLDivElement, selector: string) {
+      if (selector === "canvas") return sendCanvas;
+      return originalTileQuery.call(this, selector);
     });
 
     render(<ShareDeckCode deckName="hoopa-ex-b4-103" code={CODE} energyCount={1} />);

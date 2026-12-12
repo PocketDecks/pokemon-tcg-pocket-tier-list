@@ -368,7 +368,8 @@ describe("DeckHubPage content", () => {
     expect(screen.getByText("Top-ranked variant meta share")).toBeTruthy();
     expect(screen.getByText("1.5%")).toBeTruthy();
     expect(screen.getAllByText("13.0%").length).toBeGreaterThan(0);
-    expect(screen.getByText("Variants tracked")).toBeTruthy();
+    const tracked = screen.getByText("Variants tracked");
+    expect(tracked.parentElement?.textContent).toContain("Variants tracked2Seen from");
   });
 
   it("keeps the stat band on the top-ranked variant when another variant leads the share and win rate", async () => {

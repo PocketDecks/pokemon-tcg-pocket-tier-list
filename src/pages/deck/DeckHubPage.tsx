@@ -23,7 +23,6 @@ import {
   cardThumbHeight,
   cardThumbSrcSet,
   cardThumbUrl,
-  DECK_CARD_SIZES,
   onDeckThumbError,
 } from "../../app/deck-thumb";
 import DeckArt from "../../components/DeckArt";
@@ -610,7 +609,7 @@ const HubPage = () => {
                       <CoreImage
                         src={cardThumbUrl(card.id, THUMB_WIDTH)}
                         srcSet={cardThumbSrcSet(card.id)}
-                        sizes={DECK_CARD_SIZES}
+                        sizes="(max-width: 600px) calc((100vw - 7.2rem) / 3), (max-width: 900px) calc((100vw - 9rem) / 4), min(126px, calc((100vw - 12rem) / 6))"
                         width={THUMB_WIDTH}
                         height={cardThumbHeight(THUMB_WIDTH)}
                         alt={card.name}

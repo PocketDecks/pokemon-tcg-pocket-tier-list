@@ -200,11 +200,22 @@ export const drawCard = ({
         42 +
         Math.max(previewLines.strong.length, previewLines.weak.length) * 38
       : 0);
-  const previewQrSpace = qr !== null ? 44 + 248 + 26 + 22 : 0;
+  const previewQrSpace = qr !== null ? 44 + 248 + 26 + 18 : 0;
   const previewGridHeight =
     previewRows > 0 ? 18 + 32 + (previewRows - 1) * (CARD_TILE_HEIGHT + CARD_GRID_STEP - 24) + CARD_TILE_HEIGHT + 20 : 0;
+  const probeCtx = canvas.getContext("2d");
+  const probeFont = probeCtx !== null ? probeCtx.font : "";
+  let titleLines = 1;
+  if (probeCtx !== null) {
+    const fontStackProbe = '"Inter", "Segoe UI", system-ui, sans-serif';
+    const size = fitTitleSize(probeCtx, model.deckName, CONTENT_WIDTH, 62, 40, fontStackProbe);
+    probeCtx.font = `700 ${size}px ${fontStackProbe}`;
+    titleLines = wrapText(probeCtx, model.deckName, CONTENT_WIDTH, 2).length;
+    probeCtx.font = probeFont;
+  }
+  const titleAllowance = titleLines >= 2 ? 144 : 92;
   const contentHeight = Math.ceil(
-    PAD + 30 + 92 + 144 + 38 + 86 + previewGridHeight + 52 + previewBlockHeight + previewQrSpace + PAD
+    PAD + 30 + 92 + titleAllowance + 38 + 86 + previewGridHeight + 52 + previewBlockHeight + previewQrSpace + PAD
   );
   canvas.width = CARD_WIDTH * scale;
   canvas.height = contentHeight * scale;
@@ -356,7 +367,6 @@ export const drawCard = ({
     (showMatchups ? 42 + matchupRowsCount * blockRowHeight : 0);
   const blockTopY = y;
   const qrPlate = 248;
-  const captionHeight = qr === null ? 0 : 26 + 22;
 
   if (showAlternatives) {
     rubric(sectionLabels.alternatives, PAD, blockTopY);
@@ -400,12 +410,20 @@ export const drawCard = ({
       return ctx.measureText(scanLabel).width <= captionWidth;
     }) ?? 14;
     ctx.font = `600 ${captionPx}px ${fontStack}`;
-    ctx.fillText(truncate(ctx, scanLabel, captionWidth), qrX, qrY + qrPlate + 26);
+    const captionText = truncate(ctx, scanLabel, captionWidth);
+    ctx.textAlign = "center";
+    ctx.fillText(captionText, qrX + captionWidth / 2, qrY + qrPlate + 26);
+    ctx.textAlign = "left";
   }
 
   ctx.font = `500 18px ${fontStack}`;
   ctx.fillStyle = muted;
-  const footerY = blockTopY + blockHeightTotal + (qr !== null ? 44 + qrPlate + captionHeight + 20 : 40);
+  const footerRuleY = blockTopY + blockHeightTotal + 10;
+  rule(footerRuleY);
+  const footerY =
+    qr !== null
+      ? blockTopY + blockHeightTotal + 44 + qrPlate / 2 + 24
+      : blockTopY + blockHeightTotal + 52;
   if (logoImage !== null) {
     const logoSize = 30;
     ctx.drawImage(logoImage, PAD, footerY - logoSize + 6, logoSize, logoSize);

@@ -35,8 +35,12 @@ const StyledLastUpdated = styled.div`
 
   @media (max-width: 900px) {
     position: static;
-    width: fit-content;
-    margin: 0 2rem 1.2rem auto;
+    width: 100%;
+    box-sizing: border-box;
+    margin: 0 0 1.2rem;
+    justify-content: center;
+    box-shadow: none;
+    white-space: nowrap;
   }
 `;
 

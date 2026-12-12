@@ -6,10 +6,17 @@ import VisuallyHidden from "./VisuallyHidden";
 const Container = styled.div`
   display: flex;
   flex-wrap: wrap;
-  gap: 0.8rem;
+  gap: 0.4rem;
+  width: 100%;
   background: var(--bg);
+  border: 1px solid var(--line-strong);
+  border-radius: 1rem;
   padding: 0.4rem;
-  border-radius: 0.8rem;
+  box-sizing: border-box;
+
+  @media (max-width: 900px) {
+    flex-wrap: nowrap;
+  }
 `;
 
 const ToggleButton = styled.button<{ $active: boolean; $locked?: boolean }>`
@@ -27,8 +34,18 @@ const ToggleButton = styled.button<{ $active: boolean; $locked?: boolean }>`
   border: none;
   transition: background-color 160ms ease-out, color 160ms ease-out;
 
+  flex: 1 1 0;
+  min-width: 0;
+  justify-content: center;
+  white-space: nowrap;
+
   @media (pointer: coarse) {
     min-height: 4.4rem;
+  }
+
+  @media (max-width: 900px) {
+    font-size: 1.3rem;
+    padding: 0.8rem 0.4rem;
   }
 
   @media (hover: hover) {

@@ -37,9 +37,17 @@ const WindowToggleCorner = styled.div`
 
   @media (max-width: 900px) {
     position: static;
-    margin: 1.6rem 2rem;
+    margin: 0 0 2.4rem;
     display: flex;
     justify-content: flex-end;
+  }
+`;
+
+const MobileMeta = styled.div`
+  @media (max-width: 900px) {
+    margin-top: 2.4rem;
+    padding: 1.6rem 2rem 0;
+    border-top: 1px solid var(--line);
   }
 `;
 
@@ -111,10 +119,12 @@ const TierListPage = () => {
   if (decksState.status === "error") {
     return (
       <>
-        <LastUpdated />
-        <WindowToggleCorner>
-          <WindowToggle />
-        </WindowToggleCorner>
+        <MobileMeta>
+          <LastUpdated />
+          <WindowToggleCorner>
+            <WindowToggle />
+          </WindowToggleCorner>
+        </MobileMeta>
         <div>{t("common.loadError", { message: decksState.error.message })}</div>
       </>
     );
@@ -214,10 +224,12 @@ const TierListPage = () => {
         filters={filters}
         footer={<AdInContent placement="tierList" mobileOnly />}
       />
-      <LastUpdated />
-      <WindowToggleCorner>
-        <WindowToggle />
-      </WindowToggleCorner>
+      <MobileMeta>
+        <LastUpdated />
+        <WindowToggleCorner>
+          <WindowToggle />
+        </WindowToggleCorner>
+      </MobileMeta>
       <SeoContent>
         <h2>{t("tierList.heading", { ns: "seo" })}</h2>
         <p>

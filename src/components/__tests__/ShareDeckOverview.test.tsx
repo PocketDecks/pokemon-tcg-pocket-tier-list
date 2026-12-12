@@ -41,6 +41,19 @@ describe("ShareDeckOverview", () => {
     expect(screen.getByRole("button", { name: "Download image" })).toBeInTheDocument();
   });
 
+  it("renders the official Bluesky butterfly in brand blue", async () => {
+    render(<ShareDeckOverview model={model} deckName="hoopa-ex" deckCode="AAQAAAoAAAoAACgAACgBAg==" />);
+
+    await userEvent.click(screen.getByRole("button", { name: "Share" }));
+
+    const button = screen.getByRole("button", { name: "Post on Bluesky" });
+    expect(button).toBeInTheDocument();
+    expect(button.querySelector("svg")).toHaveAttribute("viewBox", "0 0 568 501");
+    const path = button.querySelector("path");
+    expect(path?.getAttribute("d")).toContain("M123.121 33.6637");
+    expect(path?.getAttribute("d")).toContain("C188.241 82.5526");
+  });
+
   it("contains Tab inside the dialog and restores the trigger on Escape", async () => {
     const user = userEvent.setup();
     render(<ShareDeckOverview model={model} deckName="hoopa-ex" deckCode={null} />);

@@ -224,6 +224,10 @@ export const shareCardTokens = {
   scrim: "rgba(0, 0, 0, 0.72)",
 };
 
+export const brandTokens = {
+  blueskyBlue: "#006AFF",
+};
+
 export type MatrixScale = {
   even: string;
   favoured: string;

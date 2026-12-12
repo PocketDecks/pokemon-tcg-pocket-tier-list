@@ -145,7 +145,7 @@
     "sourceCampaign": "dintr-o campanie",
     "sourcePromo": "un card promoțional",
     "moreDecks": "Alte deck-uri puternice",
-    "shareOverview": "Distribuie imaginea pachetului",
+    "shareOverview": "Partajează",
     "shareOverviewTitle": "Prezentarea deck-ului",
     "shareOverviewShare": "Partajează",
     "shareOverviewDownload": "Descarcă imaginea",
@@ -153,7 +153,8 @@
     "shareOverviewClose": "Închide",
     "cards": "Cărți",
     "shareOverviewFailed": "Partajarea a eșuat. Descarcă imaginea în schimb.",
-    "shareOverviewHint": "Include cărțile, statisticile cheie, alternativele și meciurile."
+    "shareOnTwitter": "Postează pe Twitter",
+    "shareOnBluesky": "Postează pe Bluesky"
   },
   "energyDropdown": {
     "all": "Toate tipurile de energie",

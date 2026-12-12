@@ -272,9 +272,6 @@ const drawCard = ({
   logoImage,
 }: DrawCardArgs): void => {
   const scale = 2;
-  // The export height follows the content. The card grid, alternatives and
-  // matchup blocks have fixed row heights, so the total is known up front
-  // and the canvas is sized to fit it exactly.
   const previewLines = shareOverviewLines(model, labels);
   const previewRows = previewLines.cards.length > 0 ? Math.ceil(previewLines.cards.length / CARD_GRID_COLUMNS) : 0;
   const previewBlockHeight =
@@ -470,8 +467,6 @@ const drawCard = ({
     ctx.fill();
     ctx.drawImage(qr, qrX + 12, qrY + 12, qrPlate - 24, qrPlate - 24);
 
-    // The caption wraps inside the card so long translations stay on the
-    // canvas instead of running past the right edge.
     ctx.font = `600 18px ${fontStack}`;
     ctx.fillStyle = muted;
     const captionLines = wrapText(ctx, scanLabel, CARD_WIDTH - PAD - qrX, 2);
@@ -614,6 +609,26 @@ const ShareDeckOverview = ({ model, deckName, deckCode }: Props) => {
     link.click();
   };
 
+  const shareText = (): string => {
+    const page = `${window.location.origin}/deck/${deckName}/`;
+    return `${model.deckName}\n${page}`;
+  };
+
+  const downloadThen = (url: string) => {
+    download();
+    window.open(url, "_blank", "noopener");
+  };
+
+  const postToTwitter = () => {
+    if (imageUrl === null || buildState !== "ready") return;
+    downloadThen(`https://twitter.com/intent/tweet?text=${encodeURIComponent(shareText())}`);
+  };
+
+  const postToBluesky = () => {
+    if (imageUrl === null || buildState !== "ready") return;
+    downloadThen(`https://bsky.app/intent/compose?text=${encodeURIComponent(shareText())}`);
+  };
+
   const share = async () => {
     if (imageUrl === null || buildState !== "ready") return;
     setShareError(false);
@@ -654,8 +669,6 @@ const ShareDeckOverview = ({ model, deckName, deckCode }: Props) => {
       releaseTrap();
       releaseOutside();
       releasePopup();
-      // Focus was moved into the dialog on open, so restore the control that
-      // opened it when it is still on the page.
       const trigger = triggerRef.current;
       if (trigger?.isConnected) trigger.focus();
     };
@@ -685,7 +698,6 @@ const ShareDeckOverview = ({ model, deckName, deckCode }: Props) => {
           <Dialog ref={dialogRef} tabIndex={-1}>
             <DialogHead>
               <DialogTitle>{t("deckPage.shareOverviewTitle")}</DialogTitle>
-              <p>{t("deckPage.shareOverviewHint")}</p>
               <DialogButton type="button" onClick={closeDialog}>
                 {t("deckPage.shareOverviewClose")}
               </DialogButton>
@@ -697,6 +709,12 @@ const ShareDeckOverview = ({ model, deckName, deckCode }: Props) => {
             <DialogActions>
               <DialogButton type="button" $primary disabled={buildState !== "ready"} onClick={() => { void share(); }}>
                 {t("deckPage.shareOverviewShare")}
+              </DialogButton>
+              <DialogButton type="button" disabled={buildState !== "ready"} onClick={postToTwitter}>
+                {t("deckPage.shareOnTwitter")}
+              </DialogButton>
+              <DialogButton type="button" disabled={buildState !== "ready"} onClick={postToBluesky}>
+                {t("deckPage.shareOnBluesky")}
               </DialogButton>
               <DialogButton type="button" disabled={buildState !== "ready"} onClick={download}>
                 {t("deckPage.shareOverviewDownload")}

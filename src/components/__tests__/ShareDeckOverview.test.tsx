@@ -34,7 +34,7 @@ describe("ShareDeckOverview", () => {
   it("opens the overview dialog from the share button", async () => {
     render(<ShareDeckOverview model={model} deckName="hoopa-ex" deckCode="AAQAAAoAAAoAACgAACgBAg==" />);
 
-    await userEvent.click(screen.getByRole("button", { name: "Share deck image" }));
+    await userEvent.click(screen.getByRole("button", { name: "Share" }));
 
     const dialog = screen.getByRole("dialog", { name: "Deck overview" });
     expect(dialog).toBeInTheDocument();
@@ -45,7 +45,7 @@ describe("ShareDeckOverview", () => {
     const user = userEvent.setup();
     render(<ShareDeckOverview model={model} deckName="hoopa-ex" deckCode={null} />);
 
-    const trigger = screen.getByRole("button", { name: "Share deck image" });
+    const trigger = screen.getByRole("button", { name: "Share" });
     await user.click(trigger);
 
     const dialog = screen.getByRole("dialog", { name: "Deck overview" });
@@ -62,7 +62,7 @@ describe("ShareDeckOverview", () => {
   it("closes the dialog with the close button", async () => {
     render(<ShareDeckOverview model={model} deckName="hoopa-ex" deckCode={null} />);
 
-    await userEvent.click(screen.getByRole("button", { name: "Share deck image" }));
+    await userEvent.click(screen.getByRole("button", { name: "Share" }));
     await userEvent.click(screen.getByRole("button", { name: "Close" }));
 
     expect(screen.queryByRole("dialog")).toBeNull();

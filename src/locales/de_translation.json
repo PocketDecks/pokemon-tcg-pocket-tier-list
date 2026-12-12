@@ -145,7 +145,7 @@
     "sourceCampaign": "aus einer Kampagne",
     "sourcePromo": "eine Promokarte",
     "moreDecks": "Weitere starke Decks",
-    "shareOverview": "Deck-Bild teilen",
+    "shareOverview": "Teilen",
     "shareOverviewTitle": "Deck-Übersicht",
     "shareOverviewShare": "Teilen",
     "shareOverviewDownload": "Bild herunterladen",
@@ -153,7 +153,8 @@
     "shareOverviewClose": "Schließen",
     "cards": "Karten",
     "shareOverviewFailed": "Teilen fehlgeschlagen. Lade das Bild stattdessen herunter.",
-    "shareOverviewHint": "Enthält Karten, Kennzahlen, Alternativen und Matchups."
+    "shareOnTwitter": "Auf Twitter posten",
+    "shareOnBluesky": "Auf Bluesky posten"
   },
   "energyDropdown": {
     "all": "Alle Energietypen",

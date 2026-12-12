@@ -142,9 +142,6 @@ const ComparePage = () => {
 
   const { deckA, deckB } = useMemo(() => {
     const raw = decksState.rawDecks ?? [];
-    // A deck can sit outside `decks` when a tier-list filter or the deck quota
-    // hides it, while its detail page still links here. Resolution falls back to
-    // the raw pipeline data so the requested deck keeps its place.
     const resolve = (id: string | null, other: ResolvedDeck | null): ResolvedDeck | null => {
       if (id === null || id === other?.id) return null;
       const listed = rankedById.get(id);
@@ -161,8 +158,6 @@ const ComparePage = () => {
       }
       return null;
     };
-    // Explicit selections claim their own side first, so `?b=X` keeps X on the
-    // second side instead of moving it to the first while filling defaults.
     const explicitA = resolve(requestedA, null);
     const explicitB = resolve(requestedB, explicitA);
     const first = explicitA ?? fallback(explicitB);
@@ -175,8 +170,6 @@ const ComparePage = () => {
     [deckA, deckB]
   );
 
-  // The share map carries the comparison's own decks too; leaving them in would
-  // let a deck rank itself as an opponent with no sample behind the row.
   const opponentShares = useMemo(() => {
     const shares = decksState.metaShareBySlug;
     if (!shares) return null;
@@ -197,15 +190,10 @@ const ComparePage = () => {
     [deckA, deckB, matchupsByName, opponentShares]
   );
 
-  // A finished matchup request can still leave the selected decks without a
-  // sample. Transport state and sample state stay apart, so an empty snapshot
-  // never reports itself ready.
   const profileSamples = matchupRows.reduce(
     (count, row) => (row.a !== null || row.b !== null ? count + 1 : count),
     0
   );
-  // A directed result between the two decks stands as a sample too, so a pair
-  // with games but no third-opponent rows still compares.
   const mutual =
     deckA && deckB
       ? (headToHead(matchupsByName, deckA.name, deckB.name) ??
@@ -224,8 +212,6 @@ const ComparePage = () => {
     deckA !== null &&
     deckB !== null &&
     headToHeadStatus === "ready";
-  // A deck set that cannot fill both sides is terminal on its own. The matchup
-  // request it can never use must not hold the route open.
   const insufficientDecks = decksState.status === "ready" && (deckA === null || deckB === null);
   const settled =
     decksState.status === "error" ||

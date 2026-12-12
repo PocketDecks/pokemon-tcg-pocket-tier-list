@@ -80,8 +80,6 @@ interface Props {
   colors: RadarColors;
   shareLabel: string;
   gamesLabel: (count: number) => string;
-  // The word between the two deck names in the accessible name; the parent
-  // supplies the translated form.
   vsLabel?: string;
 }
 

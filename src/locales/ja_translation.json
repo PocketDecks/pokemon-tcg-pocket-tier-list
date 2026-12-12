@@ -145,7 +145,7 @@
     "sourceCampaign": "キャンペーン",
     "sourcePromo": "プロモカード",
     "moreDecks": "他の有力デッキ",
-    "shareOverview": "デッキ画像を共有",
+    "shareOverview": "共有",
     "shareOverviewTitle": "デッキ概要",
     "shareOverviewShare": "共有",
     "shareOverviewDownload": "画像を保存",
@@ -153,7 +153,8 @@
     "shareOverviewClose": "閉じる",
     "cards": "カード",
     "shareOverviewFailed": "共有できませんでした。代わりに画像をダウンロードしてください。",
-    "shareOverviewHint": "カード、主要ステータス、代替案、マッチアップを含みます。"
+    "shareOnTwitter": "Twitterに投稿",
+    "shareOnBluesky": "Blueskyに投稿"
   },
   "energyDropdown": {
     "all": "すべてのエネルギータイプ",

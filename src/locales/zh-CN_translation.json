@@ -145,7 +145,7 @@
     "sourceCampaign": "活动",
     "sourcePromo": "宣传卡",
     "moreDecks": "其他强势卡组",
-    "shareOverview": "分享卡组图片",
+    "shareOverview": "分享",
     "shareOverviewTitle": "卡组概览",
     "shareOverviewShare": "分享",
     "shareOverviewDownload": "下载图片",
@@ -153,7 +153,8 @@
     "shareOverviewClose": "关闭",
     "cards": "卡牌",
     "shareOverviewFailed": "分享失败。请改用下载图片。",
-    "shareOverviewHint": "包含卡牌、关键数据、替代方案和对局。"
+    "shareOnTwitter": "发布到 Twitter",
+    "shareOnBluesky": "发布到 Bluesky"
   },
   "energyDropdown": {
     "all": "所有能量类型",

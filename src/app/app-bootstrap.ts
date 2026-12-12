@@ -30,9 +30,6 @@ export const notifyContentReady = (): void => {
 
 const COMPARE_PAIR_SELECTOR = "[data-compare-pair]";
 
-// The served /compare HTML holds the query-free pair. A URL that names its own
-// pair or window asks for a different comparison, so those blocks' numbers
-// belong to someone else and must not reach the first paint.
 export const asksForAnotherComparison = (search: string): boolean => {
   const params = new URLSearchParams(search);
   const picked = (key: string): boolean => (params.get(key) ?? "").trim() !== "";
@@ -41,8 +38,6 @@ export const asksForAnotherComparison = (search: string): boolean => {
   return requested !== null && requested !== DEFAULT_WINDOW;
 };
 
-// Drops the pair-specific blocks and leaves the page head and prose in place,
-// so the served page reads as a comparison still to come.
 export const dropStaleComparison = (rootElement: HTMLElement, search: string): boolean => {
   if (!asksForAnotherComparison(search)) return false;
   const blocks = Array.from(rootElement.querySelectorAll(COMPARE_PAIR_SELECTOR));

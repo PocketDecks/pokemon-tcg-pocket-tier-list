@@ -119,12 +119,8 @@ const DeckDetailPage = () => {
     [decks]
   );
 
-  // Everything here depends on the resolved deck, so it is computed once per
-  // deck change instead of once per render.
   const derived = useMemo(() => {
     if (!deck) return null;
-    // Total extinction: the resolved (unfiltered) object would resurrect cut
-    // cards, so render an empty grid while the page stays up for Undo.
     if (extinct) {
       return {
         uniqueCards: [],

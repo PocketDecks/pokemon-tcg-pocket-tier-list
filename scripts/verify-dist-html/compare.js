@@ -1,7 +1,3 @@
-// scripts/verify-dist-html/compare.js
-// The comparison page must be captured with its head-to-head section already
-// resolved from matchup data, never with a loading or error placeholder, and
-// with at least one usable sample behind the selected decks.
 const { LOCALE_ENTRY_PREFIXES } = require("./shared");
 
 const COMPARE_ENTRY = "compare/index.html";

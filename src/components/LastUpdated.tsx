@@ -20,11 +20,24 @@ const StyledLastUpdated = styled.div`
   position: fixed;
   bottom: 2rem;
   right: 2rem;
+  z-index: 9;
+  padding: 0.7rem 1.1rem;
+  border-radius: 999px;
+  background: var(--surface);
+  border: 1px solid var(--line-strong);
+  box-shadow: 0 0.4rem 1.2rem var(--shadow-soft);
   font-size: 1.4rem;
   color: var(--main);
   display: flex;
   align-items: center;
   gap: 0.8rem;
+  pointer-events: none;
+
+  @media (max-width: 900px) {
+    left: 2rem;
+    right: 2rem;
+    bottom: 1rem;
+  }
 `;
 
 const StatusDotContainer = styled.div`

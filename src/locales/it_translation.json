@@ -145,7 +145,7 @@
     "sourceCampaign": "da una campagna",
     "sourcePromo": "una carta promozionale",
     "moreDecks": "Altri mazzi solidi",
-    "shareOverview": "Condividi l’immagine del mazzo",
+    "shareOverview": "Condividi",
     "shareOverviewTitle": "Panoramica del mazzo",
     "shareOverviewShare": "Condividi",
     "shareOverviewDownload": "Scarica immagine",
@@ -153,7 +153,8 @@
     "shareOverviewClose": "Chiudi",
     "cards": "Carte",
     "shareOverviewFailed": "Condivisione non riuscita. Scarica invece l’immagine.",
-    "shareOverviewHint": "Include le carte, le statistiche chiave, le alternative e i matchup."
+    "shareOnTwitter": "Posta su Twitter",
+    "shareOnBluesky": "Posta su Bluesky"
   },
   "energyDropdown": {
     "all": "Tutti i Tipi di Energia",

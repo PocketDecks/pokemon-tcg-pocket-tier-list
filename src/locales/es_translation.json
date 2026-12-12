@@ -145,7 +145,7 @@
     "sourceCampaign": "de una campaña",
     "sourcePromo": "una carta promocional",
     "moreDecks": "Otros mazos fuertes",
-    "shareOverview": "Compartir imagen del mazo",
+    "shareOverview": "Compartir",
     "shareOverviewTitle": "Resumen del mazo",
     "shareOverviewShare": "Compartir",
     "shareOverviewDownload": "Descargar imagen",
@@ -153,7 +153,8 @@
     "shareOverviewClose": "Cerrar",
     "cards": "Cartas",
     "shareOverviewFailed": "No se pudo compartir. Descarga la imagen en su lugar.",
-    "shareOverviewHint": "Incluye las cartas, las estadísticas clave, las alternativas y los enfrentamientos."
+    "shareOnTwitter": "Publicar en Twitter",
+    "shareOnBluesky": "Publicar en Bluesky"
   },
   "energyDropdown": {
     "all": "Todos los tipos de Energía",

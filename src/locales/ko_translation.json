@@ -145,7 +145,7 @@
     "sourceCampaign": "캠페인",
     "sourcePromo": "프로모 카드",
     "moreDecks": "다른 강력한 덱",
-    "shareOverview": "덱 이미지 공유",
+    "shareOverview": "공유",
     "shareOverviewTitle": "덱 요약",
     "shareOverviewShare": "공유",
     "shareOverviewDownload": "이미지 다운로드",
@@ -153,7 +153,8 @@
     "shareOverviewClose": "닫기",
     "cards": "카드",
     "shareOverviewFailed": "공유에 실패했습니다. 대신 이미지를 다운로드하세요.",
-    "shareOverviewHint": "카드, 주요 통계, 대안, 매치업을 포함합니다."
+    "shareOnTwitter": "Twitter에 게시",
+    "shareOnBluesky": "Bluesky에 게시"
   },
   "energyDropdown": {
     "all": "모든 에너지 타입",

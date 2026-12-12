@@ -145,7 +145,7 @@
     "sourceCampaign": "de uma campanha",
     "sourcePromo": "um cartão promocional",
     "moreDecks": "Outros decks fortes",
-    "shareOverview": "Partilhar imagem do baralho",
+    "shareOverview": "Partilhar",
     "shareOverviewTitle": "Resumo do deck",
     "shareOverviewShare": "Partilhar",
     "shareOverviewDownload": "Transferir imagem",
@@ -153,7 +153,8 @@
     "shareOverviewClose": "Fechar",
     "cards": "Cartas",
     "shareOverviewFailed": "A partilha falhou. Descarregue a imagem em vez disso.",
-    "shareOverviewHint": "Inclui as cartas, as estatísticas principais, as alternativas e os confrontos."
+    "shareOnTwitter": "Publicar no Twitter",
+    "shareOnBluesky": "Publicar no Bluesky"
   },
   "energyDropdown": {
     "all": "Todos os Tipos de Energia",

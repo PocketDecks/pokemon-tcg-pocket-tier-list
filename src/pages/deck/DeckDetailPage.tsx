@@ -15,6 +15,7 @@ import { MIN_MATCHUP_GAMES } from "../../app/config";
 import useIsPremium from "../../app/use-is-premium";
 import { DEFAULT_WINDOW, isPremiumWindow } from "../../types/meta-windows";
 import { useMetaWindow } from "../../app/use-meta-window";
+import { buildShareContextLine } from "../../app/share-context";
 import useWindowSearchParam from "../../app/use-window-search-param";
 import ShareDeckCode from "../../components/ShareDeckCode";
 import ShareDeckOverview from "../../components/ShareDeckOverview";
@@ -89,7 +90,7 @@ const DeckDetailPage = () => {
   const { matchupsByName, loading: matchupsLoading, error: matchupsError } = useMatchups();
   const tiers = useDeckTiers(decks);
   const { missingCounts, canUndo, undoMissing, lastRemovedId } = useMissing();
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const tierListHref = useLocaleHref("/tier-list");
   const compareHref = useLocaleHref("/compare");
   const isPremium = useIsPremium();
@@ -239,6 +240,7 @@ const DeckDetailPage = () => {
               name: variantDisplayName(matchup.name, deckMap.get(matchup.name)),
               winRate: matchup.winRate,
             })),
+            contextLine: buildShareContextLine(t, i18n.language, metaWindow),
           }}
         />
         <DeckHubLink variant={deckId ?? ""} />

@@ -154,7 +154,8 @@
     "cards": "Karten",
     "shareOverviewFailed": "Teilen fehlgeschlagen. Lade das Bild stattdessen herunter.",
     "shareOnTwitter": "Auf Twitter posten",
-    "shareOnBluesky": "Auf Bluesky posten"
+    "shareOnBluesky": "Auf Bluesky posten",
+    "shareOverviewAction": "Deck-Übersicht"
   },
   "energyDropdown": {
     "all": "Alle Energietypen",

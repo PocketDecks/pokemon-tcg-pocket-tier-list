@@ -22,6 +22,7 @@ const model = {
   alternatives: [{ removed: "Cyrus", added: "Sabrina" }],
   strong: [{ name: "Entei ex / Charizard", winRate: 0.66 }],
   weak: [{ name: "Miraidon ex / Magnezone", winRate: 0.34 }],
+  contextLine: "20 Days · Last updated: 10 December 2026 at 21:01 UTC",
 };
 
 describe("ShareDeckOverview", () => {
@@ -34,7 +35,7 @@ describe("ShareDeckOverview", () => {
   it("opens the overview dialog from the share button", async () => {
     render(<ShareDeckOverview model={model} deckName="hoopa-ex" deckCode="AAQAAAoAAAoAACgAACgBAg==" />);
 
-    await userEvent.click(screen.getByRole("button", { name: "Share" }));
+    await userEvent.click(screen.getByRole("button", { name: "Deck overview" }));
 
     const dialog = screen.getByRole("dialog", { name: "Deck overview" });
     expect(dialog).toBeInTheDocument();
@@ -44,7 +45,7 @@ describe("ShareDeckOverview", () => {
   it("renders the official Bluesky butterfly in brand blue", async () => {
     render(<ShareDeckOverview model={model} deckName="hoopa-ex" deckCode="AAQAAAoAAAoAACgAACgBAg==" />);
 
-    await userEvent.click(screen.getByRole("button", { name: "Share" }));
+    await userEvent.click(screen.getByRole("button", { name: "Deck overview" }));
 
     const button = screen.getByRole("button", { name: "Post on Bluesky" });
     expect(button).toBeInTheDocument();
@@ -58,7 +59,7 @@ describe("ShareDeckOverview", () => {
     const user = userEvent.setup();
     render(<ShareDeckOverview model={model} deckName="hoopa-ex" deckCode={null} />);
 
-    const trigger = screen.getByRole("button", { name: "Share" });
+    const trigger = screen.getByRole("button", { name: "Deck overview" });
     await user.click(trigger);
 
     const dialog = screen.getByRole("dialog", { name: "Deck overview" });
@@ -75,7 +76,7 @@ describe("ShareDeckOverview", () => {
   it("closes the dialog with the close button", async () => {
     render(<ShareDeckOverview model={model} deckName="hoopa-ex" deckCode={null} />);
 
-    await userEvent.click(screen.getByRole("button", { name: "Share" }));
+    await userEvent.click(screen.getByRole("button", { name: "Deck overview" }));
     await userEvent.click(screen.getByRole("button", { name: "Close" }));
 
     expect(screen.queryByRole("dialog")).toBeNull();

@@ -154,7 +154,8 @@
     "cards": "Cartas",
     "shareOverviewFailed": "No se pudo compartir. Descarga la imagen en su lugar.",
     "shareOnTwitter": "Publicar en Twitter",
-    "shareOnBluesky": "Publicar en Bluesky"
+    "shareOnBluesky": "Publicar en Bluesky",
+    "shareOverviewAction": "Resumen del deck"
   },
   "energyDropdown": {
     "all": "Todos los tipos de Energía",

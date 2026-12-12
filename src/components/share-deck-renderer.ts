@@ -214,8 +214,9 @@ export const drawCard = ({
     probeCtx.font = probeFont;
   }
   const titleAllowance = titleLines >= 2 ? 144 : 92;
+  const contextAllowance = previewLines.contextLine !== null ? 34 : 0;
   const contentHeight = Math.ceil(
-    PAD + 30 + 92 + titleAllowance + 38 + 86 + previewGridHeight + 52 + previewBlockHeight + previewQrSpace + PAD
+    PAD + 30 + 92 + titleAllowance + contextAllowance + 38 + 86 + previewGridHeight + 52 + previewBlockHeight + previewQrSpace + PAD
   );
   canvas.width = CARD_WIDTH * scale;
   canvas.height = contentHeight * scale;
@@ -272,6 +273,13 @@ export const drawCard = ({
     y -= 12;
   } else if (nameTop !== y - Math.round((nameFontSize * 72) / 62 + 6)) {
     y += 14;
+  }
+
+  if (lines.contextLine !== null) {
+    ctx.font = `500 20px ${fontStack}`;
+    ctx.fillStyle = muted;
+    ctx.fillText(truncate(ctx, lines.contextLine, CONTENT_WIDTH), PAD, y + 8);
+    y += 34;
   }
 
   const rule = (at: number) => {
@@ -397,7 +405,6 @@ export const drawCard = ({
   if (qr !== null) {
     const qrX = CARD_WIDTH - PAD - qrPlate;
     const qrY = blockTopY + blockHeightTotal + 44;
-    rule(qrY - 34);
     ctx.fillStyle = shareCardTokens.plate;
     roundRect(ctx, qrX, qrY, qrPlate, qrPlate, 12);
     ctx.fill();
@@ -422,7 +429,7 @@ export const drawCard = ({
   rule(footerRuleY);
   const footerY =
     qr !== null
-      ? blockTopY + blockHeightTotal + 44 + qrPlate / 2 + 24
+      ? blockTopY + blockHeightTotal + 44 + qrPlate + 26 - 6
       : blockTopY + blockHeightTotal + 52;
   if (logoImage !== null) {
     const logoSize = 30;

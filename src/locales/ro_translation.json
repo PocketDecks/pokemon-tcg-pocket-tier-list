@@ -154,7 +154,8 @@
     "cards": "Cărți",
     "shareOverviewFailed": "Partajarea a eșuat. Descarcă imaginea în schimb.",
     "shareOnTwitter": "Postează pe Twitter",
-    "shareOnBluesky": "Postează pe Bluesky"
+    "shareOnBluesky": "Postează pe Bluesky",
+    "shareOverviewAction": "Prezentarea deck-ului"
   },
   "energyDropdown": {
     "all": "Toate tipurile de energie",

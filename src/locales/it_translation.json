@@ -154,7 +154,8 @@
     "cards": "Carte",
     "shareOverviewFailed": "Condivisione non riuscita. Scarica invece l’immagine.",
     "shareOnTwitter": "Posta su Twitter",
-    "shareOnBluesky": "Posta su Bluesky"
+    "shareOnBluesky": "Posta su Bluesky",
+    "shareOverviewAction": "Panoramica del mazzo"
   },
   "energyDropdown": {
     "all": "Tutti i Tipi di Energia",

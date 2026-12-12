@@ -154,7 +154,8 @@
     "cards": "カード",
     "shareOverviewFailed": "共有できませんでした。代わりに画像をダウンロードしてください。",
     "shareOnTwitter": "Twitterに投稿",
-    "shareOnBluesky": "Blueskyに投稿"
+    "shareOnBluesky": "Blueskyに投稿",
+    "shareOverviewAction": "デッキ概要"
   },
   "energyDropdown": {
     "all": "すべてのエネルギータイプ",

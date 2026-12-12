@@ -154,7 +154,8 @@
     "cards": "卡牌",
     "shareOverviewFailed": "分享失敗。請改用下載圖片。",
     "shareOnTwitter": "發布到 Twitter",
-    "shareOnBluesky": "發布到 Bluesky"
+    "shareOnBluesky": "發布到 Bluesky",
+    "shareOverviewAction": "卡組概覽"
   },
   "energyDropdown": {
     "all": "所有能量屬性",

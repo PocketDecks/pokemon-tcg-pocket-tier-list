@@ -39,7 +39,7 @@ const MAX_TIMESTAMP_SKEW_MS = 2 * 24 * 60 * 60 * 1000;
 const LONE_SURROGATE = /[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?<![\uD800-\uDBFF])[\uDC00-\uDFFF]/g;
 
 const truncate = (value: string, limit: number): string => {
-  const wellFormed = value.replace(LONE_SURROGATE, "\uFFFD");
+  const wellFormed = value.replaceAll(LONE_SURROGATE, "\uFFFD");
   const characters = Array.from(wellFormed);
   return characters.length > limit ? characters.slice(0, limit).join("") : wellFormed;
 };

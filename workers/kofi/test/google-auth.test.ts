@@ -10,7 +10,7 @@ beforeAll(async () => {
 });
 
 const toBytes = (segment: string) => {
-  const binary = atob(segment.replace(/-/g, "+").replace(/_/g, "/"));
+  const binary = atob(segment.replaceAll("-", "+").replaceAll("_", "/"));
   return Uint8Array.from(binary, (char) => char.charCodeAt(0));
 };
 

@@ -26,7 +26,7 @@ const hubHtmlIssues = (entry, html, expectedRobots, expectedName) => {
   }
   const title = (html.match(/<title>([^<]*)<\/title>/i)?.[1] ?? "").trim();
   const description = (metaContent(html, "description")[0] ?? "").trim();
-  const h1 = (html.match(/<h1\b[^>]*>([\s\S]*?)<\/h1>/i)?.[1] ?? "").replace(/<[^>]+>/g, "").trim();
+  const h1 = (html.match(/<h1\b[^>]*>([\s\S]*?)<\/h1>/i)?.[1] ?? "").replaceAll(/<[^>]+>/g, "").trim();
   if (!title) issues.push(`${entry}: empty title`);
   if (!description) issues.push(`${entry}: empty description`);
   if (!h1) issues.push(`${entry}: empty H1`);

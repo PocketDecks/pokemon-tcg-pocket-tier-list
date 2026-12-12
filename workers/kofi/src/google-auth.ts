@@ -43,7 +43,7 @@ export const parseServiceAccount = (json: string): ServiceAccount => {
 const base64Url = (bytes: Uint8Array): string => {
   let binary = "";
   for (const byte of bytes) binary += String.fromCharCode(byte);
-  return btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+  return btoa(binary).replaceAll("+", "-").replaceAll("/", "_").replace(/=+$/, "");
 };
 
 const encodeJson = (value: unknown): string =>
@@ -53,7 +53,7 @@ const pemToDer = (pem: string): Uint8Array => {
   const body = pem
     .replace(/-----BEGIN [A-Z ]+-----/, "")
     .replace(/-----END [A-Z ]+-----/, "")
-    .replace(/\s+/g, "");
+    .replaceAll(/\s+/g, "");
   const binary = atob(body);
   return Uint8Array.from(binary, (char) => char.charCodeAt(0));
 };

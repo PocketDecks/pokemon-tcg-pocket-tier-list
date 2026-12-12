@@ -69,7 +69,7 @@ const readVersionFile = async (
   if (value.encoding !== "base64" || typeof value.content !== "string") {
     throw new Error("pull request version file is not base64 content");
   }
-  const encoded = value.content.replace(/\s/g, "");
+  const encoded = value.content.replaceAll(/\s/g, "");
   if (!/^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$/.test(encoded)) {
     throw new Error("pull request version file has invalid base64 content");
   }

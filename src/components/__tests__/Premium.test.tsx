@@ -11,7 +11,7 @@ import en from "../../locales/en_translation.json";
 import { KOFI_URL } from "../../app/constants";
 import { withQueryClient } from "../../test-utils/with-query-client";
 
-const refundText = en.premium.refund.replace(/<\/?0>/g, "");
+const refundText = en.premium.refund.replaceAll(/<\/?0>/g, "");
 
 const spies = vi.hoisted(() => ({ signInWithGoogle: vi.fn() }));
 const copy = vi.hoisted(() => ({ values: {} as Record<string, string> }));
@@ -25,7 +25,7 @@ vi.mock("react-i18next", () => ({
         .replace("{{email}}", options?.email ?? ""),
   }),
   Trans: ({ i18nKey }: { i18nKey: string; components?: ReactNode[] }) =>
-    (copy.values[i18nKey] ?? i18nKey).replace(/<\/?0>/g, ""),
+    (copy.values[i18nKey] ?? i18nKey).replaceAll(/<\/?0>/g, ""),
 }));
 
 vi.mock("../../app/use-is-premium", () => ({

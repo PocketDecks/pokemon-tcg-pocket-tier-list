@@ -27,7 +27,7 @@ const outputDirectory = (): string =>
     ? path.resolve(process.env.OG_OUTPUT_DIR)
     : path.join(__dirname, "..", "..", "..", "public", "og", "deck");
 
-const toPngUrl = (url: string): string => url.replace(/webp/g, "png");
+const toPngUrl = (url: string): string => url.replaceAll("webp", "png");
 
 const loadAll = async (urls: string[]): Promise<Map<string, Awaited<ReturnType<typeof loadImage>>>> => {
   const loaded = new Map<string, Awaited<ReturnType<typeof loadImage>>>();

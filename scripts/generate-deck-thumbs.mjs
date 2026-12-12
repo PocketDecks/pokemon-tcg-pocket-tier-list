@@ -126,7 +126,7 @@ export const generateThumbnails = async ({ decks, imageById, outDir }) => {
     ids,
     async (id) => {
       const image = imageById.get(id.toLowerCase());
-      if (!image) return id;
+      if (!image) throw new Error(`no card record for ${id}`);
       const source = Buffer.isBuffer(image) ? image : await fetchBuffer(image);
       const jobs = [];
       if (cropSet.has(id)) {
@@ -159,6 +159,23 @@ const main = async () => {
     for (const entry of JSON.parse(fs.readFileSync(archivePath, "utf8"))) {
       decks.push({ name: entry.name, lists: [{ cards: [] }] });
     }
+  }
+  const hubsDir = path.join(cwd, "public", "data", "hubs");
+  if (fs.existsSync(hubsDir)) {
+    const hubCardIds = new Set();
+    for (const file of fs.readdirSync(hubsDir).filter((name) => name.endsWith(".json"))) {
+      const hub = JSON.parse(fs.readFileSync(path.join(hubsDir, file), "utf8"));
+      for (const variant of hub.variants ?? []) {
+        for (const entry of variant.cards ?? []) {
+          const divider = entry.indexOf(":");
+          if (divider > 0) hubCardIds.add(entry.slice(divider + 1).toLowerCase());
+        }
+      }
+    }
+    decks.push({
+      name: "hub core cards",
+      lists: [{ cards: [...hubCardIds].map((id) => `1:${id}`) }],
+    });
   }
   const cards = JSON.parse(
     fs.readFileSync(

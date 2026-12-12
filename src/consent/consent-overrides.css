@@ -32,12 +32,12 @@
 }
 
 @media (max-width: 400px) {
-  .c15t-ui-root-hE9Kz {
-    width: calc(100vw - 1.6rem) !important;
-    max-width: calc(100vw - 1.6rem) !important;
+  [data-testid="consent-banner-root"] {
+    width: calc(100vw - 1.6rem);
+    max-width: calc(100vw - 1.6rem);
   }
 
-  .c15t-ui-root-hE9Kz .c15t-ui-cardShell-HgKnk {
+  [data-testid="consent-banner-root"] [data-testid="consent-banner-card"] {
     width: 100%;
     max-width: 100%;
   }

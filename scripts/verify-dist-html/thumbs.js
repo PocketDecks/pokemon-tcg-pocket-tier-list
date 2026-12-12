@@ -117,6 +117,7 @@ const findMissingLiveDeckPages = (dir = DIST_DIR, decks = loadDecks()) =>
   });
 
 module.exports = {
+  loadThumbDecks,
   findMissingDeckThumbs,
   findMissingCardThumbs,
   collectImagePreloads,

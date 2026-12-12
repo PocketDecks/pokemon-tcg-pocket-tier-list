@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
-import MatchupRadar, { type RadarPoint } from "../MatchupRadar";
+import MatchupRadar, { radarReferenceRadius, radarOuterRadius, type RadarPoint } from "../MatchupRadar";
 
 const chartSpy = vi.hoisted(() => ({
   data: [] as unknown[],
@@ -82,5 +82,13 @@ describe("MatchupRadar", () => {
     expect(chartSpy.containerHeight).toBe("100%");
     const frame = screen.getByRole("img", { name: "Altaria / Espeon vs Charizard ex / Pidgeot" });
     expect(frame).toHaveStyle({ height: "544px" });
+  });
+
+  it("places the 50% reference halfway between centre and the 100% boundary", () => {
+    expect(radarOuterRadius(1052, 340)).toBeCloseTo(100.44, 2);
+    expect(radarReferenceRadius(1052, 340)).toBeCloseTo(50.22, 2);
+    expect(radarOuterRadius(358, 300)).toBeCloseTo(88.04, 2);
+    expect(radarReferenceRadius(358, 300)).toBeCloseTo(44.02, 2);
+    expect(radarReferenceRadius(1052, 340) * 2).toBeCloseTo(radarOuterRadius(1052, 340), 6);
   });
 });

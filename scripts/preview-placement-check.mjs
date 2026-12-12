@@ -886,7 +886,7 @@ const placements = async () => {
     );
     await page.close();
   }
-  // the open resize containment and close, before any scroll
+  // the open resize containment (asserted before any scroll) and close
   {
     const page = await openPage(GUIDE_ROUTE, 667, 280);
     const eye = await page.$(`[data-testid="${EYE_TESTID}"]`);
@@ -896,6 +896,12 @@ const placements = async () => {
     await waitVisible(page);
     await page.setViewport({ width: 320, height: 568 });
     await wait(600);
+    const beforeScroll = await panelBox(page);
+    check(
+      "resize-667-to-320x568-contained-before-scroll",
+      beforeScroll !== null && insetOk(beforeScroll, 320, 568),
+      beforeScroll ? { box: beforeScroll } : "no panel before scroll"
+    );
     await eye.evaluate((el) => el.scrollIntoView({ block: "center", behavior: "instant" }));
     await wait(400);
     const box = await panelBox(page);

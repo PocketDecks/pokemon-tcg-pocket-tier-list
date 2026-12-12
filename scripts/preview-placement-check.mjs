@@ -2599,6 +2599,7 @@ const REQUIRED_CHECKS = [
   "placement-corrects-shift-below-the-fold",
   "placement-narrow-fallback-cap-scoped",
   "resize-667-to-320x568-fit-and-close",
+  "resize-667-to-320x568-contained-before-scroll",
   "scroll-loaded-anchor",
   "scroll-loaded-gap-to-eye",
   "scroll-held-request-anchor",

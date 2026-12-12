@@ -37,7 +37,9 @@ jobs:
         run: yarn typecheck
 
       - name: Lint
-        run: yarn lint
+        run: |
+          yarn --cwd analysis install --frozen-lockfile
+          yarn lint
 
       - name: Run tests
         run: yarn test:ci

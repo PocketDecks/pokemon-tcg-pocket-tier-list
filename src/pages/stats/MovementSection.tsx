@@ -75,7 +75,7 @@ const MovementTable = styled.table`
     td:first-child,
     th:first-child {
         width: 4rem;
-        color: var(--white-50);
+        color: var(--text-muted);
     }
 
     th:nth-child(3),

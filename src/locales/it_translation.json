@@ -204,6 +204,8 @@
     "newDecks": "Nuovi mazzi",
     "metaMovement": "Movimento del meta",
     "deckColumn": "Mazzo",
+    "deckArchetype": "Archetipo di mazzo",
+    "cellTitle": "{{winRate}} di vittorie contro {{deck}} ({{games}} partite in totale)",
     "shareColumn": "Quota",
     "deltaColumn": "Cambiamento",
     "noTrends": "I dati sulle tendenze non sono disponibili al momento.",

@@ -204,6 +204,8 @@
     "newDecks": "Deck-uri noi",
     "metaMovement": "Mișcarea meta",
     "deckColumn": "Deck",
+    "deckArchetype": "Arhetip de pachet",
+    "cellTitle": "{{winRate}} victorii contra {{deck}} ({{games}} meciuri în total)",
     "shareColumn": "Cotă",
     "deltaColumn": "Schimbare",
     "noTrends": "Datele despre tendințe nu sunt disponibile acum.",

@@ -204,6 +204,8 @@
     "newDecks": "Neue Decks",
     "metaMovement": "Meta-Bewegung",
     "deckColumn": "Deck",
+    "deckArchetype": "Deck-Archetyp",
+    "cellTitle": "{{winRate}} Siegquote gegen {{deck}} ({{games}} Spiele gesamt)",
     "shareColumn": "Anteil",
     "deltaColumn": "Veränderung",
     "noTrends": "Trenddaten sind derzeit nicht verfügbar.",

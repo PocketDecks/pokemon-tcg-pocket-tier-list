@@ -248,6 +248,34 @@ describe("plural families", () => {
   });
 });
 
+describe("statistics matrix labels", () => {
+  const readStats = (localeData: LocaleData, key: string): string =>
+    (localeData.statistics as Record<string, string>)[key];
+
+  it.each(Object.entries(locales).filter(([locale]) => locale !== "en"))(
+    "%s labels the archetype column in its own words",
+    (_locale, localeData) => {
+      const label = readStats(localeData as LocaleData, "deckArchetype");
+      expect(label.trim()).not.toBe("");
+      expect(label).not.toBe(readStats(en, "deckArchetype"));
+    }
+  );
+
+  it.each(Object.entries(locales))("%s carries every cellTitle placeholder", (_locale, localeData) => {
+    const title = readStats(localeData as LocaleData, "cellTitle");
+    expect(title).toContain("{{winRate}}");
+    expect(title).toContain("{{deck}}");
+    expect(title).toContain("{{games}}");
+  });
+});
+
+describe("compare section headings", () => {
+  it.each(Object.entries(locales))("%s titles head-to-head and matchups differently", (_locale, localeData) => {
+    const compare = (localeData as LocaleData).compare as Record<string, string>;
+    expect(compare.matchupHeading).not.toBe(compare.headToHead);
+  });
+});
+
 describe("hub stat labels", () => {
   const STAT_KEYS = ["statWinRate", "statMetaShare"] as const;
 

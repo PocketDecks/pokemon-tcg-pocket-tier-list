@@ -204,6 +204,8 @@
     "newDecks": "새로운 덱",
     "metaMovement": "메타 동향",
     "deckColumn": "덱",
+    "deckArchetype": "덱 아키타입",
+    "cellTitle": "{{deck}} 대비 승률 {{winRate}} (총 {{games}}경기)",
     "shareColumn": "점유율",
     "deltaColumn": "변화",
     "noTrends": "트렌드 데이터를 현재 사용할 수 없습니다.",

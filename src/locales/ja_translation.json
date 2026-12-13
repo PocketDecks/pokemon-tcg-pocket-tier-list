@@ -204,6 +204,8 @@
     "newDecks": "新しいデッキ",
     "metaMovement": "メタの動向",
     "deckColumn": "デッキ",
+    "deckArchetype": "デッキタイプ",
+    "cellTitle": "{{deck}}に対する勝率{{winRate}}（合計{{games}}試合）",
     "shareColumn": "シェア",
     "deltaColumn": "変化",
     "noTrends": "トレンドデータは現在利用できません。",

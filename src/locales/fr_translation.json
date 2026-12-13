@@ -204,6 +204,8 @@
     "newDecks": "Nouveaux decks",
     "metaMovement": "Mouvement du méta",
     "deckColumn": "Deck",
+    "deckArchetype": "Archétype de deck",
+    "cellTitle": "{{winRate}} de victoires contre {{deck}} ({{games}} parties au total)",
     "shareColumn": "Part",
     "deltaColumn": "Changement",
     "noTrends": "Les données de tendance ne sont pas disponibles pour le moment.",

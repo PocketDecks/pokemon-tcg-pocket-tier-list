@@ -1,4 +1,5 @@
 import styled from "styled-components";
+import { useTranslation } from "react-i18next";
 import { deckDisplayName, formatArchetypeId } from "../../app/deck-display";
 import type { FullDeckType, MatchupType } from "../../app/deck-types";
 import DeckArt from "../../components/DeckArt";
@@ -176,6 +177,7 @@ interface Props {
 }
 
 const MatchupMatrix = ({ decks, tierMap, matrixColour, matchupsByName }: Props) => {
+    const { t } = useTranslation();
     const { theme } = useTheme();
     const scale = matrixScale[theme];
 
@@ -184,7 +186,7 @@ const MatchupMatrix = ({ decks, tierMap, matrixColour, matchupsByName }: Props) 
         <MatrixTable $columns={decks.length} $frame={scale.frame}>
             <thead>
                 <tr>
-                    <DeckLabelHeader>Deck Archetype</DeckLabelHeader>
+                    <DeckLabelHeader>{t("statistics.deckArchetype")}</DeckLabelHeader>
                     {decks.map((colDeck) => (
                         <th key={colDeck.id} title={deckDisplayName(colDeck)}>
                             {colDeck.iconPrimary?.image ? (
@@ -207,7 +209,7 @@ const MatchupMatrix = ({ decks, tierMap, matrixColour, matchupsByName }: Props) 
             <tbody>
                 {decks.map((rowDeck) => (
                     <tr key={rowDeck.id}>
-                        <DeckLabelCell>
+                        <DeckLabelCell title={deckDisplayName(rowDeck)}>
                             <DeckNameWrapper>
                                 <TierDot $color={tierMap.get(rowDeck.id) || "transparent"} />
                                 <DeckArt size={2.8} src={rowDeck.iconPrimary?.image} />
@@ -236,9 +238,11 @@ const MatchupMatrix = ({ decks, tierMap, matrixColour, matchupsByName }: Props) 
                                 ? `${Math.round(winRate * 100)}%`
                                 : "N/A";
                             const hoverText = match
-                                ? `${winRateText} win rate vs. ${formatArchetypeId(
-                                      colDeck.name
-                                  )} (${Math.round(match.totalGames)} total games)`
+                                ? t("statistics.cellTitle", {
+                                      winRate: winRateText,
+                                      deck: formatArchetypeId(colDeck.name),
+                                      games: Math.round(match.totalGames),
+                                  })
                                 : undefined;
 
                             return (

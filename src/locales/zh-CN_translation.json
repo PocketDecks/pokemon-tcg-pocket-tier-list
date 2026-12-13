@@ -204,6 +204,8 @@
     "newDecks": "新卡组",
     "metaMovement": "环境动向",
     "deckColumn": "卡组",
+    "deckArchetype": "卡组原型",
+    "cellTitle": "对 {{deck}} 的胜率 {{winRate}}（共 {{games}} 局）",
     "shareColumn": "占比",
     "deltaColumn": "变化",
     "noTrends": "暂时无法获取趋势数据。",

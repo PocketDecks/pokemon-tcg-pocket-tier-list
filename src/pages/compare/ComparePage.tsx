@@ -244,7 +244,7 @@ const ComparePage = () => {
     return (
       <ComparePageBody>
         <CompareHeading>{t("compare.heading")}</CompareHeading>
-        <EmptyNote>{t("common.loadError", { message: decksState.error.message })}</EmptyNote>
+        <EmptyNote role="alert">{t("common.loadError", { message: decksState.error.message })}</EmptyNote>
       </ComparePageBody>
     );
   }

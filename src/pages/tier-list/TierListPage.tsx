@@ -133,7 +133,7 @@ const TierListPage = () => {
             <WindowToggle />
           </WindowToggleCorner>
         </MobileMeta>
-        <div>{t("common.loadError", { message: decksState.error.message })}</div>
+        <div role="alert">{t("common.loadError", { message: decksState.error.message })}</div>
       </>
     );
   }

@@ -15,12 +15,15 @@ const state = vi.hoisted(() => ({
   loadPremiumArtefact: vi.fn(),
 }));
 
-vi.mock("../../../app/use-is-premium", () => ({
-  useAccountState: () => "guest",
-  windowAllowedForAccount: (_a: string, w: string) => w === "30d",
-  __esModule: true,
-  default: () => state.isPremium,
-}));
+vi.mock("../../../app/use-is-premium", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("../../../app/use-is-premium")>();
+  return {
+    ...actual,
+    useAccountState: () =>
+      state.isPremium === null ? "loading" : state.isPremium ? "supporter" : "guest",
+    default: () => state.isPremium,
+  };
+});
 vi.mock("../../../app/premium-data", async (importOriginal) => {
   const actual = await importOriginal<typeof import("../../../app/premium-data")>();
   return { ...actual, loadPremiumArtefact: state.loadPremiumArtefact };

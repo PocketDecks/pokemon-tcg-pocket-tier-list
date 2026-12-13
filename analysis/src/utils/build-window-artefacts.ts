@@ -23,7 +23,6 @@ import {
   ScoringWeights,
   scoringWeights,
 } from "../settings";
-import { EXPANSION_RELEASE_DATE } from "../settings";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
@@ -36,13 +35,12 @@ export interface WindowArtefacts {
 }
 
 // Windows anchor on the newest data date, not the run clock, so a refresh
-// that lands days after the last scrape still fills its window.
-const decksInWindow = (decks: Deck[], window: WindowId, anchor: Date, sinceExpansion: Date): Deck[] => {
+// that lands days after the last scrape still fills its window. The store
+// itself is already floored at the latest expansion release, so the
+// since-expansion window is the stored population as provided.
+const decksInWindow = (decks: Deck[], window: WindowId, anchor: Date): Deck[] => {
   const days = WINDOW_LENGTH_DAYS[window];
-  if (days === null) {
-    const sinceMs = sinceExpansion.getTime();
-    return decks.filter((deck) => new Date(`${dayKey(deck.date)}T00:00:00Z`).getTime() >= sinceMs);
-  }
+  if (days === null) return decks;
 
   const anchorKey = dayKey(anchor.toISOString());
   const anchorMs = new Date(`${anchorKey}T00:00:00Z`).getTime();
@@ -79,11 +77,11 @@ export interface DeckPopulation {
   windows: Record<WindowId, WindowDecks>;
 }
 
-export const buildDeckPopulation = (decks: Deck[], today: Date, sinceExpansion: Date = EXPANSION_RELEASE_DATE): DeckPopulation => {
+export const buildDeckPopulation = (decks: Deck[], today: Date): DeckPopulation => {
   const anchor = latestAnchor(decks, today);
   const windows = Object.fromEntries(
     WINDOW_IDS.map((window) => {
-      const inWindow = decksInWindow(decks, window, anchor, sinceExpansion);
+      const inWindow = decksInWindow(decks, window, anchor);
       return [window, { inWindow, qualified: inWindow.filter(isQualified) }];
     })
   ) as Record<WindowId, WindowDecks>;

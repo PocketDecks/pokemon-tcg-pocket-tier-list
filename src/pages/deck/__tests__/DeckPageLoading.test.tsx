@@ -19,7 +19,7 @@ vi.mock("../../../ads/AdInContent", () => ({
 
 vi.mock("../../../app/use-is-premium", () => ({
   
-  useAccountState: () => "guest",
+  useAccountState: () => "supporter",
   windowAllowedForAccount: (_a: string, w: string) => w === "30d",
 __esModule: true,
   default: () => true,
@@ -27,7 +27,7 @@ __esModule: true,
 
 vi.mock("../../../contexts/AuthContext", () => ({
   __esModule: true,
-  useAuth: () => ({ user: null, signOut: () => {}, signInWithGoogle: () => {} }),
+  useAuth: () => ({ user: { uid: "u1" }, signOut: () => {}, signInWithGoogle: () => {} }),
 }));
 
 vi.mock("../../../app/use-expansions", () => ({

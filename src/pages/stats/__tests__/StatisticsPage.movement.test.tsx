@@ -10,8 +10,20 @@ import { ContentReadyProvider } from "../../../ads/ContentReadyContext";
 import i18n from "../../../i18n";
 
 const { usePipelineTrends } = vi.hoisted(() => ({ usePipelineTrends: vi.fn() }));
+const premiumData = vi.hoisted(() => ({ current: null as ((name: string) => Promise<unknown>) | null }));
 
-vi.mock("../../../app/use-is-premium", () => ({ __esModule: true, useAccountState: () => "guest", windowAllowedForAccount: (_a: string, w: string) => w === "30d", default: () => false }));
+vi.mock("../../../app/use-is-premium", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("../../../app/use-is-premium")>();
+  return { ...actual, useAccountState: () => "supporter", default: () => true };
+});
+vi.mock("../../../app/premium-data", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("../../../app/premium-data")>();
+  return {
+    ...actual,
+    loadPremiumArtefact: (name: string) =>
+      premiumData.current ? premiumData.current(name) : actual.loadPremiumArtefact(name),
+  };
+});
 vi.mock("../../../app/use-pipeline-trends", () => ({ __esModule: true, default: usePipelineTrends }));
 vi.mock("../../../app/use-expansions", () => ({
   __esModule: true,
@@ -42,6 +54,14 @@ const jsonResponse = (body: unknown) =>
   Promise.resolve({ ok: true, json: () => Promise.resolve(body) } as unknown as Response);
 
 const renderPage = (metaShareDecks: unknown[], initialWindow?: "10d") => {
+  premiumData.current = async (name: string) => {
+    if (name.startsWith("best-decks")) return decks;
+    if (name.startsWith("meta-share")) {
+      return { generatedAt: "2026-08-24T00:00:00Z", windowDays: 10, decks: metaShareDecks };
+    }
+    if (name.startsWith("matchup-data")) return {};
+    return {};
+  };
   vi.spyOn(global, "fetch").mockImplementation((input) => {
     const url = String(input);
     if (/best-decks(-10d)?\.json$/.test(url)) return jsonResponse(decks);

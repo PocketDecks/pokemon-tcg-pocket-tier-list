@@ -20,8 +20,14 @@ vi.mock("../../../app/use-is-premium", () => ({
   windowAllowedForAccount: () => true,
 }));
 
+interface FinderAuthValue {
+  user: { uid: string } | null;
+  loading: boolean;
+  signInWithGoogle: () => Promise<void>;
+}
+
 const finderAuth = vi.hoisted(() => ({
-  value: { user: { uid: "u1" } as { uid: string } | null, loading: false, signInWithGoogle: vi.fn() },
+  value: { user: { uid: "u1" }, loading: false, signInWithGoogle: vi.fn() } as FinderAuthValue,
 }));
 
 vi.mock("../../../app/use-auth", () => ({

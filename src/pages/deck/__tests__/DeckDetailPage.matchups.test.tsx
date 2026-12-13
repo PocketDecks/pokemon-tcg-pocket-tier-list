@@ -22,12 +22,10 @@ const premium = vi.hoisted(() => ({
 
 vi.mock("../../../ads/AdInContent", () => ({ __esModule: true, default: () => null }));
 
-vi.mock("../../../app/use-is-premium", () => ({
-  useAccountState: () => "guest",
-  windowAllowedForAccount: (_a: string, w: string) => w === "30d",
-  __esModule: true,
-  default: () => premium.isPremium,
-}));
+vi.mock("../../../app/use-is-premium", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("../../../app/use-is-premium")>();
+  return { ...actual, useAccountState: () => "supporter", default: () => premium.isPremium };
+});
 
 vi.mock("../../../contexts/AuthContext", () => ({
   __esModule: true,
@@ -120,7 +118,11 @@ describe("DeckDetailPage matchups", () => {
 
   beforeEach(() => {
     premium.isPremium = false;
-    premium.loadPremiumArtefact.mockImplementation(async () => ({ generatedAt: "x", windowDays: 20, decks: [] }));
+    premium.loadPremiumArtefact.mockImplementation(async (name: string) => {
+      if (name.startsWith("best-decks")) return decks;
+      if (name.startsWith("matchup-data")) return matchups;
+      return { generatedAt: "x", windowDays: 20, decks: [] };
+    });
     vi.spyOn(console, "warn").mockImplementation(() => {});
     vi.spyOn(global, "fetch").mockImplementation((input) => {
       const file = String(input).split("?")[0].split("/").pop() ?? "";

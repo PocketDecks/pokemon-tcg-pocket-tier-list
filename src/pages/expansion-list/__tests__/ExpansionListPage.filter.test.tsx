@@ -63,7 +63,7 @@ const missingWith = (missing: string[]) => ({
 
 const renderWithMarks = (path: string, marks: string[]) => {
   const queryClient = new QueryClient({ defaultOptions: { queries: { staleTime: Infinity } } });
-  queryClient.setQueryData(["card-scores"], scores);
+  queryClient.setQueryData(["card-scores", "30d"], scores);
   return render(
     <QueryClientProvider client={queryClient}>
       <FilterContext.Provider value={filterWithExpansion(null) as never}>
@@ -79,7 +79,7 @@ const renderWithMarks = (path: string, marks: string[]) => {
 
 const renderWithFilter = (path: string, expansion: string | null) => {
   const queryClient = new QueryClient({ defaultOptions: { queries: { staleTime: Infinity } } });
-  queryClient.setQueryData(["card-scores"], scores);
+  queryClient.setQueryData(["card-scores", "30d"], scores);
   return render(
     <QueryClientProvider client={queryClient}>
       <FilterContext.Provider value={filterWithExpansion(expansion) as never}>

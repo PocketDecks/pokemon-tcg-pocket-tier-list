@@ -2,6 +2,8 @@ import { afterEach, beforeEach, describe, it, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import usePipelineTrends from "../use-pipeline-trends";
+import { EntitlementContext } from "../../contexts/entitlement-state";
+import { AuthContext } from "../../contexts/AuthContext";
 
 const Probe = () => {
   const { rows, isLoading, failed } = usePipelineTrends();
@@ -32,7 +34,11 @@ afterEach(() => {
 const renderProbe = () =>
   render(
     <QueryClientProvider client={queryClient}>
-      <Probe />
+      <AuthContext.Provider value={{ user: null, loading: false, signInFailed: false, signInWithGoogle: async () => {}, signOut: async () => {} }}>
+        <EntitlementContext.Provider value={{ status: "free", expiresAt: null }}>
+          <Probe />
+        </EntitlementContext.Provider>
+      </AuthContext.Provider>
     </QueryClientProvider>
   );
 

@@ -45,6 +45,11 @@ const Page = styled.div`
   max-width: 100rem;
   margin: 0 auto;
   padding: 4rem 2.4rem 8rem;
+  box-sizing: border-box;
+
+  @media (max-width: 900px) {
+    padding: 3.2rem 1.6rem 6.4rem;
+  }
 `;
 
 const Header = styled.header`
@@ -57,6 +62,49 @@ const Header = styled.header`
 const Title = styled.h1`
   font-size: clamp(2.8rem, 5vw, 4.8rem);
   line-height: 1.1;
+`;
+
+
+const HubHero = styled.div`
+  display: flex;
+  align-items: center;
+  gap: 2rem;
+  margin-bottom: 2.4rem;
+  min-width: 0;
+
+  @media (max-width: 600px) {
+    gap: 1.4rem;
+  }
+`;
+
+const HubHeroArt = styled.span`
+  display: flex;
+  flex-shrink: 0;
+
+  & > * {
+    border-radius: 1.2rem;
+  }
+
+  & > * + * {
+    margin-left: -2rem;
+    box-shadow: 0 0 0 3px var(--bg);
+  }
+
+  @media (max-width: 600px) {
+    & > * {
+      width: 5.6rem;
+      height: 5.6rem;
+    }
+    & > * + * {
+      margin-left: -1.4rem;
+    }
+  }
+`;
+
+const HubHeroBody = styled.div`
+  min-width: 0;
+  display: grid;
+  gap: 0.8rem;
 `;
 
 const Summary = styled.p`
@@ -219,11 +267,17 @@ const AggregateGroup = styled.h3`
 
 const AggregateRow = styled.li`
   display: flex;
-  align-items: baseline;
+  align-items: center;
   gap: 1.2rem;
   padding: 1rem 0;
   border-bottom: 1px solid var(--line);
   font-size: 1.5rem;
+  min-width: 0;
+
+  @media (max-width: 600px) {
+    flex-wrap: wrap;
+    row-gap: 0.4rem;
+  }
 `;
 
 const AggregateName = styled.span`
@@ -235,7 +289,22 @@ const AggregateFigure = styled.span`
   flex-shrink: 0;
   color: var(--text-muted);
   font-variant-numeric: tabular-nums;
-  white-space: nowrap;
+  text-align: right;
+
+  @media (max-width: 600px) {
+    flex-shrink: 1;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+`;
+
+const AggregateIcon = styled.span`
+  display: inline-flex;
+  flex-shrink: 0;
+  border-radius: 0.5rem;
+  overflow: hidden;
+  background: var(--fill-hover);
+  align-self: center;
 `;
 
 const FoldButton = styled.button`
@@ -467,6 +536,11 @@ const HubPage = () => {
   const strongestDeck = strongest
     ? liveBySlug.get(strongest.variant) ?? currentById.get(strongest.variant)
     : undefined;
+  const strongestRaw = strongest ? currentById.get(strongest.variant) : undefined;
+  const strongestResolved = strongest
+    ? (liveBySlug.get(strongest.variant) ??
+      (strongestRaw ? resolveDeckDetail([strongestRaw], strongest.variant, {})?.deck : undefined))
+    : undefined;
   const strongestShare = strongest ? metaShareBySlug?.[strongest.variant]?.share : undefined;
   const coreCards = sharedCoreCards(records.map((record) => record.cards));
   const namedCore = coreCards.flatMap((card) => {
@@ -625,7 +699,15 @@ const HubPage = () => {
     <Page>
       <DeckHubHeadTags name={name} slug={hubSlug ?? ""} status={headStatus} />
       <Header>
-        <Title>{t("deckHub.title", { name })}</Title>
+        <HubHero>
+          <HubHeroArt aria-hidden="true">
+            {strongestResolved && <DeckArt src={strongestResolved.iconPrimary?.image} size={7.2} />}
+            {strongestResolved?.iconSecondary && <DeckArt src={strongestResolved.iconSecondary.image} size={7.2} />}
+          </HubHeroArt>
+          <HubHeroBody>
+            <Title>{t("deckHub.title", { name })}</Title>
+          </HubHeroBody>
+        </HubHero>
         <WindowToggle />
         {status === "loading" ? null : decks === null ? (
           <Summary>{t("deckHub.unavailable")}</Summary>
@@ -722,6 +804,9 @@ const HubPage = () => {
                             .join(" · ");
                           return (
                             <AggregateRow key={row.id}>
+                              <AggregateIcon aria-hidden="true">
+                                <DeckArt src={card?.image} size={3.6} />
+                              </AggregateIcon>
                               <AggregateName>{card?.name ?? row.id}</AggregateName>
                               <AggregateFigure>
                                 {t("deckHub.inclusionLine", {

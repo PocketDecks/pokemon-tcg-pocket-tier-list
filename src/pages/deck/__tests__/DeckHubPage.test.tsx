@@ -31,7 +31,7 @@ vi.mock("../../../app/use-decks", () => ({
 vi.mock("../../../app/use-theme", () => ({ useTheme: () => ({ theme: "dark", toggle: () => {} }) }));
 
 vi.mock("../../../app/use-meta-window", () => ({
-  useMetaWindow: () => ({ window: "20d", setWindow: () => {} }),
+  useMetaWindow: () => ({ window: "30d" as const, setWindow: () => {} }),
 }));
 
 vi.mock("../../../ads/ContentReadyContext", () => ({

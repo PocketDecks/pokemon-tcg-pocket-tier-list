@@ -1,5 +1,6 @@
-import { useEntitlement } from "../contexts/entitlement-state";
-import { useAuth } from "../contexts/AuthContext";
+import { useContext } from "react";
+import { EntitlementContext, useEntitlement } from "../contexts/entitlement-state";
+import { useAuthOptional } from "../contexts/AuthContext";
 import type { WindowId } from "../types/meta-windows";
 
 export type AccountState = "loading" | "guest" | "free" | "supporter";
@@ -10,11 +11,11 @@ export type AccountState = "loading" | "guest" | "free" | "supporter";
  * guest-safe rung and never flashes a higher one as available.
  */
 export const useAccountState = (): AccountState => {
-  const { status } = useEntitlement();
-  const { user, loading } = useAuth();
-  if (loading || status === "loading") return "loading";
-  if (user === null) return "guest";
-  return status === "supporter" ? "supporter" : "free";
+  const entitlement = useContext(EntitlementContext);
+  const auth = useAuthOptional();
+  if (auth === undefined || auth.loading || entitlement === undefined || entitlement.status === "loading") return "loading";
+  if (auth.user === null) return "guest";
+  return entitlement.status === "supporter" ? "supporter" : "free";
 };
 
 export const windowAllowedForAccount = (

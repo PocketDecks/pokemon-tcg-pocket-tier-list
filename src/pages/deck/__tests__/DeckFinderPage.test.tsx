@@ -8,12 +8,24 @@ import FilterContextProvider from "../../../components/FilterContext";
 import { UIProvider } from "../../../contexts/UIContext";
 import { ContentReadyProvider } from "../../../ads/ContentReadyContext";
 import DeckFinderPage from "../DeckFinderPage";
+import { AuthContext } from "../../../contexts/AuthContext";
+import { EntitlementContext } from "../../../contexts/entitlement-state";
 import i18n from "../../../i18n";
 import rawCards from "../../../app/__fixtures__/cards.json";
 
 vi.mock("../../../app/use-is-premium", () => ({
   __esModule: true,
   default: () => false,
+  useAccountState: () => "free",
+  windowAllowedForAccount: () => true,
+}));
+
+const finderAuth = vi.hoisted(() => ({
+  value: { user: { uid: "u1" } as { uid: string } | null, loading: false, signInWithGoogle: vi.fn() },
+}));
+
+vi.mock("../../../app/use-auth", () => ({
+  useAuth: () => finderAuth.value,
 }));
 
 vi.mock("../../../app/use-expansions", () => ({
@@ -79,6 +91,8 @@ const renderFinder = (entry = "/deck") =>
     <QueryClientProvider
       client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}
     >
+      <AuthContext.Provider value={{ user: finderAuth.value.user, loading: false, signInFailed: false, signInWithGoogle: finderAuth.value.signInWithGoogle, signOut: async () => {} }}>
+        <EntitlementContext.Provider value={{ status: "free", expiresAt: null }}>
       <UIProvider>
         <MissingContextProvider>
           <FilterContextProvider>
@@ -95,6 +109,8 @@ const renderFinder = (entry = "/deck") =>
           </FilterContextProvider>
         </MissingContextProvider>
       </UIProvider>
+        </EntitlementContext.Provider>
+      </AuthContext.Provider>
     </QueryClientProvider>
   );
 
@@ -109,9 +125,9 @@ describe("DeckFinderPage", () => {
     window.localStorage.clear();
     vi.spyOn(global, "fetch").mockImplementation((input) => {
       const url = String(input);
-      if (url.endsWith("best-decks.json")) return jsonResponse(DECKS_JSON);
-      if (url.endsWith("matchup-data.json")) return jsonResponse(MATCHUP_JSON);
-      if (url.endsWith("meta-share.json")) {
+      if (url.endsWith("best-decks.json") || url.endsWith("best-decks-30d.json")) return jsonResponse(DECKS_JSON);
+      if (url.endsWith("matchup-data.json") || url.endsWith("matchup-data-30d.json")) return jsonResponse(MATCHUP_JSON);
+      if (url.endsWith("meta-share.json") || url.endsWith("meta-share-30d.json")) {
         return jsonResponse({
           generatedAt: "2026-08-24T00:00:00Z",
           windowDays: 7,
@@ -130,11 +146,11 @@ describe("DeckFinderPage", () => {
     let resolveMatchups!: (response: Response) => void;
     vi.spyOn(global, "fetch").mockImplementation((input) => {
       const url = String(input);
-      if (url.endsWith("best-decks.json")) return jsonResponse(DECKS_JSON);
-      if (url.endsWith("matchup-data.json")) {
+      if (url.endsWith("best-decks.json") || url.endsWith("best-decks-30d.json")) return jsonResponse(DECKS_JSON);
+      if (url.endsWith("matchup-data.json") || url.endsWith("matchup-data-30d.json")) {
         return new Promise((resolve) => { resolveMatchups = resolve; });
       }
-      if (url.endsWith("meta-share.json")) {
+      if (url.endsWith("meta-share.json") || url.endsWith("meta-share-30d.json")) {
         return jsonResponse({ generatedAt: "2026-08-24T00:00:00Z", windowDays: 7, decks: [] });
       }
       return jsonResponse(rawCards);
@@ -153,9 +169,9 @@ describe("DeckFinderPage", () => {
   it("shows an unavailable message when matchup data fails", async () => {
     vi.spyOn(global, "fetch").mockImplementation((input) => {
       const url = String(input);
-      if (url.endsWith("best-decks.json")) return jsonResponse(DECKS_JSON);
-      if (url.endsWith("matchup-data.json")) return Promise.reject(new Error("network down"));
-      if (url.endsWith("meta-share.json")) {
+      if (url.endsWith("best-decks.json") || url.endsWith("best-decks-30d.json")) return jsonResponse(DECKS_JSON);
+      if (url.endsWith("matchup-data.json") || url.endsWith("matchup-data-30d.json")) return Promise.reject(new Error("network down"));
+      if (url.endsWith("meta-share.json") || url.endsWith("meta-share-30d.json")) {
         return jsonResponse({ generatedAt: "2026-08-24T00:00:00Z", windowDays: 7, decks: [] });
       }
       return jsonResponse(rawCards);
@@ -169,11 +185,11 @@ describe("DeckFinderPage", () => {
   it("shows the overall win rate when a deck has only its Total row", async () => {
     vi.spyOn(global, "fetch").mockImplementation((input) => {
       const url = String(input);
-      if (url.endsWith("best-decks.json")) return jsonResponse(DECKS_JSON);
-      if (url.endsWith("matchup-data.json")) {
+      if (url.endsWith("best-decks.json") || url.endsWith("best-decks-30d.json")) return jsonResponse(DECKS_JSON);
+      if (url.endsWith("matchup-data.json") || url.endsWith("matchup-data-30d.json")) {
         return jsonResponse({ [DECK_ID]: [{ name: "Total", winRate: 0.56, totalGames: 400 }] });
       }
-      if (url.endsWith("meta-share.json")) {
+      if (url.endsWith("meta-share.json") || url.endsWith("meta-share-30d.json")) {
         return jsonResponse({ generatedAt: "2026-08-24T00:00:00Z", windowDays: 7, decks: [] });
       }
       return jsonResponse(rawCards);
@@ -187,11 +203,11 @@ describe("DeckFinderPage", () => {
   it("lists the next strongest decks under the recommended list, linking to each deck page", async () => {
     vi.spyOn(global, "fetch").mockImplementation((input) => {
       const url = String(input);
-      if (url.endsWith("best-decks.json")) return jsonResponse(GLOBAL_DECKS_JSON);
-      if (url.endsWith("matchup-data.json")) {
+      if (url.endsWith("best-decks.json") || url.endsWith("best-decks-30d.json")) return jsonResponse(GLOBAL_DECKS_JSON);
+      if (url.endsWith("matchup-data.json") || url.endsWith("matchup-data-30d.json")) {
         return jsonResponse({ [BASELINE_DECK_ID]: [], [GLOBAL_LEADER_ID]: [] });
       }
-      if (url.endsWith("meta-share.json")) {
+      if (url.endsWith("meta-share.json") || url.endsWith("meta-share-30d.json")) {
         return jsonResponse({ generatedAt: "2026-08-24T00:00:00Z", windowDays: 7, decks: [] });
       }
       return jsonResponse(rawCards);
@@ -220,11 +236,11 @@ describe("DeckFinderPage", () => {
     );
     vi.spyOn(global, "fetch").mockImplementation((input) => {
       const url = String(input);
-      if (url.endsWith("best-decks.json")) return jsonResponse(decksWithNullScore);
-      if (url.endsWith("matchup-data.json")) {
+      if (url.endsWith("best-decks.json") || url.endsWith("best-decks-30d.json")) return jsonResponse(decksWithNullScore);
+      if (url.endsWith("matchup-data.json") || url.endsWith("matchup-data-30d.json")) {
         return jsonResponse({ [BASELINE_DECK_ID]: [], [GLOBAL_LEADER_ID]: [] });
       }
-      if (url.endsWith("meta-share.json")) {
+      if (url.endsWith("meta-share.json") || url.endsWith("meta-share-30d.json")) {
         return jsonResponse({ generatedAt: "2026-08-24T00:00:00Z", windowDays: 7, decks: [] });
       }
       return jsonResponse(rawCards);
@@ -239,11 +255,11 @@ describe("DeckFinderPage", () => {
   it("uses the tier-list leader as the relative-strength baseline", async () => {
     vi.spyOn(global, "fetch").mockImplementation((input) => {
       const url = String(input);
-      if (url.endsWith("best-decks.json")) return jsonResponse(GLOBAL_DECKS_JSON);
-      if (url.endsWith("matchup-data.json")) {
+      if (url.endsWith("best-decks.json") || url.endsWith("best-decks-30d.json")) return jsonResponse(GLOBAL_DECKS_JSON);
+      if (url.endsWith("matchup-data.json") || url.endsWith("matchup-data-30d.json")) {
         return jsonResponse({ [BASELINE_DECK_ID]: [], [GLOBAL_LEADER_ID]: [] });
       }
-      if (url.endsWith("meta-share.json")) {
+      if (url.endsWith("meta-share.json") || url.endsWith("meta-share-30d.json")) {
         return jsonResponse({ generatedAt: "2026-08-24T00:00:00Z", windowDays: 7, decks: [] });
       }
       return jsonResponse(rawCards);
@@ -282,11 +298,11 @@ describe("DeckFinderPage", () => {
   it("hides relative strength for an unranked recommendation", async () => {
     vi.spyOn(global, "fetch").mockImplementation((input) => {
       const url = String(input);
-      if (url.endsWith("best-decks.json")) {
+      if (url.endsWith("best-decks.json") || url.endsWith("best-decks-30d.json")) {
         return jsonResponse([{ ...DECKS_JSON[0], powerScore: null, metaScore: null }]);
       }
-      if (url.endsWith("matchup-data.json")) return jsonResponse(MATCHUP_JSON);
-      if (url.endsWith("meta-share.json")) {
+      if (url.endsWith("matchup-data.json") || url.endsWith("matchup-data-30d.json")) return jsonResponse(MATCHUP_JSON);
+      if (url.endsWith("meta-share.json") || url.endsWith("meta-share-30d.json")) {
         return jsonResponse({ generatedAt: "2026-08-24T00:00:00Z", windowDays: 7, decks: [] });
       }
       return jsonResponse(rawCards);
@@ -326,5 +342,18 @@ describe("DeckFinderPage", () => {
 
     expect(await screen.findByAltText("Venusaur ex")).toBeInTheDocument();
     expect(screen.queryByText(String.raw`¯\_(ツ)_/¯`)).not.toBeInTheDocument();
+  });
+
+  it("gates guests behind sign-in instead of the finder UI", async () => {
+    finderAuth.value = { user: null, loading: false, signInWithGoogle: vi.fn() };
+    try {
+      renderFinder();
+      expect(await screen.findByRole("button", { name: "Sign in with Google" })).toBeInTheDocument();
+      expect(screen.queryByAltText("Venusaur ex")).not.toBeInTheDocument();
+      fireEvent.click(screen.getByRole("button", { name: "Sign in with Google" }));
+      expect(finderAuth.value.signInWithGoogle).toHaveBeenCalledOnce();
+    } finally {
+      finderAuth.value = { user: { uid: "u1" }, loading: false, signInWithGoogle: vi.fn() };
+    }
   });
 });

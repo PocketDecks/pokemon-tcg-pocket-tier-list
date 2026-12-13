@@ -48,11 +48,14 @@ const ToggleButton = styled.button<{ $active: boolean; $locked?: boolean }>`
   @media (max-width: 900px) {
     font-size: 1.3rem;
     padding: 0.8rem 0.4rem;
+    min-height: 4.4rem;
   }
 
   @media (max-width: 380px) {
     padding: 0.8rem 0.2rem;
     gap: 0.2rem;
+    font-size: 1.25rem;
+    min-height: 4.4rem;
   }
 
   @media (hover: hover) {

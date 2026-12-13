@@ -11,7 +11,7 @@ import i18n from "../../../i18n";
 
 const { usePipelineTrends } = vi.hoisted(() => ({ usePipelineTrends: vi.fn() }));
 
-vi.mock("../../../app/use-is-premium", () => ({ __esModule: true, default: () => false }));
+vi.mock("../../../app/use-is-premium", () => ({ __esModule: true, useAccountState: () => "guest", windowAllowedForAccount: (_a: string, w: string) => w === "30d", default: () => false }));
 vi.mock("../../../app/use-pipeline-trends", () => ({ __esModule: true, default: usePipelineTrends }));
 vi.mock("../../../app/use-expansions", () => ({
   __esModule: true,

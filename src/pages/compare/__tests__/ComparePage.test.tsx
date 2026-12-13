@@ -103,7 +103,10 @@ const state = vi.hoisted(() => ({
 }));
 
 vi.mock("../../../app/use-is-premium", () => ({
-  default: () => state.isPremium,
+  
+  useAccountState: () => "guest",
+  windowAllowedForAccount: (_a: string, w: string) => w === "30d",
+default: () => state.isPremium,
 }));
 
 vi.mock("../../../app/premium-deck-slugs", () => ({

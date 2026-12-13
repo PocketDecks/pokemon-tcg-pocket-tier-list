@@ -25,7 +25,10 @@ vi.mock("../../../data/premium-deck-slugs.json", () => ({
   default: { "venusaur-a1-004&bulbasaur-a1-001": ["30d"] },
 }));
 
-vi.mock("../../../app/use-is-premium", () => ({ __esModule: true, default: () => access.premium }));
+vi.mock("../../../app/use-is-premium", () => ({ 
+  useAccountState: () => "guest",
+  windowAllowedForAccount: (_a: string, w: string) => w === "30d",
+__esModule: true, default: () => access.premium }));
 
 vi.mock("../../../app/premium-data", async (importOriginal) => {
   const actual = await importOriginal<typeof import("../../../app/premium-data")>();

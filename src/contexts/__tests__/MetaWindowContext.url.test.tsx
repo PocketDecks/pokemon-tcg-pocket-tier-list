@@ -6,7 +6,10 @@ import { MetaWindowProvider, useMetaWindow } from "../MetaWindowContext";
 const premium = vi.hoisted(() => ({ value: true as boolean | null }));
 
 vi.mock("../../app/use-is-premium", () => ({
-  __esModule: true,
+  
+  useAccountState: () => "guest",
+  windowAllowedForAccount: (_a: string, w: string) => w === "30d",
+__esModule: true,
   default: () => premium.value,
 }));
 

@@ -8,7 +8,10 @@ import { useDecks } from "../../app/use-decks";
 import rawCards from "../../app/__fixtures__/cards.json";
 
 vi.mock("../../app/use-is-premium", () => ({
-  __esModule: true,
+  
+  useAccountState: () => "guest",
+  windowAllowedForAccount: (_a: string, w: string) => w === "30d",
+__esModule: true,
   default: () => false,
 }));
 

@@ -45,7 +45,10 @@ vi.mock("../../ads/useAdBlocked", () => ({
   default: vi.fn((enabled: boolean) => enabled && state.blocked),
 }));
 
-vi.mock("../../app/use-is-premium", () => ({ __esModule: true, default: () => false }));
+vi.mock("../../app/use-is-premium", () => ({ 
+  useAccountState: () => "guest",
+  windowAllowedForAccount: (_a: string, w: string) => w === "30d",
+__esModule: true, default: () => false }));
 
 // the component imports the hook from ../contexts/meta-window-state;
 // mocking the app/ re-export leaves the real hook in place, so the "10d"

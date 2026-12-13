@@ -23,6 +23,8 @@ const premium = vi.hoisted(() => ({
 vi.mock("../../../ads/AdInContent", () => ({ __esModule: true, default: () => null }));
 
 vi.mock("../../../app/use-is-premium", () => ({
+  useAccountState: () => "guest",
+  windowAllowedForAccount: (_a: string, w: string) => w === "30d",
   __esModule: true,
   default: () => premium.isPremium,
 }));

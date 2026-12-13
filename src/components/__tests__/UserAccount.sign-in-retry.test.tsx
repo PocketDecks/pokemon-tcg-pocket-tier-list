@@ -18,7 +18,10 @@ vi.mock("firebase/auth", () => ({
 }));
 vi.mock("../../config/firebase", () => ({ auth: {}, googleProvider: {} }));
 vi.mock("../../app/use-is-premium", () => ({
-  default: vi.fn(() => false),
+  
+  useAccountState: () => "guest",
+  windowAllowedForAccount: (_a: string, w: string) => w === "30d",
+default: vi.fn(() => false),
   usePremiumExpiry: vi.fn(() => null),
 }));
 vi.mock("../../app/premium-code", () => ({ loadPremiumCode: vi.fn() }));

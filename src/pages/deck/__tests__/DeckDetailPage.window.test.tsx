@@ -14,7 +14,7 @@ import rawCards from "../../../app/__fixtures__/cards.json";
 
 vi.mock("../../../ads/AdInContent", () => ({ __esModule: true, default: () => null }));
 
-vi.mock("../../../app/use-is-premium", () => ({ __esModule: true, default: () => true }));
+vi.mock("../../../app/use-is-premium", () => ({ __esModule: true, default: () => true, useAccountState: () => "supporter", windowAllowedForAccount: () => true }));
 
 vi.mock("../../../contexts/AuthContext", () => ({
   __esModule: true,

@@ -16,6 +16,8 @@ const state = vi.hoisted(() => ({
 }));
 
 vi.mock("../../../app/use-is-premium", () => ({
+  useAccountState: () => "guest",
+  windowAllowedForAccount: (_a: string, w: string) => w === "30d",
   __esModule: true,
   default: () => state.isPremium,
 }));

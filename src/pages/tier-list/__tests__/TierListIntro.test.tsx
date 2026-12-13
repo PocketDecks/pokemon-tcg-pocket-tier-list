@@ -27,6 +27,8 @@ vi.mock("../../../app/use-decks", () => ({
 }));
 
 vi.mock("../../../app/use-filters", () => ({
+  useAccountState: () => "guest",
+  windowAllowedForAccount: (_a: string, w: string) => w === "30d",
   default: () => ({
     energy: null,
     setEnergy: vi.fn(),
@@ -41,7 +43,7 @@ vi.mock("../../../app/use-filters", () => ({
   }),
 }));
 
-vi.mock("../../../app/use-is-premium", () => ({ default: () => false }));
+vi.mock("../../../app/use-is-premium", () => ({ default: () => false, useAccountState: () => "guest" as const, windowAllowedForAccount: (_a: string, w: string) => w === "30d" }));
 vi.mock("../../../ads/ContentReadyContext", () => ({ useMarkContentReady: vi.fn() }));
 vi.mock("../../../ads/AdInContent", () => ({ default: () => null }));
 

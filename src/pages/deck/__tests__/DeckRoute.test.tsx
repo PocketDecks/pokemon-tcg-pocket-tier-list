@@ -15,7 +15,10 @@ vi.mock("../../../app/use-decks", () => ({
   useDecks: () => decksState.value,
 }));
 
-vi.mock("../../../app/use-is-premium", () => ({ __esModule: true, default: () => false }));
+vi.mock("../../../app/use-is-premium", () => ({ 
+  useAccountState: () => "guest",
+  windowAllowedForAccount: (_a: string, w: string) => w === "30d",
+__esModule: true, default: () => false }));
 
 vi.mock("../DeckDetailPage", () => ({
   __esModule: true,

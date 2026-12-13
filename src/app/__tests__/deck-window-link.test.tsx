@@ -7,7 +7,10 @@ import { MetaWindowProvider } from "../../contexts/MetaWindowContext";
 import { deckHref } from "../deck-window-link";
 import useDeckHref from "../use-deck-href";
 
-vi.mock("../use-is-premium", () => ({ __esModule: true, default: () => true }));
+vi.mock("../use-is-premium", () => ({ 
+  useAccountState: () => "guest",
+  windowAllowedForAccount: (_a: string, w: string) => w === "30d",
+__esModule: true, default: () => true }));
 
 describe("deckHref", () => {
   it("leaves the default window out of the link", () => {

@@ -15,7 +15,10 @@ vi.mock("react-i18next", () => ({
   useTranslation: () => ({ t: (key: string) => key, i18n }),
 }));
 vi.mock("../../contexts/AuthContext", () => ({ AuthProvider: ({ children }: { children: React.ReactNode }) => children }));
-vi.mock("../../app/use-is-premium", () => ({ default: () => false }));
+vi.mock("../../app/use-is-premium", () => ({ 
+  useAccountState: () => "guest",
+  windowAllowedForAccount: (_a: string, w: string) => w === "30d",
+default: () => false }));
 vi.mock("../../app/use-app-visible", () => ({ useAppVisible: () => true }));
 vi.mock("../../app/prerender", () => ({ isPrerender: false }));
 vi.mock("../adsConfig", () => ({ ADS_ENABLED: true, IS_DEV: false }));

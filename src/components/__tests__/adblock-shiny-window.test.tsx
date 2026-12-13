@@ -31,7 +31,10 @@ vi.mock("../../ads/useAdBlocked", () => ({
   default: () => true,
 }));
 
-vi.mock("../../app/use-is-premium", () => ({ __esModule: true, default: () => false }));
+vi.mock("../../app/use-is-premium", () => ({ 
+  useAccountState: () => "guest",
+  windowAllowedForAccount: (_a: string, w: string) => w === "30d",
+__esModule: true, default: () => false }));
 
 const payload = vi.hoisted(() => ({ fetchBestDecks: vi.fn() }));
 

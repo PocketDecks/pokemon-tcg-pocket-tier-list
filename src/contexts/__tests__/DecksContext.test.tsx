@@ -6,7 +6,10 @@ import rawCards from "../../app/__fixtures__/cards.json";
 
 // The only dependency that reaches for Firebase.
 vi.mock("../../app/use-is-premium", () => ({
-  __esModule: true,
+  
+  useAccountState: () => "guest",
+  windowAllowedForAccount: (_a: string, w: string) => w === "30d",
+__esModule: true,
   default: () => false,
 }));
 

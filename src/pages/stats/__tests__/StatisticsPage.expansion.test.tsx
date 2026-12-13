@@ -15,7 +15,7 @@ const { useDecks, useMatchups, usePipelineTrends } = vi.hoisted(() => ({
 }));
 
 vi.mock("../../../app/use-decks", () => ({ useDecks, useMatchups }));
-vi.mock("../../../app/use-is-premium", () => ({ __esModule: true, default: () => false }));
+vi.mock("../../../app/use-is-premium", () => ({ __esModule: true, useAccountState: () => "guest", windowAllowedForAccount: (_a: string, w: string) => w === "30d", default: () => false }));
 vi.mock("../../../app/use-pipeline-trends", () => ({ __esModule: true, default: usePipelineTrends }));
 vi.mock("../../../ads/AdInContent", () => ({ __esModule: true, default: () => null }));
 vi.mock("../TrendChart", () => ({ __esModule: true, default: () => null }));

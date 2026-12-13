@@ -46,7 +46,7 @@ export const loadTieredArtefact = async (
   if (tier === "public" || isPremiumWindow(window)) {
     return loadWindowArtefact(base, window);
   }
-  // 10d and 20d have a public file, so any failure of the full read (denied,
+  // 20d and 30d have a public file, so any failure of the full read (denied,
   // offline, hash mismatch) falls back to it. A failed public read still throws.
   try {
     return await loadPremiumArtefact(windowArtefactName(base, window));

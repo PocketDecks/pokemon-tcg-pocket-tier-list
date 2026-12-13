@@ -194,7 +194,7 @@
     "10d": "10 zile",
     "20d": "20 zile",
     "30d": "30 zile",
-    "all": "Toată perioada"
+    "all": "De la expansiunea curentă"
   },
   "statistics": {
     "trends": "Tendințe meta",
@@ -414,7 +414,7 @@
     "10d": "10 zile",
     "20d": "20 zile",
     "30d": "30 zile",
-    "all": "toată perioada"
+    "all": "de la expansiunea curentă"
   },
   "deckHub": {
     "title": "Deck {{name}}",

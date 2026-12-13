@@ -194,7 +194,7 @@
     "10d": "10 Days",
     "20d": "20 Days",
     "30d": "30 Days",
-    "all": "All Time"
+    "all": "Since current expansion"
   },
   "statistics": {
     "trends": "Meta Trends",
@@ -413,7 +413,7 @@
     "10d": "10 days",
     "20d": "20 days",
     "30d": "30 days",
-    "all": "all time"
+    "all": "since the current expansion"
   },
   "deckHub": {
     "title": "{{name}} Deck",

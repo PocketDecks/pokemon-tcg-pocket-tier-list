@@ -1,19 +1,22 @@
 import { useTranslation } from "react-i18next";
-import { WINDOW_IDS, isPremiumWindow } from "../types/meta-windows";
+import { WINDOW_IDS } from "../types/meta-windows";
 import { META_WINDOW_LABEL_KEYS } from "../app/meta-window";
-import useIsPremium from "../app/use-is-premium";
+import { useAccountState, windowAllowedForAccount } from "../app/use-is-premium";
 import { useMetaWindow } from "../app/use-meta-window";
 import NavIcon from "./NavIcon";
 import SegmentedControl from "./SegmentedControl";
 
-/** The meta window picker. 10d and 20d are free; 30d and All Time need Premium. */
+/**
+ * The meta window picker on the settled ladder: guests get 30d, signed-in
+ * free accounts add 20d, Supporters add 10d and Since current expansion.
+ */
 const WindowToggle = () => {
   const { t } = useTranslation();
-  const isPremium = useIsPremium();
+  const account = useAccountState();
   const { window, setWindow } = useMetaWindow();
 
   const options = WINDOW_IDS.map((option) => {
-    const locked = isPremiumWindow(option) && !isPremium;
+    const locked = !windowAllowedForAccount(account, option);
     return {
       value: option,
       locked,

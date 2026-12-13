@@ -194,7 +194,7 @@
     "10d": "10 giorni",
     "20d": "20 giorni",
     "30d": "30 giorni",
-    "all": "Sempre"
+    "all": "Dall'espansione corrente"
   },
   "statistics": {
     "trends": "Tendenze del Meta",
@@ -413,7 +413,7 @@
     "10d": "10 giorni",
     "20d": "20 giorni",
     "30d": "30 giorni",
-    "all": "tutto il periodo"
+    "all": "dall'espansione corrente"
   },
   "deckHub": {
     "title": "Mazzo {{name}}",

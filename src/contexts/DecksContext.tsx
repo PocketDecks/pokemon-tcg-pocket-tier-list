@@ -2,7 +2,7 @@ import React, { createContext, useContext, useEffect, useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
 import useMissing from "../app/use-missing";
 import useFilters from "../app/use-filters";
-import useIsPremium from "../app/use-is-premium";
+import { useAccountState, windowAllowedForAccount, type AccountState } from "../app/use-is-premium";
 import type { CardType } from "../app/cards-api";
 import useExpansions from "../app/use-expansions";
 import { newestExpansion } from "../app/expansion-policy.mjs";
@@ -158,12 +158,11 @@ export const useDecks = () => {
 
 export const useMatchups = () => {
   const { window } = useMetaWindow();
-  const isPremium = useIsPremium();
+  const account = useAccountState();
   const { data, isLoading, error } = useQuery({
     queryKey: matchupsKey(window),
     queryFn: () => fetchMatchupData(window),
-    retry: 1,
-    ...windowQueryOptions(window, isPremium),
+    ...windowQueryOptions(window, account),
   });
   useFallbackWhenDenied(error);
   return { matchupsByName: data ?? null, loading: isLoading, error: error ?? null };
@@ -203,33 +202,30 @@ const PREMIUM_LOAD_ATTEMPTS = 3;
 const retryUnlessDenied = (failureCount: number, error: Error): boolean =>
   !(error instanceof PremiumAccessError) && failureCount < PREMIUM_LOAD_ATTEMPTS - 1;
 
-const windowQueryOptions = (window: WindowId, isPremium: boolean | null) => {
-  const options: { enabled: boolean; retry?: typeof retryUnlessDenied } = {
-    enabled: !isPremiumWindow(window) || isPremium === true,
-  };
-  if (isPremiumWindow(window)) options.retry = retryUnlessDenied;
-  return options;
-};
+const windowQueryOptions = (window: WindowId, account: AccountState) => ({
+  enabled: windowAllowedForAccount(account, window),
+  retry: isPremiumWindow(window) ? retryUnlessDenied : undefined,
+});
 
-const tierOf = (isPremium: boolean | null): ArtefactTier =>
-  isPremium === true ? "full" : "public";
+const tierOf = (account: AccountState): ArtefactTier =>
+  account === "supporter" ? "full" : "public";
 
 const useDecksData = (window: WindowId) => {
-  const isPremium = useIsPremium();
+  const account = useAccountState();
   return useQuery({
     queryKey: decksKey(window),
     queryFn: () => fetchBestDecks(window),
-    ...windowQueryOptions(window, isPremium),
+    ...windowQueryOptions(window, account),
   });
 };
 
 const useMetaShareData = (window: WindowId) => {
-  const isPremium = useIsPremium();
-  const tier = tierOf(isPremium);
+  const account = useAccountState();
+  const tier = tierOf(account);
   return useQuery({
     queryKey: metaShareKey(window, tier),
     queryFn: () => loadMetaShare(window, tier),
-    ...windowQueryOptions(window, isPremium),
+    ...windowQueryOptions(window, account),
     // Two retries for a failed share load; a denied premium read is not retried.
     retry: retryUnlessDenied,
   });

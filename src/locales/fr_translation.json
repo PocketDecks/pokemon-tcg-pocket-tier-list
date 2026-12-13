@@ -194,7 +194,7 @@
     "10d": "10 jours",
     "20d": "20 jours",
     "30d": "30 jours",
-    "all": "Tout l'historique"
+    "all": "Depuis l'extension actuelle"
   },
   "statistics": {
     "trends": "Tendances du méta",
@@ -413,7 +413,7 @@
     "10d": "10 jours",
     "20d": "20 jours",
     "30d": "30 jours",
-    "all": "toute la période"
+    "all": "depuis l'extension actuelle"
   },
   "deckHub": {
     "title": "Deck {{name}}",

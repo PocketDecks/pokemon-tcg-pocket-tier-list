@@ -1,8 +1,8 @@
 export const WINDOW_IDS = ["10d", "20d", "30d", "all"];
 
-export const DEFAULT_WINDOW = "20d";
+export const DEFAULT_WINDOW = "30d";
 
-export const PREMIUM_WINDOWS = ["30d", "all"];
+export const PREMIUM_WINDOWS = ["10d", "all"];
 
 export const TRIMMED_WINDOWS = WINDOW_IDS.filter((window) => !PREMIUM_WINDOWS.includes(window));
 

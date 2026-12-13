@@ -532,7 +532,7 @@ describe("ComparePage matchup population", () => {
     state.shares = { ...originalShares };
   });
 
-  it("describes the plotted opponents and names the ring only when it is plotted", () => {
+  it("describes the plotted opponents and names the ring only when it is plotted", async () => {
     state.matchupsByName = {
       "altaria-b1-184&espeon-b3a-020": opponents.slice(0, 4).map((name, index) => ({
         name,
@@ -551,7 +551,10 @@ describe("ComparePage matchup population", () => {
     const section = screen.getByRole("heading", { name: "Matchups" }).parentElement;
     expect(section?.querySelectorAll("tbody tr")).toHaveLength(6);
     expect(screen.getByText(/Plotted: the 3 heaviest opponents by meta share that both decks have played\./)).toBeInTheDocument();
-    expect(section?.querySelector("[data-points]")).toHaveAttribute("data-points", "3");
+    const chart = await screen.findByRole("img", {
+      name: "Altaria / Espeon vs Charizard ex / Pidgeot",
+    });
+    expect(chart).toHaveAttribute("data-points", "3");
   });
 
   it.each([0, 1, 2])("leaves the ring and its sentence out with %i shared opponents", (shared) => {

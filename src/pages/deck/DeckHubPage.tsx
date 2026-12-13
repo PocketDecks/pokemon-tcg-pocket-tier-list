@@ -23,6 +23,7 @@ import { MIN_MATCHUP_GAMES } from "../../app/config";
 import { newestCoveredExpansion } from "../../app/expansion-feed.mjs";
 import { ALL_EXPANSIONS } from "../../app/constants";
 import DeckArt from "../../components/DeckArt";
+import WindowToggle from "../../components/WindowToggle";
 import SeoContent from "../../components/SeoContent";
 import DeckHubHeadTags, { type HubHeadStatus } from "./DeckHubHeadTags";
 import CoreCardSection from "./CoreCardSection";
@@ -623,6 +624,7 @@ const HubPage = () => {
       <DeckHubHeadTags name={name} slug={hubSlug ?? ""} status={headStatus} />
       <Header>
         <Title>{t("deckHub.title", { name })}</Title>
+        <WindowToggle />
         {status === "loading" ? null : decks === null ? (
           <Summary>{t("deckHub.unavailable")}</Summary>
         ) : liveVariants.length > 0 ? (

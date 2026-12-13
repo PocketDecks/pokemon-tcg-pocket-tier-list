@@ -3,6 +3,7 @@ import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { MemoryRouter, Route, Routes } from "react-router";
 import i18n from "../../../i18n";
+import { EntitlementContext } from "../../../contexts/entitlement-state";
 import DeckHubPage from "../DeckHubPage";
 
 const decksState = vi.hoisted(() => ({
@@ -97,11 +98,13 @@ const stubHubFiles = (files: Record<string, unknown>) =>
 const renderAt = (path: string) =>
   render(
     <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
-      <MemoryRouter initialEntries={[path]}>
-        <Routes>
-          <Route path="/deck/:deckId" element={<DeckHubPage />} />
-        </Routes>
-      </MemoryRouter>
+      <EntitlementContext.Provider value={{ status: "free", expiresAt: null }}>
+        <MemoryRouter initialEntries={[path]}>
+          <Routes>
+            <Route path="/deck/:deckId" element={<DeckHubPage />} />
+          </Routes>
+        </MemoryRouter>
+      </EntitlementContext.Provider>
     </QueryClientProvider>
   );
 
@@ -225,11 +228,13 @@ describe("DeckHubPage", () => {
     };
     render(
       <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
-        <MemoryRouter initialEntries={["/ja/deck/mega-altaria-ex"]}>
-          <Routes>
-            <Route path="/ja/deck/:deckId" element={<DeckHubPage />} />
-          </Routes>
-        </MemoryRouter>
+        <EntitlementContext.Provider value={{ status: "free", expiresAt: null }}>
+          <MemoryRouter initialEntries={["/ja/deck/mega-altaria-ex"]}>
+            <Routes>
+              <Route path="/ja/deck/:deckId" element={<DeckHubPage />} />
+            </Routes>
+          </MemoryRouter>
+        </EntitlementContext.Provider>
       </QueryClientProvider>
     );
     const hrefs = screen
@@ -633,13 +638,15 @@ describe("DeckHubPage landmarks", () => {
     decksState.value = { decks: [], metaShareBySlug: {}, status: "ready" };
     const { container } = render(
       <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
-        <main>
-          <MemoryRouter initialEntries={["/deck/mega-greninja-ex"]}>
-            <Routes>
-              <Route path="/deck/:deckId" element={<DeckHubPage />} />
-            </Routes>
-          </MemoryRouter>
-        </main>
+        <EntitlementContext.Provider value={{ status: "free", expiresAt: null }}>
+          <main>
+            <MemoryRouter initialEntries={["/deck/mega-greninja-ex"]}>
+              <Routes>
+                <Route path="/deck/:deckId" element={<DeckHubPage />} />
+              </Routes>
+            </MemoryRouter>
+          </main>
+        </EntitlementContext.Provider>
       </QueryClientProvider>
     );
     expect(container.querySelectorAll("main")).toHaveLength(1);

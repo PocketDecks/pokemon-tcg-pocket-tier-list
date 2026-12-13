@@ -19,6 +19,7 @@ import { useMetaWindow } from "../../app/use-meta-window";
 import { buildShareModel } from "../../app/share-model";
 import useWindowSearchParam from "../../app/use-window-search-param";
 import ShareDeckCode from "../../components/ShareDeckCode";
+import WindowToggle from "../../components/WindowToggle";
 import ShareDeckOverview from "../../components/ShareDeckOverview";
 import Tooltip from "../../components/Tooltip";
 import type { MetaShareEntry } from "../../types/pipeline-data";
@@ -214,6 +215,7 @@ const DeckDetailPage = () => {
     <>
       <DeckHeadTags deck={deck} />
       <DeckHero deck={deck} tier={tierForDeck(tiers, deck.id)} stats={heroStats} />
+      <WindowToggle />
       <DeckActions>
         {compareAllowed ? (
           <CompareDeckLink to={compareTo}>{t("compare.compareThis")}</CompareDeckLink>

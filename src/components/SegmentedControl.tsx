@@ -37,7 +37,9 @@ const ToggleButton = styled.button<{ $active: boolean; $locked?: boolean }>`
   flex: 1 1 0;
   min-width: 0;
   justify-content: center;
-  white-space: nowrap;
+  white-space: normal;
+  text-align: center;
+  line-height: 1.25;
 
   @media (pointer: coarse) {
     min-height: 4.4rem;

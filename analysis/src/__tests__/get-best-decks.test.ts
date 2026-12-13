@@ -95,9 +95,9 @@ const names = Array.from({ length: ARCHETYPES }, (_, index) => `arch-${index}`);
 
 const premiumGeneration = (count30d: number, countAll: number, label: string) => {
   const files = Object.fromEntries(PREMIUM_ARTEFACT_NAMES.map((name) => [name, "[]"]));
-  files["best-decks-30d"] = JSON.stringify(Array.from({ length: count30d }, (_, index) => ({ name: `${label}-30d-${index}` })));
+  files["best-decks-10d"] = JSON.stringify(Array.from({ length: count30d }, (_, index) => ({ name: `${label}-10d-${index}` })));
   files["best-decks-all"] = JSON.stringify(Array.from({ length: countAll }, (_, index) => ({ name: `${label}-all-${index}` })));
-  files["meta-share-30d"] = JSON.stringify({ generatedAt: DECK_DATE, decks: [] });
+  files["meta-share-10d"] = JSON.stringify({ generatedAt: DECK_DATE, decks: [] });
   files["meta-share-all"] = JSON.stringify({ generatedAt: DECK_DATE, decks: [] });
   return files;
 };
@@ -165,10 +165,10 @@ describe("run", () => {
 
     expect(writeArtefacts).toHaveBeenCalledTimes(1);
     const files = writeArtefacts.mock.calls[0][0] as Record<string, string>;
-    expect(Object.keys(files)).toHaveLength(22);
+    expect(Object.keys(files)).toHaveLength(28);
     for (const name of [
       "../public/data/best-decks.json",
-      "../public/data/best-decks-10d.json",
+      "../public/data/best-decks-30d.json",
       "../public/data/best-decks-20d.json",
       "../public/data/card-scores.json",
       "../public/data/historical-trends.json",
@@ -209,20 +209,20 @@ describe("run", () => {
     );
   });
 
-  it("keeps the 30d and all-time artefacts out of the public data directory", async () => {
+  it("keeps the 10d and all-time artefacts out of the public data directory", async () => {
     await run();
 
     const files = writeArtefacts.mock.calls[0][0] as Record<string, string>;
     const publicKeys = Object.keys(files).filter((key) => key.startsWith("../public/data/"));
-    expect(publicKeys.filter((key) => /-(30d|all).json$/.test(key))).toEqual([]);
-    expect(publicKeys).toHaveLength(12);
+    expect(publicKeys.filter((key) => /-(10d|all).json$/.test(key))).toEqual([]);
+    expect(publicKeys).toHaveLength(14);
   });
 
   it("publishes every deck's matchup rows and movement only for the ten free decks of each window", async () => {
     await run();
 
     const files = writeArtefacts.mock.calls[0][0] as Record<string, string>;
-    for (const [suffix, window] of [["", "20d"], ["-10d", "10d"], ["-20d", "20d"]]) {
+    for (const [suffix, window] of [["", "30d"], ["-20d", "20d"], ["-30d", "30d"]]) {
       const ranked = JSON.parse(files[`../public/data/best-decks-${window}.json`]);
       const free = freeDeckNames(ranked);
       const matchups = JSON.parse(files[`../public/data/matchup-data${suffix}.json`]);
@@ -242,12 +242,12 @@ describe("run", () => {
     }
   });
 
-  it("keeps the full 10d and 20d meta share in the premium directory and no 10d or 20d matchups", async () => {
+  it("keeps the full 10d meta share in the premium directory and no 10d matchups", async () => {
     await run();
 
     const files = writeArtefacts.mock.calls[0][0] as Record<string, string>;
-    for (const window of ["10d", "20d"]) {
-      expect(files).not.toHaveProperty([path.join(PREMIUM_TEST_DIR, `matchup-data-${window}.json`)]);
+    for (const window of ["10d"]) {
+      expect(files).toHaveProperty([path.join(PREMIUM_TEST_DIR, `matchup-data-${window}.json`)]);
       const share = JSON.parse(files[path.join(PREMIUM_TEST_DIR, `meta-share-${window}.json`)]);
 
       for (const entry of share.decks as object[]) {
@@ -275,10 +275,9 @@ describe("run", () => {
 
     const files = writeArtefacts.mock.calls[0][0] as Record<string, string>;
     const premium = Object.fromEntries(
-      PREMIUM_ARTEFACT_NAMES.map((name) => [
-        name,
-        files[path.join(PREMIUM_TEST_DIR, `${name}.json`)],
-      ])
+      PREMIUM_ARTEFACT_NAMES.filter(
+        (name) => !name.startsWith("card-scores-") && !name.startsWith("historical-trends-")
+      ).map((name) => [name, files[path.join(PREMIUM_TEST_DIR, `${name}.json`)]])
     );
     expect(files["../public/data/data-version.json"]).toBe(
       renderDataVersion(premiumVersion(premium))
@@ -295,7 +294,7 @@ describe("run", () => {
   it("lists a deck only the premium windows offer, by name and window", async () => {
     getDecks.mockReturnValue([
       ...makeDecks(),
-      ...makeDecks("2026-09-01T02:00:00.000Z")
+      ...makeDecks("2026-08-21T02:00:00.000Z")
         .slice(0, 1)
         .map((deck) => ({ ...deck, id: "old-deck", name: "old-arch" })),
     ]);
@@ -304,14 +303,14 @@ describe("run", () => {
 
     const files = writeArtefacts.mock.calls[0][0] as Record<string, string>;
     expect(JSON.parse(files["../src/data/premium-deck-slugs.json"])).toEqual({
-      "old-arch": ["30d", "all"],
+      "old-arch": ["all"],
     });
   });
 
   it("stages an image for a deck only the premium windows offer", async () => {
     getDecks.mockReturnValue([
       ...makeDecks(),
-      ...makeDecks("2026-09-01T02:00:00.000Z")
+      ...makeDecks("2026-08-21T02:00:00.000Z")
         .slice(0, 1)
         .map((deck) => ({ ...deck, id: "old-deck", name: "old-arch" })),
     ]);
@@ -409,7 +408,7 @@ describe("run", () => {
     const failure = (await run().catch((error: unknown) => error)) as Error;
 
     expect(failure.message).toContain(
-      "20 decks matched no listing, 33.3% of the qualified games in 20d, the limit is 25%"
+      "20 decks matched no listing, 33.3% of the qualified games in 30d, the limit is 25%"
     );
     expect(writeArtefacts).not.toHaveBeenCalled();
     expect(discard).toHaveBeenCalledTimes(1);
@@ -420,16 +419,21 @@ describe("run", () => {
 
     const baseline = path.join(PREVIOUS_TEST_DIR, DEFAULT_VERSION);
     expect(vi.mocked(readPreviousArchetypeCount).mock.calls).toEqual([
-      ...["10d", "20d"].map((window) => [
+      [
+        path.join(baseline, "best-decks-10d.json"),
+        path.join(baseline, "meta-share-10d.json"),
+        EXPANSION_RELEASE_DATE,
+      ],
+      ...["20d", "30d"].map((window) => [
         `../public/data/best-decks-${window}.json`,
         `../public/data/meta-share-${window}.json`,
         EXPANSION_RELEASE_DATE,
       ]),
-      ...["30d", "all"].map((window) => [
-        path.join(baseline, `best-decks-${window}.json`),
-        path.join(baseline, `meta-share-${window}.json`),
+      [
+        path.join(baseline, "best-decks-all.json"),
+        path.join(baseline, "meta-share-all.json"),
         EXPANSION_RELEASE_DATE,
-      ]),
+      ],
     ]);
   });
 
@@ -437,7 +441,7 @@ describe("run", () => {
     await expect(run()).resolves.toBeUndefined();
 
     const windows = vi.mocked(assertPublishable).mock.calls[0][0].windows;
-    expect(windows.filter((window) => ["30d", "all"].includes(window.id)).map((window) => window.previousArchetypeCount)).toEqual([null, null]);
+    expect(windows.filter((window) => ["10d", "all"].includes(window.id)).map((window) => window.previousArchetypeCount)).toEqual([null, null]);
     expect(writeArtefacts).toHaveBeenCalledTimes(1);
   });
 
@@ -466,7 +470,7 @@ describe("run", () => {
     }
 
     const windows = vi.mocked(assertPublishable).mock.calls[0][0].windows;
-    expect(windows.find((window) => window.id === "30d")?.previousArchetypeCount).toBe(30);
+    expect(windows.find((window) => window.id === "10d")?.previousArchetypeCount).toBe(30);
     expect(windows.find((window) => window.id === "all")?.previousArchetypeCount).toBe(35);
   });
 
@@ -497,9 +501,9 @@ describe("run", () => {
     }
 
     const windows = vi.mocked(assertPublishable).mock.calls[0][0].windows;
-    expect(windows.find((window) => window.id === "30d")?.previousArchetypeCount).toBe(31);
+    expect(windows.find((window) => window.id === "10d")?.previousArchetypeCount).toBe(31);
     expect(windows.find((window) => window.id === "all")?.previousArchetypeCount).toBe(34);
-    expect(windows.filter((window) => ["10d", "20d"].includes(window.id)).map((window) => window.previousArchetypeCount)).toEqual([17, 17]);
+    expect(windows.filter((window) => ["20d", "30d"].includes(window.id)).map((window) => window.previousArchetypeCount)).toEqual([17, 17]);
   });
 
   it("treats a missing local snapshot as a first publish instead of refusing", async () => {
@@ -519,7 +523,7 @@ describe("run", () => {
     }
 
     const windows = vi.mocked(assertPublishable).mock.calls[0][0].windows;
-    expect(windows.filter((window) => ["30d", "all"].includes(window.id)).map((window) => window.previousArchetypeCount)).toEqual([null, null]);
+    expect(windows.filter((window) => ["10d", "all"].includes(window.id)).map((window) => window.previousArchetypeCount)).toEqual([null, null]);
     expect(writeArtefacts).toHaveBeenCalledTimes(1);
   });
 
@@ -529,7 +533,7 @@ describe("run", () => {
     await expect(run()).resolves.toBeUndefined();
 
     const windows = vi.mocked(assertPublishable).mock.calls[0][0].windows;
-    expect(windows.filter((window) => ["30d", "all"].includes(window.id)).map((window) => window.previousArchetypeCount)).toEqual([null, null]);
+    expect(windows.filter((window) => ["10d", "all"].includes(window.id)).map((window) => window.previousArchetypeCount)).toEqual([null, null]);
     expect(writeArtefacts).toHaveBeenCalledTimes(1);
   });
 

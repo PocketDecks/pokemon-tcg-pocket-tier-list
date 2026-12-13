@@ -15,7 +15,7 @@ export const WINDOW_LENGTH_DAYS = { "10d": 10, "20d": 20, "30d": 30, all: null }
 export const ARTEFACT_BASES = ["best-decks", "meta-share", "matchup-data"];
 
 // Alphabetical, which is the order premium artefacts are listed in.
-export const PREMIUM_BASES = [...ARTEFACT_BASES].sort();
+export const PREMIUM_BASES = [...ARTEFACT_BASES, "card-scores", "historical-trends"].sort();
 
 // Best decks and matchups keep their full content in the public file; only meta share is cut down.
 export const TRIMMED_BASES = ["meta-share"];

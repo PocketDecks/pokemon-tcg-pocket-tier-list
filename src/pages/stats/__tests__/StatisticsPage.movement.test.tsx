@@ -10,7 +10,9 @@ import { ContentReadyProvider } from "../../../ads/ContentReadyContext";
 import i18n from "../../../i18n";
 
 const { usePipelineTrends } = vi.hoisted(() => ({ usePipelineTrends: vi.fn() }));
-const premiumData = vi.hoisted(() => ({ current: null as ((name: string) => Promise<unknown>) | null }));
+const premiumData = vi.hoisted(() => ({
+  current: null as ((name: string) => Promise<import("../../../app/json").JsonValue>) | null,
+}));
 
 vi.mock("../../../app/use-is-premium", async (importOriginal) => {
   const actual = await importOriginal<typeof import("../../../app/use-is-premium")>();
@@ -55,9 +57,9 @@ const jsonResponse = (body: unknown) =>
 
 const renderPage = (metaShareDecks: unknown[], initialWindow?: "10d") => {
   premiumData.current = async (name: string) => {
-    if (name.startsWith("best-decks")) return decks;
+    if (name.startsWith("best-decks")) return decks as unknown as import("../../../app/json").JsonValue;
     if (name.startsWith("meta-share")) {
-      return { generatedAt: "2026-08-24T00:00:00Z", windowDays: 10, decks: metaShareDecks };
+      return { generatedAt: "2026-08-24T00:00:00Z", windowDays: 10, decks: metaShareDecks } as unknown as import("../../../app/json").JsonValue;
     }
     if (name.startsWith("matchup-data")) return {};
     return {};

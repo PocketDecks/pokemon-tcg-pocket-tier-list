@@ -176,6 +176,7 @@ const MatchupRadar = ({ points, nameA, nameB, colors, shareLabel, gamesLabel, vs
         <ResponsiveContainer width="100%" height="100%">
           <RadarChart
             data={points}
+            accessibilityLayer={false}
             outerRadius={frameSize !== null ? radarOuterRadius(frameSize.width, frameSize.height) : "50%"}
             margin={RADAR_MARGIN}
           >

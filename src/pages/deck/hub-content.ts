@@ -92,11 +92,13 @@ export const newestFirst = <T extends HubVariantRecord>(variants: T[]): T[] =>
   [...variants].sort((a, b) => b.lastSeen.localeCompare(a.lastSeen) || byText(a.variant, b.variant));
 
 export interface ArchetypeTotals {
-  winRate: number;
+  winRate: number | null;
   totalGames: number;
-  shareOfField: number;
-  fieldGames: number;
+  shareOfField: number | null;
+  shareGames: number;
+  fieldGames: number | null;
   variants: number;
+  shareVariants: number;
 }
 
 export const archetypeTotals = (
@@ -112,22 +114,32 @@ export const archetypeTotals = (
   let total = 0;
   let shareGames = 0;
   let counted = 0;
+  let shareCounted = 0;
+  let shareKnown = false;
   for (const variant of variants) {
     if (variant.winRate !== null && variant.totalGames !== null && variant.totalGames > 0) {
       wins += variant.winRate * variant.totalGames;
       total += variant.totalGames;
       counted += 1;
     }
-    if (variant.windowGames !== null) shareGames += variant.windowGames;
+    if (variant.share !== null && variant.windowGames !== null) {
+      shareGames += variant.windowGames;
+      shareCounted += 1;
+      shareKnown = true;
+    }
   }
-  if (total === 0 || counted === 0) return null;
+  if (counted === 0 && !shareKnown) return null;
   return {
-    winRate: wins / total,
+    winRate: total > 0 ? wins / total : null,
     totalGames: total,
     shareOfField:
-      fieldGames !== null && fieldGames > 0 ? shareGames / fieldGames : shareGames,
-    fieldGames: fieldGames ?? shareGames,
+      shareKnown && fieldGames !== null && fieldGames > 0
+        ? shareGames / fieldGames
+        : null,
+    shareGames,
+    fieldGames,
     variants: counted,
+    shareVariants: shareCounted,
   };
 };
 

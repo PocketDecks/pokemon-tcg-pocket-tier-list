@@ -401,10 +401,12 @@ describe("DeckHubPage content", () => {
     renderAt("/deck/mega-greninja-ex");
 
     expect(await screen.findByText("Peak share")).toBeTruthy();
-    expect(screen.getByText("Combined win rate")).toBeTruthy();
+    expect(screen.getByText("Combined observed win rate")).toBeTruthy();
     expect(screen.getByText("55.0%")).toBeTruthy();
     expect(screen.getByText("Combined meta share")).toBeTruthy();
     expect(screen.getByText("100.0%")).toBeTruthy();
+    expect(screen.getByText("Across 400 games")).toBeTruthy();
+    expect(screen.getByText("Across 1 variants · 150 qualified games of 150")).toBeTruthy();
     expect(screen.getAllByText("13.0%").length).toBeGreaterThan(0);
     const tracked = screen.getByText("Variants tracked");
     expect(tracked.parentElement?.textContent).toContain("Variants tracked2Seen from");
@@ -433,10 +435,14 @@ describe("DeckHubPage content", () => {
     };
     renderAt("/deck/mega-greninja-ex");
 
-    const winRate = await screen.findByText("Combined win rate");
+    const winRate = await screen.findByText("Combined observed win rate");
     expect(winRate.parentElement?.textContent).toContain("72.5%");
+    expect(winRate.parentElement?.textContent).toContain("Across 400 games");
     const metaShare = screen.getByText("Combined meta share");
     expect(metaShare.parentElement?.textContent).toContain("100.0%");
+    expect(metaShare.parentElement?.textContent).toContain(
+      "Across 2 variants · 130 qualified games of 130"
+    );
     expect(screen.getByText("52.0% model-expected win rate · 0.6% meta share")).toBeTruthy();
     expect(screen.getByText("60.0% model-expected win rate · 0.7% meta share")).toBeTruthy();
   });
@@ -456,6 +462,71 @@ describe("DeckHubPage content", () => {
     expect(await screen.findByText(/Mega Greninja ex is tracked on Top Pocket Decks in 2 variants/)).toBeTruthy();
     expect(screen.getByText(/Its first sighting was on 31 Oct 2025/)).toBeTruthy();
     expect(screen.getByText(/observed win rate of 52\.0% and a 100\.0% combined meta share/)).toBeTruthy();
+  });
+
+  it("labels the strongest variant fallback as variant-specific, never combined or observed", async () => {
+    decksState.value = {
+      decks: [liveGreninja],
+      metaShareBySlug: { [GRENINJA]: { share: 0.015, windowGames: 150 } },
+      status: "ready",
+    };
+    matchupsState.value = { matchupsByName: {}, loading: false, error: null };
+    renderAt("/deck/mega-greninja-ex");
+
+    expect(screen.queryByText("Combined observed win rate")).toBeNull();
+    const fallback = screen.getByText("Top-ranked variant · model-expected");
+    expect(fallback.parentElement?.textContent).toContain("52.0%");
+    expect(document.body.textContent).not.toContain("{{variants}}");
+    expect(document.body.textContent).not.toContain("Across its variants, this archetype has an observed");
+    expect(
+      await screen.findByText(
+        "Its top-ranked variant has a model-expected win rate of 52.0% in the current tournament data; no combined observed total is recorded yet."
+      )
+    ).toBeTruthy();
+  });
+
+  it("omits the combined share stat entirely when meta-share data is absent", async () => {
+    decksState.value = {
+      decks: [liveGreninja],
+      metaShareBySlug: null as unknown as object,
+      status: "ready",
+    };
+    matchupsState.value = {
+      matchupsByName: { [GRENINJA]: [{ name: "Total", winRate: 0.55, totalGames: 400 }] },
+      loading: false,
+      error: null,
+    };
+    renderAt("/deck/mega-greninja-ex");
+
+    expect(await screen.findByText("Combined observed win rate")).toBeTruthy();
+    expect(screen.queryByText("Combined meta share")).toBeNull();
+    expect(document.body.textContent).not.toContain("0.0%");
+  });
+
+  it("names the strongest variant as the Matchups population and states the core scope", async () => {
+    decksState.value = {
+      decks: [
+        liveGreninja,
+        liveDeck(VENUSAUR, 10, ["Venusaur ex", "Bulbasaur"]),
+      ],
+      metaShareBySlug: {},
+      status: "ready",
+    };
+    matchupsState.value = {
+      matchupsByName: {
+        [GRENINJA]: [
+          { name: "Total", winRate: 0.55, totalGames: 400 },
+          { name: VENUSAUR, winRate: 0.7, totalGames: 30 },
+        ],
+      },
+      loading: false,
+      error: null,
+    };
+    renderAt("/deck/mega-greninja-ex");
+
+    expect(await screen.findByText("Top-ranked variant matchups")).toBeTruthy();
+    expect(screen.getByText(/Observed rates for Mega Greninja ex \/ Greninja ex only/)).toBeTruthy();
+    expect(screen.getByText("This archetype has 2 recorded variants.")).toBeTruthy();
   });
 
   it("states the last sighting and the covered expansion when the hub has no live variant", async () => {

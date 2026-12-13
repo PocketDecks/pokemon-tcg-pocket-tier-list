@@ -440,24 +440,23 @@ const HubPage = () => {
   );
   const liveStatus = decks === null
     ? null
-    : totals
+    : totals?.winRate !== null && totals?.winRate !== undefined && totals.shareOfField !== null
     ? t("hub.liveStatus", {
         ns: "seo",
-        variants: totals.variants,
+        variants: totals.shareVariants,
         winRate: percent(totals.winRate),
         metaShare: shareText(totals.shareOfField),
       })
+    : totals?.winRate !== null && totals?.winRate !== undefined
+    ? t("hub.liveStatusStrongest", {
+        ns: "seo",
+        winRate: percent(strongestDeck?.expectedWinRate ?? totals.winRate),
+      })
     : strongestDeck
-    ? strongestShare === undefined
-      ? t("hub.liveStatusNoShare", {
-          ns: "seo",
-          winRate: percent(strongestDeck.expectedWinRate),
-        })
-      : t("hub.liveStatus", {
-          ns: "seo",
-          winRate: percent(strongestDeck.expectedWinRate),
-          metaShare: shareText(strongestShare),
-        })
+    ? t("hub.liveStatusStrongest", {
+        ns: "seo",
+        winRate: percent(strongestDeck.expectedWinRate),
+      })
     : latest
       ? t("hub.retiredStatus", {
           ns: "seo",
@@ -490,30 +489,35 @@ const HubPage = () => {
         });
 
   const stats: { label: string; value: string; note?: string }[] = [];
-  if (totals) {
-    stats.push(
-      {
-        label: t("deckHub.statWinRate"),
-        value: `${percent(totals.winRate)}%`,
-        note: t("deckHub.combinedNote", { games: totals.totalGames }),
-      },
-      {
-        label: t("deckHub.statMetaShare"),
-        value: `${shareText(totals.shareOfField)}%`,
-        note: t("deckHub.combinedShareNote", {
-          variants: totals.variants,
-          games: totals.totalGames,
-        }),
-      }
-    );
-  } else if (strongestDeck) {
+  if (totals?.winRate !== null && totals?.winRate !== undefined) {
     stats.push({
       label: t("deckHub.statWinRate"),
-      value: `${percent(strongestDeck.expectedWinRate)}%`,
+      value: `${percent(totals.winRate)}%`,
+      note: t("deckHub.combinedNote", { games: totals.totalGames }),
     });
-    if (strongestShare !== undefined) {
-      stats.push({ label: t("deckHub.statMetaShare"), value: `${shareText(strongestShare)}%` });
-    }
+  } else if (strongestDeck) {
+    stats.push({
+      label: t("deckHub.variantWinRate"),
+      value: `${percent(strongestDeck.expectedWinRate)}%`,
+      note: t("deckHub.variantWinRateNote"),
+    });
+  }
+  if (totals?.shareOfField !== null && totals?.shareOfField !== undefined) {
+    stats.push({
+      label: t("deckHub.statMetaShare"),
+      value: `${shareText(totals.shareOfField)}%`,
+      note: t("deckHub.combinedShareNote", {
+        variants: totals.shareVariants,
+        games: totals.shareGames,
+        field: totals.fieldGames,
+      }),
+    });
+  } else if (strongestShare !== undefined) {
+    stats.push({
+      label: t("deckHub.variantShare"),
+      value: `${shareText(strongestShare)}%`,
+      note: t("deckHub.variantShareNote"),
+    });
   }
   if (peak !== null) {
     stats.push({
@@ -610,6 +614,7 @@ const HubPage = () => {
         <>
           <Section>
             <SectionTitle>{t("deckHub.coreCardsShared")}</SectionTitle>
+            <Muted>{t("deckHub.coreScope", { count: records.length })}</Muted>
             <CoreCardSection
               cards={namedCore}
               empty={<Muted>{t("deckHub.noSharedCoreCards")}</Muted>}
@@ -617,7 +622,12 @@ const HubPage = () => {
           </Section>
           {strongestDeck && hasMatchups && (
             <Section>
-              <SectionTitle>{t("deckHub.matchups")}</SectionTitle>
+              <SectionTitle>{t("deckHub.matchupsVariant")}</SectionTitle>
+              <Muted>
+                {t("deckHub.matchupsVariantNote", {
+                  variant: variantDisplayName(strongest?.name ?? strongestDeck.name, strongestDeck),
+                })}
+              </Muted>
               <Columns>
                 <div>
                   <SubTitle>{t("deckHub.bestMatchups")}</SubTitle>

@@ -503,6 +503,56 @@ describe("DeckHubPage content", () => {
     expect(document.body.textContent).not.toContain("0.0%");
   });
 
+  it("describes a present combined win rate as observed even when share data is absent", async () => {
+    decksState.value = {
+      decks: [liveGreninja],
+      metaShareBySlug: null as unknown as object,
+      status: "ready",
+    };
+    matchupsState.value = {
+      matchupsByName: { [GRENINJA]: [{ name: "Total", winRate: 0.55, totalGames: 400 }] },
+      loading: false,
+      error: null,
+    };
+    renderAt("/deck/mega-greninja-ex");
+
+    expect(await screen.findByText("Combined observed win rate")).toBeTruthy();
+    expect(screen.getByText("55.0%")).toBeTruthy();
+    expect(
+      await screen.findByText(
+        "Across its 1 live variants, this archetype has an observed win rate of 55.0% in the current tournament data."
+      )
+    ).toBeTruthy();
+    expect(document.body.textContent).not.toContain("no combined observed total is recorded yet");
+    expect(document.body.textContent).not.toContain("{{variants}}");
+  });
+
+  it("names the win-rate population in the SEO sentence under partial missingness", async () => {
+    const secondVariant = "mega-greninja-ex-c1-042&greninja-a1-089";
+    decksState.value = {
+      decks: [
+        liveDeck(GRENINJA, 70, ["Mega Greninja ex", "Greninja ex"], [], 0.52),
+        liveDeck(secondVariant, 40, ["Mega Greninja ex", "Greninja"], [], 0.6),
+      ],
+      metaShareBySlug: { [GRENINJA]: { share: 0.006, windowGames: 60 } },
+      status: "ready",
+    };
+    matchupsState.value = {
+      matchupsByName: {
+        [GRENINJA]: [{ name: "Total", winRate: 0.5, totalGames: 100 }],
+        [secondVariant]: [{ name: "Total", winRate: 0.8, totalGames: 300 }],
+      },
+      loading: false,
+      error: null,
+    };
+    renderAt("/deck/mega-greninja-ex");
+
+    // share exists for the first variant only, so the full combined sentence
+    // still renders, keyed to the two-variant win-rate population
+    expect(await screen.findByText(/Across its 2 live variants, this archetype has an observed win rate of 72\.5% and a 100\.0% combined meta share/)).toBeTruthy();
+    expect(document.body.textContent).not.toContain("Across its 1 live variants");
+  });
+
   it("names the strongest variant as the Matchups population and states the core scope", async () => {
     decksState.value = {
       decks: [

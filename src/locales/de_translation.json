@@ -451,12 +451,13 @@
     "metaShareCompact": "{{value}}% Meta",
     "allVariantsShort": "Alle Varianten",
     "matchupsVariant": "Matchups der bestplatzierten Variante",
-    "coreScope": "Dieser Archetyp hat {{count}} erfasste Varianten.",
     "variantWinRateNote": "Bestplatzierte Variante · modell-erwartet",
     "variantShareNote": "Bestplatzierte Variante",
     "matchupsVariantNote": "Beobachtete Raten nur für {{variant}}.",
     "variantWinRate": "Siegquote der Variante",
-    "variantShare": "Meta-Anteil der Variante"
+    "variantShare": "Meta-Anteil der Variante",
+    "coreScope_one": "Dieser Archetyp hat {{count}} erfasste Variante.",
+    "coreScope_other": "Dieser Archetyp hat {{count}} erfasste Varianten."
   },
   "expansionPage": {
     "home": "Startseite",

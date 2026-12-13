@@ -450,12 +450,13 @@
     "metaShareCompact": "メタ{{value}}%",
     "allVariantsShort": "すべての変種",
     "matchupsVariant": "最上位リストの相性",
-    "coreScope": "このアーキタイプには{{count}}件の記録された変種があります。",
     "variantWinRateNote": "最上位変種 · モデル期待値",
     "variantShareNote": "最上位変種",
     "matchupsVariantNote": "{{variant}} のみの観測レートです。",
     "variantWinRate": "変種の勝率",
-    "variantShare": "変種のメタシェア"
+    "variantShare": "変種のメタシェア",
+    "coreScope_one": "このアーキタイプには{{count}}件の記録された変種があります。",
+    "coreScope_other": "このアーキタイプには{{count}}件の記録された変種があります。"
   },
   "expansionPage": {
     "home": "ホーム",

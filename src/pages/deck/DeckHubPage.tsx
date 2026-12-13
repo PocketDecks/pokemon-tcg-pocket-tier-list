@@ -443,14 +443,15 @@ const HubPage = () => {
     : totals?.winRate !== null && totals?.winRate !== undefined && totals.shareOfField !== null
     ? t("hub.liveStatus", {
         ns: "seo",
-        variants: totals.shareVariants,
+        variants: totals.variants,
         winRate: percent(totals.winRate),
         metaShare: shareText(totals.shareOfField),
       })
     : totals?.winRate !== null && totals?.winRate !== undefined
-    ? t("hub.liveStatusStrongest", {
+    ? t("hub.liveStatusObserved", {
         ns: "seo",
-        winRate: percent(strongestDeck?.expectedWinRate ?? totals.winRate),
+        variants: totals.variants,
+        winRate: percent(totals.winRate),
       })
     : strongestDeck
     ? t("hub.liveStatusStrongest", {

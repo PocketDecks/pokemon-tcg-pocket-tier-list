@@ -451,12 +451,13 @@
     "metaShareCompact": "{{value}}% meta",
     "allVariantsShort": "All variants",
     "matchupsVariant": "Top-ranked variant matchups",
-    "coreScope": "This archetype has {{count}} recorded variants.",
     "variantWinRateNote": "Top-ranked variant · model-expected",
     "variantShareNote": "Top-ranked variant",
     "matchupsVariantNote": "Observed rates for {{variant}} only.",
     "variantWinRate": "Variant win rate",
-    "variantShare": "Variant meta share"
+    "variantShare": "Variant meta share",
+    "coreScope_one": "This archetype has {{count}} recorded variant.",
+    "coreScope_other": "This archetype has {{count}} recorded variants."
   },
   "expansionPage": {
     "home": "Home",

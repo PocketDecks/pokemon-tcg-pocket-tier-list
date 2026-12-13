@@ -450,12 +450,13 @@
     "metaShareCompact": "环境 {{value}}%",
     "allVariantsShort": "全部变体",
     "matchupsVariant": "排名最高变体的对战",
-    "coreScope": "该原型共有 {{count}} 个已记录变体。",
     "variantWinRateNote": "排名最高变体 · 模型期望",
     "variantShareNote": "排名最高变体",
     "matchupsVariantNote": "仅为 {{variant}} 的观察率。",
     "variantWinRate": "变体胜率",
-    "variantShare": "变体环境占比"
+    "variantShare": "变体环境占比",
+    "coreScope_one": "该原型共有 {{count}} 个已记录变体。",
+    "coreScope_other": "该原型共有 {{count}} 个已记录变体。"
   },
   "expansionPage": {
     "home": "首页",

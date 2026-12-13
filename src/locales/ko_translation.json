@@ -450,12 +450,13 @@
     "metaShareCompact": "메타 {{value}}%",
     "allVariantsShort": "모든 변형",
     "matchupsVariant": "최상위 변형 매치업",
-    "coreScope": "이 아키타입에는 기록된 변형이 {{count}}개 있습니다.",
     "variantWinRateNote": "최상위 변형 · 모델 기대값",
     "variantShareNote": "최상위 변형",
     "matchupsVariantNote": "{{variant}}만의 관측 비율입니다.",
     "variantWinRate": "변형 승률",
-    "variantShare": "변형 메타 점유율"
+    "variantShare": "변형 메타 점유율",
+    "coreScope_one": "이 아키타입에는 기록된 변형이 {{count}}개 있습니다.",
+    "coreScope_other": "이 아키타입에는 기록된 변형이 {{count}}개 있습니다."
   },
   "expansionPage": {
     "home": "홈",

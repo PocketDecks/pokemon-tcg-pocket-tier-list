@@ -94,7 +94,8 @@
     "retiredStatus": "{{name}} was last seen on {{lastSeen}} and is not in the current meta for {{expansion}}.",
     "coreCards": "The most-included cards on the core list are {{cards}}.",
     "retiredStatusGeneric": "{{name}} was last seen on {{lastSeen}} and is not in the current meta.",
-    "liveStatusStrongest": "Its top-ranked variant has a model-expected win rate of {{winRate}}% in the current tournament data; no combined observed total is recorded yet."
+    "liveStatusStrongest": "Its top-ranked variant has a model-expected win rate of {{winRate}}% in the current tournament data; no combined observed total is recorded yet.",
+    "liveStatusObserved": "Across its {{variants}} live variants, this archetype has an observed win rate of {{winRate}}% in the current tournament data."
   },
   "supporter": {
     "heading": "Supporting Top Pocket Decks",

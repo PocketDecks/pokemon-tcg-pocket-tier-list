@@ -451,12 +451,13 @@
     "metaShareCompact": "{{value}}% quota",
     "allVariantsShort": "Todas as variantes",
     "matchupsVariant": "Confrontos da variante no topo",
-    "coreScope": "Este arquétipo tem {{count}} variantes registadas.",
     "variantWinRateNote": "Variante no topo · esperado pelo modelo",
     "variantShareNote": "Variante no topo",
     "matchupsVariantNote": "Taxas observadas apenas para {{variant}}.",
     "variantWinRate": "Taxa de vitórias da variante",
-    "variantShare": "Quota do meta da variante"
+    "variantShare": "Quota do meta da variante",
+    "coreScope_one": "Este arquétipo tem {{count}} variante registada.",
+    "coreScope_other": "Este arquétipo tem {{count}} variantes registadas."
   },
   "expansionPage": {
     "home": "Início",

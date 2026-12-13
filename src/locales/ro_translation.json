@@ -452,12 +452,13 @@
     "metaShareCompact": "{{value}}% pondere",
     "allVariantsShort": "Toate variantele",
     "matchupsVariant": "Meciurile variantei fruntașe",
-    "coreScope": "Acest arhetip are {{count}} variante înregistrate.",
     "variantWinRateNote": "Varianta fruntaşă · aşteptat de model",
     "variantShareNote": "Varianta fruntaşă",
     "matchupsVariantNote": "Rate observate numai pentru {{variant}}.",
     "variantWinRate": "Rata de victorii a variantei",
-    "variantShare": "Ponderea în meta a variantei"
+    "variantShare": "Ponderea în meta a variantei",
+    "coreScope_one": "Acest arhetip are {{count}} variantă înregistrată.",
+    "coreScope_other": "Acest arhetip are {{count}} variante înregistrate."
   },
   "expansionPage": {
     "home": "Acasă",

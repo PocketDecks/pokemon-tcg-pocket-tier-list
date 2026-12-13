@@ -71,8 +71,6 @@ const EyeButton = styled.button`
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-width: 24px;
-  min-height: 24px;
   margin-inline-start: 0.4rem;
   padding: 0.1rem;
   border: 0;
@@ -83,8 +81,8 @@ const EyeButton = styled.button`
 
   svg {
     display: block;
-    width: 20px;
-    height: 20px;
+    width: 1.1em;
+    height: 1.1em;
   }
 
   /* a touch surface has no hover to fall back on: the eye is the only way to

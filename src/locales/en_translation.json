@@ -237,7 +237,8 @@
     "privacy": "Privacy Policy",
     "privacySettings": "Privacy settings",
     "feedback": "Feedback",
-    "build": "Build"
+    "build": "Build",
+    "preview": "Preview"
   },
   "feedback": {
     "title": "Send feedback",

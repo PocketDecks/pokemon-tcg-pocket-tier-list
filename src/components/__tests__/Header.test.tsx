@@ -84,7 +84,7 @@ describe("Header", () => {
   it("stamps the footer with the build SHA so previews differ from live at a glance", () => {
     renderHeader(true);
     const stamp = within(screen.getByRole("contentinfo")).getByTestId("build-stamp");
-    expect(stamp).toHaveTextContent(/^Build \S{1,7}$/);
+    expect(stamp).toHaveTextContent(/^Build \S{1,7}( · Preview)?$/);
   });
 
   it("links the footer to the Supporter page", () => {

@@ -237,7 +237,8 @@
     "privacy": "Informativa sulla Privacy",
     "privacySettings": "Impostazioni privacy",
     "feedback": "Feedback",
-    "build": "Versione"
+    "build": "Versione",
+    "preview": "Anteprima"
   },
   "feedback": {
     "title": "Invia un feedback",

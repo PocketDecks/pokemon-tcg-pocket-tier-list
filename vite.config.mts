@@ -19,6 +19,13 @@ const buildSha = (): string => {
   }
 };
 
+const buildKind = (): string => {
+  if (process.env.VITE_BUILD_KIND) return process.env.VITE_BUILD_KIND;
+  if (process.env.GITHUB_EVENT_NAME === "pull_request") return "preview";
+  if (process.env.GITHUB_REF === "refs/heads/main") return "live";
+  return "dev";
+};
+
 const manropePreload = (): Plugin => {
   let manropeFont: string | undefined;
   return {
@@ -117,6 +124,7 @@ const cspBootstrap = (): Plugin => ({
 export default defineConfig({
   define: {
     "import.meta.env.VITE_BUILD_SHA": JSON.stringify(buildSha()),
+    "import.meta.env.VITE_BUILD_KIND": JSON.stringify(buildKind()),
   },
   plugins: [react(), manropePreload(), consentPending(), cspBootstrap()],
   envPrefix: "VITE_",

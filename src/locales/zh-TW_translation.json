@@ -237,7 +237,8 @@
     "privacy": "隱私權政策",
     "privacySettings": "隱私設定",
     "feedback": "意見回饋",
-    "build": "建置"
+    "build": "建置",
+    "preview": "預覽"
   },
   "feedback": {
     "title": "傳送意見回饋",

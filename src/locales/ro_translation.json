@@ -237,7 +237,8 @@
     "privacy": "Politica de confidențialitate",
     "privacySettings": "Setări de confidențialitate",
     "feedback": "Feedback",
-    "build": "Versiune"
+    "build": "Versiune",
+    "preview": "Previzualizare"
   },
   "feedback": {
     "title": "Trimite feedback",

@@ -237,7 +237,8 @@
     "privacy": "개인정보 처리방침",
     "privacySettings": "개인정보 설정",
     "feedback": "피드백",
-    "build": "빌드"
+    "build": "빌드",
+    "preview": "미리보기"
   },
   "feedback": {
     "title": "피드백 보내기",

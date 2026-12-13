@@ -237,7 +237,8 @@
     "privacy": "Datenschutz",
     "privacySettings": "Datenschutzeinstellungen",
     "feedback": "Feedback",
-    "build": "Build"
+    "build": "Build",
+    "preview": "Vorschau"
   },
   "feedback": {
     "title": "Feedback senden",

@@ -2,8 +2,22 @@ import { describe, expect, it } from "vitest";
 import { buildShareModel } from "../share-model";
 import type { ResolvedDeck } from "../deck-resolution";
 import type { MatchupType } from "../deck-types";
+import type { CardType } from "../cards-api";
 
-const card = (id: string) => ({ id, name: id, image: `https://cdn/cards/${id}.webp` });
+const card = (id: string): CardType => ({
+  id,
+  name: id,
+  rarity: "Diamond",
+  pack: "Genetic Apex",
+  type: "Basic",
+  supertype: "Pokemon",
+  health: 70,
+  stage: "Basic",
+  image: `https://cdn/cards/${id}.webp`,
+  ex: false,
+  set: "A1",
+  deckBuilderNr: 1,
+});
 
 const deck: ResolvedDeck = {
   id: "self-a1-001",
@@ -33,7 +47,7 @@ const deck: ResolvedDeck = {
   metaScore: null,
   iconPrimary: card("a1-001"),
   iconSecondary: null,
-} as unknown as ResolvedDeck;
+};
 
 const matchup = (name: string, winRate: number, totalGames = 100): MatchupType => ({ name, winRate, totalGames });
 
@@ -56,7 +70,7 @@ const build = (matchups: MatchupType[]) =>
 describe("buildShareModel", () => {
   it("orders strong opponents by win rate with a name tiebreak and caps at ten", () => {
     const many = Array.from({ length: 12 }, (_, index) =>
-      matchup(`opp-${String(index).padStart(2, "0")}`, 0.61 + index * 0.01)
+      matchup(`opp${String(index).padStart(2, "0")}-b1-0${String(index).padStart(2, "0")}`, 0.61 + index * 0.01)
     );
     const model = build([...many].reverse());
 
@@ -65,6 +79,18 @@ describe("buildShareModel", () => {
     expect(model.strong.map((row) => row.winRate)).toEqual(
       model.strong.map((row) => row.winRate).sort((a, b) => b - a)
     );
+    expect(model.strong.map((row) => row.name)).toEqual([
+      "Opp11",
+      "Opp10",
+      "Opp09",
+      "Opp08",
+      "Opp07",
+      "Opp06",
+      "Opp05",
+      "Opp04",
+      "Opp03",
+      "Opp02",
+    ]);
   });
 
   it("breaks win-rate ties by opponent name so both pages agree", () => {

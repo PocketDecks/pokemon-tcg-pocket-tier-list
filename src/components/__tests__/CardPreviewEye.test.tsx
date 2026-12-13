@@ -72,6 +72,15 @@ afterEach(() => {
 });
 
 describe("card preview eye", () => {
+  it("gives the eye a 24px box with a 20px glyph", () => {
+    render(<Harness />);
+    // jsdom has no layout, so the guard reads the declared sizes: the button
+    // box itself meets the 24px minimum target on every pointer type
+    expect(getComputedStyle(eye()).minWidth).toBe("24px");
+    expect(getComputedStyle(eye()).minHeight).toBe("24px");
+    expect(getComputedStyle(eye().querySelector("svg")!).width).toBe("20px");
+  });
+
   it("loads no image until there is intent", () => {
     render(<Harness />);
     expect(document.querySelector("img")).toBeNull();

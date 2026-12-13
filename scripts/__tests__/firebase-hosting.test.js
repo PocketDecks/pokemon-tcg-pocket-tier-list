@@ -59,11 +59,16 @@ const archive = JSON.parse(fs.readFileSync(path.join(DATA_DIR, "deck-archive.jso
 const liveSlugs = JSON.parse(fs.readFileSync(path.join(DATA_DIR, "best-decks.json"), "utf8")).map((deck) =>
   deckSlug(deck.name)
 );
+// premium-only decks get a prerendered shell page in both locales, so they
+// are live URLs even though the default feed does not list them
+const premiumSlugs = Object.keys(
+  JSON.parse(fs.readFileSync(path.join(__dirname, "..", "..", "src", "data", "premium-deck-slugs.json"), "utf8"))
+);
 const hubs = [...new Set(archive.map((entry) => entry.hub))];
 const DECK_FILES = new Set(["index.html", "404.html", "app-shell.html"]);
 for (const prefix of ["", "ja/"]) {
   for (const hub of hubs) DECK_FILES.add(`${prefix}deck/${hub}/index.html`);
-  for (const slug of liveSlugs) DECK_FILES.add(`${prefix}deck/${slug}/index.html`);
+  for (const slug of [...liveSlugs, ...premiumSlugs]) DECK_FILES.add(`${prefix}deck/${slug}/index.html`);
 }
 const resolveDeck = (requestPath) => resolveHosting(config, DECK_FILES, requestPath);
 

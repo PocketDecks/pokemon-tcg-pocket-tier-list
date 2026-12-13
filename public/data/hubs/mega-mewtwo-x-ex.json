@@ -3,12 +3,36 @@
   "name": "Mega Mewtwo X ex",
   "variants": [
     {
+      "variant": "mega-mewtwo-x-ex-c1-056&mantyke-a4a-023",
+      "name": "mega-mewtwo-x-ex-c1-056&mantyke-a4a-023",
+      "firstSeen": "2026-12-11",
+      "lastSeen": "2026-12-11",
+      "peakShare": 0.005398671096345515,
+      "peakDate": "2026-12-11",
+      "cards": [
+        "2:c1-056",
+        "2:a4a-023",
+        "1:b3b-035",
+        "2:b3-149",
+        "2:pa-007",
+        "1:a1-225",
+        "1:a2b-070",
+        "1:b1-225",
+        "1:c1-127",
+        "2:pa-005",
+        "1:b2-145",
+        "1:c1-123",
+        "2:b2-155",
+        "1:b3-154"
+      ]
+    },
+    {
       "variant": "mega-mewtwo-x-ex-c1-056&mega-diancie-ex-b3b-032",
       "name": "mega-mewtwo-x-ex-c1-056&mega-diancie-ex-b3b-032",
       "firstSeen": "2026-11-14",
-      "lastSeen": "2026-12-06",
-      "peakShare": 0.023272115519416794,
-      "peakDate": "2026-12-06",
+      "lastSeen": "2026-12-11",
+      "peakShare": 0.025124584717607975,
+      "peakDate": "2026-12-11",
       "cards": [
         "2:b3b-031",
         "1:c1-056",

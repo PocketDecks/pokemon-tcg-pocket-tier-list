@@ -57,7 +57,7 @@ const CardIcon = ({ card }: Props) => {
           addMissing([card.id]);
         }}
       >
-        <CardImage key={card.id} src={card.image} alt={card.name} />
+        <CardImage key={card.id} src={card.image} alt={card.name} loading="lazy" decoding="async" />
         <CardNumber>{card.count}</CardNumber>
       </StyledCardIcon>
     </Container>

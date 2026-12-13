@@ -208,6 +208,11 @@ export const chartChrome: Record<ThemeName, ChartChrome> = {
   },
 };
 
+export const chartChromeInk: Record<ThemeName, string> = {
+  dark: "#121210",
+  light: "#ECE9E2",
+};
+
 export const matrixInkHex: Record<string, string> = {
   "var(--text-inverse)": "#FFFFFF",
   "var(--on-accent)": "#1A1A17",

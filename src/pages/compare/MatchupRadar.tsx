@@ -11,7 +11,7 @@ import {
   type TooltipContentProps,
 } from "recharts";
 import { isPrerender } from "../../app/prerender";
-import { chartChrome, type ThemeName } from "../../styles/theme-tokens";
+import { chartChrome, chartChromeInk, type ThemeName } from "../../styles/theme-tokens";
 
 export interface RadarPoint {
   label: string;
@@ -51,19 +51,23 @@ const ChartFrame = styled.div`
 `;
 
 const TooltipCard = styled.div`
-  min-width: 22rem;
-  padding: 1.2rem 1.4rem;
+  min-width: 26rem;
+  max-width: 34rem;
+  padding: 1.4rem 1.6rem;
   border-radius: 1rem;
   background: var(--surface);
   border: 1px solid var(--line-strong);
   box-shadow: 0 0.8rem 2.4rem var(--shadow-strong);
-  font-size: 1.3rem;
+  font-size: 1.5rem;
+  line-height: 1.45;
   color: var(--main);
 `;
 
 const TooltipTitle = styled.p`
-  margin-bottom: 0.6rem;
-  font-weight: 600;
+  margin-bottom: 0.8rem;
+  font-size: 1.6rem;
+  font-weight: 700;
+  line-height: 1.3;
 `;
 
 const TooltipRow = styled.div<{ $color: string }>`
@@ -71,17 +75,32 @@ const TooltipRow = styled.div<{ $color: string }>`
   align-items: baseline;
   justify-content: space-between;
   gap: 1.6rem;
-  color: var(--white-82);
+  color: var(--main);
 
   & > strong {
     color: ${(props) => props.$color};
+    font-size: 1.8rem;
+    font-weight: 700;
     font-variant-numeric: tabular-nums;
   }
 `;
 
+const TooltipDot = styled.span<{ $color: string }>`
+  display: inline-block;
+  width: 1rem;
+  height: 1rem;
+  margin-right: 0.8rem;
+  border-radius: 50%;
+  background: ${(props) => props.$color};
+  vertical-align: baseline;
+`;
+
 const TooltipMeta = styled.p`
-  margin-top: 0.6rem;
-  color: var(--text-muted);
+  margin-top: 0.8rem;
+  padding-top: 0.8rem;
+  border-top: 1px solid var(--line);
+  color: var(--main);
+  font-size: 1.4rem;
   font-variant-numeric: tabular-nums;
 `;
 
@@ -111,11 +130,17 @@ const MatchupRadar = ({ points, nameA, nameB, colors, shareLabel, gamesLabel, vs
       <TooltipCard>
         <TooltipTitle>{point.opponent}</TooltipTitle>
         <TooltipRow $color={first}>
-          <span>{nameA}</span>
+          <span>
+            <TooltipDot $color={first} aria-hidden="true" />
+            {nameA}
+          </span>
           <strong>{`${point.a}%`}</strong>
         </TooltipRow>
         <TooltipRow $color={second}>
-          <span>{nameB}</span>
+          <span>
+            <TooltipDot $color={second} aria-hidden="true" />
+            {nameB}
+          </span>
           <strong>{`${point.b}%`}</strong>
         </TooltipRow>
         <TooltipMeta>
@@ -150,7 +175,7 @@ const MatchupRadar = ({ points, nameA, nameB, colors, shareLabel, gamesLabel, vs
             margin={RADAR_MARGIN}
           >
             <PolarGrid stroke={chrome.grid} />
-            <PolarAngleAxis dataKey="label" tick={{ fill: chrome.tick, fontSize: 11 }} />
+            <PolarAngleAxis dataKey="label" tick={{ fill: chrome.tick, fontSize: 13 }} />
             <PolarRadiusAxis
               angle={90}
               domain={[0, 100]}
@@ -185,6 +210,9 @@ const MatchupRadar = ({ points, nameA, nameB, colors, shareLabel, gamesLabel, vs
         const ringRadius = radarReferenceRadius(frameSize.width, frameSize.height);
         const cx = frameSize.width / 2;
         const cy = frameSize.height / 2;
+        const label = "50%";
+        const labelWidth = 52;
+        const labelX = Math.min(cx + ringRadius + 10, frameSize.width - labelWidth - 4);
         return (
           <svg
             aria-hidden="true"
@@ -193,8 +221,16 @@ const MatchupRadar = ({ points, nameA, nameB, colors, shareLabel, gamesLabel, vs
             viewBox={`0 0 ${frameSize.width} ${frameSize.height}`}
           >
             <circle cx={cx} cy={cy} r={ringRadius} fill="none" stroke={chrome.referenceRing} strokeWidth={2} />
-            <text x={cx + ringRadius + 8} y={cy + 4} fill={chrome.tick} fontSize={12} fontWeight={600}>
-              50%
+            <rect x={labelX} y={cy - 13} width={labelWidth} height={26} rx={13} fill={chrome.referenceRing} />
+            <text
+              x={labelX + labelWidth / 2}
+              y={cy + 4}
+              fill={chartChromeInk[colors.theme]}
+              fontSize={13}
+              fontWeight={700}
+              textAnchor="middle"
+            >
+              {label}
             </text>
           </svg>
         );

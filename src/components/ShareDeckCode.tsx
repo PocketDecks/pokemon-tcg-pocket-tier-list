@@ -2,6 +2,7 @@ import { useRef } from "react";
 import styled from "styled-components";
 import { useTranslation } from "react-i18next";
 import { QRCodeCanvas } from "qrcode.react";
+import { useQrLogoAlt } from "./qr-logo-alt";
 import { deckSlug } from "../app/deck-slug";
 import logo from "../assets/logo.webp";
 import { themeTokens } from "../styles/theme-tokens";
@@ -93,6 +94,7 @@ interface ShareDeckCodeProps {
 const ShareDeckCode = ({ deckName, code, energyCount }: ShareDeckCodeProps) => {
   const { t } = useTranslation();
   const tileRef = useRef<HTMLButtonElement>(null);
+  const setTileRef = useQrLogoAlt(tileRef);
 
   if (!code) return null;
 
@@ -108,7 +110,7 @@ const ShareDeckCode = ({ deckName, code, energyCount }: ShareDeckCodeProps) => {
   return (
     <Wrapper aria-label={`${deckName} ${t("deckPage.shareQrTitle")}`}>
       <Title>{t("deckPage.shareQrHeading")}</Title>
-      <QRTile ref={tileRef} type="button" onClick={handleDownload} aria-label={t("deckPage.shareQrTitle")}>
+      <QRTile ref={setTileRef} type="button" onClick={handleDownload} aria-label={t("deckPage.shareQrTitle")}>
         <QRCodeCanvas
           value={code}
           size={220}

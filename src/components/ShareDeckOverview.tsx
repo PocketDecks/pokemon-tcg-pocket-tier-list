@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import styled from "styled-components";
 import { useTranslation } from "react-i18next";
 import { QRCodeCanvas } from "qrcode.react";
+import { useQrLogoAlt } from "./qr-logo-alt";
 import { isHtmlElement } from "./dom-guards";
 import { focusFirst, trackPresses, trapFocus } from "./popup-focus";
 import { makeOutsideInert } from "./popup-inert";
@@ -182,6 +183,7 @@ const ShareDeckOverview = ({ model, deckName, deckCode }: Props) => {
   const [shareError, setShareError] = useState(false);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const qrRef = useRef<HTMLDivElement>(null);
+  const setQrRef = useQrLogoAlt(qrRef);
   const overlayRef = useRef<HTMLDivElement>(null);
   const dialogRef = useRef<HTMLDivElement>(null);
   const closeRef = useRef<() => void>(() => {});
@@ -339,7 +341,7 @@ const ShareDeckOverview = ({ model, deckName, deckCode }: Props) => {
       </ShareButton>
       <canvas ref={canvasRef} width={0} height={0} style={{ display: "none" }} aria-hidden="true" />
       {deckCode !== null && (
-        <HiddenQr ref={qrRef} aria-hidden="true">
+        <HiddenQr ref={setQrRef} aria-hidden="true">
           <QRCodeCanvas
             value={deckCode}
             size={440}

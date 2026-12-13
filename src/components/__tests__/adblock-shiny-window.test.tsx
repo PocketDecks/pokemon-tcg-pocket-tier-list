@@ -32,7 +32,7 @@ vi.mock("../../ads/useAdBlocked", () => ({
 }));
 
 vi.mock("../../app/use-is-premium", () => ({ 
-  useAccountState: () => "guest",
+  useAccountState: () => "supporter",
   windowAllowedForAccount: (_a: string, w: string) => w === "30d",
 __esModule: true, default: () => false }));
 

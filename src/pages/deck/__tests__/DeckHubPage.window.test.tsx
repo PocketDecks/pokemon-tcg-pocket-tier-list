@@ -6,7 +6,7 @@ import i18n from "../../../i18n";
 import { EntitlementContext } from "../../../contexts/entitlement-state";
 import DeckHubPage from "../DeckHubPage";
 
-const selected = vi.hoisted(() => ({ window: "20d" as "20d" | "30d" }));
+const selected = vi.hoisted(() => ({ window: "30d" as "20d" | "30d" }));
 
 vi.mock("../../../app/use-meta-window", () => ({
   useMetaWindow: () => ({ window: selected.window, setWindow: () => {} }),
@@ -79,7 +79,7 @@ afterEach(() => {
 
 describe("DeckHubPage window links", () => {
   it("links live variants without a window parameter in the default window", () => {
-    renderHub("20d");
+    renderHub("30d");
 
     expect(variantHrefs()).toEqual([
       "/deck/mega-altaria-ex-b1-102&greninja-a1-089/",
@@ -88,11 +88,11 @@ describe("DeckHubPage window links", () => {
   });
 
   it("carries the selected window on every live variant link", () => {
-    renderHub("30d");
+    renderHub("20d");
 
     expect(variantHrefs()).toEqual([
-      "/deck/mega-altaria-ex-b1-102&greninja-a1-089/?window=30d",
-      "/deck/mega-altaria-ex-b1-102/?window=30d",
+      "/deck/mega-altaria-ex-b1-102&greninja-a1-089/?window=20d",
+      "/deck/mega-altaria-ex-b1-102/?window=20d",
     ]);
   });
 });

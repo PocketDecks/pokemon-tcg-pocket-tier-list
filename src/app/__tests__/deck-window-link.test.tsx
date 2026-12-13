@@ -14,12 +14,12 @@ __esModule: true, default: () => true }));
 
 describe("deckHref", () => {
   it("leaves the default window out of the link", () => {
-    expect(deckHref("garchomp-a2-123", "20d")).toBe("/deck/garchomp-a2-123");
+    expect(deckHref("garchomp-a2-123", "30d")).toBe("/deck/garchomp-a2-123");
   });
 
   it("carries every other window as a query parameter", () => {
     expect(deckHref("garchomp-a2-123", "10d")).toBe("/deck/garchomp-a2-123?window=10d");
-    expect(deckHref("garchomp-a2-123", "30d")).toBe("/deck/garchomp-a2-123?window=30d");
+    expect(deckHref("garchomp-a2-123", "20d")).toBe("/deck/garchomp-a2-123?window=20d");
     expect(deckHref("garchomp-a2-123", "all")).toBe("/deck/garchomp-a2-123?window=all");
   });
 
@@ -40,13 +40,13 @@ describe("useDeckHref", () => {
     };
 
   it("builds links for the selected window", () => {
-    const { result } = renderHook(() => useDeckHref(), { wrapper: wrapper("30d") });
+    const { result } = renderHook(() => useDeckHref(), { wrapper: wrapper("20d") });
 
-    expect(result.current("x-a1-001")).toBe("/deck/x-a1-001?window=30d");
+    expect(result.current("x-a1-001")).toBe("/deck/x-a1-001?window=20d");
   });
 
   it("builds plain links for the default window", () => {
-    const { result } = renderHook(() => useDeckHref(), { wrapper: wrapper("20d") });
+    const { result } = renderHook(() => useDeckHref(), { wrapper: wrapper("30d") });
 
     expect(result.current("x-a1-001")).toBe("/deck/x-a1-001");
   });

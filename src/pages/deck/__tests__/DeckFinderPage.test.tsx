@@ -91,7 +91,7 @@ const renderFinder = (entry = "/deck") =>
     <QueryClientProvider
       client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}
     >
-      <AuthContext.Provider value={{ user: finderAuth.value.user, loading: false, signInFailed: false, signInWithGoogle: finderAuth.value.signInWithGoogle, signOut: async () => {} }}>
+      <AuthContext.Provider value={{ user: finderAuth.value.user as never, loading: false, signInFailed: false, signInWithGoogle: finderAuth.value.signInWithGoogle, signOut: async () => {} }}>
         <EntitlementContext.Provider value={{ status: "free", expiresAt: null }}>
       <UIProvider>
         <MissingContextProvider>

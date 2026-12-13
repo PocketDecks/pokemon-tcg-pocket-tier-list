@@ -26,7 +26,7 @@ describe("asksForAnotherComparison", () => {
     }
   );
 
-  it.each(["", "?", "?window=20d", "?window=unknown", "?a="])(
+  it.each(["", "?", "?window=30d", "?window=unknown", "?a="])(
     "reads %s as the served comparison",
     (search) => {
       expect(asksForAnotherComparison(search)).toBe(false);
@@ -73,7 +73,7 @@ describe("prepareAppMount with a served comparison", () => {
   });
 
   it("keeps the served pair when the URL names the default window", () => {
-    const { root } = mountServed("?window=20d");
+    const { root } = mountServed("?window=30d");
 
     expect(root.querySelectorAll("[data-compare-pair]")).toHaveLength(2);
     expect(root.textContent).toContain("90.0");

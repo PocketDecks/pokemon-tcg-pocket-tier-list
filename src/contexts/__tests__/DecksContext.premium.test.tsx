@@ -11,13 +11,15 @@ const premium = vi.hoisted(() => ({
   loadPremiumArtefact: vi.fn(),
 }));
 
-vi.mock("../../app/use-is-premium", () => ({
-  
-  useAccountState: () => "guest",
-  windowAllowedForAccount: (_a: string, w: string) => w === "30d",
-__esModule: true,
-  default: () => premium.isPremium,
-}));
+vi.mock("../../app/use-is-premium", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("../../app/use-is-premium")>();
+  return {
+    ...actual,
+    default: () => premium.isPremium,
+    useAccountState: () =>
+      premium.isPremium === null ? "loading" : premium.isPremium ? "supporter" : "free",
+  };
+});
 
 vi.mock("../../app/use-expansions", () => ({
   __esModule: true,
@@ -115,7 +117,7 @@ describe("premium window queries", () => {
     "runs no premium-window query while isPremium is %s",
     async (value) => {
       premium.isPremium = value;
-      renderOn("30d", (
+      renderOn("all", (
         <>
           <Probe />
           <MatchupProbe />
@@ -125,13 +127,13 @@ describe("premium window queries", () => {
       await new Promise((resolve) => { setTimeout(resolve, 50); });
 
       expect(premium.loadPremiumArtefact).not.toHaveBeenCalled();
-      expect(requestedUrls.some((url) => /-(30d|all)\.json$/.test(url))).toBe(false);
+      expect(requestedUrls.some((url) => /-(10d|all)\.json$/.test(url))).toBe(false);
     }
   );
 
   it("reports loading, not an empty result, while premium is unknown on a premium window", async () => {
     premium.isPremium = null;
-    renderOn("30d", <StateProbe />);
+    renderOn("all", <StateProbe />);
 
     await new Promise((resolve) => { setTimeout(resolve, 20); });
 
@@ -142,14 +144,14 @@ describe("premium window queries", () => {
 
   it("serves the default window before premium is known", async () => {
     premium.isPremium = null;
-    renderOn("20d");
+    renderOn("30d");
 
     expect(await screen.findByText(PUBLIC_DECK)).toBeInTheDocument();
   });
 
   it("loads the premium window artefacts through the premium loader once premium is confirmed", async () => {
     premium.isPremium = true;
-    renderOn("30d", (
+    renderOn("all", (
       <>
         <Probe />
         <MatchupProbe />
@@ -158,15 +160,15 @@ describe("premium window queries", () => {
 
     expect(await screen.findByText(PREMIUM_DECK)).toBeInTheDocument();
     expect(await screen.findByTestId("matchups")).toHaveTextContent(PREMIUM_DECK);
-    expect(premium.loadPremiumArtefact).toHaveBeenCalledWith("best-decks-30d");
-    expect(premium.loadPremiumArtefact).toHaveBeenCalledWith("meta-share-30d");
-    expect(premium.loadPremiumArtefact).toHaveBeenCalledWith("matchup-data-30d");
-    expect(requestedUrls.some((url) => /-(30d|all)\.json$/.test(url))).toBe(false);
+    expect(premium.loadPremiumArtefact).toHaveBeenCalledWith("best-decks-all");
+    expect(premium.loadPremiumArtefact).toHaveBeenCalledWith("meta-share-all");
+    expect(premium.loadPremiumArtefact).toHaveBeenCalledWith("matchup-data-all");
+    expect(requestedUrls.some((url) => /-(10d|all)\.json$/.test(url))).toBe(false);
   });
 
   it("still loads the default window for a free viewer", async () => {
     premium.isPremium = false;
-    renderOn("20d");
+    renderOn("30d");
 
     expect(await screen.findByText(PUBLIC_DECK)).toBeInTheDocument();
     expect(premium.loadPremiumArtefact).not.toHaveBeenCalled();
@@ -178,7 +180,7 @@ describe("premium window queries", () => {
       if (name.startsWith("meta-share")) throw new Error("offline");
       return [deck(PREMIUM_DECK)];
     });
-    renderOn("30d");
+    renderOn("all");
 
     expect(await screen.findByText(PREMIUM_DECK)).toBeInTheDocument();
   });
@@ -187,21 +189,21 @@ describe("premium window queries", () => {
 describe("premium access failure", () => {
   it("falls back to the default window after a PremiumAccessError", async () => {
     premium.isPremium = true;
-    premium.loadPremiumArtefact.mockRejectedValue(new PremiumAccessError("best-decks-30d"));
-    renderOn("30d");
+    premium.loadPremiumArtefact.mockRejectedValue(new PremiumAccessError("best-decks-all"));
+    renderOn("all");
 
-    await waitFor(() => expect(screen.getByTestId("window")).toHaveTextContent("20d"));
+    await waitFor(() => expect(screen.getByTestId("window")).toHaveTextContent("30d"));
     expect(await screen.findByText(PUBLIC_DECK)).toBeInTheDocument();
   });
 
   it("keeps a premium window when a load fails for another reason", async () => {
     premium.isPremium = true;
     premium.loadPremiumArtefact.mockRejectedValue(new Error("offline"));
-    renderOn("30d");
+    renderOn("all");
 
     await waitFor(() => expect(premium.loadPremiumArtefact).toHaveBeenCalled());
     await new Promise((resolve) => { setTimeout(resolve, 20); });
 
-    expect(screen.getByTestId("window")).toHaveTextContent("30d");
+    expect(screen.getByTestId("window")).toHaveTextContent("all");
   });
 });

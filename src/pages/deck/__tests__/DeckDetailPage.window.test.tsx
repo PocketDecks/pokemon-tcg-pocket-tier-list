@@ -42,7 +42,7 @@ const jsonResponse = (body: unknown) =>
 
 const SearchProbe = () => <p data-testid="search">{useLocation().search}</p>;
 
-const renderDetailPage = (entry: string, initialWindow: "10d" | "20d") =>
+const renderDetailPage = (entry: string, initialWindow: "20d" | "30d") =>
   render(
     <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
       <UIProvider>
@@ -84,9 +84,9 @@ describe("DeckDetailPage window parameter", () => {
     vi.spyOn(console, "warn").mockImplementation(() => {});
     vi.spyOn(global, "fetch").mockImplementation((input) => {
       const url = String(input);
-      if (/best-decks(-10d)?\.json$/.test(url)) return jsonResponse(decks);
-      if (/matchup-data(-10d)?\.json$/.test(url)) return jsonResponse({});
-      if (/meta-share(-10d)?\.json$/.test(url)) {
+      if (/best-decks(-20d)?\.json$/.test(url)) return jsonResponse(decks);
+      if (/matchup-data(-20d)?\.json$/.test(url)) return jsonResponse({});
+      if (/meta-share(-20d)?\.json$/.test(url)) {
         return jsonResponse({ generatedAt: "2026-08-24T00:00:00Z", windowDays: 10, decks: [] });
       }
       return jsonResponse(rawCards);
@@ -98,14 +98,14 @@ describe("DeckDetailPage window parameter", () => {
   });
 
   it("adds the selected window to the URL once the deck is showing", async () => {
-    renderDetailPage(`/deck/${GOOD_DECK}`, "10d");
+    renderDetailPage(`/deck/${GOOD_DECK}`, "20d");
 
     expect(await screen.findByAltText("Venusaur ex")).toBeInTheDocument();
-    await waitFor(() => expect(screen.getByTestId("search")).toHaveTextContent("?window=10d"));
+    await waitFor(() => expect(screen.getByTestId("search")).toHaveTextContent("?window=20d"));
   });
 
   it("keeps the URL free of the parameter in the default window", async () => {
-    renderDetailPage(`/deck/${GOOD_DECK}?window=20d`, "20d");
+    renderDetailPage(`/deck/${GOOD_DECK}?window=30d`, "30d");
 
     expect(await screen.findByAltText("Venusaur ex")).toBeInTheDocument();
     await waitFor(() => expect(screen.getByTestId("search").textContent).toBe(""));

@@ -116,8 +116,8 @@ describe("shareOverviewLines", () => {
     expect(buildShareText("Mega Charizard Y ex / Charizard", "https://pocketdecks.top", deckHref("charmander", "10d"))).toBe(
       "Mega Charizard Y ex / Charizard\nhttps://pocketdecks.top/deck/charmander/?window=10d"
     );
-    expect(buildShareText("Mega Charizard Y ex / Charizard", "https://pocketdecks.top", deckHref("charmander", "30d"))).toBe(
-      "Mega Charizard Y ex / Charizard\nhttps://pocketdecks.top/deck/charmander/?window=30d"
+    expect(buildShareText("Mega Charizard Y ex / Charizard", "https://pocketdecks.top", deckHref("charmander", "20d"))).toBe(
+      "Mega Charizard Y ex / Charizard\nhttps://pocketdecks.top/deck/charmander/?window=20d"
     );
     expect(buildShareText("Mega Charizard Y ex / Charizard", "https://pocketdecks.top", deckHref("charmander", "all"))).toBe(
       "Mega Charizard Y ex / Charizard\nhttps://pocketdecks.top/deck/charmander/?window=all"
@@ -125,7 +125,7 @@ describe("shareOverviewLines", () => {
   });
 
   it("keeps the default-window link valid with its trailing slash", () => {
-    expect(buildShareText("Mega Charizard Y ex / Charizard", "https://pocketdecks.top", deckHref("charmander", "20d"))).toBe(
+    expect(buildShareText("Mega Charizard Y ex / Charizard", "https://pocketdecks.top", deckHref("charmander", "30d"))).toBe(
       "Mega Charizard Y ex / Charizard\nhttps://pocketdecks.top/deck/charmander/"
     );
   });

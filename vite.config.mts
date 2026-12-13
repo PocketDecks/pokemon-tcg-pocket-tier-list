@@ -2,11 +2,22 @@
 import { replaceManropePreload } from "./scripts/manrope-preload.mjs";
 import { buildConsentPendingData, consentPendingScript } from "./src/consent/consent-pending.mjs";
 import fs from "node:fs";
+import { execFileSync } from "node:child_process";
 import path from "node:path";
 import { defineConfig, type Plugin } from "vite";
 import react from "@vitejs/plugin-react";
 
 const MANROPE_PRELOAD = "__MANROPE_LATIN_PRELOAD__";
+
+const buildSha = (): string => {
+  const fromEnv = process.env.VITE_BUILD_SHA ?? process.env.GITHUB_SHA;
+  if (fromEnv) return fromEnv.slice(0, 7);
+  try {
+    return execFileSync("git", ["rev-parse", "--short=7", "HEAD"], { encoding: "utf8" }).trim();
+  } catch {
+    return "dev";
+  }
+};
 
 const manropePreload = (): Plugin => {
   let manropeFont: string | undefined;
@@ -104,6 +115,9 @@ const cspBootstrap = (): Plugin => ({
 });
 
 export default defineConfig({
+  define: {
+    "import.meta.env.VITE_BUILD_SHA": JSON.stringify(buildSha()),
+  },
   plugins: [react(), manropePreload(), consentPending(), cspBootstrap()],
   envPrefix: "VITE_",
   server: { port: 3000 },

@@ -236,7 +236,8 @@
     "about": "Sobre",
     "privacy": "Política de Privacidade",
     "privacySettings": "Configurações de privacidade",
-    "feedback": "Feedback"
+    "feedback": "Feedback",
+    "build": "Versão"
   },
   "feedback": {
     "title": "Enviar feedback",

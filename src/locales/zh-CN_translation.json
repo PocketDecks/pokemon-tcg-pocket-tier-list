@@ -236,7 +236,8 @@
     "about": "关于",
     "privacy": "隐私政策",
     "privacySettings": "隐私设置",
-    "feedback": "反馈"
+    "feedback": "反馈",
+    "build": "构建"
   },
   "feedback": {
     "title": "发送反馈",

@@ -236,7 +236,8 @@
     "about": "À propos",
     "privacy": "Confidentialité",
     "privacySettings": "Paramètres de confidentialité",
-    "feedback": "Avis"
+    "feedback": "Avis",
+    "build": "Version"
   },
   "feedback": {
     "title": "Envoyer un avis",

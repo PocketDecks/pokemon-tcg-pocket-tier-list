@@ -177,6 +177,15 @@ const FooterTools = styled.div`
   }
 `;
 
+const BuildStamp = styled.p`
+  width: 100%;
+  margin: 0;
+  font-size: 1.2rem;
+  line-height: 1.5;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+`;
+
 interface Props {
   footer?: boolean;
 }
@@ -215,6 +224,9 @@ const Header = ({ footer }: Props) => {
             <LanguageSwitcher />
             <Socials />
           </FooterTools>
+          <BuildStamp data-testid="build-stamp">
+            {t("footer.build")} {import.meta.env.VITE_BUILD_SHA}
+          </BuildStamp>
         </FooterBarInner>
       </FooterBar>
     );

@@ -4,6 +4,7 @@ import { MemoryRouter, useLocation } from "react-router";
 import ComparePage from "../ComparePage";
 import { useMarkContentReady } from "../../../ads/ContentReadyContext";
 import type { CardType } from "../../../app/cards-api";
+import { queryClient } from "../../../app/query-client";
 
 const i18nReady = vi.hoisted(async () => {
   const i18next = (await import("i18next")).default;
@@ -184,6 +185,24 @@ describe("ComparePage", () => {
     expect(screen.getByRole("rowheader", { name: "Rank" })).toBeInTheDocument();
     expect(screen.getByRole("cell", { name: "90.0" })).toBeInTheDocument();
     expect(screen.getByRole("cell", { name: "20.0%" })).toBeInTheDocument();
+  });
+
+  it("announces a decks load failure and retries the decks query", () => {
+    state.status = "error";
+    const refetch = vi.spyOn(queryClient, "refetchQueries").mockImplementation(async () => undefined);
+    try {
+      renderPage();
+
+      const alert = screen.getByRole("alert");
+      expect(alert).toHaveTextContent("Error loading data: boom");
+      fireEvent.click(screen.getByRole("button", { name: "Retry" }));
+      expect(refetch).toHaveBeenCalledTimes(1);
+      expect(refetch).toHaveBeenCalledWith(expect.objectContaining({
+        queryKey: expect.arrayContaining(["decks"]),
+      }));
+    } finally {
+      refetch.mockRestore();
+    }
   });
 
   it("shows the cards each deck runs alone and the copies they share", () => {

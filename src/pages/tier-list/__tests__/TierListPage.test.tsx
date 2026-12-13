@@ -1,8 +1,9 @@
 import { describe, expect, it, vi } from "vitest";
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router";
 import TierListPage from "../TierListPage";
+import { queryClient } from "../../../app/query-client";
 
 const card = (id: string, name: string) => ({
   id,
@@ -40,9 +41,15 @@ const deck = (id: string, iconName: string, powerScore: number | null) => ({
 
 const decks = vi.hoisted(() => ({ value: [] as unknown[] }));
 const i18nState = vi.hoisted(() => ({ language: "en" }));
+const decksStatus = vi.hoisted(() => ({ value: "ready" as "ready" | "error" }));
 
 vi.mock("../../../app/use-decks", () => ({
-  useDecks: () => ({ decks: decks.value, metaShareBySlug: null, status: "ready" }),
+  useDecks: () => ({
+    decks: decks.value,
+    metaShareBySlug: null,
+    status: decksStatus.value,
+    error: new Error("boom"),
+  }),
 }));
 
 vi.mock("../../../app/use-filters", () => ({
@@ -68,6 +75,28 @@ vi.mock("react-i18next", () => ({
 }));
 
 describe("TierListPage", () => {
+  it("announces a decks load failure and retries the decks query", () => {
+    decksStatus.value = "error";
+    const refetch = vi.spyOn(queryClient, "refetchQueries").mockImplementation(async () => undefined);
+    try {
+      render(
+        <MemoryRouter>
+          <TierListPage />
+        </MemoryRouter>
+      );
+
+      expect(screen.getByRole("alert")).toHaveTextContent("common.loadError");
+      fireEvent.click(screen.getByRole("button", { name: "loadError.retry" }));
+      expect(refetch).toHaveBeenCalledTimes(1);
+      expect(refetch).toHaveBeenCalledWith(expect.objectContaining({
+        queryKey: expect.arrayContaining(["decks"]),
+      }));
+    } finally {
+      refetch.mockRestore();
+      decksStatus.value = "ready";
+    }
+  });
+
   it("leaves decks without a Power Score off the tier list", () => {
     decks.value = [deck("ranked-deck", "Ranked Icon", 80), deck("unranked-deck", "Unranked Icon", null)];
 

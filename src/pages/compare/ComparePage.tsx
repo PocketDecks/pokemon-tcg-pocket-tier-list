@@ -14,6 +14,8 @@ import {
 import { deckDisplayName } from "../../app/deck-display";
 import { deckHref } from "../../app/deck-window-link";
 import { useMetaWindow } from "../../app/use-meta-window";
+import { queryClient } from "../../app/query-client";
+import { decksKey } from "../../app/query-keys";
 import { cardThumbHeight, cardThumbSrcSet, cardThumbUrl, onDeckThumbError } from "../../app/deck-thumb";
 import { matrixColourFor, matrixInk } from "../../app/matrix-colour";
 import useDeckTiers, { tierForDeck } from "../../app/use-deck-tiers";
@@ -50,6 +52,7 @@ import {
   PageHead,
   RateChip,
   RateGames,
+  RetryButton,
   Section,
   SectionHead,
   SlotBody,
@@ -245,6 +248,14 @@ const ComparePage = () => {
       <ComparePageBody>
         <CompareHeading>{t("compare.heading")}</CompareHeading>
         <EmptyNote role="alert">{t("common.loadError", { message: decksState.error.message })}</EmptyNote>
+        <RetryButton
+          type="button"
+          onClick={() => {
+            void queryClient.refetchQueries({ queryKey: decksKey(window) });
+          }}
+        >
+          {t("loadError.retry")}
+        </RetryButton>
       </ComparePageBody>
     );
   }

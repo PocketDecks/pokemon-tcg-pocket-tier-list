@@ -532,6 +532,29 @@ export const EmptyNote = styled.p`
   color: var(--text-muted);
 `;
 
+export const RetryButton = styled.button`
+  margin-top: 1.6rem;
+  min-height: 4.4rem;
+  padding: 0 2.4rem;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--main);
+  font: inherit;
+  font-size: 1.6rem;
+  font-weight: 600;
+  cursor: pointer;
+
+  &:hover {
+    border-color: var(--main);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--main);
+    outline-offset: 3px;
+  }
+`;
+
 export const VisuallyHidden = styled.span`
   position: absolute;
   width: 1px;

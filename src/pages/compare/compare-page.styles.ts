@@ -36,6 +36,7 @@ export const CompareHeading = styled.h1`
 
 export const CompareHint = styled.p`
   font-size: 1.5rem;
+  line-height: 1.5;
   color: var(--text-muted);
 `;
 
@@ -487,7 +488,7 @@ export const DiffColumn = styled.div`
   min-width: 0;
 `;
 
-export const DiffColumnTitle = styled.h4`
+export const DiffColumnTitle = styled.h3`
   font-size: 1.4rem;
   font-weight: 500;
   color: var(--text-muted);

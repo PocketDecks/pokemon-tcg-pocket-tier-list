@@ -31,11 +31,6 @@ const ArtStack = styled.div`
   }
 
   @media (max-width: 900px) {
-    & > span {
-      width: 5.6rem;
-      height: 5.6rem;
-    }
-
     & > * + * {
       margin-left: -1.6rem;
     }
@@ -114,8 +109,8 @@ interface Props {
 const DeckHero = ({ deck, tier, stats, titleAs = "h1", children }: Props) => (
   <Hero>
     <ArtStack aria-hidden="true">
-      <DeckArt size={7.2} src={deck.iconPrimary?.image} />
-      {deck.iconSecondary && <DeckArt size={7.2} src={deck.iconSecondary.image} />}
+      <DeckArt size={7.2} portrait src={deck.iconPrimary?.image} />
+      {deck.iconSecondary && <DeckArt size={7.2} portrait src={deck.iconSecondary.image} />}
     </ArtStack>
     <Body>
       <Title as={titleAs}>{deckDisplayName(deck)}</Title>

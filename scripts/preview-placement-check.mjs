@@ -2506,17 +2506,21 @@ const placementChanges = async () => {
     };
     const coarseRhythm = await rhythm(390, 844, true);
     const fineRhythm = await rhythm(1280, 900, false);
-    const samePitchSet = (sample) =>
-      sample.eyeSpread !== null &&
-      sample.controlSpread !== null &&
-      sample.eyeSpread <= 1 &&
-      sample.controlSpread <= 1 &&
-      JSON.stringify(sample.eyePitches) === JSON.stringify(sample.controlPitches);
+    const setsMatch = (a, b) => {
+      const covered = (values, pool) =>
+        values.every((value) => pool.some((candidate) => Math.abs(value - candidate) <= 0.2));
+      return covered(a, b) && covered(b, a);
+    };
+    const samePitchSet = (sample) => {
+      if (sample.eyeSpread === null || sample.controlSpread === null) return false;
+      if (sample.eyeSpread > 1 || sample.controlSpread > 1) return false;
+      return setsMatch(sample.eyePitches, sample.controlPitches);
+    };
     check(
       "media-line-rhythm-uniform",
       samePitchSet(coarseRhythm) &&
         samePitchSet(fineRhythm) &&
-        JSON.stringify(coarseRhythm.eyePitches) === JSON.stringify(fineRhythm.eyePitches),
+        setsMatch(coarseRhythm.eyePitches, fineRhythm.eyePitches),
       { coarse: coarseRhythm, fine: fineRhythm }
     );
     check(

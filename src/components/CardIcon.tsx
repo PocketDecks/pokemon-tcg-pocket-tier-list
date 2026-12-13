@@ -1,6 +1,7 @@
 import styled from "styled-components";
 import { CardScoreType } from "../app/use-cards";
 import useMissing from "../app/use-missing";
+import { cardThumbSrcSet, cardThumbUrl, DECK_CARD_SIZES, onDeckThumbError } from "../app/deck-thumb";
 
 const Container = styled.div`
   position: relative;
@@ -57,7 +58,16 @@ const CardIcon = ({ card }: Props) => {
           addMissing([card.id]);
         }}
       >
-        <CardImage key={card.id} src={card.image} alt={card.name} loading="lazy" decoding="async" />
+        <CardImage
+          key={card.id}
+          src={cardThumbUrl(card.id, 240)}
+          srcSet={cardThumbSrcSet(card.id)}
+          sizes={DECK_CARD_SIZES}
+          alt={card.name}
+          loading="lazy"
+          decoding="async"
+          onError={onDeckThumbError(card.image)}
+        />
         <CardNumber>{card.count}</CardNumber>
       </StyledCardIcon>
     </Container>

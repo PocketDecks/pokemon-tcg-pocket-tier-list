@@ -7,6 +7,7 @@ const chartSpy = vi.hoisted(() => ({
   angleKey: "",
   seriesKeys: [] as string[],
   containerHeight: undefined as number | string | undefined,
+  tooltipWrapperStyle: undefined as React.CSSProperties | undefined,
 }));
 
 vi.mock("recharts", () => ({
@@ -34,7 +35,10 @@ vi.mock("recharts", () => ({
     chartSpy.seriesKeys.push(dataKey);
     return <span data-testid={`series-${dataKey}`} />;
   },
-  Tooltip: () => null,
+  Tooltip: ({ wrapperStyle }: { wrapperStyle?: React.CSSProperties }) => {
+    chartSpy.tooltipWrapperStyle = wrapperStyle;
+    return null;
+  },
 }));
 
 const points: RadarPoint[] = [
@@ -91,5 +95,19 @@ describe("MatchupRadar", () => {
     expect(radarOuterRadius(358, 440)).toBeCloseTo(130.2, 2);
     expect(radarReferenceRadius(358, 440)).toBeCloseTo(65.1, 2);
     expect(radarReferenceRadius(1052, 520) * 2).toBeCloseTo(radarOuterRadius(1052, 520), 6);
+  });
+
+  it("lifts the tooltip above the 50% ring overlay so its label cannot clip tooltip text", () => {
+    render(
+      <MatchupRadar
+        points={points}
+        nameA="Altaria / Espeon"
+        nameB="Charizard ex / Pidgeot"
+        colors={{ theme: "dark", first: "#256abf", second: "#b8312f" }}
+        shareLabel="Meta share"
+        gamesLabel={(count) => `${count} games`}
+      />
+    );
+    expect(chartSpy.tooltipWrapperStyle?.zIndex).toBeGreaterThan(0);
   });
 });

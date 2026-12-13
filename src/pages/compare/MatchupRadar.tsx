@@ -208,7 +208,11 @@ const MatchupRadar = ({ points, nameA, nameB, colors, shareLabel, gamesLabel, vs
               strokeWidth={2.5}
               isAnimationActive={false}
             />
-            <Tooltip content={renderTooltip} cursor={{ stroke: chrome.cursor }} />
+            <Tooltip
+              content={renderTooltip}
+              cursor={{ stroke: chrome.cursor }}
+              wrapperStyle={{ zIndex: 2 }}
+            />
           </RadarChart>
         </ResponsiveContainer>
       )}

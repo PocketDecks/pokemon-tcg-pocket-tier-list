@@ -493,12 +493,12 @@
     "compareThis": "このデッキを比較",
     "matchupHeading": "相性",
     "opponent": "対戦相手",
-    "profileHint": "メタシェアの大きい{{count}}件の対戦相手です。番号は表の行に対応し、リングは50%を示します。",
+    "profileHint": "表示中：両デッキとも対戦した、メタシェアの大きい{{count}}件の対戦相手です。番号は表の行に対応し、リングは50%を示します。",
     "gameCount_one": "{{count}} 試合",
     "gameCount_other": "{{count}} 試合",
     "vs": "対",
     "noProfileGames": "このデッキ同士の共通の対戦相手との対戦記録は、この期間にはありません。",
-    "profileHintBySamples": "記録された対戦数が多い{{count}}件の対戦相手です。番号は表の行に対応し、リングは50%を示します。",
+    "profileHintBySamples": "表示中：両デッキに共通する記録の多い{{count}}件の対戦相手です。番号は表の行に対応し、リングは50%を示します。",
     "vsAccessible": "対戦"
   },
   "common": {

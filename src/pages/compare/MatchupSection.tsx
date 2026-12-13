@@ -150,8 +150,8 @@ const MatchupSection = ({
         <>
           <ProfileHint>
             {sharesAvailable
-              ? t("compare.profileHint", { count: matchupRows.length })
-              : t("compare.profileHintBySamples", { count: matchupRows.length })}
+              ? t("compare.profileHint", { count: profilePoints.length })
+              : t("compare.profileHintBySamples", { count: profilePoints.length })}
           </ProfileHint>
           <Suspense fallback={<RadarFallback />}>
             <MatchupRadar

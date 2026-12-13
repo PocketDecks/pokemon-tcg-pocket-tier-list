@@ -495,13 +495,13 @@
     "compareThis": "Compară acest deck",
     "matchupHeading": "Matchup-uri",
     "opponent": "Adversar",
-    "profileHint": "Cei {{count}} adversari cu cea mai mare pondere în meta. Numerele corespund rândurilor, iar inelul marchează 50%.",
+    "profileHint": "Afișați: cei {{count}} adversari cu cea mai mare pondere în meta jucați de ambele pachete. Numerele corespund rândurilor, iar inelul marchează 50%.",
     "gameCount_one": "{{count}} meci",
     "gameCount_few": "{{count}} meciuri",
     "gameCount_other": "{{count}} de meciuri",
     "vs": "vs",
     "noProfileGames": "Nu sunt înregistrate meciuri împotriva unor adversari comuni pentru aceste deck-uri în această perioadă.",
-    "profileHintBySamples": "Cei {{count}} adversari cu cele mai multe meciuri înregistrate. Numerele corespund rândurilor, iar inelul marchează 50%.",
+    "profileHintBySamples": "Afișați: cei {{count}} adversari cu cele mai multe meciuri înregistrate comune ambelor pachete. Numerele corespund rândurilor, iar inelul marchează 50%.",
     "vsAccessible": "împotriva"
   },
   "common": {

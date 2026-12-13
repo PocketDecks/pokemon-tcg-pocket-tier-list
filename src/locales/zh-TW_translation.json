@@ -493,12 +493,12 @@
     "compareThis": "對比這個牌組",
     "matchupHeading": "對局",
     "opponent": "對手",
-    "profileHint": "環境佔比最高的{{count}}個對手。編號與表格列對應，圓環表示 50%。",
+    "profileHint": "已繪製：兩副牌組都對戰過的環境佔比最高的{{count}}個對手。編號與表格列對應，圓環表示 50%。",
     "gameCount_one": "{{count}} 場對局",
     "gameCount_other": "{{count}} 場對局",
     "vs": "對",
     "noProfileGames": "此期間沒有這兩副牌組與共同對手的對局記錄。",
-    "profileHintBySamples": "有記錄對局最多的{{count}}個對手。編號與表格列對應，圓環表示 50%。",
+    "profileHintBySamples": "已繪製：兩副牌組都有記錄對局最多的{{count}}個對手。編號與表格列對應，圓環表示 50%。",
     "vsAccessible": "對陣"
   },
   "common": {

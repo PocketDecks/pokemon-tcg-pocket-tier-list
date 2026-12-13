@@ -494,12 +494,12 @@
     "compareThis": "Dieses Deck vergleichen",
     "matchupHeading": "Duelle",
     "opponent": "Gegner",
-    "profileHint": "Die {{count}} schwersten Gegner nach Meta-Anteil. Nummern entsprechen den Zeilen, der Ring markiert 50%.",
+    "profileHint": "Dargestellt: die {{count}} schwersten Gegner nach Meta-Anteil, gegen die beide Decks gespielt haben. Nummern entsprechen den Zeilen, der Ring markiert 50%.",
     "gameCount_one": "{{count}} Spiel",
     "gameCount_other": "{{count}} Spiele",
     "vs": "gegen",
     "noProfileGames": "Für diese Decks sind in diesem Zeitraum keine Spiele gegen gemeinsame Gegner erfasst.",
-    "profileHintBySamples": "Die {{count}} Gegner mit den meisten erfassten Spielen. Nummern entsprechen den Zeilen, der Ring markiert 50%.",
+    "profileHintBySamples": "Dargestellt: die {{count}} Gegner mit den meisten von beiden Decks gemeinsam erfassten Spielen. Nummern entsprechen den Zeilen, der Ring markiert 50%.",
     "vsAccessible": "gegen"
   },
   "common": {

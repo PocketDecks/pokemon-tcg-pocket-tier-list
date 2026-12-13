@@ -12,6 +12,7 @@ import {
   DECK_THUMB_VERSION,
   cardThumbHeight,
   deckListCardIds,
+  loadThumbDecks,
 } from "./deck-thumbs.mjs";
 
 const ATTEMPTS = 3;
@@ -149,35 +150,7 @@ export const generateThumbnails = async ({ decks, imageById, outDir }) => {
 
 const main = async () => {
   const cwd = process.cwd();
-  const primaryPath = path.join(cwd, "public", "data", "best-decks.json");
-  const decks = JSON.parse(fs.readFileSync(primaryPath, "utf8"));
-  for (const file of ["best-decks-10d.json", "best-decks-20d.json", "best-decks-30d.json", "best-decks-all.json"]) {
-    const filePath = path.join(cwd, "public", "data", file);
-    if (fs.existsSync(filePath)) decks.push(...JSON.parse(fs.readFileSync(filePath, "utf8")));
-  }
-  const archivePath = path.join(cwd, "public", "data", "deck-archive.json");
-  if (fs.existsSync(archivePath)) {
-    for (const entry of JSON.parse(fs.readFileSync(archivePath, "utf8"))) {
-      decks.push({ name: entry.name, lists: [{ cards: [] }] });
-    }
-  }
-  const hubsDir = path.join(cwd, "public", "data", "hubs");
-  if (fs.existsSync(hubsDir)) {
-    const hubCardIds = new Set();
-    for (const file of fs.readdirSync(hubsDir).filter((name) => name.endsWith(".json"))) {
-      const hub = JSON.parse(fs.readFileSync(path.join(hubsDir, file), "utf8"));
-      for (const variant of hub.variants ?? []) {
-        for (const entry of variant.cards ?? []) {
-          const divider = entry.indexOf(":");
-          if (divider > 0) hubCardIds.add(entry.slice(divider + 1).toLowerCase());
-        }
-      }
-    }
-    decks.push({
-      name: "hub core cards",
-      lists: [{ cards: [...hubCardIds].map((id) => `1:${id}`) }],
-    });
-  }
+  const decks = loadThumbDecks(path.join(cwd, "public", "data"));
   const cards = JSON.parse(
     fs.readFileSync(
       path.join(cwd, "node_modules", "pokemon-tcg-pocket-cards", "data", "v5", "cards.core.min.json"),

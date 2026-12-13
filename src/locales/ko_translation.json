@@ -491,7 +491,7 @@
     "notAvailable": "정보 없음",
     "needTwo": "비교하려면 순위가 매겨진 덱 두 개가 필요합니다.",
     "compareThis": "이 덱 비교하기",
-    "matchupHeading": "상성",
+    "matchupHeading": "공통 상대와의 상성",
     "opponent": "상대",
     "profileHint": "표시됨: 두 덱 모두 상대했던 메타 점유율이 큰 {{count}}개 상대입니다. 번호는 표의 행과 같고, 고리는 50%를 나타냅니다.",
     "gameCount_one": "{{count}}경기",

@@ -491,7 +491,7 @@
     "notAvailable": "データなし",
     "needTwo": "比較するにはランク付けされたデッキが2つ必要です。",
     "compareThis": "このデッキを比較",
-    "matchupHeading": "相性",
+    "matchupHeading": "共通の対戦相手との相性",
     "opponent": "対戦相手",
     "profileHint": "表示中：両デッキとも対戦した、メタシェアの大きい{{count}}件の対戦相手です。番号は表の行に対応し、リングは50%を示します。",
     "gameCount_one": "{{count}} 試合",

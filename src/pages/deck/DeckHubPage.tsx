@@ -25,6 +25,7 @@ import DeckHubHeadTags, { type HubHeadStatus } from "./DeckHubHeadTags";
 import CoreCardSection from "./CoreCardSection";
 import NotFoundPage from "../not-found/NotFoundPage";
 import {
+  archetypeTotals,
   sharedCoreCards,
   hubPeak,
   mostIncluded,
@@ -392,8 +393,31 @@ const HubPage = () => {
   const peak = hubPeak(records);
   const topCards = mostIncluded(namedCore, 3).map((card) => card.name);
   const expansionName = latest?.name ?? t("deckHub.expansionFallback");
+  const totals = archetypeTotals(
+    liveVariants.map((entry) => {
+      const deck = liveBySlug.get(entry.variant) ?? currentById.get(entry.variant);
+      const total = deck ? matchupsByName?.[deck.name]?.find((m) => m.name === "Total") : undefined;
+      const shareEntry = metaShareBySlug?.[entry.variant];
+      return {
+        winRate: total ? total.winRate : null,
+        totalGames: total ? total.totalGames : null,
+        share: shareEntry ? shareEntry.share : null,
+        windowGames: shareEntry ? shareEntry.windowGames : null,
+      };
+    }),
+    metaShareBySlug
+      ? Object.values(metaShareBySlug).reduce((sum, e) => sum + e.windowGames, 0)
+      : null
+  );
   const liveStatus = decks === null
     ? null
+    : totals
+    ? t("hub.liveStatus", {
+        ns: "seo",
+        variants: totals.variants,
+        winRate: percent(totals.winRate),
+        metaShare: shareText(totals.shareOfField),
+      })
     : strongestDeck
     ? strongestShare === undefined
       ? t("hub.liveStatusNoShare", {
@@ -437,14 +461,28 @@ const HubPage = () => {
         });
 
   const stats: { label: string; value: string; note?: string }[] = [];
-  if (strongestDeck) {
+  if (totals) {
+    stats.push({
+      label: t("deckHub.statWinRate"),
+      value: `${percent(totals.winRate)}%`,
+      note: t("deckHub.combinedNote", { games: totals.totalGames }),
+    });
+    stats.push({
+      label: t("deckHub.statMetaShare"),
+      value: `${shareText(totals.shareOfField)}%`,
+      note: t("deckHub.combinedShareNote", {
+        variants: totals.variants,
+        games: totals.totalGames,
+      }),
+    });
+  } else if (strongestDeck) {
     stats.push({
       label: t("deckHub.statWinRate"),
       value: `${percent(strongestDeck.expectedWinRate)}%`,
     });
-  }
-  if (strongestShare !== undefined) {
-    stats.push({ label: t("deckHub.statMetaShare"), value: `${shareText(strongestShare)}%` });
+    if (strongestShare !== undefined) {
+      stats.push({ label: t("deckHub.statMetaShare"), value: `${shareText(strongestShare)}%` });
+    }
   }
   if (peak !== null) {
     stats.push({

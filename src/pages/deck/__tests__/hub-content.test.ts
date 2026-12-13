@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  archetypeTotals,
   coreCardsOf,
   hubPeak,
   mostIncluded,
@@ -107,6 +108,40 @@ describe("sharedCoreCards", () => {
       ["a3-144", "b1-155", "b1-157", "b1-225", "pa-005"].sort()
     );
     expect(shared.find((card) => card.id === "b1-225")?.count).toBe(1);
+  });
+});
+
+describe("archetypeTotals", () => {
+  it("weights win rate by games played, not by variant", () => {
+    const totals = archetypeTotals(
+      [
+        { winRate: 0.6, totalGames: 100, share: 0.02, windowGames: 100 },
+        { winRate: 0.4, totalGames: 900, share: 0.08, windowGames: 900 },
+      ],
+      10000
+    );
+    expect(totals?.winRate).toBeCloseTo(0.42, 6);
+    expect(totals?.totalGames).toBe(1000);
+    expect(totals?.shareOfField).toBeCloseTo(0.1, 6);
+    expect(totals?.variants).toBe(2);
+  });
+
+  it("matches the Hydreigon published totals", () => {
+    const totals = archetypeTotals(
+      [
+        { winRate: 0.5468085106382978, totalGames: 470, share: 0.0554410080183276, windowGames: 242 },
+        { winRate: 0.5357142857142857, totalGames: 168, share: 0.015120274914089347, windowGames: 66 },
+      ],
+      4365
+    );
+    expect(totals?.winRate).toBeCloseTo(0.5439, 3);
+    expect(totals?.totalGames).toBe(638);
+    expect(totals?.shareOfField).toBeCloseTo(0.0706, 3);
+  });
+
+  it("returns null when no variant carries a usable total", () => {
+    expect(archetypeTotals([{ winRate: null, totalGames: null, share: null, windowGames: null }], 100)).toBeNull();
+    expect(archetypeTotals([], 100)).toBeNull();
   });
 });
 

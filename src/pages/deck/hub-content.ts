@@ -91,6 +91,46 @@ export const similarDecks = (
 export const newestFirst = <T extends HubVariantRecord>(variants: T[]): T[] =>
   [...variants].sort((a, b) => b.lastSeen.localeCompare(a.lastSeen) || byText(a.variant, b.variant));
 
+export interface ArchetypeTotals {
+  winRate: number;
+  totalGames: number;
+  shareOfField: number;
+  fieldGames: number;
+  variants: number;
+}
+
+export const archetypeTotals = (
+  variants: {
+    winRate: number | null;
+    totalGames: number | null;
+    share: number | null;
+    windowGames: number | null;
+  }[],
+  fieldGames: number | null
+): ArchetypeTotals | null => {
+  let wins = 0;
+  let total = 0;
+  let shareGames = 0;
+  let counted = 0;
+  for (const variant of variants) {
+    if (variant.winRate !== null && variant.totalGames !== null && variant.totalGames > 0) {
+      wins += variant.winRate * variant.totalGames;
+      total += variant.totalGames;
+      counted += 1;
+    }
+    if (variant.windowGames !== null) shareGames += variant.windowGames;
+  }
+  if (total === 0 || counted === 0) return null;
+  return {
+    winRate: wins / total,
+    totalGames: total,
+    shareOfField:
+      fieldGames !== null && fieldGames > 0 ? shareGames / fieldGames : shareGames,
+    fieldGames: fieldGames ?? shareGames,
+    variants: counted,
+  };
+};
+
 export const hubPeak = (variants: HubVariantRecord[]): { share: number; date: string } | null =>
   variants.reduce<{ share: number; date: string } | null>((peak, variant) => {
     if (variant.peakShare === null || variant.peakDate === null) return peak;

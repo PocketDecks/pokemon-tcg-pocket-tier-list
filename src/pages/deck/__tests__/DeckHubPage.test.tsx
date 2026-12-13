@@ -380,52 +380,72 @@ describe("DeckHubPage content", () => {
   it("summarises the archetype in a stat band with the current and peak figures", async () => {
     decksState.value = {
       decks: [liveGreninja],
-      metaShareBySlug: { [GRENINJA]: { share: 0.015 } },
+      metaShareBySlug: { [GRENINJA]: { share: 0.015, windowGames: 150 } },
       status: "ready",
+    };
+    matchupsState.value = {
+      matchupsByName: { [GRENINJA]: [{ name: "Total", winRate: 0.55, totalGames: 400 }] },
+      loading: false,
+      error: null,
     };
     renderAt("/deck/mega-greninja-ex");
 
     expect(await screen.findByText("Peak share")).toBeTruthy();
-    expect(screen.getByText("Top-ranked variant win rate")).toBeTruthy();
-    expect(screen.getByText("52.0%")).toBeTruthy();
-    expect(screen.getByText("Leading variant meta share")).toBeTruthy();
-    expect(screen.getByText("1.5%")).toBeTruthy();
+    expect(screen.getByText("Combined win rate")).toBeTruthy();
+    expect(screen.getByText("55.0%")).toBeTruthy();
+    expect(screen.getByText("Combined meta share")).toBeTruthy();
+    expect(screen.getByText("100.0%")).toBeTruthy();
     expect(screen.getAllByText("13.0%").length).toBeGreaterThan(0);
     const tracked = screen.getByText("Variants tracked");
     expect(tracked.parentElement?.textContent).toContain("Variants tracked2Seen from");
   });
 
-  it("keeps the stat band on the top-ranked variant when another variant leads the share and win rate", async () => {
+  it("combines variant totals by games played, keeping variant figures on their rows", async () => {
     const secondVariant = "mega-greninja-ex-c1-042&greninja-a1-089";
     decksState.value = {
       decks: [
         liveDeck(GRENINJA, 70, ["Mega Greninja ex", "Greninja ex"], [], 0.52),
         liveDeck(secondVariant, 40, ["Mega Greninja ex", "Greninja"], [], 0.6),
       ],
-      metaShareBySlug: { [GRENINJA]: { share: 0.006 }, [secondVariant]: { share: 0.007 } },
+      metaShareBySlug: {
+        [GRENINJA]: { share: 0.006, windowGames: 60 },
+        [secondVariant]: { share: 0.007, windowGames: 70 },
+      },
       status: "ready",
+    };
+    matchupsState.value = {
+      matchupsByName: {
+        [GRENINJA]: [{ name: "Total", winRate: 0.5, totalGames: 100 }],
+        [secondVariant]: [{ name: "Total", winRate: 0.8, totalGames: 300 }],
+      },
+      loading: false,
+      error: null,
     };
     renderAt("/deck/mega-greninja-ex");
 
-    const winRate = await screen.findByText("Top-ranked variant win rate");
-    expect(winRate.parentElement?.textContent).toBe("Top-ranked variant win rate52.0%");
-    const metaShare = screen.getByText("Leading variant meta share");
-    expect(metaShare.parentElement?.textContent).toBe("Leading variant meta share0.6%");
-    expect(screen.queryByText(/top-ranked variant meta share|best meta share/i)).toBeNull();
-
+    const winRate = await screen.findByText("Combined win rate");
+    expect(winRate.parentElement?.textContent).toContain("72.5%");
+    const metaShare = screen.getByText("Combined meta share");
+    expect(metaShare.parentElement?.textContent).toContain("100.0%");
+    expect(screen.getByText("52.0% model-expected win rate · 0.6% meta share")).toBeTruthy();
     expect(screen.getByText("60.0% model-expected win rate · 0.7% meta share")).toBeTruthy();
   });
 
   it("writes the summary paragraph from the hub data and the live status", async () => {
     decksState.value = {
       decks: [liveGreninja],
-      metaShareBySlug: { [GRENINJA]: { share: 0.1 } },
+      metaShareBySlug: { [GRENINJA]: { share: 0.1, windowGames: 100 } },
       status: "ready",
+    };
+    matchupsState.value = {
+      matchupsByName: { [GRENINJA]: [{ name: "Total", winRate: 0.52, totalGames: 400 }] },
+      loading: false,
+      error: null,
     };
     renderAt("/deck/mega-greninja-ex");
     expect(await screen.findByText(/Mega Greninja ex is tracked on Top Pocket Decks in 2 variants/)).toBeTruthy();
     expect(screen.getByText(/Its first sighting was on 31 Oct 2025/)).toBeTruthy();
-    expect(screen.getByText(/expected win rate of 52\.0% and a 10\.0% meta share/)).toBeTruthy();
+    expect(screen.getByText(/observed win rate of 52\.0% and a 100\.0% combined meta share/)).toBeTruthy();
   });
 
   it("states the last sighting and the covered expansion when the hub has no live variant", async () => {

@@ -45,6 +45,10 @@ const Shelf = styled.section`
   max-width: 160rem;
   padding: 0 2.4rem;
   margin-top: 3.2rem;
+
+  @media (max-width: 900px) {
+    padding: 0 1.6rem;
+  }
 `;
 
 const ShelfTitle = styled.h2`
@@ -97,6 +101,39 @@ const ShelfMeta = styled.span`
   color: var(--text-muted);
   font-size: 1.3rem;
   font-variant-numeric: tabular-nums;
+`;
+
+const CutStatus = styled.div`
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 1.2rem;
+  font-size: 1.5rem;
+  color: var(--main);
+`;
+
+const UndoButton = styled.button`
+  min-height: 4.4rem;
+  padding: 0 1.6rem;
+  border-radius: 999px;
+  border: 1px solid var(--line-strong);
+  background: transparent;
+  color: var(--main);
+  font: inherit;
+  font-size: 1.4rem;
+  font-weight: 600;
+  cursor: pointer;
+
+  &:focus-visible {
+    outline: 2px solid var(--main);
+    outline-offset: 3px;
+  }
+
+  &:disabled {
+    opacity: 0.5;
+    cursor: default;
+  }
 `;
 
 const DeckFinderPage = () => {
@@ -184,6 +221,14 @@ const DeckFinderPage = () => {
       <StyledDeckPage>
         <CardSection>
           <FinderHelper>{t("deckPage.deckFinderHeader")}</FinderHelper>
+          {lastCutName !== null && (
+            <CutStatus role="status">
+              <span>{t("deckPage.cardRemovedStatus", { card: lastCutName })}</span>
+              <UndoButton type="button" onClick={undoMissing} disabled={!canUndo}>
+                {t("deckPage.undo")}
+              </UndoButton>
+            </CutStatus>
+          )}
           {matchupsError && <MatchupUnavailable>{t("deckPage.matchupsUnavailable")}</MatchupUnavailable>}
           <DeckCardGrid cards={uniqueCards} counts={cardCounts} />
           <AdInContent placement="deck" />

@@ -155,7 +155,8 @@
     "shareOverviewFailed": "Teilen fehlgeschlagen. Lade das Bild stattdessen herunter.",
     "shareOnTwitter": "Auf Twitter posten",
     "shareOnBluesky": "Auf Bluesky posten",
-    "shareOverviewAction": "Deck-Übersicht"
+    "shareOverviewAction": "Deck-Übersicht",
+    "cardRemovedStatus": "Entfernt: {{card}}. Die Liste unten wurde aktualisiert."
   },
   "energyDropdown": {
     "all": "Alle Energietypen",

@@ -155,7 +155,8 @@
     "shareOverviewFailed": "Partajarea a eșuat. Descarcă imaginea în schimb.",
     "shareOnTwitter": "Postează pe Twitter",
     "shareOnBluesky": "Postează pe Bluesky",
-    "shareOverviewAction": "Prezentarea deck-ului"
+    "shareOverviewAction": "Prezentarea deck-ului",
+    "cardRemovedStatus": "Eliminată: {{card}}. Lista de mai jos a fost actualizată."
   },
   "energyDropdown": {
     "all": "Toate tipurile de energie",

@@ -155,7 +155,8 @@
     "shareOverviewFailed": "No se pudo compartir. Descarga la imagen en su lugar.",
     "shareOnTwitter": "Publicar en Twitter",
     "shareOnBluesky": "Publicar en Bluesky",
-    "shareOverviewAction": "Resumen del deck"
+    "shareOverviewAction": "Resumen del deck",
+    "cardRemovedStatus": "Eliminada: {{card}}. La lista siguiente se actualizó."
   },
   "energyDropdown": {
     "all": "Todos los tipos de Energía",

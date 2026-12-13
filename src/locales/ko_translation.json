@@ -155,7 +155,8 @@
     "shareOverviewFailed": "공유에 실패했습니다. 대신 이미지를 다운로드하세요.",
     "shareOnTwitter": "Twitter에 게시",
     "shareOnBluesky": "Bluesky에 게시",
-    "shareOverviewAction": "덱 개요"
+    "shareOverviewAction": "덱 개요",
+    "cardRemovedStatus": "제거됨: {{card}}. 아래 목록이 업데이트되었습니다."
   },
   "energyDropdown": {
     "all": "모든 에너지 타입",

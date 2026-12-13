@@ -155,7 +155,8 @@
     "shareOverviewFailed": "Condivisione non riuscita. Scarica invece l’immagine.",
     "shareOnTwitter": "Posta su Twitter",
     "shareOnBluesky": "Posta su Bluesky",
-    "shareOverviewAction": "Panoramica del mazzo"
+    "shareOverviewAction": "Panoramica del mazzo",
+    "cardRemovedStatus": "Rimossa: {{card}}. L'elenco sotto è stato aggiornato."
   },
   "energyDropdown": {
     "all": "Tutti i Tipi di Energia",

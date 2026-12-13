@@ -155,7 +155,8 @@
     "shareOverviewFailed": "A partilha falhou. Descarregue a imagem em vez disso.",
     "shareOnTwitter": "Publicar no Twitter",
     "shareOnBluesky": "Publicar no Bluesky",
-    "shareOverviewAction": "Resumo do deck"
+    "shareOverviewAction": "Resumo do deck",
+    "cardRemovedStatus": "Removida: {{card}}. A lista abaixo foi atualizada."
   },
   "energyDropdown": {
     "all": "Todos os Tipos de Energia",

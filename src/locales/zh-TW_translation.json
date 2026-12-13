@@ -155,7 +155,8 @@
     "shareOverviewFailed": "分享失敗。請改用下載圖片。",
     "shareOnTwitter": "發布到 Twitter",
     "shareOnBluesky": "發布到 Bluesky",
-    "shareOverviewAction": "卡組概覽"
+    "shareOverviewAction": "卡組概覽",
+    "cardRemovedStatus": "已移除：{{card}}。下方列表已更新。"
   },
   "energyDropdown": {
     "all": "所有能量屬性",

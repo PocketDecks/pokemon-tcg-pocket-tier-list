@@ -69,6 +69,20 @@ export const CompareDeckLink = styled(Link)`
   }
 `;
 
+export const CompareDeckDisabled = styled.button`
+  display: inline-flex;
+  align-items: center;
+  min-height: 4.4rem;
+  padding: 0 2rem;
+  border: 0;
+  border-radius: 999px;
+  background: var(--fill-hover);
+  color: var(--text-muted);
+  font-size: 1.5rem;
+  font-weight: 600;
+  cursor: not-allowed;
+`;
+
 export const BackIcon = styled(NavIcon)`
   transform: rotate(180deg);
 `;

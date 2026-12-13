@@ -14,6 +14,7 @@ import DeckHubLink from "./DeckHubLink";
 import { MIN_MATCHUP_GAMES } from "../../app/config";
 import useIsPremium from "../../app/use-is-premium";
 import { DEFAULT_WINDOW, isPremiumWindow } from "../../types/meta-windows";
+import { premiumWindowsForSlug } from "../../app/premium-deck-slugs";
 import { useMetaWindow } from "../../app/use-meta-window";
 import { buildShareModel } from "../../app/share-model";
 import useWindowSearchParam from "../../app/use-window-search-param";
@@ -48,6 +49,7 @@ import {
   BackIcon,
   BackToTierList,
   CompareDeckLink,
+  CompareDeckDisabled,
   CardSection,
   DeckActions,
   KeyStats,
@@ -198,6 +200,9 @@ const DeckDetailPage = () => {
   const compareParams = new URLSearchParams({ a: deck.id });
   if (metaWindow !== DEFAULT_WINDOW) compareParams.set("window", metaWindow);
   const compareTo = `${compareHref}?${compareParams.toString()}`;
+  const compareAllowed =
+    isPremium === true || premiumWindowsForSlug(deck.id).length === 0;
+  const compareHintId = "compare-supporter-hint";
   const heroStats = buildHeroStats({
     t,
     winRatePct: matchupsLoading ? "loading" : winRatePct,
@@ -210,7 +215,13 @@ const DeckDetailPage = () => {
       <DeckHeadTags deck={deck} />
       <DeckHero deck={deck} tier={tierForDeck(tiers, deck.id)} stats={heroStats} />
       <DeckActions>
-        <CompareDeckLink to={compareTo}>{t("compare.compareThis")}</CompareDeckLink>
+        {compareAllowed ? (
+          <CompareDeckLink to={compareTo}>{t("compare.compareThis")}</CompareDeckLink>
+        ) : (
+          <CompareDeckDisabled type="button" disabled aria-describedby={compareHintId}>
+            {t("compare.compareThis")}
+          </CompareDeckDisabled>
+        )}
         <ShareDeckOverview
           deckName={deck.name}
           deckCode={deck.bestList.deckCode}
@@ -235,6 +246,11 @@ const DeckDetailPage = () => {
           <BackIcon name="arrowRight" size={18} />
           {t("notFound.backToTierList", "Back to the tier list")}
         </BackToTierList>
+        {!compareAllowed && (
+          <span id={compareHintId} role="note">
+            {t("compare.compareSupporterHint")}
+          </span>
+        )}
       </DeckActions>
       <StyledDeckPage>
         <CardSection>

@@ -495,6 +495,7 @@
     "notAvailable": "n/d",
     "needTwo": "Servono due deck classificati per confrontare.",
     "compareThis": "Confronta questo deck",
+    "compareSupporterHint": "Solo per i Supporter: confrontare questo mazzo richiede l'accesso Supporter.",
     "matchupHeading": "Scontri",
     "opponent": "Avversario",
     "profileHint": "Visualizzati: gli {{count}} avversari più presenti nel meta affrontati da entrambi i mazzi. I numeri corrispondono alle righe e l'anello segna il 50%.",

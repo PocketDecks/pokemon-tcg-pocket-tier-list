@@ -494,6 +494,7 @@
     "notAvailable": "暫無",
     "needTwo": "對比需要兩個已排名的牌組。",
     "compareThis": "對比這個牌組",
+    "compareSupporterHint": "僅限支持者：比較此牌組需要支持者權限。",
     "matchupHeading": "對局",
     "opponent": "對手",
     "profileHint": "已繪製：兩副牌組都對戰過的環境佔比最高的{{count}}個對手。編號與表格列對應，圓環表示 50%。",

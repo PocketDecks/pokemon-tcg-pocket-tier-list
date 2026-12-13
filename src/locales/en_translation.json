@@ -495,6 +495,7 @@
     "notAvailable": "n/a",
     "needTwo": "Two ranked decks are needed to compare.",
     "compareThis": "Compare this deck",
+    "compareSupporterHint": "Supporters only: comparing this deck needs Supporter access.",
     "matchupHeading": "Matchups",
     "opponent": "Opponent",
     "profileHint": "Plotted: the {{count}} heaviest opponents by meta share that both decks have played. Numbers match the rows, and the ring marks 50%.",

@@ -495,6 +495,7 @@
     "notAvailable": "n/d",
     "needTwo": "São precisos dois decks classificados para comparar.",
     "compareThis": "Comparar este deck",
+    "compareSupporterHint": "Apenas para Supporters: comparar este deck requer acesso de Supporter.",
     "matchupHeading": "Confrontos",
     "opponent": "Adversário",
     "profileHint": "Representados: os {{count}} adversários com mais peso no meta que ambos os baralhos enfrentaram. Os números correspondem às linhas e o anel marca 50%.",

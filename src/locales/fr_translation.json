@@ -495,6 +495,7 @@
     "notAvailable": "n.d.",
     "needTwo": "Il faut deux decks classés pour comparer.",
     "compareThis": "Comparer ce deck",
+    "compareSupporterHint": "Réservé aux Supporters : comparer ce deck nécessite un accès Supporter.",
     "matchupHeading": "Confrontations",
     "opponent": "Adversaire",
     "profileHint": "Affichés : les {{count}} adversaires les plus présents dans le méta que les deux decks ont affrontés. Les numéros correspondent aux lignes et l'anneau marque 50 %.",

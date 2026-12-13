@@ -495,6 +495,7 @@
     "notAvailable": "k. A.",
     "needTwo": "Zum Vergleichen brauchst du zwei gerankte Decks.",
     "compareThis": "Dieses Deck vergleichen",
+    "compareSupporterHint": "Nur für Supporter: Der Vergleich dieses Decks erfordert Supporter-Zugang.",
     "matchupHeading": "Duelle",
     "opponent": "Gegner",
     "profileHint": "Dargestellt: die {{count}} schwersten Gegner nach Meta-Anteil, gegen die beide Decks gespielt haben. Nummern entsprechen den Zeilen, der Ring markiert 50%.",

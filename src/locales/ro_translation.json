@@ -496,6 +496,7 @@
     "notAvailable": "indisponibil",
     "needTwo": "Sunt necesare două deck-uri clasate pentru comparație.",
     "compareThis": "Compară acest deck",
+    "compareSupporterHint": "Doar pentru susţinători: compararea acestui deck necesită acces de susţinător.",
     "matchupHeading": "Matchup-uri",
     "opponent": "Adversar",
     "profileHint": "Afișați: cei {{count}} adversari cu cea mai mare pondere în meta jucați de ambele pachete. Numerele corespund rândurilor, iar inelul marchează 50%.",

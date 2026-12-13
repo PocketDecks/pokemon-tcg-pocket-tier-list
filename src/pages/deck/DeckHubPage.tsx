@@ -308,8 +308,17 @@ const Actions = styled.nav`
 `;
 
 const Action = styled(Link)`
+  display: inline-flex;
+  align-items: center;
+  min-height: 4.4rem;
   color: var(--main);
+  font-size: 1.4rem;
   font-weight: 600;
+
+  &:hover {
+    text-decoration: underline;
+    text-underline-offset: 0.2rem;
+  }
 `;
 
 const formatDate = (date: string, language: string) =>

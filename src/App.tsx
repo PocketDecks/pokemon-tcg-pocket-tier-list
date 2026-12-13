@@ -17,6 +17,7 @@ import { ContentReadyProvider } from "./ads/ContentReadyContext";
 import ErrorBoundary, { LoadingNotice } from "./components/ErrorBoundary";
 import Header, { RAIL_WIDTH } from "./components/Header";
 import HomeBanner from "./components/HomeBanner";
+import RouteHead from "./app/route-head";
 import LayoutMain from "./components/LayoutMain";
 import { useDocumentLanguage } from "./app/use-document-language";
 import { LOCALE_PREFIXES, ROUTE_LOCALES, splitLocale } from "./app/locale-route";
@@ -157,6 +158,7 @@ const App = () => {
                 <AccessEnded />
                 <DecksProvider>
                   <ContentReadyProvider>
+                    <RouteHead />
                     <Routes>
                       {ROUTE_LOCALES.map((locale) => (
                         <Route key={locale} path={LOCALE_PREFIXES[locale] || "/"} element={<Layout />}>

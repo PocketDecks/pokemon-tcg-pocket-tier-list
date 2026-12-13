@@ -494,13 +494,14 @@
     "compareThis": "Comparar este deck",
     "matchupHeading": "Confrontos",
     "opponent": "Adversário",
-    "profileHint": "Os {{count}} adversários com mais peso no meta. Os números correspondem às linhas e o anel marca 50%.",
+    "profileHint": "Representados: os {{count}} adversários com mais peso no meta que ambos os baralhos enfrentaram. Os números correspondem às linhas e o anel marca 50%.",
     "gameCount_one": "{{count}} jogo",
     "gameCount_other": "{{count}} jogos",
     "vs": "vs",
     "noProfileGames": "Não há jogos registados contra adversários comuns para estes decks neste período.",
-    "profileHintBySamples": "Os {{count}} adversários com mais jogos registados. Os números correspondem às linhas e o anel marca 50%.",
-    "vsAccessible": "contra"
+    "profileHintBySamples": "Representados: os {{count}} adversários com mais jogos registados partilhados por ambos os baralhos. Os números correspondem às linhas e o anel marca 50%.",
+    "vsAccessible": "contra",
+    "gameCount_many": "{{count}} jogos"
   },
   "common": {
     "loading": "A carregar...",

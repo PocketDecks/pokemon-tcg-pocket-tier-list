@@ -494,13 +494,14 @@
     "compareThis": "Comparer ce deck",
     "matchupHeading": "Confrontations",
     "opponent": "Adversaire",
-    "profileHint": "Les {{count}} adversaires les plus présents dans le méta. Les numéros correspondent aux lignes, l’anneau marque 50%.",
+    "profileHint": "Affichés : les {{count}} adversaires les plus présents dans le méta que les deux decks ont affrontés. Les numéros correspondent aux lignes et l'anneau marque 50 %.",
     "gameCount_one": "{{count}} partie",
     "gameCount_other": "{{count}} parties",
     "vs": "vs",
     "noProfileGames": "Aucune partie contre des adversaires communs n’est enregistrée pour ces decks sur cette période.",
-    "profileHintBySamples": "Les {{count}} adversaires avec le plus de parties enregistrées. Les numéros correspondent aux lignes, l’anneau marque 50%.",
-    "vsAccessible": "contre"
+    "profileHintBySamples": "Affichés : les {{count}} adversaires avec le plus de parties enregistrées communes aux deux decks. Les numéros correspondent aux lignes et l'anneau marque 50 %.",
+    "vsAccessible": "contre",
+    "gameCount_many": "{{count}} parties"
   },
   "common": {
     "loading": "Chargement...",

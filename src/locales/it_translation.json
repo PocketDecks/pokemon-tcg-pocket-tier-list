@@ -494,13 +494,14 @@
     "compareThis": "Confronta questo deck",
     "matchupHeading": "Scontri",
     "opponent": "Avversario",
-    "profileHint": "Gli {{count}} avversari più presenti nel meta. I numeri corrispondono alle righe e l’anello segna il 50%.",
+    "profileHint": "Visualizzati: gli {{count}} avversari più presenti nel meta affrontati da entrambi i mazzi. I numeri corrispondono alle righe e l'anello segna il 50%.",
     "gameCount_one": "{{count}} partita",
     "gameCount_other": "{{count}} partite",
     "vs": "vs",
     "noProfileGames": "Nessuna partita contro avversari comuni è registrata per questi mazzi in questo periodo.",
-    "profileHintBySamples": "I {{count}} avversari con più partite registrate. I numeri corrispondono alle righe e l’anello segna il 50%.",
-    "vsAccessible": "contro"
+    "profileHintBySamples": "Visualizzati: gli {{count}} avversari con più partite registrate condivise da entrambi i mazzi. I numeri corrispondono alle righe e l'anello segna il 50%.",
+    "vsAccessible": "contro",
+    "gameCount_many": "{{count}} partite"
   },
   "common": {
     "loading": "Caricamento...",

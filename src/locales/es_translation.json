@@ -494,13 +494,14 @@
     "compareThis": "Comparar este deck",
     "matchupHeading": "Enfrentamientos",
     "opponent": "Rival",
-    "profileHint": "Los {{count}} rivales con más peso en el meta. Los números coinciden con las filas y el anillo marca el 50%.",
+    "profileHint": "Representados: los {{count}} rivales con más peso en el meta a los que han jugado ambos mazos. Los números coinciden con las filas y el anillo marca el 50%.",
     "gameCount_one": "{{count}} partida",
     "gameCount_other": "{{count}} partidas",
     "vs": "vs",
     "noProfileGames": "No hay partidas registradas contra rivales comunes para estos mazos en este periodo.",
-    "profileHintBySamples": "Los {{count}} rivales con más partidas registradas. Los números coinciden con las filas y el anillo marca el 50%.",
-    "vsAccessible": "contra"
+    "profileHintBySamples": "Representados: los {{count}} rivales con más partidas registradas compartidas por ambos mazos. Los números coinciden con las filas y el anillo marca el 50%.",
+    "vsAccessible": "contra",
+    "gameCount_many": "{{count}} partidas"
   },
   "common": {
     "loading": "Cargando...",

@@ -27,6 +27,27 @@ export const coreCardsOf = (entries: string[]): CoreCard[] =>
     return card ? [card] : [];
   });
 
+export const sharedCoreCards = (lists: string[][]): CoreCard[] => {
+  const parsed = lists.map((entries) => {
+    const byId = new Map<string, number>();
+    for (const card of coreCardsOf(entries)) {
+      byId.set(card.id, (byId.get(card.id) ?? 0) + card.count);
+    }
+    return byId;
+  });
+  if (parsed.length === 0) return [];
+  const [first, ...rest] = parsed;
+  const shared: CoreCard[] = [];
+  for (const [id, count] of first) {
+    const minimum = rest.reduce(
+      (min, list) => Math.min(min, list.get(id) ?? 0),
+      count
+    );
+    if (minimum > 0) shared.push({ id, count: minimum });
+  }
+  return shared.sort((a, b) => b.count - a.count || byText(a.id, b.id));
+};
+
 export const mostIncluded = <T extends { count: number }>(cards: T[], limit: number): T[] =>
   [...cards].sort((a, b) => b.count - a.count).slice(0, limit);
 

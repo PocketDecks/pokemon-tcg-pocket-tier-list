@@ -6,6 +6,7 @@ import {
   newestFirst,
   parseCardEntry,
   pickMatchups,
+  sharedCoreCards,
   similarDecks,
 } from "../hub-content";
 import type { FullDeckType } from "../../../app/deck-types";
@@ -43,6 +44,69 @@ describe("coreCardsOf", () => {
       { count: 2, id: "a1-004" },
       { count: 1, id: "b1-073" },
     ]);
+  });
+});
+
+describe("sharedCoreCards", () => {
+  it("keeps only cards present in every list, at the common copy count", () => {
+    expect(
+      sharedCoreCards([
+        ["2:a", "1:b", "2:c"],
+        ["1:a", "2:b", "2:c"],
+        ["2:a", "1:b"],
+      ])
+    ).toEqual([
+      { count: 1, id: "a" },
+      { count: 1, id: "b" },
+    ]);
+  });
+
+  it("is independent of list order", () => {
+    const lists = [
+      ["2:x", "1:y"],
+      ["1:x", "2:y"],
+    ];
+    expect(sharedCoreCards(lists)).toEqual(sharedCoreCards([...lists].reverse()));
+  });
+
+  it("drops a card absent from one variant even when it is heavy elsewhere", () => {
+    expect(
+      sharedCoreCards([
+        ["4:shared", "2:only-first"],
+        ["4:shared"],
+      ])
+    ).toEqual([{ count: 4, id: "shared" }]);
+  });
+
+  it("returns the single list unchanged in membership", () => {
+    expect(sharedCoreCards([["2:a", "1:b"]])).toEqual([
+      { count: 2, id: "a" },
+      { count: 1, id: "b" },
+    ]);
+  });
+
+  it("returns empty when no card is common to all lists", () => {
+    expect(sharedCoreCards([["1:a"], ["1:b"]])).toEqual([]);
+    expect(sharedCoreCards([])).toEqual([]);
+    expect(sharedCoreCards([[]])).toEqual([]);
+  });
+
+  it("matches the Hydreigon archetype intersection on the published hub data", () => {
+    const hydreigon = [
+      ["2:b1-155", "2:b1-157", "1:b1-151", "1:b3-115", "2:pa-007", "2:b1-225", "1:a1-225", "1:a2-150", "2:b2-145", "2:pa-005", "2:a3-144", "2:b4-148"],
+      ["2:b1-155", "2:b1-157", "2:b4-100", "1:b4a-063", "2:pa-007", "1:a2-150", "1:b1-225", "2:a3-144", "2:pa-005", "1:b2-145", "2:b4-148", "1:a2-148", "1:b2b-069"],
+      ["2:b1-155", "2:b1-157", "2:b1-109", "1:b1-151", "1:b1-121", "2:b1-225", "2:pa-007", "1:a2-150", "1:a2-155", "2:a3-144", "2:pa-005", "2:a2-148"],
+      ["2:b1-155", "2:b1-157", "2:b1a-065", "1:b1-121", "1:b1-151", "2:pa-007", "2:b1-225", "1:a1-223", "1:a2-150", "2:pa-005", "2:a3-144", "2:a2-148"],
+      ["2:b1-155", "1:b1-156", "2:b1-157", "1:a1-087", "1:a1-089", "1:b3b-041", "2:pa-007", "2:b1-225", "1:a2-150", "1:b3a-071", "2:a3-144", "2:pa-005", "2:b4-148"],
+      ["2:b1-155", "2:b1-157", "1:b1-151", "1:b3-115", "2:b1-225", "2:c1-127", "1:a2-150", "2:pa-005", "2:a3-144", "1:b3-147", "2:b4-148", "2:b2b-069"],
+      ["2:b1-155", "2:b1-157", "1:b3b-041", "1:b3-115", "2:c1-127", "2:b1-225", "1:a1-225", "2:a3-144", "2:pa-005", "1:b2-145", "2:b4-148", "2:b2b-069"],
+      ["2:b1-155", "2:b1-157", "1:b1-151", "1:a3a-042", "2:pa-007", "1:a2b-070", "1:a1-225", "1:b1-225", "1:a2-150", "2:pa-005", "2:a3-144", "1:a3a-064", "1:b2-145", "2:a3-146"],
+    ];
+    const shared = sharedCoreCards(hydreigon);
+    expect(shared.map((card) => card.id).sort()).toEqual(
+      ["a3-144", "b1-155", "b1-157", "b1-225", "pa-005"].sort()
+    );
+    expect(shared.find((card) => card.id === "b1-225")?.count).toBe(1);
   });
 });
 

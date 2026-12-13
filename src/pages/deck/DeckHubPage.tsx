@@ -25,7 +25,7 @@ import DeckHubHeadTags, { type HubHeadStatus } from "./DeckHubHeadTags";
 import CoreCardSection from "./CoreCardSection";
 import NotFoundPage from "../not-found/NotFoundPage";
 import {
-  coreCardsOf,
+  sharedCoreCards,
   hubPeak,
   mostIncluded,
   newestFirst,
@@ -378,10 +378,7 @@ const HubPage = () => {
     ? liveBySlug.get(strongest.variant) ?? currentById.get(strongest.variant)
     : undefined;
   const strongestShare = strongest ? metaShareBySlug?.[strongest.variant]?.share : undefined;
-  const coreRecord = strongest
-    ? records.find((record) => record.variant === strongest.variant)
-    : newestFirst(records).find((record) => record.cards.length > 0);
-  const coreCards = coreCardsOf(coreRecord?.cards ?? []);
+  const coreCards = sharedCoreCards(records.map((record) => record.cards));
   const namedCore = coreCards.flatMap((card) => {
     const entry = CARDS_BY_ID.get(card.id);
     return entry ? [{ ...card, name: entry.name, image: entry.image }] : [];
@@ -534,10 +531,10 @@ const HubPage = () => {
       {hub && (
         <>
           <Section>
-            <SectionTitle>{t("deckHub.coreCards")}</SectionTitle>
+            <SectionTitle>{t("deckHub.coreCardsShared")}</SectionTitle>
             <CoreCardSection
               cards={namedCore}
-              empty={<Muted>{t("deckHub.noCoreCards")}</Muted>}
+              empty={<Muted>{t("deckHub.noSharedCoreCards")}</Muted>}
             />
           </Section>
           {strongestDeck && hasMatchups && (

@@ -259,26 +259,43 @@ describe("DeckHubPage content", () => {
     expect(screen.queryByText(/^\d+\.\d% win rate$/)).toBeNull();
   });
 
-  it("lists the core cards of the strongest live variant with art, names and counts", async () => {
+  it("lists only the cards shared by every variant, at the common copy count", async () => {
     decksState.value = { decks: [liveGreninja], metaShareBySlug: {}, status: "ready" };
     renderAt("/deck/mega-greninja-ex");
     const charmander = await screen.findByAltText("Charmander");
-    expect(charmander.closest("li")?.textContent).toBe("2Charmander");
+    expect(charmander.closest("li")?.textContent).toBe("1Charmander");
     expect(charmander).toHaveAttribute("srcset");
     fireEvent.error(charmander);
     const fallenBack = charmander.getAttribute("src") ?? "";
     expect(fallenBack).toBeTruthy();
     expect(fallenBack).not.toContain("/thumbs/");
     expect(charmander).not.toHaveAttribute("srcset");
-    expect(screen.getByAltText("Greninja ex").closest("li")?.textContent).toBe("1Greninja ex");
-    expect(screen.getByAltText("Venusaur ex").closest("li")?.textContent).toBe("2Venusaur ex");
+    expect(screen.queryByAltText("Greninja ex")).toBeNull();
+    expect(screen.queryByAltText("Venusaur ex")).toBeNull();
     expect(charmander.getAttribute("src")).toBeTruthy();
   });
 
-  it("lists the cards of the most recently seen variant with cards when the hub is retired", async () => {
+  it("shows the shared-core empty state when no card appears in every variant", async () => {
+    stubHubFiles({
+      "mega-greninja-ex": {
+        ...GRENINJA_HUB,
+        variants: [
+          { ...GRENINJA_HUB.variants[0], cards: ["2:b2b-007"] },
+          { ...GRENINJA_HUB.variants[1], cards: ["1:b1-073"] },
+        ],
+      },
+    });
+    decksState.value = { decks: [liveGreninja], metaShareBySlug: {}, status: "ready" };
+    renderAt("/deck/mega-greninja-ex");
+    expect(
+      await screen.findByText("No card appears in every variant of this archetype.")
+    ).toBeTruthy();
+  });
+
+  it("lists the cards shared by every variant when the hub is retired", async () => {
     renderAt("/deck/mega-greninja-ex");
     const charmander = await screen.findByAltText("Charmander");
-    expect(charmander.closest("li")?.textContent).toBe("2Charmander");
+    expect(charmander.closest("li")?.textContent).toBe("1Charmander");
   });
 
   it("shows the three best and three worst matchups, leaving out games below the minimum", async () => {
@@ -317,7 +334,7 @@ describe("DeckHubPage content", () => {
     };
     renderAt("/deck/mega-greninja-ex");
 
-    expect(await screen.findByText("Core cards")).toBeTruthy();
+    expect(await screen.findByText("Cards shared by every variant")).toBeTruthy();
     expect(screen.queryByRole("heading", { name: "Matchups" })).toBeNull();
     expect(screen.queryByText(/Not enough games against other decks/)).toBeNull();
     expect(screen.queryByText("Best matchups")).toBeNull();
@@ -337,7 +354,6 @@ describe("DeckHubPage content", () => {
     renderAt("/deck/mega-greninja-ex");
     const venusaur = await screen.findByRole("link", { name: /Venusaur ex \/ Bulbasaur/ });
     expect(venusaur.getAttribute("href")).toBe(`/deck/${VENUSAUR}/`);
-    expect(screen.getByText("2 shared cards")).toBeTruthy();
     expect(screen.getByText("1 shared card")).toBeTruthy();
     expect(screen.queryByRole("link", { name: /Zoroark/ })).toBeNull();
   });

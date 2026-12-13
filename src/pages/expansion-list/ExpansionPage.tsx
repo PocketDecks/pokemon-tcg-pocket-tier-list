@@ -35,6 +35,7 @@ const Title = styled.h1`
 const Meta = styled.p`
   color: var(--text-muted);
   font-size: 1.6rem;
+  line-height: 1.5;
 `;
 const BackLink = styled(Meta)`
   margin-top: 4rem;

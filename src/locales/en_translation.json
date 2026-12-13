@@ -156,7 +156,10 @@
     "shareOnTwitter": "Post on Twitter",
     "shareOnBluesky": "Post on Bluesky",
     "shareOverviewAction": "Deck overview",
-    "cardRemovedStatus": "Removed {{card}}. The list updated below."
+    "cardRemovedStatus": "Removed {{card}}. The list updated below.",
+    "finderGateShrug": "Sign in to build your deck",
+    "finderGateBody": "The Best Deck Finder needs a free Google sign-in. Rankings stay open to everyone; building and comparing your own list is the account feature.",
+    "finderGateAction": "Sign in with Google"
   },
   "energyDropdown": {
     "all": "All Energy Types",
@@ -182,7 +185,16 @@
     "meta": "Meta Score",
     "winRate": "Win Rate",
     "latestExpansionCards": "Cards from latest expansion",
-    "latestExpansionCardsAny": "Any"
+    "latestExpansionCardsAny": "Any",
+    "pokemonType": "Pokémon type",
+    "pokemonTypeAny": "Any type",
+    "pokemonTypeMode": "Type mode",
+    "includeType": "Include this type",
+    "excludeType": "Exclude this type",
+    "builtOnEnergy": "Built on energy",
+    "builtOnEnergyAny": "Any energy",
+    "attackingEnergy": "Attacking energy",
+    "supporterExplanation": "Two more filters sit behind Supporter access: filter decks by the Pokémon types they run, and by the one energy they are built on. Sign in with Supporter access to use them."
   },
   "expansionList": {
     "viewLabel": "Rank by",
@@ -211,7 +223,8 @@
     "noTrends": "Trend data is unavailable right now.",
     "noMovement": "No deck movement in this window.",
     "movementPremium": "Movement is shown for the top 10 decks. Supporters see it for every deck.",
-    "introGeneric": "Analyse the current Pokémon TCG Pocket metagame using live historical data and archetype matchup heatmaps. This tracking data maps exactly how deck popularity and win rates shift over time, and it draws on results from recent competitive events."
+    "introGeneric": "Analyse the current Pokémon TCG Pocket metagame using live historical data and archetype matchup heatmaps. This tracking data maps exactly how deck popularity and win rates shift over time, and it draws on results from recent competitive events.",
+    "windowUnavailable": "Statistics are unavailable for the {{window}} window right now."
   },
   "bestDeckFinder": {
     "title": "Find Your Best Deck",

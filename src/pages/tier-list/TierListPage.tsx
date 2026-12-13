@@ -6,7 +6,7 @@ import useFilters from "../../app/use-filters";
 import { latestBestListExpansion, latestCoveredExpansion } from "../../app/use-expansions";
 import { expansionCode } from "../../app/expansion-policy.mjs";
 import { LocaleLink } from "../../app/locale-link";
-import useIsPremium from "../../app/use-is-premium";
+import { useAccountState } from "../../app/use-is-premium";
 
 import { SortBy } from "../../components/FilterContext";
 import LastUpdated from "../../components/LastUpdated";
@@ -99,6 +99,19 @@ const IncludeExContainer = styled.label`
   gap: 0.8rem;
 `;
 
+const LockedFilters = styled.div`
+  display: grid;
+  gap: 0.8rem;
+  max-width: 52ch;
+  color: var(--text-muted);
+  font-size: 1.4rem;
+  line-height: 1.5;
+
+  p {
+    margin: 0;
+  }
+`;
+
 const IncludeExCheckbox = styled.input.attrs({ type: "checkbox" })`
   width: 1.6rem;
   height: 1.6rem;
@@ -129,6 +142,12 @@ const TierListPage = () => {
   const {
     energy,
     setEnergy,
+    pokemonType,
+    setPokemonType,
+    pokemonTypeMode,
+    setPokemonTypeMode,
+    builtOnEnergy,
+    setBuiltOnEnergy,
     includeEx,
     setIncludeEx,
     deckAmount,
@@ -146,7 +165,7 @@ const TierListPage = () => {
   const { window: metaWindow } = useMetaWindow();
   const newest = latestCoveredExpansion(decks);
   const bestListNewest = latestBestListExpansion(rawDecks);
-  const isPremium = useIsPremium();
+  const account = useAccountState();
 
   const ready = decksState.status === "ready" && decksState.decks.length > 0;
   useMarkContentReady(ready);
@@ -173,21 +192,68 @@ const TierListPage = () => {
     );
   }
 
-  const filters = isPremium ? (
+  const energyOptions = (
+    <>
+      <option value="">{t("energyDropdown.all")}</option>
+      {ENERGY_TYPES.map((type) => (
+        <option key={type} value={type}>
+          {t(`energyDropdown.${type}`)}
+        </option>
+      ))}
+    </>
+  );
+
+  const supporterFilters = account === "supporter" ? (
         <>
           <Dropdown
+            aria-label={t("filter.pokemonType")}
+            value={pokemonType ?? ""}
+            onChange={(e: ChangeEvent<HTMLSelectElement>) => {
+              const value = e.target.value;
+              setPokemonType(value === "" ? null : value);
+            }}
+          >
+            <option value="">{t("filter.pokemonTypeAny")}</option>
+            {ENERGY_TYPES.map((type) => (
+              <option key={type} value={type}>
+                {t(`energyDropdown.${type}`)}
+              </option>
+            ))}
+          </Dropdown>
+          <Dropdown
+            aria-label={t("filter.pokemonTypeMode")}
+            value={pokemonTypeMode}
+            onChange={(e: ChangeEvent<HTMLSelectElement>) =>
+              setPokemonTypeMode(e.target.value as "include" | "exclude")
+            }
+          >
+            <option value="include">{t("filter.includeType")}</option>
+            <option value="exclude">{t("filter.excludeType")}</option>
+          </Dropdown>
+          <Dropdown
+            aria-label={t("filter.builtOnEnergy")}
+            value={builtOnEnergy ?? ""}
+            onChange={(e: ChangeEvent<HTMLSelectElement>) => {
+              const value = e.target.value;
+              setBuiltOnEnergy(value === "" ? null : value);
+            }}
+          >
+            <option value="">{t("filter.builtOnEnergyAny")}</option>
+            {ENERGY_TYPES.map((type) => (
+              <option key={type} value={type}>
+                {t(`energyDropdown.${type}`)}
+              </option>
+            ))}
+          </Dropdown>
+          <Dropdown
+            aria-label={t("filter.attackingEnergy")}
             value={energy ?? ""}
             onChange={(e: ChangeEvent<HTMLSelectElement>) => {
               const value = e.target.value;
               setEnergy(value === "" ? null : value);
             }}
           >
-            <option value="">{t("energyDropdown.all")}</option>
-            {ENERGY_TYPES.map((type) => (
-              <option key={type} value={type}>
-                {t(`energyDropdown.${type}`)}
-              </option>
-            ))}
+            {energyOptions}
           </Dropdown>
           <IncludeExContainer>
             {t("filter.includeEx")}
@@ -243,7 +309,11 @@ const TierListPage = () => {
             </DeckAmountSelect>
           </DeckAmountContainer>
         </>
-  ) : null;
+  ) : (
+    <LockedFilters>
+      <p>{t("filter.supporterExplanation")}</p>
+    </LockedFilters>
+  );
 
   return (
     <>
@@ -264,7 +334,7 @@ const TierListPage = () => {
             guideLabel={guideFor(deck.id) ? t("tierList.guideAvailable") : null}
           />
         )}
-        filters={filters}
+        filters={supporterFilters}
         footer={<AdInContent placement="tierList" mobileOnly />}
       />
       <MobileMeta>

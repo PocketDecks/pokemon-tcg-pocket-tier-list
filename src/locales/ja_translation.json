@@ -156,7 +156,10 @@
     "shareOnTwitter": "Twitterに投稿",
     "shareOnBluesky": "Blueskyに投稿",
     "shareOverviewAction": "デッキ概要",
-    "cardRemovedStatus": "削除しました：{{card}}。下のリストが更新されました。"
+    "cardRemovedStatus": "削除しました：{{card}}。下のリストが更新されました。",
+    "finderGateShrug": "デッキを作成するにはサインイン",
+    "finderGateBody": "Best Deck Finderには無料のGoogleサインインが必要です。ランキングは誰でも見られますが、自分のリストを作成して比較するのはアカウント機能です。",
+    "finderGateAction": "Googleでサインイン"
   },
   "energyDropdown": {
     "all": "すべてのエネルギータイプ",
@@ -182,7 +185,16 @@
     "meta": "メタスコア",
     "winRate": "勝率",
     "latestExpansionCards": "最新拡張パックのカード",
-    "latestExpansionCardsAny": "任意"
+    "latestExpansionCardsAny": "任意",
+    "pokemonType": "ポケモンのタイプ",
+    "pokemonTypeAny": "すべてのタイプ",
+    "pokemonTypeMode": "タイプモード",
+    "includeType": "このタイプを含める",
+    "excludeType": "このタイプを除外",
+    "builtOnEnergy": "構築エネルギー",
+    "builtOnEnergyAny": "すべてのエネルギー",
+    "attackingEnergy": "攻撃エネルギー",
+    "supporterExplanation": "さらに2つのフィルターはサポーター限定です。使用するポケモンのタイプと、構築に使う単一のエネルギーでデッキを絞り込めます。サポーター権限でサインインすると使用できます。"
   },
   "expansionList": {
     "viewLabel": "ランキングの単位",
@@ -211,7 +223,8 @@
     "noTrends": "トレンドデータは現在利用できません。",
     "noMovement": "この期間にデッキの動きはありません。",
     "movementPremium": "動向は上位10デッキのみ表示されます。サポーターではすべてのデッキで表示されます。",
-    "introGeneric": "最新の履歴データとアーキタイプ別の相性ヒートマップを使って、ポケモンカードゲーム ポケットの現在の環境を分析できます。デッキの人気度と勝率が時間とともにどう動くかを正確に追跡できます。"
+    "introGeneric": "最新の履歴データとアーキタイプ別の相性ヒートマップを使って、ポケモンカードゲーム ポケットの現在の環境を分析できます。デッキの人気度と勝率が時間とともにどう動くかを正確に追跡できます。",
+    "windowUnavailable": "{{window}}の統計は現在利用できません。"
   },
   "bestDeckFinder": {
     "title": "最適なデッキを見つけよう",

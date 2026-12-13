@@ -156,7 +156,10 @@
     "shareOnTwitter": "Auf Twitter posten",
     "shareOnBluesky": "Auf Bluesky posten",
     "shareOverviewAction": "Deck-Übersicht",
-    "cardRemovedStatus": "Entfernt: {{card}}. Die Liste unten wurde aktualisiert."
+    "cardRemovedStatus": "Entfernt: {{card}}. Die Liste unten wurde aktualisiert.",
+    "finderGateShrug": "Melden Sie sich an, um Ihr Deck zu bauen",
+    "finderGateBody": "Der Best Deck Finder erfordert eine kostenlose Google-Anmeldung. Die Ranglisten bleiben für alle offen; das Erstellen und Vergleichen Ihrer eigenen Liste ist die Kontofunktion.",
+    "finderGateAction": "Mit Google anmelden"
   },
   "energyDropdown": {
     "all": "Alle Energietypen",
@@ -182,7 +185,16 @@
     "meta": "Meta-Wert",
     "winRate": "Gewinnrate",
     "latestExpansionCards": "Karten aus neuester Erweiterung",
-    "latestExpansionCardsAny": "Beliebig"
+    "latestExpansionCardsAny": "Beliebig",
+    "pokemonType": "Pokémon-Typ",
+    "pokemonTypeAny": "Beliebiger Typ",
+    "pokemonTypeMode": "Typ-Modus",
+    "includeType": "Diesen Typ einschließen",
+    "excludeType": "Diesen Typ ausschließen",
+    "builtOnEnergy": "Auf Energie aufgebaut",
+    "builtOnEnergyAny": "Beliebige Energie",
+    "attackingEnergy": "Angriffsenergie",
+    "supporterExplanation": "Zwei weitere Filter sind hinter dem Supporter-Zugang versteckt: Decks nach den Pokémon-Typen filtern, die sie spielen, und nach der einen Energie, auf die sie aufgebaut sind. Melden Sie sich mit Supporter-Zugang an, um sie zu nutzen."
   },
   "expansionList": {
     "viewLabel": "Rangliste nach",
@@ -211,7 +223,8 @@
     "noTrends": "Trenddaten sind derzeit nicht verfügbar.",
     "noMovement": "Keine Deck-Bewegung in diesem Zeitraum.",
     "movementPremium": "Die Bewegung wird für die zehn besten Decks angezeigt. Unterstützer sehen sie für jedes Deck.",
-    "introGeneric": "Analysieren Sie die aktuelle Pokémon-TCG-Pocket-Metagame mit Live-Verlaufsdaten und Matchup-Heatmaps der Archetypen. Diese Daten zeigen, wie sich Deck-Beliebtheit und Siegquoten im Laufe der Zeit verändern."
+    "introGeneric": "Analysieren Sie die aktuelle Pokémon-TCG-Pocket-Metagame mit Live-Verlaufsdaten und Matchup-Heatmaps der Archetypen. Diese Daten zeigen, wie sich Deck-Beliebtheit und Siegquoten im Laufe der Zeit verändern.",
+    "windowUnavailable": "Statistiken sind für den Zeitraum {{window}} derzeit nicht verfügbar."
   },
   "bestDeckFinder": {
     "title": "Finde dein bestes Deck",

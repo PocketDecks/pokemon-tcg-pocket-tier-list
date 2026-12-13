@@ -156,7 +156,10 @@
     "shareOnTwitter": "Twitter에 게시",
     "shareOnBluesky": "Bluesky에 게시",
     "shareOverviewAction": "덱 개요",
-    "cardRemovedStatus": "제거됨: {{card}}. 아래 목록이 업데이트되었습니다."
+    "cardRemovedStatus": "제거됨: {{card}}. 아래 목록이 업데이트되었습니다.",
+    "finderGateShrug": "덱을 만들려면 로그인하세요",
+    "finderGateBody": "Best Deck Finder에는 무료 Google 로그인이 필요합니다. 순위는 누구나 볼 수 있지만, 나만의 목록을 만들고 비교하는 것은 계정 기능입니다.",
+    "finderGateAction": "Google로 로그인"
   },
   "energyDropdown": {
     "all": "모든 에너지 타입",
@@ -182,7 +185,16 @@
     "meta": "메타 스코어",
     "winRate": "승률",
     "latestExpansionCards": "최신 확장팩 카드",
-    "latestExpansionCardsAny": "모두"
+    "latestExpansionCardsAny": "모두",
+    "pokemonType": "포켓몬 타입",
+    "pokemonTypeAny": "모든 타입",
+    "pokemonTypeMode": "타입 모드",
+    "includeType": "이 타입 포함",
+    "excludeType": "이 타입 제외",
+    "builtOnEnergy": "덱 에너지",
+    "builtOnEnergyAny": "모든 에너지",
+    "attackingEnergy": "공격 에너지",
+    "supporterExplanation": "추가 필터 두 개는 서포터 전용입니다. 덱에서 사용하는 포켓몬 타입과 덱이 구축된 단일 에너지로 필터링할 수 있습니다. 서포터 권한으로 로그인하면 사용할 수 있습니다."
   },
   "expansionList": {
     "viewLabel": "순위 기준",
@@ -211,7 +223,8 @@
     "noTrends": "트렌드 데이터를 현재 사용할 수 없습니다.",
     "noMovement": "이 기간에 덱 변동이 없습니다.",
     "movementPremium": "동향은 상위 10개 덱에 대해서만 표시됩니다. 서포터에서는 모든 덱에 대해 표시됩니다.",
-    "introGeneric": "실시간 과거 데이터와 아키타입 상성 히트맵으로 현재 포켓몬 TCG 포켓 메타를 분석하세요. 이 데이터는 덱 인기와 승률이 시간에 따라 어떻게 변하는지 보여줍니다."
+    "introGeneric": "실시간 과거 데이터와 아키타입 상성 히트맵으로 현재 포켓몬 TCG 포켓 메타를 분석하세요. 이 데이터는 덱 인기와 승률이 시간에 따라 어떻게 변하는지 보여줍니다.",
+    "windowUnavailable": "{{window}} 기간의 통계는 현재 사용할 수 없습니다."
   },
   "bestDeckFinder": {
     "title": "최고의 덱 찾기",

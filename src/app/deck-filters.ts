@@ -92,6 +92,54 @@ export const matchesExFilter = (
   });
 };
 
+export type TypeFilterMode = "include" | "exclude";
+
+/**
+ * Pokémon type filter over printed types. Trainers carry no type and pass
+ * every type filter. Include means at least one listed Pokémon has the
+ * printed type (either subtype counts). Exclude means no listed Pokémon
+ * has it.
+ */
+export const matchesTypeFilter = (
+  cards: string[],
+  type: string | null,
+  mode: TypeFilterMode
+): boolean => {
+  if (type === null) return true;
+  const has = cards.some((card: string) => {
+    const cardData = cardOf(card);
+    if (cardData.supertype === "Trainer") return false;
+    return cardData.type === type || cardData.type2 === type;
+  });
+  return mode === "include" ? has : !has;
+};
+
+/**
+ * Built-on energy filter, stricter than the attacking-cost filter: every
+ * Pokémon in the list must carry the selected printed energy type
+ * (either subtype counts), so the deck can be played on that energy alone.
+ * Trainers pass. Tech exemptions apply only where a card attacks with the
+ * selected energy or colourless only; the rule is tested per printing below.
+ */
+export const matchesBuiltOnEnergy = (
+  cards: string[],
+  energy: string | null
+): boolean => {
+  if (energy === null) return true;
+  const letter = ENERGY_LETTER_BY_TYPE[energy];
+  if (letter === undefined) return false;
+  return cards.every((card: string) => {
+    const cardData = cardOf(card);
+    if (cardData.supertype === "Trainer") return true;
+    if (cardData.type === energy || cardData.type2 === energy) return true;
+    if (!TECH_ENERGY_EXEMPT_IDS.has(cardData.id)) return false;
+    return attackCostsOf(cardData).every((cost: string) => {
+      const coloured = [...new Set(cost.split("").filter((symbol) => symbol !== "C"))];
+      return coloured.every((symbol) => symbol === letter);
+    });
+  });
+};
+
 export const hasEnoughLatestExpansionCards = (
   cards: string[],
   latestExpansionId: string | null,

@@ -6,8 +6,10 @@ import {
   findUnresolvedCardIds,
   hasEnoughLatestExpansionCards,
   isAffordable,
+  matchesBuiltOnEnergy,
   matchesEnergy,
   matchesExFilter,
+  matchesTypeFilter,
 } from "../deck-filters";
 
 // a1-001 Bulbasaur (Grass, not ex), a1-219 Erika (Trainer),
@@ -135,6 +137,59 @@ describe("matchesEnergy", () => {
     expect(matchesEnergy(["1:c1-042"], "Darkness")).toBe(false);
     expect(matchesEnergy(["1:c1-056"], "Psychic")).toBe(true);
     expect(matchesEnergy(["1:c1-056"], "Fighting")).toBe(false);
+  });
+});
+
+describe("matchesTypeFilter", () => {
+  it("passes everything through when no type is selected", () => {
+    expect(matchesTypeFilter(["2:a1-001"], null, "include")).toBe(true);
+    expect(matchesTypeFilter(["2:a1-001"], null, "exclude")).toBe(true);
+  });
+
+  it("includes when at least one listed Pokémon has the printed type", () => {
+    expect(matchesTypeFilter(["2:a1-001", "1:a1-219"], "Grass", "include")).toBe(true);
+    expect(matchesTypeFilter(["2:a1-001"], "Fire", "include")).toBe(false);
+  });
+
+  it("excludes when no listed Pokémon has the printed type", () => {
+    expect(matchesTypeFilter(["2:a1-001"], "Fire", "exclude")).toBe(true);
+    expect(matchesTypeFilter(["2:a1-001"], "Grass", "exclude")).toBe(false);
+  });
+
+  it("preserves dual-type handling on either subtype", () => {
+    expect(matchesTypeFilter(["1:c1-042"], "Water", "include")).toBe(true);
+    expect(matchesTypeFilter(["1:c1-042"], "Darkness", "include")).toBe(true);
+    expect(matchesTypeFilter(["1:c1-056"], "Fighting", "include")).toBe(true);
+  });
+
+  it("lets trainer-only lists through in exclude mode and rejects them in include mode", () => {
+    expect(matchesTypeFilter(["1:a1-219"], "Grass", "exclude")).toBe(true);
+    expect(matchesTypeFilter(["1:a1-219"], "Grass", "include")).toBe(false);
+  });
+});
+
+describe("matchesBuiltOnEnergy", () => {
+  it("passes everything through when no energy is selected", () => {
+    expect(matchesBuiltOnEnergy(["2:a1-001"], null)).toBe(true);
+  });
+
+  it("requires every Pokémon to carry the selected printed type", () => {
+    expect(matchesBuiltOnEnergy(["2:a1-001", "1:a1-219"], "Grass")).toBe(true);
+    expect(matchesBuiltOnEnergy(["2:a1-001"], "Fire")).toBe(false);
+    expect(matchesBuiltOnEnergy(["1:c1-042"], "Darkness")).toBe(true);
+    expect(matchesBuiltOnEnergy(["1:c1-042"], "Psychic")).toBe(false);
+  });
+
+  it("is stricter than the attacking-cost filter on colourless lines", () => {
+    expect(matchesEnergy(["2:b1-196", "1:b1-102"], "Psychic")).toBe(true);
+    expect(matchesBuiltOnEnergy(["2:b1-196", "1:b1-102"], "Psychic")).toBe(false);
+  });
+
+  it("admits exempt tech printings only when their attacks pay in the energy", () => {
+    expect(matchesBuiltOnEnergy(["1:a1-089", "1:b1-102"], "Psychic")).toBe(false);
+    expect(matchesBuiltOnEnergy(["1:a1-089"], "Water")).toBe(true);
+    expect(matchesBuiltOnEnergy(["1:b3b-048"], "Fire")).toBe(true);
+    expect(matchesBuiltOnEnergy(["1:b1-177"], "Psychic")).toBe(false);
   });
 });
 

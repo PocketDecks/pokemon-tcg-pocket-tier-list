@@ -1,4 +1,4 @@
-import { DEFAULT_WINDOW, WINDOW_IDS, WindowId, PREMIUM_WINDOWS } from "../../../src/types/meta-windows";
+import { DEFAULT_WINDOW, WINDOW_IDS, WindowId, PREMIUM_WINDOWS, isPremiumWindow, windowArtefactName, windowDataFile } from "../../../src/types/meta-windows";
 import { WindowArtefacts } from "./build-window-artefacts";
 import { premiumFilePath, premiumVersion, renderDataVersion, splitWindowArtefacts } from "./premium-artefacts";
 import {
@@ -9,26 +9,41 @@ import {
 
 export const buildRunFiles = ({
   artefacts,
-  trends,
-  cardScoresList,
+  trendsByWindow,
+  cardScoresByWindow,
   today,
   premiumDir,
 }: {
   artefacts: Record<WindowId, WindowArtefacts>;
-  trends: unknown;
-  cardScoresList: unknown;
+  trendsByWindow: Record<WindowId, unknown>;
+  cardScoresByWindow: Record<WindowId, unknown>;
   today: Date;
   premiumDir: string;
 }): Record<string, string> => {
   const { publicFiles, premiumFiles } = splitWindowArtefacts(artefacts);
+  const extraPremium: Record<string, string> = {};
+  const statsFiles: Record<string, string> = {};
+  for (const window of WINDOW_IDS) {
+    const trendsContent = JSON.stringify(trendsByWindow[window], null, 2);
+    const scoresContent = JSON.stringify(cardScoresByWindow[window], null, 2);
+    if (isPremiumWindow(window)) {
+      extraPremium[premiumFilePath(windowArtefactName("historical-trends", window), premiumDir)] = trendsContent;
+      extraPremium[premiumFilePath(windowArtefactName("card-scores", window), premiumDir)] = scoresContent;
+      continue;
+    }
+    statsFiles[`../public/data/${windowDataFile("historical-trends", window)}`] = trendsContent;
+    statsFiles[`../public/data/${windowDataFile("card-scores", window)}`] = scoresContent;
+  }
   return {
     ...publicFiles,
+    ...statsFiles,
     ...Object.fromEntries(
       Object.entries(premiumFiles).map(([name, content]) => [
         premiumFilePath(name, premiumDir),
         content,
       ])
     ),
+    ...extraPremium,
     "../public/data/data-version.json": renderDataVersion(premiumVersion(premiumFiles)),
     [PREMIUM_DECK_SLUGS_FILE]: renderPremiumDeckSlugs(
       buildPremiumDeckSlugs(
@@ -37,8 +52,8 @@ export const buildRunFiles = ({
         PREMIUM_WINDOWS
       )
     ),
-    "../public/data/historical-trends.json": JSON.stringify(trends, null, 2),
-    "../public/data/card-scores.json": JSON.stringify(cardScoresList, null, 2),
+    "../public/data/historical-trends.json": JSON.stringify(trendsByWindow[DEFAULT_WINDOW], null, 2),
+    "../public/data/card-scores.json": JSON.stringify(cardScoresByWindow[DEFAULT_WINDOW], null, 2),
     "../src/app/last-updated.ts": `export const LAST_UPDATED = new Date("${today.toISOString()}");`,
   };
 };

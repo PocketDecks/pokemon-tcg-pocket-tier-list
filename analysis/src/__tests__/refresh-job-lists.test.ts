@@ -27,8 +27,8 @@ const writeArtefactKeys = (): string[] => {
   ) as unknown as Parameters<typeof buildRunFiles>[0]["artefacts"];
   const files = buildRunFiles({
     artefacts,
-    trends: [],
-    cardScoresList: [],
+    trendsByWindow: { "10d": [], "20d": [], "30d": [], all: [] },
+    cardScoresByWindow: { "10d": [], "20d": [], "30d": [], all: [] },
     today: new Date(0),
     premiumDir: PREMIUM_DIR,
   });

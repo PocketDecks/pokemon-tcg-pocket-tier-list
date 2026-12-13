@@ -156,7 +156,10 @@
     "shareOnTwitter": "发布到 Twitter",
     "shareOnBluesky": "发布到 Bluesky",
     "shareOverviewAction": "卡组概览",
-    "cardRemovedStatus": "已移除：{{card}}。下方列表已更新。"
+    "cardRemovedStatus": "已移除：{{card}}。下方列表已更新。",
+    "finderGateShrug": "登录后构建你的卡组",
+    "finderGateBody": "最佳卡组查找器需要免费的 Google 登录。排名对所有人开放；构建和比较你自己的列表是账号功能。",
+    "finderGateAction": "使用 Google 登录"
   },
   "energyDropdown": {
     "all": "所有能量类型",
@@ -182,7 +185,16 @@
     "meta": "环境评分",
     "winRate": "胜率",
     "latestExpansionCards": "最新扩展包卡牌",
-    "latestExpansionCardsAny": "任意"
+    "latestExpansionCardsAny": "任意",
+    "pokemonType": "宝可梦属性",
+    "pokemonTypeAny": "任意属性",
+    "pokemonTypeMode": "属性模式",
+    "includeType": "包含此属性",
+    "excludeType": "排除此属性",
+    "builtOnEnergy": "构筑能量",
+    "builtOnEnergyAny": "任意能量",
+    "attackingEnergy": "攻击能量",
+    "supporterExplanation": "另外两个筛选器需要 Supporter 权限：按牌组使用的宝可梦属性以及构筑所用的单一能量筛选。请使用 Supporter 权限登录后使用。"
   },
   "expansionList": {
     "viewLabel": "排名方式",
@@ -211,7 +223,8 @@
     "noTrends": "暂时无法获取趋势数据。",
     "noMovement": "此时间段内没有卡组变动。",
     "movementPremium": "环境动向仅显示前 10 名卡组。支持者可查看所有卡组。",
-    "introGeneric": "借助实时历史数据和原型对战热力图，分析当前的宝可梦卡牌 Pocket 环境。这些追踪数据展示卡组人气和胜率如何随时间变化。"
+    "introGeneric": "借助实时历史数据和原型对战热力图，分析当前的宝可梦卡牌 Pocket 环境。这些追踪数据展示卡组人气和胜率如何随时间变化。",
+    "windowUnavailable": "{{window}} 时间段的统计目前不可用。"
   },
   "bestDeckFinder": {
     "title": "寻找您的最佳卡组",

@@ -156,7 +156,10 @@
     "shareOnTwitter": "發布到 Twitter",
     "shareOnBluesky": "發布到 Bluesky",
     "shareOverviewAction": "卡組概覽",
-    "cardRemovedStatus": "已移除：{{card}}。下方列表已更新。"
+    "cardRemovedStatus": "已移除：{{card}}。下方列表已更新。",
+    "finderGateShrug": "登入後建立你的卡組",
+    "finderGateBody": "最佳卡組查找器需要免費的 Google 登入。排名對所有人開放；建立和比較你自己的列表是帳號功能。",
+    "finderGateAction": "使用 Google 登入"
   },
   "energyDropdown": {
     "all": "所有能量屬性",
@@ -182,7 +185,16 @@
     "meta": "環境評分",
     "winRate": "勝率",
     "latestExpansionCards": "最新擴充包的卡牌",
-    "latestExpansionCardsAny": "任何"
+    "latestExpansionCardsAny": "任何",
+    "pokemonType": "寶可夢屬性",
+    "pokemonTypeAny": "任意屬性",
+    "pokemonTypeMode": "屬性模式",
+    "includeType": "包含此屬性",
+    "excludeType": "排除此屬性",
+    "builtOnEnergy": "構築能量",
+    "builtOnEnergyAny": "任意能量",
+    "attackingEnergy": "攻擊能量",
+    "supporterExplanation": "另外兩個篩選器需要 Supporter 權限：依牌組使用的寶可夢屬性以及構築所用的單一能量篩選。請使用 Supporter 權限登入後使用。"
   },
   "expansionList": {
     "viewLabel": "排名方式",
@@ -211,7 +223,8 @@
     "noTrends": "暫時無法取得趨勢資料。",
     "noMovement": "此時間範圍內沒有卡組變動。",
     "movementPremium": "變動僅顯示前 10 名牌組。支持者可查看所有牌組。",
-    "introGeneric": "借助即時歷史資料與原型對戰熱力圖，分析目前的寶可夢卡牌 Pocket 環境。這些追蹤資料呈現卡組人氣與勝率如何隨時間變化。"
+    "introGeneric": "借助即時歷史資料與原型對戰熱力圖，分析目前的寶可夢卡牌 Pocket 環境。這些追蹤資料呈現卡組人氣與勝率如何隨時間變化。",
+    "windowUnavailable": "{{window}} 時間段的統計目前無法使用。"
   },
   "bestDeckFinder": {
     "title": "尋找你的最佳牌組",

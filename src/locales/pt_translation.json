@@ -156,7 +156,10 @@
     "shareOnTwitter": "Publicar no Twitter",
     "shareOnBluesky": "Publicar no Bluesky",
     "shareOverviewAction": "Resumo do deck",
-    "cardRemovedStatus": "Removida: {{card}}. A lista abaixo foi atualizada."
+    "cardRemovedStatus": "Removida: {{card}}. A lista abaixo foi atualizada.",
+    "finderGateShrug": "Entre para criar o seu deck",
+    "finderGateBody": "O Best Deck Finder precisa de um login gratuito do Google. As classificações ficam abertas para todos; criar e comparar a sua própria lista é o recurso da conta.",
+    "finderGateAction": "Entrar com o Google"
   },
   "energyDropdown": {
     "all": "Todos os Tipos de Energia",
@@ -182,7 +185,16 @@
     "meta": "Pontuação meta",
     "winRate": "Taxa de Vitória",
     "latestExpansionCards": "Cartas da expansão mais recente",
-    "latestExpansionCardsAny": "Qualquer"
+    "latestExpansionCardsAny": "Qualquer",
+    "pokemonType": "Tipo de Pokémon",
+    "pokemonTypeAny": "Qualquer tipo",
+    "pokemonTypeMode": "Modo de tipo",
+    "includeType": "Incluir este tipo",
+    "excludeType": "Excluir este tipo",
+    "builtOnEnergy": "Construído sobre energia",
+    "builtOnEnergyAny": "Qualquer energia",
+    "attackingEnergy": "Energia de ataque",
+    "supporterExplanation": "Dois filtros adicionais estão atrás do acesso Supporter: filtre baralhos pelos tipos de Pokémon que eles jogam e pela única energia sobre a qual são construídos. Entre com acesso Supporter para usá-los."
   },
   "expansionList": {
     "viewLabel": "Classificar por",
@@ -211,7 +223,8 @@
     "noTrends": "Os dados de tendências não estão disponíveis neste momento.",
     "noMovement": "Sem movimento de baralhos neste período.",
     "movementPremium": "O movimento é mostrado para os 10 melhores decks. Os apoiantes veem-no para todos os decks.",
-    "introGeneric": "Analise o metajogo atual de Pokémon TCG Pocket com dados históricos ao vivo e mapas de calor de confrontos entre arquétipos. Estes dados mostram como a popularidade dos decks e as taxas de vitória mudam ao longo do tempo."
+    "introGeneric": "Analise o metajogo atual de Pokémon TCG Pocket com dados históricos ao vivo e mapas de calor de confrontos entre arquétipos. Estes dados mostram como a popularidade dos decks e as taxas de vitória mudam ao longo do tempo.",
+    "windowUnavailable": "As estatísticas estão indisponíveis para o período {{window}} no momento."
   },
   "bestDeckFinder": {
     "title": "Encontre o Seu Melhor Deck",

@@ -156,7 +156,10 @@
     "shareOnTwitter": "Postează pe Twitter",
     "shareOnBluesky": "Postează pe Bluesky",
     "shareOverviewAction": "Prezentarea deck-ului",
-    "cardRemovedStatus": "Eliminată: {{card}}. Lista de mai jos a fost actualizată."
+    "cardRemovedStatus": "Eliminată: {{card}}. Lista de mai jos a fost actualizată.",
+    "finderGateShrug": "Conectează-te pentru a-ți construi pachetul",
+    "finderGateBody": "Best Deck Finder are nevoie de o conectare Google gratuită. Clasamentele rămân deschise pentru toți; crearea și compararea propriei liste este funcția contului.",
+    "finderGateAction": "Conectează-te cu Google"
   },
   "energyDropdown": {
     "all": "Toate tipurile de energie",
@@ -182,7 +185,16 @@
     "meta": "Scor meta",
     "winRate": "Rată de victorie",
     "latestExpansionCards": "Cărți din cea mai recentă expansiune",
-    "latestExpansionCardsAny": "Oricare"
+    "latestExpansionCardsAny": "Oricare",
+    "pokemonType": "Tip Pokémon",
+    "pokemonTypeAny": "Orice tip",
+    "pokemonTypeMode": "Modul tip",
+    "includeType": "Includi acest tip",
+    "excludeType": "Exclude acest tip",
+    "builtOnEnergy": "Construit pe energie",
+    "builtOnEnergyAny": "Orice energie",
+    "attackingEnergy": "Energie de atac",
+    "supporterExplanation": "Încă două filtre sunt rezervate abonaților Supporter: filtrează pachetele după tipurile de Pokémon pe care le joacă și după energia unică pe care sunt construite. Conectează-te cu acces Supporter pentru a le folosi."
   },
   "expansionList": {
     "viewLabel": "Clasament după",
@@ -211,7 +223,8 @@
     "noTrends": "Datele despre tendințe nu sunt disponibile acum.",
     "noMovement": "Nicio mișcare a pachetelor în această perioadă.",
     "movementPremium": "Mișcarea este afișată pentru primele 10 deckuri. Susținătorii o văd pentru fiecare deck.",
-    "introGeneric": "Analizați metajocul actual al Pokémon TCG Pocket folosind date istorice în timp real și hărți termice ale matchup-urilor dintre arhetipuri. Aceste date arată cum se schimbă în timp popularitatea deck-urilor și ratele de victorie."
+    "introGeneric": "Analizați metajocul actual al Pokémon TCG Pocket folosind date istorice în timp real și hărți termice ale matchup-urilor dintre arhetipuri. Aceste date arată cum se schimbă în timp popularitatea deck-urilor și ratele de victorie.",
+    "windowUnavailable": "Statisticile sunt indisponibile pentru perioada {{window}} în prezent."
   },
   "bestDeckFinder": {
     "title": "Găsește-ți cel mai bun deck",

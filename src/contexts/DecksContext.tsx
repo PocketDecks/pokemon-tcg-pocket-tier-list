@@ -59,7 +59,7 @@ export const DecksProvider: React.FC<{ children: React.ReactNode }> = ({
   children,
 }) => {
   const { missingCounts } = useMissing();
-  const { energy, includeEx, deckAmount, sortBy, latestExpansionCards } = useFilters();
+  const { energy, pokemonType, pokemonTypeMode, builtOnEnergy, includeEx, deckAmount, sortBy, latestExpansionCards } = useFilters();
   const expansions = useExpansions();
   const { window } = useMetaWindow();
 
@@ -101,17 +101,23 @@ export const DecksProvider: React.FC<{ children: React.ReactNode }> = ({
     return buildDecks(rawDecks, {
       missingCounts,
       energy,
+      pokemonType,
+      pokemonTypeMode,
+      builtOnEnergy,
       includeEx,
       deckAmount,
       sortBy,
       latestExpansionId,
       latestExpansionCards,
-      applyPairedTrim: energy === null,
+      applyPairedTrim: energy === null && pokemonType === null && builtOnEnergy === null,
     });
   }, [
     rawDecks,
     missingCounts,
     energy,
+    pokemonType,
+    pokemonTypeMode,
+    builtOnEnergy,
     includeEx,
     deckAmount,
     sortBy,
@@ -162,6 +168,7 @@ export const useMatchups = () => {
   const { data, isLoading, error } = useQuery({
     queryKey: matchupsKey(window),
     queryFn: () => fetchMatchupData(window),
+    retry: 1,
     ...windowQueryOptions(window, account),
   });
   useFallbackWhenDenied(error);
@@ -202,10 +209,12 @@ const PREMIUM_LOAD_ATTEMPTS = 3;
 const retryUnlessDenied = (failureCount: number, error: Error): boolean =>
   !(error instanceof PremiumAccessError) && failureCount < PREMIUM_LOAD_ATTEMPTS - 1;
 
-const windowQueryOptions = (window: WindowId, account: AccountState) => ({
-  enabled: windowAllowedForAccount(account, window),
-  retry: isPremiumWindow(window) ? retryUnlessDenied : undefined,
-});
+const windowQueryOptions = (window: WindowId, account: AccountState) => {
+  const enabled = windowAllowedForAccount(account, window);
+  return isPremiumWindow(window)
+    ? { enabled, retry: retryUnlessDenied }
+    : { enabled };
+};
 
 const tierOf = (account: AccountState): ArtefactTier =>
   account === "supporter" ? "full" : "public";

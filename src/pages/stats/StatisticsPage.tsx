@@ -10,6 +10,7 @@ import { useDecks } from "../../app/use-decks";
 import { latestCoveredExpansion } from "../../app/use-expansions";
 import PageTitle from "../../components/PageTitle";
 import WindowToggle from "../../components/WindowToggle";
+import { useMetaWindow } from "../../app/use-meta-window";
 import MatrixSection from "./MatrixSection";
 import MovementSection from "./MovementSection";
 import TrendsSection from "./TrendsSection";
@@ -61,7 +62,12 @@ const StatisticsPage = () => {
     // flight. The build-time prerender snapshots this route with no network
     // data available, so returning early would ship a page whose only content
     // is "Loading..." to crawlers.
+    const { window: activeWindow } = useMetaWindow();
+
     const renderContent = () => {
+        if (trendQuery.failed) {
+            return <Loading>{t("statistics.windowUnavailable", { window: t(`window.${activeWindow}`) })}</Loading>;
+        }
         if (decksState.status === "loading") return <Loading>{t("common.loading")}</Loading>;
         if (decksState.status === "error") {
             return <Loading>{t("common.loadError", { message: decksState.error.message })}</Loading>;

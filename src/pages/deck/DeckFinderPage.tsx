@@ -15,6 +15,13 @@ import { uniqueCardsById } from "../../app/unique-cards";
 import DeckPageSkeleton from "./DeckPageSkeleton";
 import useDeckTiers, { tierForDeck } from "../../app/use-deck-tiers";
 import { useMetaWindow } from "../../app/use-meta-window";
+import { useAuth } from "../../app/use-auth";
+import {
+  EmptyActions,
+  EmptyMessage,
+  Overlay as FinderOverlay,
+  Shrug,
+} from "./deck-page.styles";
 import { buildShareModel } from "../../app/share-model";
 import ShareDeckCode from "../../components/ShareDeckCode";
 import ShareDeckOverview from "../../components/ShareDeckOverview";
@@ -144,6 +151,8 @@ const DeckFinderPage = () => {
   const { undoMissing, canUndo, lastRemovedId } = useMissing();
   const { t, i18n } = useTranslation();
   const { window: metaWindow } = useMetaWindow();
+  const { user, loading: authLoading, signInWithGoogle } = useAuth();
+  const needsSignIn = !authLoading && user === null;
 
   const lastCutName = lastRemovedId
     ? (CARDS_BY_ID.get(lastRemovedId)?.name ?? null)
@@ -157,6 +166,20 @@ const DeckFinderPage = () => {
   // Ready (for showing ads) only once a real deck is resolved, never on the
   // loading or "not enough cards" screens.
   useMarkContentReady(!!deck);
+
+  if (needsSignIn) {
+    return (
+      <FinderOverlay>
+        <Shrug>{t("deckPage.finderGateShrug")}</Shrug>
+        <EmptyMessage>{t("deckPage.finderGateBody")}</EmptyMessage>
+        <EmptyActions>
+          <UndoButton type="button" onClick={() => void signInWithGoogle()}>
+            {t("deckPage.finderGateAction")}
+          </UndoButton>
+        </EmptyActions>
+      </FinderOverlay>
+    );
+  }
 
   if (decksState.status === "loading") return <DeckPageSkeleton showPanel={false} />;
   if (decksState.status === "error") return <Overlay>{t("common.loadError", { message: decksState.error.message })}</Overlay>;

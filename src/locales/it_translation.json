@@ -156,7 +156,10 @@
     "shareOnTwitter": "Posta su Twitter",
     "shareOnBluesky": "Posta su Bluesky",
     "shareOverviewAction": "Panoramica del mazzo",
-    "cardRemovedStatus": "Rimossa: {{card}}. L'elenco sotto è stato aggiornato."
+    "cardRemovedStatus": "Rimossa: {{card}}. L'elenco sotto è stato aggiornato.",
+    "finderGateShrug": "Accedi per creare il tuo mazzo",
+    "finderGateBody": "Il Best Deck Finder richiede un accesso Google gratuito. Le classifiche restano aperte a tutti; creare e confrontare la propria lista è la funzione dell'account.",
+    "finderGateAction": "Accedi con Google"
   },
   "energyDropdown": {
     "all": "Tutti i Tipi di Energia",
@@ -182,7 +185,16 @@
     "meta": "Punteggio meta",
     "winRate": "Tasso di Vittoria",
     "latestExpansionCards": "Carte dall'ultima espansione",
-    "latestExpansionCardsAny": "Qualsiasi"
+    "latestExpansionCardsAny": "Qualsiasi",
+    "pokemonType": "Tipo di Pokémon",
+    "pokemonTypeAny": "Qualsiasi tipo",
+    "pokemonTypeMode": "Modalità tipo",
+    "includeType": "Includi questo tipo",
+    "excludeType": "Escludi questo tipo",
+    "builtOnEnergy": "Costruito su energia",
+    "builtOnEnergyAny": "Qualsiasi energia",
+    "attackingEnergy": "Energia di attacco",
+    "supporterExplanation": "Altri due filtri sono riservati agli Supporter: filtra i mazzi per i tipi di Pokémon che giocano e per l'energia su cui sono costruiti. Accedi con accesso Supporter per usarli."
   },
   "expansionList": {
     "viewLabel": "Ordina per",
@@ -211,7 +223,8 @@
     "noTrends": "I dati sulle tendenze non sono disponibili al momento.",
     "noMovement": "Nessun movimento di mazzi in questo periodo.",
     "movementPremium": "Il movimento è mostrato per i 10 mazzi migliori. I sostenitori lo vedono per ogni mazzo.",
-    "introGeneric": "Analizza il metagioco attuale di Pokémon TCG Pocket con dati storici in tempo reale e mappe di calore degli scontri tra archetipi. Questi dati mostrano come cambiano nel tempo la popolarità dei mazzi e i tassi di vittoria."
+    "introGeneric": "Analizza il metagioco attuale di Pokémon TCG Pocket con dati storici in tempo reale e mappe di calore degli scontri tra archetipi. Questi dati mostrano come cambiano nel tempo la popolarità dei mazzi e i tassi di vittoria.",
+    "windowUnavailable": "Le statistiche non sono disponibili per il periodo {{window}} al momento."
   },
   "bestDeckFinder": {
     "title": "Trova il Tuo Miglior Mazzo",

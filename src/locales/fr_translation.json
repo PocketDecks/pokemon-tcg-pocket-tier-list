@@ -156,7 +156,10 @@
     "shareOnTwitter": "Poster sur Twitter",
     "shareOnBluesky": "Poster sur Bluesky",
     "shareOverviewAction": "Aperçu du deck",
-    "cardRemovedStatus": "Retirée : {{card}}. La liste ci-dessous a été mise à jour."
+    "cardRemovedStatus": "Retirée : {{card}}. La liste ci-dessous a été mise à jour.",
+    "finderGateShrug": "Connectez-vous pour créer votre deck",
+    "finderGateBody": "Le Best Deck Finder nécessite une connexion Google gratuite. Les classements restent ouverts à tous ; créer et comparer votre propre liste est la fonctionnalité du compte.",
+    "finderGateAction": "Se connecter avec Google"
   },
   "energyDropdown": {
     "all": "Tous les types d'énergie",
@@ -182,7 +185,16 @@
     "meta": "Score méta",
     "winRate": "Taux de victoire",
     "latestExpansionCards": "Cartes de la dernière extension",
-    "latestExpansionCardsAny": "Tous"
+    "latestExpansionCardsAny": "Tous",
+    "pokemonType": "Type de Pokémon",
+    "pokemonTypeAny": "Tous les types",
+    "pokemonTypeMode": "Mode de type",
+    "includeType": "Inclure ce type",
+    "excludeType": "Exclure ce type",
+    "builtOnEnergy": "Construit sur une énergie",
+    "builtOnEnergyAny": "Toute énergie",
+    "attackingEnergy": "Énergie d'attaque",
+    "supporterExplanation": "Deux filtres supplémentaires sont réservés aux Supporters : filtrer les decks par les types de Pokémon qu'ils jouent, et par l'énergie unique sur laquelle ils sont construits. Connectez-vous avec un accès Supporter pour les utiliser."
   },
   "expansionList": {
     "viewLabel": "Classer par",
@@ -211,7 +223,8 @@
     "noTrends": "Les données de tendance ne sont pas disponibles pour le moment.",
     "noMovement": "Aucun mouvement de decks sur cette période.",
     "movementPremium": "Le mouvement est affiché pour les 10 meilleurs decks. Les soutiens l'affichent pour tous les decks.",
-    "introGeneric": "Analysez le métajeu actuel de Pokémon TCG Pocket grâce à des données historiques en direct et des cartes de chaleur des matchups entre archétypes. Ces données montrent comment la popularité des decks et les taux de victoire évoluent au fil du temps."
+    "introGeneric": "Analysez le métajeu actuel de Pokémon TCG Pocket grâce à des données historiques en direct et des cartes de chaleur des matchups entre archétypes. Ces données montrent comment la popularité des decks et les taux de victoire évoluent au fil du temps.",
+    "windowUnavailable": "Les statistiques sont indisponibles pour la période {{window}} pour le moment."
   },
   "bestDeckFinder": {
     "title": "Trouvez votre meilleur deck",

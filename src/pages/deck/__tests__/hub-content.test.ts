@@ -118,7 +118,7 @@ describe("archetypeTotals", () => {
         { winRate: 0.6, totalGames: 100, share: 0.02, windowGames: 100 },
         { winRate: 0.4, totalGames: 900, share: 0.08, windowGames: 900 },
       ],
-      10000
+      10_000
     );
     expect(totals?.winRate).toBeCloseTo(0.42, 6);
     expect(totals?.totalGames).toBe(1000);

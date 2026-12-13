@@ -491,19 +491,21 @@ const HubPage = () => {
 
   const stats: { label: string; value: string; note?: string }[] = [];
   if (totals) {
-    stats.push({
-      label: t("deckHub.statWinRate"),
-      value: `${percent(totals.winRate)}%`,
-      note: t("deckHub.combinedNote", { games: totals.totalGames }),
-    });
-    stats.push({
-      label: t("deckHub.statMetaShare"),
-      value: `${shareText(totals.shareOfField)}%`,
-      note: t("deckHub.combinedShareNote", {
-        variants: totals.variants,
-        games: totals.totalGames,
-      }),
-    });
+    stats.push(
+      {
+        label: t("deckHub.statWinRate"),
+        value: `${percent(totals.winRate)}%`,
+        note: t("deckHub.combinedNote", { games: totals.totalGames }),
+      },
+      {
+        label: t("deckHub.statMetaShare"),
+        value: `${shareText(totals.shareOfField)}%`,
+        note: t("deckHub.combinedShareNote", {
+          variants: totals.variants,
+          games: totals.totalGames,
+        }),
+      }
+    );
   } else if (strongestDeck) {
     stats.push({
       label: t("deckHub.statWinRate"),

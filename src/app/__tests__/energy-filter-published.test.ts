@@ -15,20 +15,20 @@ const options = {
 
 describe("published 20d decks under the attacking-energy filter", () => {
   it("keeps both Mega Altaria variants under Psychic", () => {
-    const decks = buildDecks(bestDecks as never, { ...options, energy: "Psychic" });
+    const decks = buildDecks(bestDecks, { ...options, energy: "Psychic" });
     const names = decks.map((deck) => deck.name);
     expect(names).toContain("mega-altaria-ex-b1-102&espeon-b3a-020");
     expect(names).toContain("mega-altaria-ex-b1-102&greninja-a1-089");
   });
 
   it("keeps only Water attackers under Water", () => {
-    const decks = buildDecks(bestDecks as never, { ...options, energy: "Water" });
+    const decks = buildDecks(bestDecks, { ...options, energy: "Water" });
     expect(decks.map((deck) => deck.name)).toContain("mega-greninja-ex-c1-042&greninja-a1-089");
     expect(decks.map((deck) => deck.name)).not.toContain("mega-altaria-ex-b1-102&espeon-b3a-020");
   });
 
   it("still filters out genuinely off-type attackers under Psychic", () => {
-    const decks = buildDecks(bestDecks as never, { ...options, energy: "Psychic" });
+    const decks = buildDecks(bestDecks, { ...options, energy: "Psychic" });
     const names = decks.map((deck) => deck.name);
     expect(names).not.toContain("mega-greninja-ex-c1-042&greninja-a1-089");
     expect(names).not.toContain("umbreon-c1-084&greninja-a1-089");

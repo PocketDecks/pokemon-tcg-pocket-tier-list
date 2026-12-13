@@ -1,4 +1,5 @@
 const { cspBootstrapIssues, cspHashIssues, externalScripts } = require("./verify-dist-html/csp");
+const { comparePageIssues } = require("./verify-dist-html/compare");
 const { bakedAppState, emptyDeckRoots, emptyStyledTags, uncapturedDeckStyles } = require("./verify-dist-html/decks");
 const { expansionListIssues, expansionPageIssues, loadExpansions } = require("./verify-dist-html/expansions");
 const { hubPageIssues } = require("./verify-dist-html/hubs");
@@ -23,6 +24,10 @@ const CHECKS = [
   {
     heading: "Incomplete or non-canonical Open Graph metadata in built HTML:",
     find: (dist) => openGraphIssues(dist),
+  },
+  {
+    heading: "Comparison pages captured without their head-to-head data:",
+    find: (dist) => comparePageIssues(dist),
   },
   { heading: "Empty styled-components CSS found in built HTML:", find: (dist) => emptyStyledTags(dist) },
   { heading: "Empty deck roots found in built HTML:", find: (dist) => emptyDeckRoots(dist) },

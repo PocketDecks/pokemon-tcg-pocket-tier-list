@@ -183,6 +183,7 @@ export type ChartChrome = {
   tick: string;
   cursor: string;
   dotRing: string;
+  referenceRing: string;
 };
 
 export const chartSeries: Record<ThemeName, readonly string[]> = {
@@ -196,13 +197,40 @@ export const chartChrome: Record<ThemeName, ChartChrome> = {
     tick: "rgba(255, 255, 255, 0.6)",
     cursor: "rgba(255, 255, 255, 0.24)",
     dotRing: "#121210",
+    referenceRing: "rgba(255, 255, 255, 0.55)",
   },
   light: {
     grid: "#E1E0D9",
     tick: "#5F5B52",
     cursor: "#C3C2B7",
     dotRing: "#ECE9E2",
+    referenceRing: "#8A867A",
   },
+};
+
+export const chartChromeInk: Record<ThemeName, string> = {
+  dark: "#121210",
+  light: "#ECE9E2",
+};
+
+export const matrixInkHex: Record<string, string> = {
+  "var(--text-inverse)": "#FFFFFF",
+  "var(--on-accent)": "#1A1A17",
+};
+
+export const shareCardTokens = {
+  background: "#0E0E0C",
+  ink: "#FFFFFF",
+  muted: "rgba(255, 255, 255, 0.62)",
+  faint: "rgba(255, 255, 255, 0.38)",
+  line: "rgba(255, 255, 255, 0.14)",
+  plate: "#FFFFFF",
+  plateInk: "#111111",
+  scrim: "rgba(0, 0, 0, 0.72)",
+};
+
+export const brandTokens = {
+  blueskyBlue: "#006AFF",
 };
 
 export type MatrixScale = {
@@ -229,18 +257,18 @@ export const matrixScale: Record<ThemeName, MatrixScale> = {
     empty: "#1d1d1b",
     textOnDarkCell: "var(--text-inverse)",
     textOnLightCell: "var(--on-accent)",
-    emptyText: "rgba(255, 255, 255, 0.4)",
+    emptyText: "rgba(255, 255, 255, 0.55)",
     hover: "rgba(255, 255, 255, 0.75)",
   },
   light: {
     even: "#f0efec",
-    favoured: "#2a78d6",
-    unfavoured: "#e34948",
+    favoured: "#3b87de",
+    unfavoured: "#e85457",
     frame: "#ECE9E2",
     empty: "#FFFFFF",
     textOnDarkCell: "var(--text-inverse)",
     textOnLightCell: "var(--on-accent)",
-    emptyText: "rgba(26, 26, 23, 0.4)",
+    emptyText: "rgba(26, 26, 23, 0.65)",
     hover: "rgba(26, 26, 23, 0.75)",
   },
 };

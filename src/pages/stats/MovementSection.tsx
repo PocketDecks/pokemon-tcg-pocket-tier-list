@@ -69,13 +69,13 @@ const MovementTable = styled.table`
         font-size: 1.2rem;
         font-weight: 600;
         letter-spacing: 0.02em;
-        color: var(--white-60);
+        color: var(--text-muted);
     }
 
     td:first-child,
     th:first-child {
         width: 4rem;
-        color: var(--white-50);
+        color: var(--text-muted);
     }
 
     th:nth-child(3),

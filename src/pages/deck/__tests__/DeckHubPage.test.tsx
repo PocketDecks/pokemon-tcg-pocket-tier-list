@@ -1,5 +1,5 @@
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
-import { render, screen, waitFor } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { MemoryRouter, Route, Routes } from "react-router";
 import i18n from "../../../i18n";
@@ -26,6 +26,8 @@ vi.mock("../../../app/use-decks", () => ({
   useDecks: () => decksState.value,
   useMatchups: () => matchupsState.value,
 }));
+
+vi.mock("../../../app/use-theme", () => ({ useTheme: () => ({ theme: "dark", toggle: () => {} }) }));
 
 vi.mock("../../../ads/ContentReadyContext", () => ({
   useMarkContentReady: (ready: boolean) => readiness.markContentReady(ready),
@@ -64,13 +66,13 @@ const GRENINJA_HUB = {
   ],
 };
 
-const liveDeck = (name: string, powerScore: number, icons: [string, string | null], cardIds: string[] = []) => ({
+const liveDeck = (name: string, powerScore: number, icons: [string, string | null], cardIds: string[] = [], expectedWinRate = 0.52) => ({
   id: name,
   name,
   powerScore,
-  expectedWinRate: 0.52,
-  iconPrimary: { name: icons[0] },
-  iconSecondary: icons[1] === null ? null : { name: icons[1] },
+  expectedWinRate,
+  iconPrimary: { name: icons[0], image: "https://raw.githubusercontent.com/chase-manning/pokemon-tcg-pocket-cards/refs/heads/main/images/a1/1.webp" },
+  iconSecondary: icons[1] === null ? null : { name: icons[1], image: "https://raw.githubusercontent.com/chase-manning/pokemon-tcg-pocket-cards/refs/heads/main/images/a1/2.webp" },
   bestList: { cards: cardIds.map((id) => ({ id })) },
 });
 
@@ -257,18 +259,53 @@ describe("DeckHubPage content", () => {
     expect(screen.queryByText(/^\d+\.\d% win rate$/)).toBeNull();
   });
 
-  it("lists the core cards of the strongest live variant with counts and names", async () => {
+  it("shows each live variant with its own zoomed hero artwork", async () => {
     decksState.value = { decks: [liveGreninja], metaShareBySlug: {}, status: "ready" };
     renderAt("/deck/mega-greninja-ex");
-    expect(await screen.findByText("2 × Charmander")).toBeTruthy();
-    expect(screen.getByText("1 × Greninja ex")).toBeTruthy();
-    expect(screen.getByText("2 × Venusaur ex")).toBeTruthy();
+
+    const variantLink = await screen.findByRole("link", { name: /Mega Greninja ex \/ Greninja ex/ });
+    const images = variantLink.querySelectorAll("img");
+    expect(images.length).toBe(2);
+    expect(images[0]).toHaveAttribute("srcset");
   });
 
-  it("lists the cards of the most recently seen variant with cards when the hub is retired", async () => {
+  it("lists only the cards shared by every variant, at the common copy count", async () => {
+    decksState.value = { decks: [liveGreninja], metaShareBySlug: {}, status: "ready" };
     renderAt("/deck/mega-greninja-ex");
-    expect(await screen.findByText("2 × Charmander")).toBeTruthy();
-    expect(screen.queryByText("1 × Charmander")).toBeNull();
+    const charmander = await screen.findByAltText("Charmander");
+    expect(charmander.closest("li")?.textContent).toBe("1Charmander");
+    expect(charmander).toHaveAttribute("srcset");
+    fireEvent.error(charmander);
+    const fallenBack = charmander.getAttribute("src") ?? "";
+    expect(fallenBack).toBeTruthy();
+    expect(fallenBack).not.toContain("/thumbs/");
+    expect(charmander).not.toHaveAttribute("srcset");
+    expect(screen.queryByAltText("Greninja ex")).toBeNull();
+    expect(screen.queryByAltText("Venusaur ex")).toBeNull();
+    expect(charmander.getAttribute("src")).toBeTruthy();
+  });
+
+  it("shows the shared-core empty state when no card appears in every variant", async () => {
+    stubHubFiles({
+      "mega-greninja-ex": {
+        ...GRENINJA_HUB,
+        variants: [
+          { ...GRENINJA_HUB.variants[0], cards: ["2:b2b-007"] },
+          { ...GRENINJA_HUB.variants[1], cards: ["1:b1-073"] },
+        ],
+      },
+    });
+    decksState.value = { decks: [liveGreninja], metaShareBySlug: {}, status: "ready" };
+    renderAt("/deck/mega-greninja-ex");
+    expect(
+      await screen.findByText("No card appears in every variant of this archetype.")
+    ).toBeTruthy();
+  });
+
+  it("lists the cards shared by every variant when the hub is retired", async () => {
+    renderAt("/deck/mega-greninja-ex");
+    const charmander = await screen.findByAltText("Charmander");
+    expect(charmander.closest("li")?.textContent).toBe("1Charmander");
   });
 
   it("shows the three best and three worst matchups, leaving out games below the minimum", async () => {
@@ -293,9 +330,9 @@ describe("DeckHubPage content", () => {
       loading: false, error: null,
     };
     renderAt("/deck/mega-greninja-ex");
-    expect(await screen.findByText("70.0% observed win rate")).toBeTruthy();
+    expect(await screen.findByText("70.0%")).toBeTruthy();
     expect(screen.getByText("Venusaur ex / Bulbasaur")).toBeTruthy();
-    expect(screen.getByText("20.0% observed win rate")).toBeTruthy();
+    expect(screen.getByText("20.0%")).toBeTruthy();
     expect(screen.queryByText(/Zoroark/)).toBeNull();
   });
 
@@ -307,7 +344,7 @@ describe("DeckHubPage content", () => {
     };
     renderAt("/deck/mega-greninja-ex");
 
-    expect(await screen.findByText("Core cards")).toBeTruthy();
+    expect(await screen.findByText("Cards shared by every variant")).toBeTruthy();
     expect(screen.queryByRole("heading", { name: "Matchups" })).toBeNull();
     expect(screen.queryByText(/Not enough games against other decks/)).toBeNull();
     expect(screen.queryByText("Best matchups")).toBeNull();
@@ -327,7 +364,6 @@ describe("DeckHubPage content", () => {
     renderAt("/deck/mega-greninja-ex");
     const venusaur = await screen.findByRole("link", { name: /Venusaur ex \/ Bulbasaur/ });
     expect(venusaur.getAttribute("href")).toBe(`/deck/${VENUSAUR}/`);
-    expect(screen.getByText("2 shared cards")).toBeTruthy();
     expect(screen.getByText("1 shared card")).toBeTruthy();
     expect(screen.queryByRole("link", { name: /Zoroark/ })).toBeNull();
   });
@@ -335,28 +371,212 @@ describe("DeckHubPage content", () => {
   it("lists every variant of the hub newest first, with its peak share and date", async () => {
     decksState.value = { decks: [liveGreninja], metaShareBySlug: {}, status: "ready" };
     renderAt("/deck/mega-greninja-ex");
-    await screen.findByText(/Peak 13.0% on 29 Oct 2026/);
-    const peaks = screen.getAllByText(/Peak /).map((node) => node.textContent?.split(" · ")[1]);
-    expect(peaks).toEqual(["Peak 13.0% on 29 Oct 2026", "Peak 4.0% on 1 Dec 2025"]);
+    await screen.findByText("13.0% peak");
+    const peaks = screen.getAllByText(/% peak$/).map((node) => node.textContent);
+    expect(peaks).toEqual(["13.0% peak", "4.0% peak"]);
   });
 
   it("separates the seen range from the peak line in each history row", async () => {
     decksState.value = { decks: [liveGreninja], metaShareBySlug: {}, status: "ready" };
     renderAt("/deck/mega-greninja-ex");
-    const meta = await screen.findByText(/Peak 13.0% on 29 Oct 2026/);
-    expect(meta.textContent).toBe("Seen from 31 Oct 2025 to 2 Nov 2026 · Peak 13.0% on 29 Oct 2026");
+    const seen = (await screen.findAllByText("Seen from 31 Oct 2025 to 2 Nov 2026")).find(
+      (node) => node.closest("li")?.textContent?.includes("13.0% peak")
+    );
+    expect(seen?.closest("li")?.textContent).toBe(
+      "Mega Greninja ex / Greninja ex13.0% peakSeen from 31 Oct 2025 to 2 Nov 2026"
+    );
+  });
+
+  it("summarises the archetype in a stat band with the current and peak figures", async () => {
+    decksState.value = {
+      decks: [liveGreninja],
+      metaShareBySlug: { [GRENINJA]: { share: 0.015, windowGames: 150 } },
+      status: "ready",
+    };
+    matchupsState.value = {
+      matchupsByName: { [GRENINJA]: [{ name: "Total", winRate: 0.55, totalGames: 400 }] },
+      loading: false,
+      error: null,
+    };
+    renderAt("/deck/mega-greninja-ex");
+
+    expect(await screen.findByText("Peak share")).toBeTruthy();
+    expect(screen.getByText("Combined observed win rate")).toBeTruthy();
+    expect(screen.getByText("55.0%")).toBeTruthy();
+    expect(screen.getByText("Combined meta share")).toBeTruthy();
+    expect(screen.getByText("100.0%")).toBeTruthy();
+    expect(screen.getByText("Across 400 games")).toBeTruthy();
+    expect(screen.getByText("Across 1 variants · 150 qualified games of 150")).toBeTruthy();
+    expect(screen.getAllByText("13.0%").length).toBeGreaterThan(0);
+    const tracked = screen.getByText("Variants tracked");
+    expect(tracked.parentElement?.textContent).toContain("Variants tracked2Seen from");
+  });
+
+  it("combines variant totals by games played, keeping variant figures on their rows", async () => {
+    const secondVariant = "mega-greninja-ex-c1-042&greninja-a1-089";
+    decksState.value = {
+      decks: [
+        liveDeck(GRENINJA, 70, ["Mega Greninja ex", "Greninja ex"], [], 0.52),
+        liveDeck(secondVariant, 40, ["Mega Greninja ex", "Greninja"], [], 0.6),
+      ],
+      metaShareBySlug: {
+        [GRENINJA]: { share: 0.006, windowGames: 60 },
+        [secondVariant]: { share: 0.007, windowGames: 70 },
+      },
+      status: "ready",
+    };
+    matchupsState.value = {
+      matchupsByName: {
+        [GRENINJA]: [{ name: "Total", winRate: 0.5, totalGames: 100 }],
+        [secondVariant]: [{ name: "Total", winRate: 0.8, totalGames: 300 }],
+      },
+      loading: false,
+      error: null,
+    };
+    renderAt("/deck/mega-greninja-ex");
+
+    const winRate = await screen.findByText("Combined observed win rate");
+    expect(winRate.parentElement?.textContent).toContain("72.5%");
+    expect(winRate.parentElement?.textContent).toContain("Across 400 games");
+    const metaShare = screen.getByText("Combined meta share");
+    expect(metaShare.parentElement?.textContent).toContain("100.0%");
+    expect(metaShare.parentElement?.textContent).toContain(
+      "Across 2 variants · 130 qualified games of 130"
+    );
+    expect(screen.getByText("52.0% model-expected win rate · 0.6% meta share")).toBeTruthy();
+    expect(screen.getByText("60.0% model-expected win rate · 0.7% meta share")).toBeTruthy();
   });
 
   it("writes the summary paragraph from the hub data and the live status", async () => {
     decksState.value = {
       decks: [liveGreninja],
-      metaShareBySlug: { [GRENINJA]: { share: 0.1 } },
+      metaShareBySlug: { [GRENINJA]: { share: 0.1, windowGames: 100 } },
       status: "ready",
+    };
+    matchupsState.value = {
+      matchupsByName: { [GRENINJA]: [{ name: "Total", winRate: 0.52, totalGames: 400 }] },
+      loading: false,
+      error: null,
     };
     renderAt("/deck/mega-greninja-ex");
     expect(await screen.findByText(/Mega Greninja ex is tracked on Top Pocket Decks in 2 variants/)).toBeTruthy();
     expect(screen.getByText(/Its first sighting was on 31 Oct 2025/)).toBeTruthy();
-    expect(screen.getByText(/expected win rate of 52\.0% and a 10\.0% meta share/)).toBeTruthy();
+    expect(screen.getByText(/observed win rate of 52\.0% and a 100\.0% combined meta share/)).toBeTruthy();
+  });
+
+  it("labels the strongest variant fallback as variant-specific, never combined or observed", async () => {
+    decksState.value = {
+      decks: [liveGreninja],
+      metaShareBySlug: { [GRENINJA]: { share: 0.015, windowGames: 150 } },
+      status: "ready",
+    };
+    matchupsState.value = { matchupsByName: {}, loading: false, error: null };
+    renderAt("/deck/mega-greninja-ex");
+
+    expect(screen.queryByText("Combined observed win rate")).toBeNull();
+    const fallback = screen.getByText("Top-ranked variant · model-expected");
+    expect(fallback.parentElement?.textContent).toContain("52.0%");
+    expect(document.body.textContent).not.toContain("{{variants}}");
+    expect(document.body.textContent).not.toContain("Across its variants, this archetype has an observed");
+    expect(
+      await screen.findByText(
+        "Its top-ranked variant has a model-expected win rate of 52.0% in the current tournament data; no combined observed total is recorded yet."
+      )
+    ).toBeTruthy();
+  });
+
+  it("omits the combined share stat entirely when meta-share data is absent", async () => {
+    decksState.value = {
+      decks: [liveGreninja],
+      metaShareBySlug: null as unknown as object,
+      status: "ready",
+    };
+    matchupsState.value = {
+      matchupsByName: { [GRENINJA]: [{ name: "Total", winRate: 0.55, totalGames: 400 }] },
+      loading: false,
+      error: null,
+    };
+    renderAt("/deck/mega-greninja-ex");
+
+    expect(await screen.findByText("Combined observed win rate")).toBeTruthy();
+    expect(screen.queryByText("Combined meta share")).toBeNull();
+    expect(document.body.textContent).not.toContain("0.0%");
+  });
+
+  it("describes a present combined win rate as observed even when share data is absent", async () => {
+    decksState.value = {
+      decks: [liveGreninja],
+      metaShareBySlug: null as unknown as object,
+      status: "ready",
+    };
+    matchupsState.value = {
+      matchupsByName: { [GRENINJA]: [{ name: "Total", winRate: 0.55, totalGames: 400 }] },
+      loading: false,
+      error: null,
+    };
+    renderAt("/deck/mega-greninja-ex");
+
+    expect(await screen.findByText("Combined observed win rate")).toBeTruthy();
+    expect(screen.getByText("55.0%")).toBeTruthy();
+    expect(
+      await screen.findByText(
+        "Across its 1 live variants, this archetype has an observed win rate of 55.0% in the current tournament data."
+      )
+    ).toBeTruthy();
+    expect(document.body.textContent).not.toContain("no combined observed total is recorded yet");
+    expect(document.body.textContent).not.toContain("{{variants}}");
+  });
+
+  it("names the win-rate population in the SEO sentence under partial missingness", async () => {
+    const secondVariant = "mega-greninja-ex-c1-042&greninja-a1-089";
+    decksState.value = {
+      decks: [
+        liveDeck(GRENINJA, 70, ["Mega Greninja ex", "Greninja ex"], [], 0.52),
+        liveDeck(secondVariant, 40, ["Mega Greninja ex", "Greninja"], [], 0.6),
+      ],
+      metaShareBySlug: { [GRENINJA]: { share: 0.006, windowGames: 60 } },
+      status: "ready",
+    };
+    matchupsState.value = {
+      matchupsByName: {
+        [GRENINJA]: [{ name: "Total", winRate: 0.5, totalGames: 100 }],
+        [secondVariant]: [{ name: "Total", winRate: 0.8, totalGames: 300 }],
+      },
+      loading: false,
+      error: null,
+    };
+    renderAt("/deck/mega-greninja-ex");
+
+    // share exists for the first variant only, so the full combined sentence
+    // still renders, keyed to the two-variant win-rate population
+    expect(await screen.findByText(/Across its 2 live variants, this archetype has an observed win rate of 72\.5% and a 100\.0% combined meta share/)).toBeTruthy();
+    expect(document.body.textContent).not.toContain("Across its 1 live variants");
+  });
+
+  it("names the strongest variant as the Matchups population and states the core scope", async () => {
+    decksState.value = {
+      decks: [
+        liveGreninja,
+        liveDeck(VENUSAUR, 10, ["Venusaur ex", "Bulbasaur"]),
+      ],
+      metaShareBySlug: {},
+      status: "ready",
+    };
+    matchupsState.value = {
+      matchupsByName: {
+        [GRENINJA]: [
+          { name: "Total", winRate: 0.55, totalGames: 400 },
+          { name: VENUSAUR, winRate: 0.7, totalGames: 30 },
+        ],
+      },
+      loading: false,
+      error: null,
+    };
+    renderAt("/deck/mega-greninja-ex");
+
+    expect(await screen.findByText("Top-ranked variant matchups")).toBeTruthy();
+    expect(screen.getByText(/Observed rates for Mega Greninja ex \/ Greninja ex only/)).toBeTruthy();
+    expect(screen.getByText("This archetype has 2 recorded variants.")).toBeTruthy();
   });
 
   it("states the last sighting and the covered expansion when the hub has no live variant", async () => {
@@ -399,8 +619,7 @@ describe("DeckHubPage tiny shares", () => {
       },
     });
     renderAt("/deck/mega-greninja-ex");
-    expect(await screen.findByText(/Peak <0.1% on 29 Oct 2026/)).toBeTruthy();
-    expect(screen.getByText(/Peak <0.1% on 1 Dec 2025/)).toBeTruthy();
+    expect(await screen.findAllByText("<0.1% peak")).toHaveLength(2);
     expect(screen.getByText(/peak share was <0\.1% on 29 Oct 2026/)).toBeTruthy();
   });
 });
@@ -444,7 +663,8 @@ describe("DeckHubPage dates in UTC", () => {
         },
       });
       renderAt("/deck/mega-greninja-ex");
-      expect(await screen.findByText(/Seen from 5 Mar 2026 to 5 Mar 2026 · Peak 5\.0% on 5 Mar 2026/)).toBeTruthy();
+      const seen = await screen.findByText("Seen from 5 Mar 2026 to 5 Mar 2026");
+      expect(seen.closest("li")?.textContent).toContain("5.0% peak");
     } finally {
       if (previous === undefined) delete process.env.TZ;
       else process.env.TZ = previous;

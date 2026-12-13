@@ -901,6 +901,14 @@ const placements = async () => {
     await waitVisible(page);
     await page.setViewport({ width: 320, height: 568 });
     await wait(600);
+    const beforeScroll = await panelBox(page);
+    check(
+      "resize-667-to-320x568-contained-before-scroll",
+      beforeScroll !== null && insetOk(beforeScroll, 320, 568),
+      beforeScroll ? { box: beforeScroll } : "no panel before scroll"
+    );
+    await eye.evaluate((el) => el.scrollIntoView({ block: "center", behavior: "instant" }));
+    await wait(400);
     const box = await panelBox(page);
     const hit = await hitEye(page);
     await eye.evaluate((el) => el.scrollIntoView({ block: "center", behavior: "instant" }));
@@ -2521,7 +2529,7 @@ const placementChanges = async () => {
       "media-line-rhythm-uniform",
       samePitchSet(coarseRhythm) &&
         samePitchSet(fineRhythm) &&
-        Math.abs(Math.min(...coarseRhythm.eyePitches) - Math.min(...fineRhythm.eyePitches)) <= 1 &&
+        Math.abs(Math.min(...coarseRhythm.eyePitches) - Math.min(...fineRhythm.eyePitches)) <= 1,
       { coarse: coarseRhythm, fine: fineRhythm }
     );
     check(
@@ -2604,6 +2612,7 @@ const REQUIRED_CHECKS = [
   "placement-corrects-shift-below-the-fold",
   "placement-narrow-fallback-cap-scoped",
   "resize-667-to-320x568-fit-and-close",
+  "resize-667-to-320x568-contained-before-scroll",
   "scroll-loaded-anchor",
   "scroll-loaded-gap-to-eye",
   "scroll-held-request-anchor",

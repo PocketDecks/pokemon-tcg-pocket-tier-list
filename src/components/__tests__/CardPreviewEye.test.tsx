@@ -72,6 +72,17 @@ afterEach(() => {
 });
 
 describe("card preview eye", () => {
+  it("keeps the eye glyph-sized so its overlay never grows the line box", () => {
+    render(<Harness />);
+    // jsdom has no layout and does not expand the coarse-pointer media block,
+    // so the guard reads the declared base box: the button itself stays
+    // glyph-sized (the 24px WCAG 2.5.8 touch square is the positioned
+    // ::after overlay, which the placement gate measures by hit-testing)
+    expect(getComputedStyle(eye()).minWidth).toBe("auto");
+    expect(getComputedStyle(eye()).minHeight).toBe("auto");
+    expect(getComputedStyle(eye().querySelector("svg")!).width).toBe("17.6px");
+  });
+
   it("loads no image until there is intent", () => {
     render(<Harness />);
     expect(document.querySelector("img")).toBeNull();

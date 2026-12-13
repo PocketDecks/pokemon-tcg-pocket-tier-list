@@ -1,8 +1,10 @@
 import styled from "styled-components";
+import { useTranslation } from "react-i18next";
 import { deckDisplayName, formatArchetypeId } from "../../app/deck-display";
 import type { FullDeckType, MatchupType } from "../../app/deck-types";
 import DeckArt from "../../components/DeckArt";
-import { matrixScale, type MatrixScale } from "../../styles/theme-tokens";
+import { matrixScale } from "../../styles/theme-tokens";
+import { matrixInk } from "../../app/matrix-colour";
 import { useTheme } from "../../app/use-theme";
 
 const MatrixWrapper = styled.div`
@@ -63,7 +65,7 @@ const MatrixTable = styled.table<{ $columns: number; $frame: string }>`
             padding: 0.2rem;
         }
 
-        min-width: ${(props) => 140 + props.$columns * 52}px;
+        min-width: ${(props) => 170 + props.$columns * 52}px;
     }
 `;
 
@@ -79,8 +81,8 @@ const DeckLabelHeader = styled.th`
     min-width: 260px !important;
 
     @media (max-width: 900px) {
-        width: 140px !important;
-        min-width: 140px !important;
+        width: 170px !important;
+        min-width: 170px !important;
     }
 `;
 
@@ -98,8 +100,9 @@ const DeckLabelCell = styled.td`
     max-width: 260px !important;
 
     @media (max-width: 900px) {
-        width: 140px !important;
-        max-width: 140px !important;
+        width: 170px !important;
+        max-width: 170px !important;
+        white-space: normal;
     }
 `;
 
@@ -114,6 +117,11 @@ const DeckNameWrapper = styled.div`
 const DeckNameText = styled.span`
     overflow: hidden;
     text-overflow: ellipsis;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-height: 1.15;
+    overflow-wrap: anywhere;
 `;
 
 const TierDot = styled.div<{ $color: string }>`
@@ -168,26 +176,8 @@ interface Props {
     matchupsByName: Record<string, MatchupType[]> | null;
 }
 
-// Relative luminance (WCAG) of an sRGB hex, used to pick a readable ink for a
-// populated cell instead of a fixed one.
-const hexLuminance = (hex: string): number => {
-    const value = hex.replace("#", "");
-    const channels = [0, 2, 4].map((offset) => Number.parseInt(value.slice(offset, offset + 2), 16) / 255);
-    const [r, g, b] = channels.map((channel) =>
-        channel <= 0.03928 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4
-    );
-    return 0.2126 * r + 0.7152 * g + 0.0722 * b;
-};
-
-// A populated cell whose resolved colour is a concrete hex flips to the
-// light-cell ink once its luminance climbs past the point where the dark-cell
-// ink stops being readable.
-const readableText = (scale: MatrixScale, colour: string | undefined): string => {
-    if (!colour || !/^#[0-9a-f]{6}$/i.test(colour)) return scale.textOnDarkCell;
-    return hexLuminance(colour) > 0.45 ? scale.textOnLightCell : scale.textOnDarkCell;
-};
-
 const MatchupMatrix = ({ decks, tierMap, matrixColour, matchupsByName }: Props) => {
+    const { t } = useTranslation();
     const { theme } = useTheme();
     const scale = matrixScale[theme];
 
@@ -196,7 +186,7 @@ const MatchupMatrix = ({ decks, tierMap, matrixColour, matchupsByName }: Props) 
         <MatrixTable $columns={decks.length} $frame={scale.frame}>
             <thead>
                 <tr>
-                    <DeckLabelHeader>Deck Archetype</DeckLabelHeader>
+                    <DeckLabelHeader>{t("statistics.deckArchetype")}</DeckLabelHeader>
                     {decks.map((colDeck) => (
                         <th key={colDeck.id} title={deckDisplayName(colDeck)}>
                             {colDeck.iconPrimary?.image ? (
@@ -219,7 +209,7 @@ const MatchupMatrix = ({ decks, tierMap, matrixColour, matchupsByName }: Props) 
             <tbody>
                 {decks.map((rowDeck) => (
                     <tr key={rowDeck.id}>
-                        <DeckLabelCell>
+                        <DeckLabelCell title={deckDisplayName(rowDeck)}>
                             <DeckNameWrapper>
                                 <TierDot $color={tierMap.get(rowDeck.id) || "transparent"} />
                                 <DeckArt size={2.8} src={rowDeck.iconPrimary?.image} />
@@ -248,16 +238,18 @@ const MatchupMatrix = ({ decks, tierMap, matrixColour, matchupsByName }: Props) 
                                 ? `${Math.round(winRate * 100)}%`
                                 : "N/A";
                             const hoverText = match
-                                ? `${winRateText} win rate vs. ${formatArchetypeId(
-                                      colDeck.name
-                                  )} (${Math.round(match.totalGames)} total games)`
+                                ? t("statistics.cellTitle", {
+                                      winRate: winRateText,
+                                      deck: formatArchetypeId(colDeck.name),
+                                      games: Math.round(match.totalGames),
+                                  })
                                 : undefined;
 
                             return (
                                 <MatrixCell
                                     key={colDeck.id}
                                     $bg={cellBg}
-                                    $text={isPopulated ? readableText(scale, cellBg) : scale.emptyText}
+                                    $text={isPopulated ? matrixInk(scale, cellBg) : scale.emptyText}
                                     $hover={scale.hover}
                                     title={hoverText}
                                 >

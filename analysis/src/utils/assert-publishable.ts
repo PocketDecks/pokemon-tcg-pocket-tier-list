@@ -93,7 +93,7 @@ export const readPreviousArchetypeCount = (
 };
 
 const isWindowId = (id: string): id is WindowId =>
-  Object.prototype.hasOwnProperty.call(MIN_PUBLISHED_ARCHETYPES, id);
+  Object.hasOwn(MIN_PUBLISHED_ARCHETYPES, id);
 
 export const rampedFloor = (floor: number, days: number, rampDays: number): number =>
   Math.ceil((floor * Math.min(days, rampDays)) / rampDays);

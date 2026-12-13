@@ -60,7 +60,7 @@ const Content = styled.article`
 
   .updated {
     font-size: 1.4rem;
-    color: var(--white-50);
+    color: var(--text-muted);
   }
 `;
 

@@ -22,10 +22,10 @@ describe("SEO metric copy", () => {
     expect(hasUnranked).toBe(true);
   });
 
-  it.each(["en_seo.json", "ja_seo.json"])("%s distinguishes the expected hub rate from the observed detail rate", (name) => {
+  it.each(["en_seo.json", "ja_seo.json"])("%s distinguishes the observed combined hub rate from the observed detail rate", (name) => {
     const seo = read(name);
-    expect(seo.hub.liveStatus).toMatch(/expected|\u671f\u5f85/);
-    expect(seo.deckDetail.winRate).toMatch(/observed|\u89b3\u6e2c/);
+    expect(seo.hub.liveStatus).toMatch(/observed|観測/);
+    expect(seo.deckDetail.winRate).toMatch(/observed|観測/);
     expect(seo.deckDetail.winRate).toContain("{{winRate}}");
   });
 

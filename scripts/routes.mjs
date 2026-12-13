@@ -15,6 +15,7 @@ export const PAGE_ROUTES = Object.freeze([
   { route: "/expansion-list/:expansionId", element: "expansion", ready: true },
   { route: "/statistics", element: "statistics", prerender: true, sitemap: true, ready: true },
   { route: "/deck", element: "deckFinder", prerender: true, sitemap: true, ready: true },
+  { route: "/compare", element: "compare", prerender: true, sitemap: true, ready: true },
   { route: "/about", element: "about", prerender: true, sitemap: true },
   { route: "/premium", element: "premium", prerender: true, sitemap: true },
   { route: "/privacy", element: "privacy", prerender: true, sitemap: true },

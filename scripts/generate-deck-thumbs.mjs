@@ -12,6 +12,7 @@ import {
   DECK_THUMB_VERSION,
   cardThumbHeight,
   deckListCardIds,
+  loadThumbDecks,
 } from "./deck-thumbs.mjs";
 
 const ATTEMPTS = 3;
@@ -76,7 +77,7 @@ const findMissingVariantIds = async (ids, dir, variants) => {
   const missing = [];
   for (const id of ids) {
     const valid = await Promise.all(
-      variants.map(({ width, height }) => isValidThumbnail(path.join(dir, `${id}-${width}.webp`), width, height))
+      variants.map(({ width, height }) => isValidThumbnail(path.join(dir, `${id.toLowerCase()}-${width}.webp`), width, height))
     );
     if (valid.some((value) => !value)) missing.push(id);
   }
@@ -90,7 +91,7 @@ export const findMissingCardThumbnailIds = (ids, outDir) =>
   findMissingVariantIds(ids, path.join(outDir, CARD_DIR), CARD_VARIANTS);
 
 export const writeThumbnail = (outDir, id, size, buffer) => {
-  const destination = path.join(outDir, `${id}-${size}.webp`);
+  const destination = path.join(outDir, `${id.toLowerCase()}-${size}.webp`);
   const temporary = `${destination}.${process.pid}.${randomUUID()}.tmp`;
   try {
     fs.writeFileSync(temporary, buffer);
@@ -125,10 +126,8 @@ export const generateThumbnails = async ({ decks, imageById, outDir }) => {
   const generated = await runWithConcurrency(
     ids,
     async (id) => {
-      const image = imageById.get(id);
-      if (!image) {
-        throw new Error(`generate-deck-thumbs: no card record for ${id}`);
-      }
+      const image = imageById.get(id.toLowerCase());
+      if (!image) throw new Error(`no card record for ${id}`);
       const source = Buffer.isBuffer(image) ? image : await fetchBuffer(image);
       const jobs = [];
       if (cropSet.has(id)) {
@@ -151,14 +150,14 @@ export const generateThumbnails = async ({ decks, imageById, outDir }) => {
 
 const main = async () => {
   const cwd = process.cwd();
-  const decks = JSON.parse(fs.readFileSync(path.join(cwd, "public", "data", "best-decks.json"), "utf8"));
+  const decks = loadThumbDecks(path.join(cwd, "public", "data"));
   const cards = JSON.parse(
     fs.readFileSync(
       path.join(cwd, "node_modules", "pokemon-tcg-pocket-cards", "data", "v5", "cards.core.min.json"),
       "utf8"
     )
   );
-  const imageById = new Map(cards.map((card) => [card.id, card.image]));
+  const imageById = new Map(cards.map((card) => [card.id.toLowerCase(), card.image]));
   const outDir = path.join(cwd, "public", "thumbs", `v${DECK_THUMB_VERSION}`);
   const generated = await generateThumbnails({ decks, imageById, outDir });
   console.log(`generate-deck-thumbs: wrote ${generated.length} thumbnail sets to ${outDir}`);

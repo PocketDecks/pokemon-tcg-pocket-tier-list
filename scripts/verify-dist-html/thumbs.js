@@ -4,11 +4,12 @@ const fs = require("node:fs");
 const path = require("node:path");
 const { deckNameToIconIds } = require("../deck-name.mjs");
 const { deckSlug } = require("../deck-slug.mjs");
-const { CARD_THUMB_WIDTHS, DECK_THUMB_SIZES, DECK_THUMB_VERSION, deckListCardIds } = require("../deck-thumbs.mjs");
+const { CARD_THUMB_WIDTHS, DECK_THUMB_SIZES, DECK_THUMB_VERSION, deckListCardIds, loadThumbDecks } = require("../deck-thumbs.mjs");
 const { archiveOnlyHubs } = require("./hubs");
-const { DIST_DIR, deckDetailEntries, deckPageEntries, loadDecks } = require("./shared");
+const { DIST_DIR, DATA_DIR, deckDetailEntries, deckPageEntries, loadDecks } = require("./shared");
 
-const findMissingDeckThumbs = (dir = DIST_DIR, decks = loadDecks()) => {
+
+const findMissingDeckThumbs = (dir = DIST_DIR, decks = loadThumbDecks(DATA_DIR)) => {
   const thumbDir = path.join(dir, "thumbs", `v${DECK_THUMB_VERSION}`);
   const ids = new Set();
   for (const deck of decks) {
@@ -16,12 +17,12 @@ const findMissingDeckThumbs = (dir = DIST_DIR, decks = loadDecks()) => {
   }
   return [...ids].flatMap((id) =>
     DECK_THUMB_SIZES.filter(
-      (size) => !fs.existsSync(path.join(thumbDir, `${id}-${size}.webp`))
-    ).map((size) => `${id}-${size}`)
+      (size) => !fs.existsSync(path.join(thumbDir, `${id.toLowerCase()}-${size}.webp`))
+    ).map((size) => `${id.toLowerCase()}-${size}`)
   );
 };
 
-const findMissingCardThumbs = (dir = DIST_DIR, decks = loadDecks()) => {
+const findMissingCardThumbs = (dir = DIST_DIR, decks = loadThumbDecks(DATA_DIR)) => {
   const cardDir = path.join(dir, "thumbs", `v${DECK_THUMB_VERSION}`, "cards");
   return deckListCardIds(decks).flatMap((id) =>
     CARD_THUMB_WIDTHS.filter(
@@ -80,6 +81,7 @@ const findMissingLiveDeckPages = (dir = DIST_DIR, decks = loadDecks()) =>
   });
 
 module.exports = {
+  loadThumbDecks,
   findMissingDeckThumbs,
   findMissingCardThumbs,
   collectImagePreloads,

@@ -35,6 +35,7 @@ const Section = styled.section`
 
   p,
   li {
+    max-width: 72ch;
     font-size: 1.6rem;
     line-height: 1.7;
     color: var(--white-82);

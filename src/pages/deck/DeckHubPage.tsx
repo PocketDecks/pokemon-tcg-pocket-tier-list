@@ -13,14 +13,20 @@ import { dateLocale } from "../../app/format-rankings-date";
 import { comparePowerDescending } from "../../app/ranked-deck";
 import { useHubFile } from "../../app/use-hub-file";
 import { CARDS_BY_ID } from "../../app/cards-api";
+import { matrixColourFor, matrixInk } from "../../app/matrix-colour";
+import { useTheme } from "../../app/use-theme";
+import { matrixScale } from "../../styles/theme-tokens";
 import { MIN_MATCHUP_GAMES } from "../../app/config";
 import { newestCoveredExpansion } from "../../app/expansion-feed.mjs";
 import { ALL_EXPANSIONS } from "../../app/constants";
+import DeckArt from "../../components/DeckArt";
 import SeoContent from "../../components/SeoContent";
 import DeckHubHeadTags, { type HubHeadStatus } from "./DeckHubHeadTags";
+import CoreCardSection from "./CoreCardSection";
 import NotFoundPage from "../not-found/NotFoundPage";
 import {
-  coreCardsOf,
+  archetypeTotals,
+  sharedCoreCards,
   hubPeak,
   mostIncluded,
   newestFirst,
@@ -38,8 +44,8 @@ const Page = styled.div`
 const Header = styled.header`
   display: flex;
   flex-direction: column;
-  gap: 1.2rem;
-  margin-bottom: 3.2rem;
+  gap: 1rem;
+  margin-bottom: 2.8rem;
 `;
 
 const Title = styled.h1`
@@ -57,25 +63,108 @@ const Summary = styled.p`
 const History = styled.p`
   color: var(--text-muted);
   font-size: 1.4rem;
+  font-variant-numeric: tabular-nums;
+`;
+
+const Stats = styled.dl`
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin: 0 0 0.6rem;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+
+  @media (min-width: 760px) {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+`;
+
+const Stat = styled.div`
+  display: grid;
+  gap: 0.6rem;
+  padding: 2rem 2rem 1.8rem 0;
+
+  @media (min-width: 760px) {
+    & + & {
+      padding-left: 2rem;
+      border-left: 1px solid var(--line);
+    }
+  }
+
+  @media (max-width: 759px) {
+    &:nth-child(2n) {
+      padding-left: 2rem;
+      border-left: 1px solid var(--line);
+    }
+
+    &:nth-child(n + 3) {
+      border-top: 1px solid var(--line);
+    }
+  }
+`;
+
+const StatValue = styled.dd`
+  order: -1;
+  margin: 0;
+  font-size: 3rem;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+`;
+
+const StatLabel = styled.dt`
+  color: var(--text-muted);
+  font-size: 1.1rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
 `;
 
 const List = styled.div`
   display: grid;
-  gap: 1.2rem;
+  margin-top: 2.4rem;
+  border-top: 1px solid var(--line);
 `;
 
 const Variant = styled(LocaleLink)`
-  display: block;
-  padding: 1.8rem 2rem;
-  border: 1px solid var(--line);
-  border-radius: 0.8rem;
+  display: flex;
+  align-items: center;
+  gap: 1.6rem;
+  padding: 1.8rem 0;
+  border-bottom: 1px solid var(--line);
   color: inherit;
   text-decoration: none;
-  background: var(--surface);
 
-  &:hover {
-    border-color: var(--main);
+  &:hover strong {
+    color: var(--main);
   }
+`;
+
+const VariantArt = styled.span`
+  display: flex;
+  flex-shrink: 0;
+
+  & > * {
+    border-radius: 0.8rem;
+  }
+
+  & > * + * {
+    margin-left: -1.2rem;
+    box-shadow: 0 0 0 2px var(--bg);
+  }
+
+  @media (max-width: 560px) {
+    & > * {
+      width: 5.6rem;
+      height: 5.6rem;
+    }
+  }
+`;
+
+const VariantBody = styled.span`
+  display: grid;
+  gap: 0.4rem;
+  min-width: 0;
 `;
 
 const VariantName = styled.strong`
@@ -91,18 +180,35 @@ const VariantMeta = styled.span`
 
 const Section = styled.section`
   display: grid;
-  gap: 1.2rem;
-  margin-top: 3.6rem;
+  gap: 1.6rem;
+  margin-top: 5.6rem;
 `;
 
 const SectionTitle = styled.h2`
-  font-size: 2.2rem;
+  display: flex;
+  align-items: center;
+  gap: 1.8rem;
+  font-size: 1.2rem;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+
+  &::after {
+    content: "";
+    flex: 1;
+    height: 1px;
+    background: var(--line);
+  }
 `;
 
 const SubTitle = styled.h3`
-  margin-bottom: 0.8rem;
+  margin-bottom: 0.6rem;
   color: var(--text-muted);
-  font-size: 1.6rem;
+  font-size: 1.2rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
 `;
 
 const Columns = styled.div`
@@ -114,34 +220,109 @@ const Columns = styled.div`
   }
 `;
 
-const CardGrid = styled.ul`
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(22rem, 1fr));
-  gap: 0.8rem 1.6rem;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  font-size: 1.5rem;
-`;
-
 const Rows = styled.ul`
   display: grid;
-  gap: 0.8rem;
   margin: 0;
   padding: 0;
   list-style: none;
+  border-top: 1px solid var(--line);
 `;
 
 const Row = styled.li`
   display: flex;
-  flex-wrap: wrap;
+  align-items: baseline;
   justify-content: space-between;
-  gap: 0.6rem 1.2rem;
-  padding: 1.2rem 1.6rem;
-  border: 1px solid var(--line);
-  border-radius: 0.8rem;
-  background: var(--surface);
+  gap: 1.6rem;
+  padding: 1.3rem 0;
+  border-bottom: 1px solid var(--line);
   font-size: 1.5rem;
+
+  & > span:last-child {
+    flex-shrink: 0;
+    font-variant-numeric: tabular-nums;
+  }
+`;
+
+const RateChip = styled.span<{ $bg: string; $ink: string }>`
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.5ch;
+  padding: 0.25rem 0.7rem;
+  border-radius: 0.4rem;
+  background: ${(props) => props.$bg};
+  color: ${(props) => props.$ink};
+  font-size: 1.4rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+`;
+
+const HistoryRow = styled(LocaleLink)`
+  display: grid;
+  gap: 0.6rem;
+  padding: 1.4rem 0;
+  border-bottom: 1px solid var(--line);
+  color: inherit;
+  text-decoration: none;
+
+  &:hover strong {
+    color: var(--main);
+  }
+`;
+
+const DeckRow = styled(LocaleLink)`
+  display: flex;
+  align-items: center;
+  gap: 1.4rem;
+  padding: 1.1rem 0;
+  border-bottom: 1px solid var(--line);
+  color: inherit;
+  text-decoration: none;
+
+  &:hover strong {
+    color: var(--main);
+  }
+
+  &:hover span[aria-hidden] {
+    color: var(--main);
+    transform: translateX(0.2rem);
+  }
+`;
+
+const DeckRowBody = styled.span`
+  display: grid;
+  gap: 0.4rem;
+  min-width: 0;
+  margin-right: auto;
+
+  & > strong {
+    margin-bottom: 0;
+  }
+`;
+
+const Chevron = styled.span`
+  color: var(--text-subtle);
+  font-size: 1.8rem;
+  transition: color 150ms ease-out, transform 150ms ease-out;
+`;
+
+const StaticRow = styled.div`
+  display: grid;
+  gap: 0.6rem;
+  padding: 1.4rem 0;
+  border-bottom: 1px solid var(--line);
+`;
+
+const HistoryHead = styled.span`
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1.2rem;
+  font-size: 1.6rem;
+
+  & > span {
+    color: var(--text-muted);
+    font-variant-numeric: tabular-nums;
+  }
 `;
 
 const Muted = styled.p`
@@ -157,8 +338,17 @@ const Actions = styled.nav`
 `;
 
 const Action = styled(Link)`
+  display: inline-flex;
+  align-items: center;
+  min-height: 4.4rem;
   color: var(--main);
+  font-size: 1.4rem;
   font-weight: 600;
+
+  &:hover {
+    text-decoration: underline;
+    text-underline-offset: 0.2rem;
+  }
 `;
 
 const formatDate = (date: string, language: string) =>
@@ -173,6 +363,9 @@ const HubPage = () => {
   const { status, decks, rawDecks, currentDeckIds, metaShareBySlug } = useDecks();
   const { matchupsByName, loading: matchupsLoading } = useMatchups();
   const { t, i18n } = useTranslation();
+  const { theme } = useTheme();
+  const scale = matrixScale[theme];
+  const cellColour = matrixColourFor(scale);
   const tierListHref = useLocaleHref("/tier-list");
   const deckHref = useDeckHref();
   const deckFinderHref = useLocaleHref("/deck");
@@ -215,13 +408,10 @@ const HubPage = () => {
     ? liveBySlug.get(strongest.variant) ?? currentById.get(strongest.variant)
     : undefined;
   const strongestShare = strongest ? metaShareBySlug?.[strongest.variant]?.share : undefined;
-  const coreRecord = strongest
-    ? records.find((record) => record.variant === strongest.variant)
-    : newestFirst(records).find((record) => record.cards.length > 0);
-  const coreCards = coreCardsOf(coreRecord?.cards ?? []);
+  const coreCards = sharedCoreCards(records.map((record) => record.cards));
   const namedCore = coreCards.flatMap((card) => {
-    const cardName = CARDS_BY_ID.get(card.id)?.name;
-    return cardName ? [{ ...card, name: cardName }] : [];
+    const entry = CARDS_BY_ID.get(card.id);
+    return entry ? [{ ...card, name: entry.name, image: entry.image }] : [];
   });
   const coreIds = new Set(coreCards.map((card) => card.id));
   const matchups = strongestDeck
@@ -232,19 +422,42 @@ const HubPage = () => {
   const peak = hubPeak(records);
   const topCards = mostIncluded(namedCore, 3).map((card) => card.name);
   const expansionName = latest?.name ?? t("deckHub.expansionFallback");
+  const totals = archetypeTotals(
+    liveVariants.map((entry) => {
+      const deck = liveBySlug.get(entry.variant) ?? currentById.get(entry.variant);
+      const total = deck ? matchupsByName?.[deck.name]?.find((m) => m.name === "Total") : undefined;
+      const shareEntry = metaShareBySlug?.[entry.variant];
+      return {
+        winRate: total ? total.winRate : null,
+        totalGames: total ? total.totalGames : null,
+        share: shareEntry ? shareEntry.share : null,
+        windowGames: shareEntry ? shareEntry.windowGames : null,
+      };
+    }),
+    metaShareBySlug
+      ? Object.values(metaShareBySlug).reduce((sum, e) => sum + e.windowGames, 0)
+      : null
+  );
   const liveStatus = decks === null
     ? null
+    : totals?.winRate !== null && totals?.winRate !== undefined && totals.shareOfField !== null
+    ? t("hub.liveStatus", {
+        ns: "seo",
+        variants: totals.variants,
+        winRate: percent(totals.winRate),
+        metaShare: shareText(totals.shareOfField),
+      })
+    : totals?.winRate !== null && totals?.winRate !== undefined
+    ? t("hub.liveStatusObserved", {
+        ns: "seo",
+        variants: totals.variants,
+        winRate: percent(totals.winRate),
+      })
     : strongestDeck
-    ? strongestShare === undefined
-      ? t("hub.liveStatusNoShare", {
-          ns: "seo",
-          winRate: percent(strongestDeck.expectedWinRate),
-        })
-      : t("hub.liveStatus", {
-          ns: "seo",
-          winRate: percent(strongestDeck.expectedWinRate),
-          metaShare: shareText(strongestShare),
-        })
+    ? t("hub.liveStatusStrongest", {
+        ns: "seo",
+        winRate: percent(strongestDeck.expectedWinRate),
+      })
     : latest
       ? t("hub.retiredStatus", {
           ns: "seo",
@@ -276,13 +489,65 @@ const HubPage = () => {
           cards: new Intl.ListFormat(i18n.language, { style: "long", type: "conjunction" }).format(topCards),
         });
 
-  const renderMatchups = (list: { name: string; winRate: number }[]) =>
-    list.map((matchup) => (
-      <Row key={matchup.name}>
-        <span>{variantDisplayName(matchup.name, deckByName.get(matchup.name))}</span>
-        <span>{t("deckHub.observedWinRate", { ns: "seo", value: percent(matchup.winRate) })}</span>
-      </Row>
-    ));
+  const stats: { label: string; value: string; note?: string }[] = [];
+  if (totals?.winRate !== null && totals?.winRate !== undefined) {
+    stats.push({
+      label: t("deckHub.statWinRate"),
+      value: `${percent(totals.winRate)}%`,
+      note: t("deckHub.combinedNote", { games: totals.totalGames }),
+    });
+  } else if (strongestDeck) {
+    stats.push({
+      label: t("deckHub.variantWinRate"),
+      value: `${percent(strongestDeck.expectedWinRate)}%`,
+      note: t("deckHub.variantWinRateNote"),
+    });
+  }
+  if (totals?.shareOfField !== null && totals?.shareOfField !== undefined) {
+    stats.push({
+      label: t("deckHub.statMetaShare"),
+      value: `${shareText(totals.shareOfField)}%`,
+      note: t("deckHub.combinedShareNote", {
+        variants: totals.shareVariants,
+        games: totals.shareGames,
+        field: totals.fieldGames,
+      }),
+    });
+  } else if (strongestShare !== undefined) {
+    stats.push({
+      label: t("deckHub.variantShare"),
+      value: `${shareText(strongestShare)}%`,
+      note: t("deckHub.variantShareNote"),
+    });
+  }
+  if (peak !== null) {
+    stats.push({
+      label: t("deckHub.statPeakShare"),
+      value: `${shareText(peak.share)}%`,
+      note: formatDate(peak.date, i18n.language),
+    });
+  }
+  if (records.length > 0) {
+    stats.push({
+      label: t("deckHub.statVariants"),
+      value: String(records.length),
+      note: t("deckHub.seenFrom", {
+        from: formatDate(recordSeen.firstSeen, i18n.language),
+        to: formatDate(recordSeen.lastSeen, i18n.language),
+      }),
+    });
+  }
+
+    const renderMatchups = (list: { name: string; winRate: number }[]) =>
+    list.map((matchup) => {
+      const fill = cellColour(matchup.winRate);
+      return (
+        <Row key={matchup.name}>
+          <span>{variantDisplayName(matchup.name, deckByName.get(matchup.name))}</span>
+          <RateChip $bg={fill} $ink={matrixInk(scale, fill)}>{`${percent(matchup.winRate)}%`}</RateChip>
+        </Row>
+      );
+    });
 
   return (
     <Page>
@@ -305,22 +570,42 @@ const HubPage = () => {
           })}
         </History>
       </Header>
+      {stats.length > 0 && (
+        <Stats>
+          {stats.map((stat) => (
+            <Stat key={stat.label}>
+              <StatLabel>{stat.label}</StatLabel>
+              <StatValue>{stat.value}</StatValue>
+              {stat.note === undefined ? null : <VariantMeta>{stat.note}</VariantMeta>}
+            </Stat>
+          ))}
+        </Stats>
+      )}
       {liveVariants.length > 0 && (
         <List>
           {liveVariants.map((entry) => {
-            const deck = liveBySlug.get(entry.variant) ?? currentById.get(entry.variant);
+            const live = liveBySlug.get(entry.variant);
+            const raw = currentById.get(entry.variant);
+            const deck = live ?? raw;
+            const resolved = live ?? (raw ? resolveDeckDetail([raw], entry.variant, {})?.deck : undefined);
             const share = metaShareBySlug?.[entry.variant]?.share;
             return (
               <Variant key={entry.variant} to={deckHref(entry.variant)}>
-                <VariantName>{variantDisplayName(entry.name, deck)}</VariantName>
-                <VariantMeta>
-                  {[
-                    deck ? t("deckHub.expectedWinRate", { ns: "seo", value: (deck.expectedWinRate * 100).toFixed(1) }) : null,
-                    share === undefined ? null : t("deckHub.metaShare", { value: shareText(share) }),
-                  ]
-                    .filter(Boolean)
-                    .join(" · ")}
-                </VariantMeta>
+                <VariantArt aria-hidden="true">
+                  <DeckArt src={resolved?.iconPrimary?.image} size={7.2} />
+                  {resolved?.iconSecondary && <DeckArt src={resolved.iconSecondary.image} size={7.2} />}
+                </VariantArt>
+                <VariantBody>
+                  <VariantName>{variantDisplayName(entry.name, deck)}</VariantName>
+                  <VariantMeta>
+                    {[
+                      deck ? t("deckHub.expectedWinRate", { ns: "seo", value: (deck.expectedWinRate * 100).toFixed(1) }) : null,
+                      share === undefined ? null : t("deckHub.metaShare", { value: shareText(share) }),
+                    ]
+                      .filter(Boolean)
+                      .join(" · ")}
+                  </VariantMeta>
+                </VariantBody>
               </Variant>
             );
           })}
@@ -329,20 +614,21 @@ const HubPage = () => {
       {hub && (
         <>
           <Section>
-            <SectionTitle>{t("deckHub.coreCards")}</SectionTitle>
-            {namedCore.length === 0 ? (
-              <Muted>{t("deckHub.noCoreCards")}</Muted>
-            ) : (
-              <CardGrid>
-                {namedCore.map((card) => (
-                  <li key={card.id}>{t("deckHub.cardLine", { count: card.count, name: card.name })}</li>
-                ))}
-              </CardGrid>
-            )}
+            <SectionTitle>{t("deckHub.coreCardsShared")}</SectionTitle>
+            <Muted>{t("deckHub.coreScope", { count: records.length })}</Muted>
+            <CoreCardSection
+              cards={namedCore}
+              empty={<Muted>{t("deckHub.noSharedCoreCards")}</Muted>}
+            />
           </Section>
           {strongestDeck && hasMatchups && (
             <Section>
-              <SectionTitle>{t("deckHub.matchups")}</SectionTitle>
+              <SectionTitle>{t("deckHub.matchupsVariant")}</SectionTitle>
+              <Muted>
+                {t("deckHub.matchupsVariantNote", {
+                  variant: variantDisplayName(strongest?.name ?? strongestDeck.name, strongestDeck),
+                })}
+              </Muted>
               <Columns>
                 <div>
                   <SubTitle>{t("deckHub.bestMatchups")}</SubTitle>
@@ -363,10 +649,14 @@ const HubPage = () => {
               <Rows>
                 {similar.map(({ deck, shared }) => (
                   <li key={deck.name}>
-                    <Variant to={deckHref(deck.id)}>
-                      <VariantName>{deckDisplayName(deck)}</VariantName>
-                      <VariantMeta>{t("deckHub.sharedCards", { count: shared })}</VariantMeta>
-                    </Variant>
+                    <DeckRow to={deckHref(deck.id)}>
+                      <DeckArt src={deck.iconPrimary?.image} size={4.4} />
+                      <DeckRowBody>
+                        <VariantName>{deckDisplayName(deck)}</VariantName>
+                        <VariantMeta>{t("deckHub.sharedCards", { count: shared })}</VariantMeta>
+                      </DeckRowBody>
+                      <Chevron aria-hidden="true">→</Chevron>
+                    </DeckRow>
                   </li>
                 ))}
               </Rows>
@@ -382,26 +672,27 @@ const HubPage = () => {
                   from: formatDate(record.firstSeen, i18n.language),
                   to: formatDate(record.lastSeen, i18n.language),
                 });
-                const peakText =
-                  record.peakShare === null || record.peakDate === null
+                const peakLabel =
+                  record.peakShare === null
                     ? null
-                    : t("deckHub.peakShare", {
-                        value: shareText(record.peakShare),
-                        date: formatDate(record.peakDate, i18n.language),
-                      });
-                const historyLine = [seenText, peakText].filter(Boolean).join(" · ");
+                    : t("deckHub.peakShareValue", { value: shareText(record.peakShare) });
+                const body = (
+                  <>
+                    <HistoryHead>
+                      <strong>{label}</strong>
+                      {peakLabel === null ? null : <span>{peakLabel}</span>}
+                    </HistoryHead>
+                    <VariantMeta>{seenText}</VariantMeta>
+                  </>
+                );
                 return deck ? (
                   <li key={record.variant}>
-                    <Variant to={deckHref(record.variant)}>
-                      <VariantName>{label}</VariantName>
-                      <VariantMeta>{historyLine}</VariantMeta>
-                    </Variant>
+                    <HistoryRow to={deckHref(record.variant)}>{body}</HistoryRow>
                   </li>
                 ) : (
-                  <Row key={record.variant}>
-                    <strong>{label}</strong>
-                    <span>{historyLine}</span>
-                  </Row>
+                  <li key={record.variant}>
+                    <StaticRow>{body}</StaticRow>
+                  </li>
                 );
               })}
             </Rows>

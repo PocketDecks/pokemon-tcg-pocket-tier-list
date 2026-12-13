@@ -1,3 +1,6 @@
+import fs from "node:fs";
+import path from "node:path";
+
 export const ART_SIZE = { width: 367, height: 512 };
 
 const TILE_ART_SCALE = 2.8;
@@ -62,4 +65,48 @@ export const firstBestListCardId = (deck) => {
   if (!lists.length) return null;
   const best = lists.reduce((top, list) => (list.score > top.score ? list : top));
   return deckListCardId(best.cards[0]);
+};
+
+const WINDOW_FILES = ["best-decks-10d.json", "best-decks-20d.json", "best-decks-30d.json", "best-decks-all.json", "deck-archive.json"];
+
+export const loadThumbDecks = (dataDir) => {
+  const primaryPath = path.join(dataDir, "best-decks.json");
+  let primary;
+  try {
+    primary = JSON.parse(fs.readFileSync(primaryPath, "utf8"));
+  } catch (error) {
+    throw new Error(`Unable to load deck data from ${primaryPath}: ${error.message}`, { cause: error });
+  }
+  const byName = new Map(primary.map((deck) => [deck.name, { name: deck.name, lists: [...(deck.lists ?? [])] }]));
+  for (const file of WINDOW_FILES) {
+    const filePath = path.join(dataDir, file);
+    if (!fs.existsSync(filePath)) continue;
+    const rows = JSON.parse(fs.readFileSync(filePath, "utf8"));
+    for (const row of rows) {
+      const name = row.name;
+      if (!name) continue;
+      const lists = row.lists ?? [];
+      const existing = byName.get(name);
+      if (existing) existing.lists.push(...lists);
+      else byName.set(name, { name, lists: [...lists] });
+    }
+  }
+  const hubsDir = path.join(dataDir, "hubs");
+  if (fs.existsSync(hubsDir)) {
+    const hubCardIds = new Set();
+    for (const file of fs.readdirSync(hubsDir).filter((name) => name.endsWith(".json"))) {
+      const hub = JSON.parse(fs.readFileSync(path.join(hubsDir, file), "utf8"));
+      for (const variant of hub.variants ?? []) {
+        for (const entry of variant.cards ?? []) {
+          const divider = entry.indexOf(":");
+          if (divider > 0) hubCardIds.add(entry.slice(divider + 1).toLowerCase());
+        }
+      }
+    }
+    byName.set("hub core cards", {
+      name: "hub core cards",
+      lists: [{ cards: [...hubCardIds].map((id) => `1:${id}`) }],
+    });
+  }
+  return [...byName.values()];
 };

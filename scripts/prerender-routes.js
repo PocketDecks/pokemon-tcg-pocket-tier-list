@@ -96,6 +96,11 @@ const buildRouteMeta = (latest) => ({
     description: "Every ranked Pokemon TCG Pocket deck with card lists, matchups and win rates. Pick an archetype to see its full profile.",
     canonical: "https://pocketdecks.top/deck/",
   },
+  "/compare": {
+    title: "Compare Pokemon TCG Pocket Decks Side by Side | Top Pocket Decks",
+    description: "Compare two Pokemon TCG Pocket decks side by side: power score, tier, meta share, head-to-head win rate and the cards each list runs.",
+    canonical: "https://pocketdecks.top/compare/",
+  },
   "/about": {
     title: "About Top Pocket Decks: Methodology & Data Sources",
     description: "How Top Pocket Decks ranks Pokemon TCG Pocket decks from Limitless tournament data, and who maintains the project.",
@@ -163,6 +168,10 @@ const buildJaRouteMeta = (latest) => ({
   "/deck": {
     title: "ポケポケ デッキ一覧とデッキレシピ | Top Pocket Decks",
     description: "ランク付けされたポケモンカードゲーム ポケットのデッキを一覧で紹介します。デッキリスト、相性、勝率をデッキごとに確認できます。",
+  },
+  "/compare": {
+    title: "ポケポケ デッキ比較 勝率とデッキリスト | Top Pocket Decks",
+    description: "2つのポケモンカードゲーム ポケットのデッキを並べて、パワースコア、ティア、メタシェア、相性、デッキリストの違いを比較できます。",
   },
   "/about": {
     title: "Top Pocket Decksについて 集計方法とデータ | Top Pocket Decks",

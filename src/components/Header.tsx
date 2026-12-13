@@ -143,6 +143,9 @@ const FooterLinks = styled.div`
 `;
 
 const footerLinkStyles = css`
+  display: inline-flex;
+  align-items: center;
+  min-height: 4.4rem;
   font-size: 1.4rem;
   font-weight: 500;
   color: var(--text-muted);
@@ -150,12 +153,6 @@ const footerLinkStyles = css`
 
   &:hover {
     color: var(--main);
-  }
-
-  @media (max-width: 900px) {
-    display: inline-flex;
-    align-items: center;
-    min-height: 4.4rem;
   }
 `;
 
@@ -178,6 +175,15 @@ const FooterTools = styled.div`
     justify-content: space-between;
     gap: 1.6rem;
   }
+`;
+
+const BuildStamp = styled.p`
+  width: 100%;
+  margin: 0;
+  font-size: 1.2rem;
+  line-height: 1.5;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
 `;
 
 interface Props {
@@ -218,6 +224,9 @@ const Header = ({ footer }: Props) => {
             <LanguageSwitcher />
             <Socials />
           </FooterTools>
+          <BuildStamp data-testid="build-stamp">
+            {t("footer.build")} {import.meta.env.VITE_BUILD_SHA}
+          </BuildStamp>
         </FooterBarInner>
       </FooterBar>
     );

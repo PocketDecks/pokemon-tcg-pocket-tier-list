@@ -30,3 +30,15 @@
     overflow-y: auto;
   }
 }
+
+@media (max-width: 400px) {
+  [data-testid="consent-banner-root"] {
+    width: calc(100vw - 1.6rem);
+    max-width: calc(100vw - 1.6rem);
+  }
+
+  [data-testid="consent-banner-root"] [data-testid="consent-banner-card"] {
+    width: 100%;
+    max-width: 100%;
+  }
+}

@@ -15,8 +15,9 @@ describe("DeckHubLink", () => {
         <DeckHubLink variant="umbreon-ex-a4-112&greninja-a1-089" />
       </MemoryRouter>
     );
-    const link = screen.getByRole("link", { name: "All Umbreon ex variants" });
+    const link = screen.getByRole("link", { name: "All variants" });
     expect(link.getAttribute("href")).toBe("/deck/umbreon-ex/");
+    expect(link.getAttribute("title")).toBe("All Umbreon ex variants");
   });
 
   it("translates the label into the active language", async () => {
@@ -26,7 +27,8 @@ describe("DeckHubLink", () => {
         <DeckHubLink variant="umbreon-ex-a4-112&greninja-a1-089" />
       </MemoryRouter>
     );
-    expect(screen.getByRole("link", { name: "Alle Varianten von Umbreon ex" })).toBeTruthy();
+    const link = screen.getByRole("link", { name: "Alle Varianten" });
+    expect(link.getAttribute("title")).toBe("Alle Varianten von Umbreon ex");
     await i18n.changeLanguage("en");
   });
 

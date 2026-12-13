@@ -40,6 +40,7 @@ const GlobalStyle = createGlobalStyle`
     body {
         padding-bottom: var(--ad-anchor-h, 0px);
         background-color: var(--bg);
+        overflow-x: hidden;
     }
 
     @layer reset {

@@ -6,6 +6,7 @@ export type PageElement =
   | "expansion"
   | "statistics"
   | "deckFinder"
+  | "compare"
   | "about"
   | "premium"
   | "privacy"

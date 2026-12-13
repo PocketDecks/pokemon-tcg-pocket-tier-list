@@ -15,6 +15,9 @@ import SeoContent from "../../components/SeoContent";
 import AdInContent from "../../ads/AdInContent";
 import { useMarkContentReady } from "../../ads/ContentReadyContext";
 import React, { type ChangeEvent } from "react";
+import { useMetaWindow } from "../../app/use-meta-window";
+import { queryClient } from "../../app/query-client";
+import { decksKey } from "../../app/query-keys";
 import TierGrid from "../../components/TierGrid";
 import PageTitle from "../../components/PageTitle";
 import DeckCard from "../../components/DeckCard";
@@ -29,7 +32,6 @@ const DeckAmountContainer = styled.label`
   color: var(--main);
 `;
 
-// Sits above LastUpdated, which owns the very bottom-right corner.
 const WindowToggleCorner = styled.div`
   position: fixed;
   bottom: 5.4rem;
@@ -38,9 +40,48 @@ const WindowToggleCorner = styled.div`
 
   @media (max-width: 900px) {
     position: static;
-    margin: 1.6rem 2rem;
+    margin: 0 0 2.4rem;
     display: flex;
     justify-content: flex-end;
+  }
+`;
+
+const MobileMeta = styled.div`
+  @media (max-width: 900px) {
+    margin-top: 2.4rem;
+    padding: 1.6rem 2rem 0;
+    border-top: 1px solid var(--line);
+    width: 100%;
+    max-width: 100%;
+    box-sizing: border-box;
+
+    & > * {
+      min-width: 0;
+      max-width: 100%;
+    }
+  }
+`;
+
+const RetryButton = styled.button`
+  margin-top: 1.6rem;
+  min-height: 4.4rem;
+  padding: 0 2.4rem;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--main);
+  font: inherit;
+  font-size: 1.6rem;
+  font-weight: 600;
+  cursor: pointer;
+
+  &:hover {
+    border-color: var(--main);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--main);
+    outline-offset: 3px;
   }
 `;
 
@@ -102,6 +143,7 @@ const TierListPage = () => {
   // guide in the page's active locale, the same eligibility the deck page's
   // pilot guide section applies
   const guideFor = usePublishedGuideLookup(i18n.language.split("-")[0]);
+  const { window: metaWindow } = useMetaWindow();
   const newest = latestCoveredExpansion(decks);
   const bestListNewest = latestBestListExpansion(rawDecks);
   const isPremium = useIsPremium();
@@ -112,10 +154,21 @@ const TierListPage = () => {
   if (decksState.status === "error") {
     return (
       <>
-        <WindowToggleCorner>
-          <WindowToggle />
-        </WindowToggleCorner>
-        <div>{t("common.loadError", { message: decksState.error.message })}</div>
+        <MobileMeta>
+          <LastUpdated />
+          <WindowToggleCorner>
+            <WindowToggle />
+          </WindowToggleCorner>
+        </MobileMeta>
+        <div role="alert">{t("common.loadError", { message: decksState.error.message })}</div>
+        <RetryButton
+          type="button"
+          onClick={() => {
+            void queryClient.refetchQueries({ queryKey: decksKey(metaWindow) });
+          }}
+        >
+          {t("loadError.retry")}
+        </RetryButton>
       </>
     );
   }
@@ -212,16 +265,14 @@ const TierListPage = () => {
           />
         )}
         filters={filters}
-        footer={
-          <>
-            <AdInContent placement="tierList" mobileOnly />
-            <LastUpdated />
-          </>
-        }
+        footer={<AdInContent placement="tierList" mobileOnly />}
       />
-      <WindowToggleCorner>
-        <WindowToggle />
-      </WindowToggleCorner>
+      <MobileMeta>
+        <LastUpdated />
+        <WindowToggleCorner>
+          <WindowToggle />
+        </WindowToggleCorner>
+      </MobileMeta>
       <SeoContent>
         <h2>{t("tierList.heading", { ns: "seo" })}</h2>
         <p>

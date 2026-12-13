@@ -31,11 +31,6 @@ const ArtStack = styled.div`
   }
 
   @media (max-width: 900px) {
-    & > span {
-      width: 5.6rem;
-      height: 5.6rem;
-    }
-
     & > * + * {
       margin-left: -1.6rem;
     }

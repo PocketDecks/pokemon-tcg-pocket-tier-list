@@ -17,6 +17,7 @@ import { ContentReadyProvider } from "./ads/ContentReadyContext";
 import ErrorBoundary, { LoadingNotice } from "./components/ErrorBoundary";
 import Header, { RAIL_WIDTH } from "./components/Header";
 import HomeBanner from "./components/HomeBanner";
+import RouteHead from "./app/route-head";
 import LayoutMain from "./components/LayoutMain";
 import { useDocumentLanguage } from "./app/use-document-language";
 import { LOCALE_PREFIXES, ROUTE_LOCALES, splitLocale } from "./app/locale-route";
@@ -25,6 +26,7 @@ const LandingPage = lazy(() => import("./pages/landing/LandingPage"));
 const TierListPage = lazy(() => import("./pages/tier-list/TierListPage"));
 const DeckFinderPage = lazy(() => import("./pages/deck/DeckFinderPage"));
 const DeckRoute = lazy(() => import("./pages/deck/DeckRoute"));
+const ComparePage = lazy(() => import("./pages/compare/ComparePage"));
 const CardsListPage = lazy(() => import("./pages/cards-list/CardsListPage"));
 const ExpansionListPage = lazy(() => import("./pages/expansion-list/ExpansionListPage"));
 const ExpansionPage = lazy(() => import("./pages/expansion-list/ExpansionPage"));
@@ -125,6 +127,7 @@ const PAGE_ELEMENTS: Record<PageElement, ReactNode> = {
   expansion: <ExpansionPage />,
   statistics: <StatisticsPage />,
   deckFinder: <DeckFinderPage />,
+  compare: <ComparePage />,
   about: <AboutPage />,
   premium: <PremiumPage />,
   privacy: <PrivacyPage />,
@@ -155,6 +158,7 @@ const App = () => {
                 <AccessEnded />
                 <DecksProvider>
                   <ContentReadyProvider>
+                    <RouteHead />
                     <Routes>
                       {ROUTE_LOCALES.map((locale) => (
                         <Route key={locale} path={LOCALE_PREFIXES[locale] || "/"} element={<Layout />}>

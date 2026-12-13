@@ -15,6 +15,7 @@ vi.mock("react-i18next", () => ({
           "a11y.closeMenu": "Close menu",
           "a11y.primaryNav": "Main navigation",
           "footer.about": "About",
+          "footer.build": "Build",
           "premium.become": "Become a Supporter!",
           "footer.privacySettings": "Privacy settings",
         } as Record<string, string>
@@ -78,6 +79,12 @@ describe("Header", () => {
     expect(
       within(screen.getByRole("contentinfo")).getByTestId("language-switcher")
     ).toBeInTheDocument();
+  });
+
+  it("stamps the footer with the build SHA so previews differ from live at a glance", () => {
+    renderHeader(true);
+    const stamp = within(screen.getByRole("contentinfo")).getByTestId("build-stamp");
+    expect(stamp).toHaveTextContent(/^Build \S{1,7}$/);
   });
 
   it("links the footer to the Supporter page", () => {

@@ -143,6 +143,9 @@ const FooterLinks = styled.div`
 `;
 
 const footerLinkStyles = css`
+  display: inline-flex;
+  align-items: center;
+  min-height: 4.4rem;
   font-size: 1.4rem;
   font-weight: 500;
   color: var(--text-muted);
@@ -150,12 +153,6 @@ const footerLinkStyles = css`
 
   &:hover {
     color: var(--main);
-  }
-
-  @media (max-width: 900px) {
-    display: inline-flex;
-    align-items: center;
-    min-height: 4.4rem;
   }
 `;
 

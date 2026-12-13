@@ -130,6 +130,9 @@ export const TierChip = styled.span<{ $color: string }>`
 `;
 
 export const SlotLink = styled(LocaleLink)`
+  display: inline-flex;
+  align-items: center;
+  min-height: 4.4rem;
   font-size: 1.4rem;
   color: var(--link);
   text-decoration: underline;

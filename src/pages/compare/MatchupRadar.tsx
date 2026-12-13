@@ -32,8 +32,13 @@ export interface RadarColors {
 export const RADAR_MARGIN = { top: 8, right: 24, bottom: 8, left: 24 } as const;
 
 export const radarOuterRadius = (width: number, height: number): number => {
+  const inner = Math.min(
+    width - RADAR_MARGIN.left - RADAR_MARGIN.right,
+    height - RADAR_MARGIN.top - RADAR_MARGIN.bottom
+  );
   const scale = width >= 700 ? 0.5 : 0.42;
-  return Math.min(width - RADAR_MARGIN.left - RADAR_MARGIN.right, height - RADAR_MARGIN.top - RADAR_MARGIN.bottom) * scale;
+  const radius = inner * scale;
+  return width >= 700 ? Math.max(radius - 22, 0) : radius;
 };
 
 export const radarReferenceRadius = (width: number, height: number): number =>

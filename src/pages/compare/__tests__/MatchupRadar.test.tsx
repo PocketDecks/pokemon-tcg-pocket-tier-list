@@ -85,8 +85,9 @@ describe("MatchupRadar", () => {
   });
 
   it("places the 50% reference halfway between centre and the 100% boundary", () => {
-    expect(radarOuterRadius(1052, 520)).toBeCloseTo(252, 2);
-    expect(radarReferenceRadius(1052, 520)).toBeCloseTo(126, 2);
+    expect(radarOuterRadius(1052, 520)).toBeCloseTo(230, 2);
+    expect(radarReferenceRadius(1052, 520)).toBeCloseTo(115, 2);
+    expect(radarOuterRadius(1052, 520)).toBeLessThanOrEqual(520 / 2 - 10);
     expect(radarOuterRadius(358, 440)).toBeCloseTo(130.2, 2);
     expect(radarReferenceRadius(358, 440)).toBeCloseTo(65.1, 2);
     expect(radarReferenceRadius(1052, 520) * 2).toBeCloseTo(radarOuterRadius(1052, 520), 6);

@@ -35,14 +35,18 @@ const StyledLastUpdated = styled.div`
 
   @media (max-width: 900px) {
     position: static;
-    width: 100%;
+    && {
+      width: min(calc(100% + 2rem), calc(100vw - 2rem));
+      max-width: min(calc(100% + 2rem), calc(100vw - 2rem));
+    }
     box-sizing: border-box;
-    margin: 0 0 1.2rem;
+    margin: 0 -1rem 1.2rem;
     justify-content: center;
     box-shadow: none;
-    white-space: nowrap;
-    font-size: 1.3rem;
-    padding: 0.7rem 0.8rem;
+    font-size: 1.25rem;
+    line-height: 1.4;
+    text-align: center;
+    padding: 0.7rem 0.4rem;
   }
 `;
 

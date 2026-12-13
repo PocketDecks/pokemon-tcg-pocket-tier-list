@@ -111,13 +111,13 @@ export const Strength = styled.div`
   display: flex;
   flex-direction: column;
   gap: 0.6rem;
-  min-width: 18rem;
+  min-width: min(18rem, 100%);
 `;
 
 export const StrengthLabel = styled.span`
   font-size: 1.2rem;
   font-weight: 500;
-  color: var(--white-60);
+  color: var(--text-muted);
   font-variant-numeric: tabular-nums;
 `;
 

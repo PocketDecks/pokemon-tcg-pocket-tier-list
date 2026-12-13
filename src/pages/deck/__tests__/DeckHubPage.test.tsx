@@ -71,8 +71,8 @@ const liveDeck = (name: string, powerScore: number, icons: [string, string | nul
   name,
   powerScore,
   expectedWinRate,
-  iconPrimary: { name: icons[0] },
-  iconSecondary: icons[1] === null ? null : { name: icons[1] },
+  iconPrimary: { name: icons[0], image: "https://raw.githubusercontent.com/chase-manning/pokemon-tcg-pocket-cards/refs/heads/main/images/a1/1.webp" },
+  iconSecondary: icons[1] === null ? null : { name: icons[1], image: "https://raw.githubusercontent.com/chase-manning/pokemon-tcg-pocket-cards/refs/heads/main/images/a1/2.webp" },
   bestList: { cards: cardIds.map((id) => ({ id })) },
 });
 
@@ -257,6 +257,16 @@ describe("DeckHubPage content", () => {
     expect(await screen.findByText("62.0% model-expected win rate")).toBeTruthy();
     expect(screen.queryByText("62.0% win rate")).toBeNull();
     expect(screen.queryByText(/^\d+\.\d% win rate$/)).toBeNull();
+  });
+
+  it("shows each live variant with its own zoomed hero artwork", async () => {
+    decksState.value = { decks: [liveGreninja], metaShareBySlug: {}, status: "ready" };
+    renderAt("/deck/mega-greninja-ex");
+
+    const variantLink = await screen.findByRole("link", { name: /Mega Greninja ex \/ Greninja ex/ });
+    const images = variantLink.querySelectorAll("img");
+    expect(images.length).toBe(2);
+    expect(images[0]).toHaveAttribute("srcset");
   });
 
   it("lists only the cards shared by every variant, at the common copy count", async () => {

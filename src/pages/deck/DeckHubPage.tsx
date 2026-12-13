@@ -127,7 +127,9 @@ const List = styled.div`
 `;
 
 const Variant = styled(LocaleLink)`
-  display: block;
+  display: flex;
+  align-items: center;
+  gap: 1.6rem;
   padding: 1.8rem 0;
   border-bottom: 1px solid var(--line);
   color: inherit;
@@ -136,6 +138,33 @@ const Variant = styled(LocaleLink)`
   &:hover strong {
     color: var(--main);
   }
+`;
+
+const VariantArt = styled.span`
+  display: flex;
+  flex-shrink: 0;
+
+  & > * {
+    border-radius: 0.8rem;
+  }
+
+  & > * + * {
+    margin-left: -1.2rem;
+    box-shadow: 0 0 0 2px var(--bg);
+  }
+
+  @media (max-width: 560px) {
+    & > * {
+      width: 5.6rem;
+      height: 5.6rem;
+    }
+  }
+`;
+
+const VariantBody = styled.span`
+  display: grid;
+  gap: 0.4rem;
+  min-width: 0;
 `;
 
 const VariantName = styled.strong`
@@ -548,19 +577,28 @@ const HubPage = () => {
       {liveVariants.length > 0 && (
         <List>
           {liveVariants.map((entry) => {
-            const deck = liveBySlug.get(entry.variant) ?? currentById.get(entry.variant);
+            const live = liveBySlug.get(entry.variant);
+            const raw = currentById.get(entry.variant);
+            const deck = live ?? raw;
+            const resolved = live ?? (raw ? resolveDeckDetail([raw], entry.variant, {})?.deck : undefined);
             const share = metaShareBySlug?.[entry.variant]?.share;
             return (
               <Variant key={entry.variant} to={deckHref(entry.variant)}>
-                <VariantName>{variantDisplayName(entry.name, deck)}</VariantName>
-                <VariantMeta>
-                  {[
-                    deck ? t("deckHub.expectedWinRate", { ns: "seo", value: (deck.expectedWinRate * 100).toFixed(1) }) : null,
-                    share === undefined ? null : t("deckHub.metaShare", { value: shareText(share) }),
-                  ]
-                    .filter(Boolean)
-                    .join(" · ")}
-                </VariantMeta>
+                <VariantArt aria-hidden="true">
+                  <DeckArt src={resolved?.iconPrimary?.image} size={7.2} />
+                  {resolved?.iconSecondary && <DeckArt src={resolved.iconSecondary.image} size={7.2} />}
+                </VariantArt>
+                <VariantBody>
+                  <VariantName>{variantDisplayName(entry.name, deck)}</VariantName>
+                  <VariantMeta>
+                    {[
+                      deck ? t("deckHub.expectedWinRate", { ns: "seo", value: (deck.expectedWinRate * 100).toFixed(1) }) : null,
+                      share === undefined ? null : t("deckHub.metaShare", { value: shareText(share) }),
+                    ]
+                      .filter(Boolean)
+                      .join(" · ")}
+                  </VariantMeta>
+                </VariantBody>
               </Variant>
             );
           })}

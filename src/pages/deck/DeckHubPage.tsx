@@ -1,4 +1,5 @@
 import styled from "styled-components";
+import { useState } from "react";
 import { Link, useParams } from "react-router";
 import { useTranslation } from "react-i18next";
 import { useMarkContentReady } from "../../ads/ContentReadyContext";
@@ -8,7 +9,9 @@ import { LocaleLink, useLocaleHref } from "../../app/locale-link";
 import useDeckHref from "../../app/use-deck-href";
 import { hubDisplayName, hubSeenRange } from "../../app/deck-archetype";
 import { deckDisplayName, variantDisplayName } from "../../app/deck-display";
+import { deckArchetypeSlug } from "../../app/deck-archetype";
 import { useDecks, useMatchups } from "../../app/use-decks";
+import { useMetaWindow } from "../../app/use-meta-window";
 import { dateLocale } from "../../app/format-rankings-date";
 import { comparePowerDescending } from "../../app/ranked-deck";
 import { useHubFile } from "../../app/use-hub-file";
@@ -25,6 +28,7 @@ import DeckHubHeadTags, { type HubHeadStatus } from "./DeckHubHeadTags";
 import CoreCardSection from "./CoreCardSection";
 import NotFoundPage from "../not-found/NotFoundPage";
 import {
+  aggregateCards,
   archetypeTotals,
   sharedCoreCards,
   hubPeak,
@@ -202,6 +206,57 @@ const SectionTitle = styled.h2`
   }
 `;
 
+const AggregateGroup = styled.h3`
+  margin: 2.4rem 0 1rem;
+  color: var(--text-muted);
+  font-size: 1.2rem;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+`;
+
+const AggregateRow = styled.li`
+  display: flex;
+  align-items: baseline;
+  gap: 1.2rem;
+  padding: 1rem 0;
+  border-bottom: 1px solid var(--line);
+  font-size: 1.5rem;
+`;
+
+const AggregateName = styled.span`
+  flex: 1 1 auto;
+  min-width: 0;
+`;
+
+const AggregateFigure = styled.span`
+  flex-shrink: 0;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+`;
+
+const FoldButton = styled.button`
+  display: inline-flex;
+  align-items: center;
+  gap: 0.8rem;
+  min-height: 4.4rem;
+  margin-top: 1.6rem;
+  padding: 0.8rem 1.6rem;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--main);
+  font: inherit;
+  font-size: 1.4rem;
+  font-weight: 600;
+  cursor: pointer;
+
+  &:hover {
+    background: var(--fill-hover);
+  }
+`;
+
 const SubTitle = styled.h3`
   margin-bottom: 0.6rem;
   color: var(--text-muted);
@@ -362,6 +417,8 @@ const HubPage = () => {
   const { deckId: hubSlug } = useParams();
   const { status, decks, rawDecks, currentDeckIds, metaShareBySlug } = useDecks();
   const { matchupsByName, loading: matchupsLoading } = useMatchups();
+  const { window: metaWindowForHub } = useMetaWindow();
+  const [showAllAggregated, setShowAllAggregated] = useState(false);
   const { t, i18n } = useTranslation();
   const { theme } = useTheme();
   const scale = matrixScale[theme];
@@ -414,6 +471,18 @@ const HubPage = () => {
     return entry ? [{ ...card, name: entry.name, image: entry.image }] : [];
   });
   const coreIds = new Set(coreCards.map((card) => card.id));
+  const publishedLists = (rawDecks ?? [])
+    .filter((deck) => deckArchetypeSlug(deck.name) === hubSlug)
+    .flatMap((deck) => (deck.lists ?? []).map((list) => list.cards));
+  const aggregateTotal = publishedLists.length;
+  const aggregated = aggregateCards(publishedLists, (id) => {
+    const card = CARDS_BY_ID.get(id);
+    return card ? { supertype: card.supertype, subtype: card.type } : undefined;
+  });
+  const visibleAggregated = showAllAggregated
+    ? aggregated
+    : aggregated.filter((row) => row.percent >= 10);
+  const foldedCount = aggregated.length - visibleAggregated.length;
   const matchups = strongestDeck
     ? pickMatchups(matchupsByName?.[strongestDeck.name], strongestDeck.name, liveNames, MIN_MATCHUP_GAMES, 3)
     : { best: [], worst: [] };
@@ -620,6 +689,72 @@ const HubPage = () => {
               cards={namedCore}
               empty={<Muted>{t("deckHub.noSharedCoreCards")}</Muted>}
             />
+          </Section>
+          <Section>
+            <SectionTitle>{t("deckHub.cardBreakdown")}</SectionTitle>
+            {aggregateTotal === 0 ? (
+              <Muted>{t("deckHub.noPublishedLists")}</Muted>
+            ) : (
+              <>
+                <Muted>
+                  {t("deckHub.cardBreakdownScope", {
+                    total: aggregateTotal,
+                    window: t(`window.${metaWindowForHub}`),
+                  })}
+                </Muted>
+                {(["Pokemon", "Supporter", "Item", "Tool", "Stadium", "Other"] as const).map((group) => {
+                  const groupRows = visibleAggregated.filter((row) => row.group === group);
+                  if (groupRows.length === 0) return null;
+                  return (
+                    <div key={group}>
+                      <AggregateGroup>{t(`deckHub.group.${group}`)}</AggregateGroup>
+                      <Rows>
+                        {groupRows.map((row) => {
+                          const card = CARDS_BY_ID.get(row.id);
+                          const copiesText = Object.entries(row.copies)
+                            .map(([count, listsWithCount]) =>
+                              t("deckHub.copiesLine", { count: Number(count), lists: listsWithCount })
+                            )
+                            .join(" · ");
+                          return (
+                            <AggregateRow key={row.id}>
+                              <AggregateName>{card?.name ?? row.id}</AggregateName>
+                              <AggregateFigure>
+                                {t("deckHub.inclusionLine", {
+                                  inclusions: row.inclusions,
+                                  total: aggregateTotal,
+                                  percent: row.percent.toFixed(1),
+                                })}
+                                {" · "}
+                                {copiesText}
+                              </AggregateFigure>
+                            </AggregateRow>
+                          );
+                        })}
+                      </Rows>
+                    </div>
+                  );
+                })}
+                {foldedCount > 0 && (
+                  <FoldButton
+                    type="button"
+                    aria-expanded={showAllAggregated}
+                    onClick={() => setShowAllAggregated(true)}
+                  >
+                    {t("deckHub.showRareCards", { count: foldedCount })}
+                  </FoldButton>
+                )}
+                {showAllAggregated && foldedCount === 0 && aggregated.some((row) => row.percent < 10) && (
+                  <FoldButton
+                    type="button"
+                    aria-expanded={showAllAggregated}
+                    onClick={() => setShowAllAggregated(false)}
+                  >
+                    {t("deckHub.hideRareCards")}
+                  </FoldButton>
+                )}
+              </>
+            )}
           </Section>
           {strongestDeck && hasMatchups && (
             <Section>

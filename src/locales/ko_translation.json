@@ -456,7 +456,24 @@
     "variantWinRate": "변형 승률",
     "variantShare": "변형 메타 점유율",
     "coreScope_one": "이 아키타입에는 기록된 변형이 {{count}}개 있습니다.",
-    "coreScope_other": "이 아키타입에는 기록된 변형이 {{count}}개 있습니다."
+    "coreScope_other": "이 아키타입에는 기록된 변형이 {{count}}개 있습니다.",
+    "cardBreakdown": "카드 분석",
+    "cardBreakdownScope": "게시된 목록 {{total}}개 중 ({{window}}).",
+    "noPublishedLists": "선택한 기간에 이 아키타입의 게시된 목록이 아직 없습니다.",
+    "inclusionLine": "{{total}}개 중 {{inclusions}}개 · {{percent}}%",
+    "copiesLine": "{{lists}}개 목록에서 {{count}}장",
+    "showRareCards_one": "더 희귀한 카드 {{count}}개 표시 (10% 미만)",
+    "showRareCards_other": "더 희귀한 카드 {{count}}개 표시 (10% 미만)",
+    "hideRareCards": "희귀한 카드 숨기기",
+    "windowUnavailable": "이 아키타입에는 이 기간에 게시된 데이터가 아직 없습니다.",
+    "group": {
+      "Pokemon": "포켓몬",
+      "Supporter": "서포터",
+      "Item": "아이템",
+      "Tool": "도구",
+      "Stadium": "스타디움",
+      "Other": "기타 카드"
+    }
   },
   "expansionPage": {
     "home": "홈",

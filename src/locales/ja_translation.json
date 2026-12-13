@@ -456,7 +456,24 @@
     "variantWinRate": "変種の勝率",
     "variantShare": "変種のメタシェア",
     "coreScope_one": "このアーキタイプには{{count}}件の記録された変種があります。",
-    "coreScope_other": "このアーキタイプには{{count}}件の記録された変種があります。"
+    "coreScope_other": "このアーキタイプには{{count}}件の記録された変種があります。",
+    "cardBreakdown": "カード内訳",
+    "cardBreakdownScope": "公開リスト{{total}}件中（{{window}}）。",
+    "noPublishedLists": "選択中の期間では、このアーキタイプの公開リストはまだありません。",
+    "inclusionLine": "{{total}}件中{{inclusions}}件 · {{percent}}%",
+    "copiesLine": "{{lists}}件で{{count}}枚",
+    "showRareCards_one": "よりレアなカードを{{count}}件表示（10%未満）",
+    "showRareCards_other": "よりレアなカードを{{count}}件表示（10%未満）",
+    "hideRareCards": "レアなカードを非表示",
+    "windowUnavailable": "このアーキタイプには、この期間の公開データはまだありません。",
+    "group": {
+      "Pokemon": "ポケモン",
+      "Supporter": "サポーター",
+      "Item": "グッズ",
+      "Tool": "道具",
+      "Stadium": "スタジアム",
+      "Other": "その他のカード"
+    }
   },
   "expansionPage": {
     "home": "ホーム",

@@ -458,7 +458,24 @@
     "variantWinRate": "Rata de victorii a variantei",
     "variantShare": "Ponderea în meta a variantei",
     "coreScope_one": "Acest arhetip are {{count}} variantă înregistrată.",
-    "coreScope_other": "Acest arhetip are {{count}} variante înregistrate."
+    "coreScope_other": "Acest arhetip are {{count}} variante înregistrate.",
+    "cardBreakdown": "Defalcarea cărților",
+    "cardBreakdownScope": "În {{total}} liste publicate ({{window}}).",
+    "noPublishedLists": "Încă nu există liste publicate pentru acest arhetip în perioada selectată.",
+    "inclusionLine": "în {{inclusions}} din {{total}} liste · {{percent}}%",
+    "copiesLine": "{{count}} copii în {{lists}} liste",
+    "showRareCards_one": "Afișează {{count}} carte mai rară (sub 10%)",
+    "showRareCards_other": "Afișează {{count}} cărți mai rare (sub 10%)",
+    "hideRareCards": "Ascunde cărțile mai rare",
+    "windowUnavailable": "Acest arhetip nu are încă date publicate în această perioadă.",
+    "group": {
+      "Pokemon": "Pokémon",
+      "Supporter": "Susținători",
+      "Item": "Obiecte",
+      "Tool": "Instrumente",
+      "Stadium": "Stadioane",
+      "Other": "Alte cărți"
+    }
   },
   "expansionPage": {
     "home": "Acasă",

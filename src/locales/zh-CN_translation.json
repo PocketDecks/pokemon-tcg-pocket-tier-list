@@ -456,7 +456,24 @@
     "variantWinRate": "变体胜率",
     "variantShare": "变体环境占比",
     "coreScope_one": "该原型共有 {{count}} 个已记录变体。",
-    "coreScope_other": "该原型共有 {{count}} 个已记录变体。"
+    "coreScope_other": "该原型共有 {{count}} 个已记录变体。",
+    "cardBreakdown": "卡牌分布",
+    "cardBreakdownScope": "共 {{total}} 份已发布列表（{{window}}）。",
+    "noPublishedLists": "所选时间段内该原型尚无已发布列表。",
+    "inclusionLine": "{{total}} 份列表中的 {{inclusions}} 份 · {{percent}}%",
+    "copiesLine": "{{lists}} 份列表中 {{count}} 张",
+    "showRareCards_one": "显示 {{count}} 张较少见的卡牌（低于 10%）",
+    "showRareCards_other": "显示 {{count}} 张较少见的卡牌（低于 10%）",
+    "hideRareCards": "隐藏较少见的卡牌",
+    "windowUnavailable": "该原型在所选时间段尚无已发布数据。",
+    "group": {
+      "Pokemon": "宝可梦",
+      "Supporter": "支持者",
+      "Item": "物品",
+      "Tool": "工具",
+      "Stadium": "场地",
+      "Other": "其他卡牌"
+    }
   },
   "expansionPage": {
     "home": "首页",

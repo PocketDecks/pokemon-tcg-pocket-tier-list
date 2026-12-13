@@ -48,6 +48,66 @@ export const sharedCoreCards = (lists: string[][]): CoreCard[] => {
   return shared.sort((a, b) => b.count - a.count || byText(a.id, b.id));
 };
 
+export type CardGroup = "Pokemon" | "Supporter" | "Item" | "Tool" | "Stadium" | "Other";
+
+export interface AggregatedCard {
+  id: string;
+  count: number;
+  copies: Record<number, number>;
+  group: CardGroup;
+  inclusions: number;
+  percent: number;
+}
+
+export const cardGroupOf = (supertype: string, subtype: string): CardGroup => {
+  if (supertype !== "Trainer") return "Pokemon";
+  if (subtype === "Supporter" || subtype === "Item" || subtype === "Tool" || subtype === "Stadium") {
+    return subtype;
+  }
+  return "Other";
+};
+
+export const aggregateCards = (
+  lists: string[][],
+  resolve: (id: string) => { supertype: string; subtype: string } | undefined
+): AggregatedCard[] => {
+  const total = lists.length;
+  if (total === 0) return [];
+  const byId = new Map<string, { inclusions: number; copies: Map<number, number> }>();
+  for (const entries of lists) {
+    const perList = new Map<string, number>();
+    for (const card of coreCardsOf(entries)) {
+      perList.set(card.id, (perList.get(card.id) ?? 0) + card.count);
+    }
+    for (const [id, count] of perList) {
+      const row = byId.get(id) ?? { inclusions: 0, copies: new Map<number, number>() };
+      row.inclusions += 1;
+      row.copies.set(count, (row.copies.get(count) ?? 0) + 1);
+      byId.set(id, row);
+    }
+  }
+  const rows: AggregatedCard[] = [];
+  for (const [id, row] of byId) {
+    const card = resolve(id);
+    if (!card) continue;
+    const copies: Record<number, number> = {};
+    for (const [count, listsWithCount] of [...row.copies.entries()].sort((a, b) => a[0] - b[0])) {
+      copies[count] = listsWithCount;
+    }
+    rows.push({
+      id,
+      count: row.inclusions,
+      copies,
+      group: cardGroupOf(card.supertype, card.subtype),
+      inclusions: row.inclusions,
+      percent: (row.inclusions / total) * 100,
+    });
+  }
+  return rows.sort(
+    (a, b) => b.inclusions - a.inclusions || byText(a.id, b.id)
+  );
+};
+
 export const mostIncluded = <T extends { count: number }>(cards: T[], limit: number): T[] =>
   [...cards].sort((a, b) => b.count - a.count).slice(0, limit);
 

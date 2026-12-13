@@ -457,7 +457,24 @@
     "variantWinRate": "Taxa de vitórias da variante",
     "variantShare": "Quota do meta da variante",
     "coreScope_one": "Este arquétipo tem {{count}} variante registada.",
-    "coreScope_other": "Este arquétipo tem {{count}} variantes registadas."
+    "coreScope_other": "Este arquétipo tem {{count}} variantes registadas.",
+    "cardBreakdown": "Distribuição de cartas",
+    "cardBreakdownScope": "Em {{total}} listas publicadas ({{window}}).",
+    "noPublishedLists": "Ainda não há listas publicadas para este arquétipo no período selecionado.",
+    "inclusionLine": "em {{inclusions}} de {{total}} listas · {{percent}}%",
+    "copiesLine": "{{count}} cópias em {{lists}} listas",
+    "showRareCards_one": "Mostrar {{count}} carta mais rara (abaixo de 10%)",
+    "showRareCards_other": "Mostrar {{count}} cartas mais raras (abaixo de 10%)",
+    "hideRareCards": "Ocultar cartas mais raras",
+    "windowUnavailable": "Este arquétipo ainda não tem dados publicados neste período.",
+    "group": {
+      "Pokemon": "Pokémon",
+      "Supporter": "Apoiadores",
+      "Item": "Itens",
+      "Tool": "Ferramentas",
+      "Stadium": "Estádios",
+      "Other": "Outras cartas"
+    }
   },
   "expansionPage": {
     "home": "Início",

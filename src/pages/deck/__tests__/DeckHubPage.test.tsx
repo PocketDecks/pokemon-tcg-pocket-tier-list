@@ -29,6 +29,10 @@ vi.mock("../../../app/use-decks", () => ({
 
 vi.mock("../../../app/use-theme", () => ({ useTheme: () => ({ theme: "dark", toggle: () => {} }) }));
 
+vi.mock("../../../app/use-meta-window", () => ({
+  useMetaWindow: () => ({ window: "20d", setWindow: () => {} }),
+}));
+
 vi.mock("../../../ads/ContentReadyContext", () => ({
   useMarkContentReady: (ready: boolean) => readiness.markContentReady(ready),
 }));
@@ -693,5 +697,51 @@ describe("DeckHubPage without live data", () => {
     renderAt("/deck/mega-greninja-ex");
     expect(await screen.findByText(/is tracked on Top Pocket Decks/)).toBeTruthy();
     expect(document.body.textContent).not.toMatch(/was last seen on|not in the current meta/);
+  });
+});
+
+describe("DeckHubPage card breakdown", () => {
+  it("aggregates every published list with inclusions, copies and the under-10% fold", async () => {
+    const rare = (): string => "1:b2-145";
+    const common = Array.from({ length: 20 }, () => ["2:a1-004", "1:a1-219"]);
+    const withRare = common.map((list, index) => (index === 0 ? [...list, rare()] : list));
+    decksState.value = {
+      decks: [],
+      rawDecks: [
+        {
+          name: GRENINJA,
+          lists: withRare.map((cards) => ({ cards, score: 0.5, strength: 0.5 })),
+        },
+      ],
+      currentDeckIds: [],
+      metaShareBySlug: {},
+      status: "ready",
+    };
+    matchupsState.value = { matchupsByName: {}, loading: false, error: null };
+    renderAt("/deck/mega-greninja-ex");
+
+    expect(await screen.findByText("Card breakdown")).toBeTruthy();
+    expect(screen.getByText(/Across 20 published lists/)).toBeTruthy();
+    expect(screen.getAllByText(/in 20 of 20 lists · 100\.0%/).length).toBeGreaterThan(0);
+    const fold = screen.getByRole("button", { name: /Show 1 rarer card/ });
+    expect(fold.getAttribute("aria-expanded")).toBe("false");
+    fireEvent.click(fold);
+    expect(screen.getByRole("button", { name: /Hide rarer cards/ }).getAttribute("aria-expanded")).toBe("true");
+    expect(screen.getByText(/in 1 of 20 lists · 5\.0%/)).toBeTruthy();
+  });
+
+  it("states the unavailable state when no published lists exist in the window", async () => {
+    decksState.value = {
+      decks: [],
+      rawDecks: [{ name: GRENINJA, lists: [] }],
+      currentDeckIds: [],
+      metaShareBySlug: {},
+      status: "ready",
+    };
+    matchupsState.value = { matchupsByName: {}, loading: false, error: null };
+    renderAt("/deck/mega-greninja-ex");
+
+    expect(await screen.findByText("Card breakdown")).toBeTruthy();
+    expect(screen.getByText("No published lists for this archetype in the selected window yet.")).toBeTruthy();
   });
 });

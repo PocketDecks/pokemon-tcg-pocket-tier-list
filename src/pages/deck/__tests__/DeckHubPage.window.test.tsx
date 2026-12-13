@@ -3,6 +3,7 @@ import { render, screen } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { MemoryRouter, Route, Routes } from "react-router";
 import i18n from "../../../i18n";
+import { EntitlementContext } from "../../../contexts/entitlement-state";
 import DeckHubPage from "../DeckHubPage";
 
 const selected = vi.hoisted(() => ({ window: "20d" as "20d" | "30d" }));
@@ -51,11 +52,13 @@ const renderHub = (window: "20d" | "30d") => {
   );
   return render(
     <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
-      <MemoryRouter initialEntries={["/deck/mega-altaria-ex"]}>
-        <Routes>
-          <Route path="/deck/:deckId" element={<DeckHubPage />} />
-        </Routes>
-      </MemoryRouter>
+      <EntitlementContext.Provider value={{ status: "free", expiresAt: null }}>
+        <MemoryRouter initialEntries={["/deck/mega-altaria-ex"]}>
+          <Routes>
+            <Route path="/deck/:deckId" element={<DeckHubPage />} />
+          </Routes>
+        </MemoryRouter>
+      </EntitlementContext.Provider>
     </QueryClientProvider>
   );
 };

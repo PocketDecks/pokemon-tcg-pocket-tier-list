@@ -64,7 +64,7 @@ const MatrixTable = styled.table<{ $columns: number; $frame: string }>`
             padding: 0.2rem;
         }
 
-        min-width: ${(props) => 140 + props.$columns * 52}px;
+        min-width: ${(props) => 170 + props.$columns * 52}px;
     }
 `;
 
@@ -80,8 +80,8 @@ const DeckLabelHeader = styled.th`
     min-width: 260px !important;
 
     @media (max-width: 900px) {
-        width: 140px !important;
-        min-width: 140px !important;
+        width: 170px !important;
+        min-width: 170px !important;
     }
 `;
 
@@ -99,8 +99,9 @@ const DeckLabelCell = styled.td`
     max-width: 260px !important;
 
     @media (max-width: 900px) {
-        width: 140px !important;
-        max-width: 140px !important;
+        width: 170px !important;
+        max-width: 170px !important;
+        white-space: normal;
     }
 `;
 
@@ -115,6 +116,11 @@ const DeckNameWrapper = styled.div`
 const DeckNameText = styled.span`
     overflow: hidden;
     text-overflow: ellipsis;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-height: 1.15;
+    overflow-wrap: anywhere;
 `;
 
 const TierDot = styled.div<{ $color: string }>`

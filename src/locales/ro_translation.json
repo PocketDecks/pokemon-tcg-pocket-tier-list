@@ -464,7 +464,6 @@
     "cardBreakdownScope": "În {{total}} liste publicate ({{window}}).",
     "noPublishedLists": "Încă nu există liste publicate pentru acest arhetip în perioada selectată.",
     "inclusionLine": "în {{inclusions}} din {{total}} liste · {{percent}}%",
-    "copiesLine": "{{count}} copii în {{lists}} liste",
     "showRareCards_one": "Afișează {{count}} carte mai rară (sub 10%)",
     "showRareCards_other": "Afișează {{count}} cărți mai rare (sub 10%)",
     "hideRareCards": "Ascunde cărțile mai rare",
@@ -476,7 +475,9 @@
       "Tool": "Instrumente",
       "Stadium": "Stadioane",
       "Other": "Alte cărți"
-    }
+    },
+    "copiesLine_one": "1 copie în {{lists}} liste",
+    "copiesLine_other": "{{count}} copii în {{lists}} liste"
   },
   "expansionPage": {
     "home": "Acasă",

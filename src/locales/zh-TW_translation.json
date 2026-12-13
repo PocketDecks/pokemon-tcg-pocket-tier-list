@@ -462,7 +462,6 @@
     "cardBreakdownScope": "共 {{total}} 份已發佈列表（{{window}}）。",
     "noPublishedLists": "所選時間段內該原型尚無已發佈列表。",
     "inclusionLine": "{{total}} 份列表中的 {{inclusions}} 份 · {{percent}}%",
-    "copiesLine": "{{lists}} 份列表中 {{count}} 張",
     "showRareCards_one": "顯示 {{count}} 張較少見的卡牌（低於 10%）",
     "showRareCards_other": "顯示 {{count}} 張較少見的卡牌（低於 10%）",
     "hideRareCards": "隱藏較少見的卡牌",
@@ -474,7 +473,9 @@
       "Tool": "工具",
       "Stadium": "場地",
       "Other": "其他卡牌"
-    }
+    },
+    "copiesLine_one": "{{lists}} 份列表中 1 張",
+    "copiesLine_other": "{{lists}} 份列表中 {{count}} 張"
   },
   "expansionPage": {
     "home": "首頁",

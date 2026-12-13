@@ -463,7 +463,6 @@
     "cardBreakdownScope": "Über {{total}} veröffentlichte Listen ({{window}}).",
     "noPublishedLists": "Noch keine veröffentlichten Listen für diesen Archetyp im gewählten Zeitraum.",
     "inclusionLine": "in {{inclusions}} von {{total}} Listen · {{percent}}%",
-    "copiesLine": "{{count}} Kopien in {{lists}} Listen",
     "showRareCards_one": "{{count}} seltenere Karte anzeigen (unter 10 %)",
     "showRareCards_other": "{{count}} seltenere Karten anzeigen (unter 10 %)",
     "hideRareCards": "Seltenere Karten ausblenden",
@@ -475,7 +474,9 @@
       "Tool": "Werkzeuge",
       "Stadium": "Stadien",
       "Other": "Weitere Karten"
-    }
+    },
+    "copiesLine_one": "1 Kopie in {{lists}} Listen",
+    "copiesLine_other": "{{count}} Kopien in {{lists}} Listen"
   },
   "expansionPage": {
     "home": "Startseite",

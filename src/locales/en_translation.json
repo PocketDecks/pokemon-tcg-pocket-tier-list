@@ -463,7 +463,6 @@
     "cardBreakdownScope": "Across {{total}} published lists ({{window}}).",
     "noPublishedLists": "No published lists for this archetype in the selected window yet.",
     "inclusionLine": "in {{inclusions}} of {{total}} lists · {{percent}}%",
-    "copiesLine": "{{count}} copies in {{lists}} lists",
     "showRareCards_one": "Show {{count}} rarer card (under 10%)",
     "showRareCards_other": "Show {{count}} rarer cards (under 10%)",
     "hideRareCards": "Hide rarer cards",
@@ -475,7 +474,9 @@
       "Tool": "Tools",
       "Stadium": "Stadiums",
       "Other": "Other cards"
-    }
+    },
+    "copiesLine_one": "1 copy in {{lists}} lists",
+    "copiesLine_other": "{{count}} copies in {{lists}} lists"
   },
   "expansionPage": {
     "home": "Home",

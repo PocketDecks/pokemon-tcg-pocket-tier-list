@@ -72,20 +72,11 @@ export const matchesEnergy = (
     const cardData = cardOf(card);
     if (cardData.supertype === "Trainer") return true;
     if (TECH_ENERGY_EXEMPT_IDS.has(cardData.id)) return true;
-    const ownLetters: string[] = [];
-    for (const type of [cardData.type, cardData.type2]) {
-      const own = type ? ENERGY_LETTER_BY_TYPE[type] : undefined;
-      if (own) ownLetters.push(own);
-    }
     const costs = attackCostsOf(cardData);
     return costs.every((cost: string) => {
       const coloured = [...new Set(cost.split("").filter((symbol) => symbol !== "C"))];
       if (coloured.length === 0) return true;
-      if (coloured.every((symbol) => symbol === letter)) return true;
-      return (
-        ownLetters.includes(letter) &&
-        coloured.every((symbol) => ownLetters.includes(symbol))
-      );
+      return coloured.every((symbol) => symbol === letter);
     });
   });
 };

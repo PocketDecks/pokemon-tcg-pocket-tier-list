@@ -169,7 +169,14 @@ const DeckDetailPage = () => {
 
   if (decksState.status === "loading") return <DeckPageSkeleton />;
   if (decksState.status === "error") return <Overlay>{t("common.loadError", { message: decksState.error.message })}</Overlay>;
-  if (!derived || !deck) return <NotFoundPage />;
+  if (!derived || !deck) {
+    return (
+      <>
+        <WindowToggle />
+        <NotFoundPage />
+      </>
+    );
+  }
 
   if (extinct) {
     return (

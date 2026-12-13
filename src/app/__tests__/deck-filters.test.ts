@@ -129,6 +129,13 @@ describe("matchesEnergy", () => {
     expect(matchesEnergy(["1:b1-073"], "Psychic")).toBe(false);
     expect(matchesEnergy(["1:c1-042"], "Psychic")).toBe(false);
   });
+
+  it("requires dual-type attackers to pay in the selected energy", () => {
+    expect(matchesEnergy(["1:c1-042"], "Water")).toBe(true);
+    expect(matchesEnergy(["1:c1-042"], "Darkness")).toBe(false);
+    expect(matchesEnergy(["1:c1-056"], "Psychic")).toBe(true);
+    expect(matchesEnergy(["1:c1-056"], "Fighting")).toBe(false);
+  });
 });
 
 describe("matchesExFilter", () => {

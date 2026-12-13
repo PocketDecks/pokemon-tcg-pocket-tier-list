@@ -24,6 +24,7 @@ import { newestCoveredExpansion } from "../../app/expansion-feed.mjs";
 import { ALL_EXPANSIONS } from "../../app/constants";
 import DeckArt from "../../components/DeckArt";
 import WindowToggle from "../../components/WindowToggle";
+import useWindowSearchParam from "../../app/use-window-search-param";
 import SeoContent from "../../components/SeoContent";
 import DeckHubHeadTags, { type HubHeadStatus } from "./DeckHubHeadTags";
 import CoreCardSection from "./CoreCardSection";
@@ -419,6 +420,7 @@ const HubPage = () => {
   const { status, decks, rawDecks, currentDeckIds, metaShareBySlug } = useDecks();
   const { matchupsByName, loading: matchupsLoading } = useMatchups();
   const { window: metaWindowForHub } = useMetaWindow();
+  useWindowSearchParam();
   const [showAllAggregated, setShowAllAggregated] = useState(false);
   const { t, i18n } = useTranslation();
   const { theme } = useTheme();

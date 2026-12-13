@@ -463,7 +463,6 @@
     "cardBreakdownScope": "En {{total}} listas publicadas ({{window}}).",
     "noPublishedLists": "Aún no hay listas publicadas para este arquetipo en el periodo seleccionado.",
     "inclusionLine": "en {{inclusions}} de {{total}} listas · {{percent}}%",
-    "copiesLine": "{{count}} copias en {{lists}} listas",
     "showRareCards_one": "Mostrar {{count}} carta menos frecuente (menos del 10 %)",
     "showRareCards_other": "Mostrar {{count}} cartas menos frecuentes (menos del 10 %)",
     "hideRareCards": "Ocultar cartas menos frecuentes",
@@ -475,7 +474,9 @@
       "Tool": "Herramientas",
       "Stadium": "Estadios",
       "Other": "Otras cartas"
-    }
+    },
+    "copiesLine_one": "1 copia en {{lists}} listas",
+    "copiesLine_other": "{{count}} copias en {{lists}} listas"
   },
   "expansionPage": {
     "home": "Inicio",

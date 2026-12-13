@@ -463,7 +463,6 @@
     "cardBreakdownScope": "Sur {{total}} listes publiées ({{window}}).",
     "noPublishedLists": "Aucune liste publiée pour cet archétype dans la période sélectionnée pour le moment.",
     "inclusionLine": "dans {{inclusions}} listes sur {{total}} · {{percent}}%",
-    "copiesLine": "{{count}} exemplaires dans {{lists}} listes",
     "showRareCards_one": "Afficher {{count}} carte plus rare (moins de 10 %)",
     "showRareCards_other": "Afficher {{count}} cartes plus rares (moins de 10 %)",
     "hideRareCards": "Masquer les cartes plus rares",
@@ -475,7 +474,9 @@
       "Tool": "Outils",
       "Stadium": "Stades",
       "Other": "Autres cartes"
-    }
+    },
+    "copiesLine_one": "1 exemplaire dans {{lists}} listes",
+    "copiesLine_other": "{{count}} exemplaires dans {{lists}} listes"
   },
   "expansionPage": {
     "home": "Accueil",

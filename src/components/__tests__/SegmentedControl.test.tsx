@@ -1,7 +1,14 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 vi.mock("react-i18next", () => ({
-  useTranslation: () => ({ t: (key: string) => (key === "a11y.premiumOnly" ? "(Premium)" : key) }),
+  useTranslation: () => ({
+    t: (key: string) =>
+      key === "a11y.premiumOnly"
+        ? "(Premium)"
+        : key === "a11y.lockedOption"
+          ? "This option is for Supporters only."
+          : key,
+  }),
 }));
 
 import SegmentedControl from "../SegmentedControl";
@@ -78,6 +85,32 @@ describe("SegmentedControl", () => {
 
     expect(screen.getByRole("button", { name: "Beta (Premium)" })).toHaveAttribute("aria-disabled", "true");
     expect(screen.getByRole("button", { name: "Alpha" })).not.toHaveAttribute("aria-disabled");
+  });
+
+  it("explains a locked option when it is activated instead of staying silent", () => {
+    const onChange = vi.fn();
+    render(
+      <SegmentedControl
+        label="Window"
+        options={[
+          { value: "a", label: "Alpha" },
+          { value: "b", label: "Beta", locked: true },
+        ]}
+        value="a"
+        onChange={onChange}
+      />
+    );
+
+    const locked = screen.getByRole("button", { name: "Beta (Premium)" });
+    const hint = screen.getByText("This option is for Supporters only.");
+    expect(locked).toHaveAttribute("aria-describedby", hint.id);
+    expect(hint).toHaveProperty("hidden", true);
+
+    fireEvent.click(locked);
+
+    expect(onChange).not.toHaveBeenCalled();
+    expect(hint).toHaveProperty("hidden", false);
+    expect(hint).toHaveAttribute("role", "status");
   });
 
   it("disables all options without a Premium label and re-enables them when the error clears", () => {

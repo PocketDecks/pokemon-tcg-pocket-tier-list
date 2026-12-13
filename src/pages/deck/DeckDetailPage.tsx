@@ -167,7 +167,14 @@ const DeckDetailPage = () => {
     };
   }, [deck, deckMap, deckMatchups, extinct]);
 
-  if (decksState.status === "loading") return <DeckPageSkeleton />;
+  if (decksState.status === "loading") {
+    return (
+      <>
+        <WindowToggle />
+        <DeckPageSkeleton />
+      </>
+    );
+  }
   if (decksState.status === "error") return <Overlay>{t("common.loadError", { message: decksState.error.message })}</Overlay>;
   if (!derived || !deck) {
     return (

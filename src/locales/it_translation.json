@@ -11,7 +11,8 @@
     "primaryNav": "Navigazione principale",
     "selectLanguage": "Seleziona lingua",
     "switchToLight": "Passa al tema chiaro",
-    "switchToDark": "Passa al tema scuro"
+    "switchToDark": "Passa al tema scuro",
+    "lockedOption": "Questa opzione è solo per i Supporter."
   },
   "premium": {
     "title": "Sostenitore",
@@ -479,7 +480,6 @@
     "showRareCards_one": "Mostra {{count}} carta più rara (sotto il 10%)",
     "showRareCards_other": "Mostra {{count}} carte più rare (sotto il 10%)",
     "hideRareCards": "Nascondi le carte più rare",
-    "windowUnavailable": "Questo archetipo non ha ancora dati pubblicati in questo periodo.",
     "group": {
       "Pokemon": "Pokémon",
       "Supporter": "Sostenitori",
@@ -488,8 +488,10 @@
       "Stadium": "Stadi",
       "Other": "Altre carte"
     },
-    "copiesLine_one": "1 copia in {{lists}} liste",
-    "copiesLine_other": "{{count}} copie in {{lists}} liste"
+    "copiesLine_one": "1 copia in {{listsPhrase}}",
+    "copiesLine_other": "{{count}} copie in {{listsPhrase}}",
+    "listsLine_one": "{{count}} lista",
+    "listsLine_other": "{{count}} liste"
   },
   "expansionPage": {
     "home": "Pagina iniziale",

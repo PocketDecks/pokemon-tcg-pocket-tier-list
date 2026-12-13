@@ -11,7 +11,8 @@
     "primaryNav": "Navigare principală",
     "selectLanguage": "Selectează limba",
     "switchToLight": "Comută la modul luminos",
-    "switchToDark": "Comută la modul întunecat"
+    "switchToDark": "Comută la modul întunecat",
+    "lockedOption": "Această opțiune este doar pentru Supporter."
   },
   "premium": {
     "title": "Susținător",
@@ -480,7 +481,6 @@
     "showRareCards_one": "Afișează {{count}} carte mai rară (sub 10%)",
     "showRareCards_other": "Afișează {{count}} cărți mai rare (sub 10%)",
     "hideRareCards": "Ascunde cărțile mai rare",
-    "windowUnavailable": "Acest arhetip nu are încă date publicate în această perioadă.",
     "group": {
       "Pokemon": "Pokémon",
       "Supporter": "Susținători",
@@ -489,8 +489,10 @@
       "Stadium": "Stadioane",
       "Other": "Alte cărți"
     },
-    "copiesLine_one": "1 copie în {{lists}} liste",
-    "copiesLine_other": "{{count}} copii în {{lists}} liste"
+    "copiesLine_one": "1 copie în {{listsPhrase}}",
+    "copiesLine_other": "{{count}} copii în {{listsPhrase}}",
+    "listsLine_one": "{{count}} listă",
+    "listsLine_other": "{{count}} liste"
   },
   "expansionPage": {
     "home": "Acasă",

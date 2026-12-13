@@ -11,7 +11,8 @@
     "primaryNav": "Navegación principal",
     "selectLanguage": "Seleccionar idioma",
     "switchToLight": "Cambiar al modo claro",
-    "switchToDark": "Cambiar al modo oscuro"
+    "switchToDark": "Cambiar al modo oscuro",
+    "lockedOption": "Esta opción es solo para Supporters."
   },
   "premium": {
     "title": "Colaborador",
@@ -479,7 +480,6 @@
     "showRareCards_one": "Mostrar {{count}} carta menos frecuente (menos del 10 %)",
     "showRareCards_other": "Mostrar {{count}} cartas menos frecuentes (menos del 10 %)",
     "hideRareCards": "Ocultar cartas menos frecuentes",
-    "windowUnavailable": "Este arquetipo aún no tiene datos publicados en este periodo.",
     "group": {
       "Pokemon": "Pokémon",
       "Supporter": "Partidarios",
@@ -488,8 +488,10 @@
       "Stadium": "Estadios",
       "Other": "Otras cartas"
     },
-    "copiesLine_one": "1 copia en {{lists}} listas",
-    "copiesLine_other": "{{count}} copias en {{lists}} listas"
+    "copiesLine_one": "1 copia en {{listsPhrase}}",
+    "copiesLine_other": "{{count}} copias en {{listsPhrase}}",
+    "listsLine_one": "{{count}} lista",
+    "listsLine_other": "{{count}} listas"
   },
   "expansionPage": {
     "home": "Inicio",

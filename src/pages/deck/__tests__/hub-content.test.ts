@@ -5,6 +5,7 @@ import {
   cardGroupOf,
   coreCardsOf,
   hubPeak,
+  isFoldedCard,
   mostIncluded,
   newestFirst,
   parseCardEntry,
@@ -38,6 +39,11 @@ describe("parseCardEntry", () => {
 
   it("rejects an entry without a count", () => {
     expect(parseCardEntry("b2b-007")).toBeNull();
+  });
+
+  it("rejects a zero count so a malformed artefact entry never reads as a copy row", () => {
+    expect(parseCardEntry("0:a1-001")).toBeNull();
+    expect(parseCardEntry("2:A1-001")).toBeNull();
   });
 });
 
@@ -136,6 +142,13 @@ describe("aggregateCards", () => {
     expect(rows[0]).toMatchObject({ inclusions: 3, percent: 100, copies: { 1: 1, 2: 2 }, group: "Pokemon" });
     expect(rows[1]).toMatchObject({ inclusions: 2, copies: { 1: 1, 2: 1 }, group: "Supporter" });
     expect(rows[2]).toMatchObject({ inclusions: 1, copies: { 1: 1 }, group: "Item" });
+  });
+
+  it("folds by the displayed percentage so a row that reads 10.0% stays visible", () => {
+    expect(isFoldedCard(20 / 201 * 100)).toBe(false);
+    expect(isFoldedCard(10)).toBe(false);
+    expect(isFoldedCard(9.94)).toBe(true);
+    expect(isFoldedCard(5)).toBe(true);
   });
 
   it("groups trainers by subtype and defaults unknown trainers to Other", () => {

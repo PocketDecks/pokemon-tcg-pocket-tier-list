@@ -136,6 +136,8 @@ const ENERGY_TYPES = [
   "Colorless",
 ];
 
+const ATTACKING_ENERGY_TYPES = ENERGY_TYPES.filter((type) => type !== "Dragon");
+
 const TierListPage = () => {
   const decksState = useDecks();
   const { decks, rawDecks, metaShareBySlug } = decksState;
@@ -195,7 +197,7 @@ const TierListPage = () => {
   const energyOptions = (
     <>
       <option value="">{t("energyDropdown.all")}</option>
-      {ENERGY_TYPES.map((type) => (
+      {ATTACKING_ENERGY_TYPES.map((type) => (
         <option key={type} value={type}>
           {t(`energyDropdown.${type}`)}
         </option>

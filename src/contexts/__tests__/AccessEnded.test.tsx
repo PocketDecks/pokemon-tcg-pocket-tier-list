@@ -12,7 +12,11 @@ import { EntitlementProvider } from "../EntitlementContext";
 import { MetaWindowProvider, useMetaWindow } from "../MetaWindowContext";
 
 // `premium` stands in for the entitlement until a test sets it to "real".
-const access = vi.hoisted(() => ({ premium: true as boolean | null | "real" }));
+// `signedIn` stands in for auth presence so the ladder's guest rung is reachable.
+const access = vi.hoisted(() => ({
+  premium: true as boolean | null | "real",
+  signedIn: true,
+}));
 const firestore = vi.hoisted(() => ({
   getDoc: vi.fn(),
   doc: vi.fn(() => ({})),
@@ -22,7 +26,8 @@ const firestore = vi.hoisted(() => ({
 vi.mock("firebase/firestore/lite", () => firestore);
 vi.mock("../../config/firebase", () => ({ default: { name: "app" } }));
 vi.mock("../AuthContext", () => ({
-  useAuth: () => ({ user: { uid: "u1" }, loading: false }),
+  useAuth: () => ({ user: access.signedIn ? { uid: "u1" } : null, loading: false }),
+  useAuthOptional: () => ({ user: access.signedIn ? { uid: "u1" } : null, loading: false }),
 }));
 vi.mock("../../app/use-is-premium", async (importOriginal) => {
   const actual = await importOriginal<typeof import("../../app/use-is-premium")>();
@@ -79,6 +84,7 @@ const defaults = JSON.stringify({
 beforeEach(() => {
   client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   access.premium = true;
+  access.signedIn = true;
   firestore.getDoc.mockResolvedValue({ exists: () => false });
   window.history.pushState({}, "", "/");
 });
@@ -94,6 +100,24 @@ describe("when Supporter access ends", () => {
   it("moves a free viewer off a Supporter window named in the URL", () => {
     access.premium = false;
     window.history.pushState({}, "", "/deck/x-a1-001?window=10d");
+    render(tree());
+
+    expect(screen.getByTestId("window")).toHaveTextContent("30d");
+  });
+
+  it("moves a guest off the free 20-day window named in the URL", () => {
+    access.signedIn = false;
+    access.premium = false;
+    window.history.pushState({}, "", "/deck/x-a1-001?window=20d");
+    render(tree());
+
+    expect(screen.getByTestId("window")).toHaveTextContent("30d");
+  });
+
+  it("moves a guest off a Supporter window named in the URL", () => {
+    access.signedIn = false;
+    access.premium = false;
+    window.history.pushState({}, "", "/deck/x-a1-001?window=all");
     render(tree());
 
     expect(screen.getByTestId("window")).toHaveTextContent("30d");

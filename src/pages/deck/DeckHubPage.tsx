@@ -32,6 +32,7 @@ import NotFoundPage from "../not-found/NotFoundPage";
 import {
   aggregateCards,
   archetypeTotals,
+  isFoldedCard,
   sharedCoreCards,
   hubPeak,
   mostIncluded,
@@ -293,8 +294,10 @@ const AggregateFigure = styled.span`
 
   @media (max-width: 600px) {
     flex-shrink: 1;
+    flex-basis: 100%;
     min-width: 0;
     overflow-wrap: anywhere;
+    text-align: left;
   }
 `;
 
@@ -558,7 +561,7 @@ const HubPage = () => {
   });
   const visibleAggregated = showAllAggregated
     ? aggregated
-    : aggregated.filter((row) => row.percent >= 10);
+    : aggregated.filter((row) => !isFoldedCard(row.percent));
   const foldedCount = aggregated.length - visibleAggregated.length;
   const matchups = strongestDeck
     ? pickMatchups(matchupsByName?.[strongestDeck.name], strongestDeck.name, liveNames, MIN_MATCHUP_GAMES, 3)
@@ -778,7 +781,9 @@ const HubPage = () => {
           </Section>
           <Section>
             <SectionTitle>{t("deckHub.cardBreakdown")}</SectionTitle>
-            {aggregateTotal === 0 ? (
+            {status === "loading" ? (
+              <Muted>{t("common.loading")}</Muted>
+            ) : aggregateTotal === 0 ? (
               <Muted>{t("deckHub.noPublishedLists")}</Muted>
             ) : (
               <>
@@ -799,7 +804,10 @@ const HubPage = () => {
                           const card = CARDS_BY_ID.get(row.id);
                           const copiesText = Object.entries(row.copies)
                             .map(([count, listsWithCount]) =>
-                              t("deckHub.copiesLine", { count: Number(count), lists: listsWithCount })
+                              t("deckHub.copiesLine", {
+                                count: Number(count),
+                                listsPhrase: t("deckHub.listsLine", { count: listsWithCount }),
+                              })
                             )
                             .join(" · ");
                           return (
@@ -833,7 +841,7 @@ const HubPage = () => {
                     {t("deckHub.showRareCards", { count: foldedCount })}
                   </FoldButton>
                 )}
-                {showAllAggregated && foldedCount === 0 && aggregated.some((row) => row.percent < 10) && (
+                {showAllAggregated && foldedCount === 0 && aggregated.some((row) => isFoldedCard(row.percent)) && (
                   <FoldButton
                     type="button"
                     aria-expanded={showAllAggregated}

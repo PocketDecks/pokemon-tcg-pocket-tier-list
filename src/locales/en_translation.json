@@ -11,7 +11,8 @@
     "primaryNav": "Main navigation",
     "selectLanguage": "Select language",
     "switchToLight": "Switch to light mode",
-    "switchToDark": "Switch to dark mode"
+    "switchToDark": "Switch to dark mode",
+    "lockedOption": "This option is for Supporters only."
   },
   "premium": {
     "title": "Supporter",
@@ -479,7 +480,6 @@
     "showRareCards_one": "Show {{count}} rarer card (under 10%)",
     "showRareCards_other": "Show {{count}} rarer cards (under 10%)",
     "hideRareCards": "Hide rarer cards",
-    "windowUnavailable": "This window has no published data for this archetype yet.",
     "group": {
       "Pokemon": "Pokémon",
       "Supporter": "Supporters",
@@ -488,8 +488,10 @@
       "Stadium": "Stadiums",
       "Other": "Other cards"
     },
-    "copiesLine_one": "1 copy in {{lists}} lists",
-    "copiesLine_other": "{{count}} copies in {{lists}} lists"
+    "copiesLine_one": "1 copy in {{listsPhrase}}",
+    "copiesLine_other": "{{count}} copies in {{listsPhrase}}",
+    "listsLine_one": "{{count}} list",
+    "listsLine_other": "{{count}} lists"
   },
   "expansionPage": {
     "home": "Home",

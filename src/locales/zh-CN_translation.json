@@ -11,7 +11,8 @@
     "primaryNav": "主导航",
     "selectLanguage": "选择语言",
     "switchToLight": "切换到浅色模式",
-    "switchToDark": "切换到深色模式"
+    "switchToDark": "切换到深色模式",
+    "lockedOption": "此选项仅供 Supporter 使用。"
   },
   "premium": {
     "title": "支持者",
@@ -478,7 +479,6 @@
     "showRareCards_one": "显示 {{count}} 张较少见的卡牌（低于 10%）",
     "showRareCards_other": "显示 {{count}} 张较少见的卡牌（低于 10%）",
     "hideRareCards": "隐藏较少见的卡牌",
-    "windowUnavailable": "该原型在所选时间段尚无已发布数据。",
     "group": {
       "Pokemon": "宝可梦",
       "Supporter": "支持者",
@@ -487,8 +487,10 @@
       "Stadium": "场地",
       "Other": "其他卡牌"
     },
-    "copiesLine_one": "{{lists}} 份列表中 1 张",
-    "copiesLine_other": "{{lists}} 份列表中 {{count}} 张"
+    "copiesLine_one": "{{listsPhrase}}中 1 张",
+    "copiesLine_other": "{{listsPhrase}}中 {{count}} 张",
+    "listsLine_one": "{{count}} 份列表",
+    "listsLine_other": "{{count}} 份列表"
   },
   "expansionPage": {
     "home": "首页",

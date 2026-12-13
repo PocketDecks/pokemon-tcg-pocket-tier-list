@@ -11,7 +11,8 @@
     "primaryNav": "Navigation principale",
     "selectLanguage": "Sélectionner la langue",
     "switchToLight": "Passer au mode clair",
-    "switchToDark": "Passer au mode sombre"
+    "switchToDark": "Passer au mode sombre",
+    "lockedOption": "Cette option est réservée aux Supporters."
   },
   "premium": {
     "title": "Soutien",
@@ -479,7 +480,6 @@
     "showRareCards_one": "Afficher {{count}} carte plus rare (moins de 10 %)",
     "showRareCards_other": "Afficher {{count}} cartes plus rares (moins de 10 %)",
     "hideRareCards": "Masquer les cartes plus rares",
-    "windowUnavailable": "Cet archétype n'a pas encore de données publiées sur cette période.",
     "group": {
       "Pokemon": "Pokémon",
       "Supporter": "Supporters",
@@ -488,8 +488,10 @@
       "Stadium": "Stades",
       "Other": "Autres cartes"
     },
-    "copiesLine_one": "1 exemplaire dans {{lists}} listes",
-    "copiesLine_other": "{{count}} exemplaires dans {{lists}} listes"
+    "copiesLine_one": "1 exemplaire dans {{listsPhrase}}",
+    "copiesLine_other": "{{count}} exemplaires dans {{listsPhrase}}",
+    "listsLine_one": "{{count}} liste",
+    "listsLine_other": "{{count}} listes"
   },
   "expansionPage": {
     "home": "Accueil",

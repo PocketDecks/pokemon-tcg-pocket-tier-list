@@ -11,7 +11,8 @@
     "primaryNav": "Navegação principal",
     "selectLanguage": "Selecionar idioma",
     "switchToLight": "Mudar para o modo claro",
-    "switchToDark": "Mudar para o modo escuro"
+    "switchToDark": "Mudar para o modo escuro",
+    "lockedOption": "Esta opção é apenas para Supporters."
   },
   "premium": {
     "title": "Apoiante",
@@ -479,7 +480,6 @@
     "showRareCards_one": "Mostrar {{count}} carta mais rara (abaixo de 10%)",
     "showRareCards_other": "Mostrar {{count}} cartas mais raras (abaixo de 10%)",
     "hideRareCards": "Ocultar cartas mais raras",
-    "windowUnavailable": "Este arquétipo ainda não tem dados publicados neste período.",
     "group": {
       "Pokemon": "Pokémon",
       "Supporter": "Apoiadores",
@@ -488,8 +488,10 @@
       "Stadium": "Estádios",
       "Other": "Outras cartas"
     },
-    "copiesLine_one": "1 cópia em {{lists}} listas",
-    "copiesLine_other": "{{count}} cópias em {{lists}} listas"
+    "copiesLine_one": "1 cópia em {{listsPhrase}}",
+    "copiesLine_other": "{{count}} cópias em {{listsPhrase}}",
+    "listsLine_one": "{{count}} lista",
+    "listsLine_other": "{{count}} listas"
   },
   "expansionPage": {
     "home": "Início",

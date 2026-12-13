@@ -1,9 +1,9 @@
 import { useEffect, useRef } from "react";
 import { useQueryClient } from "@tanstack/react-query";
-import { DEFAULT_WINDOW, isPremiumWindow } from "../types/meta-windows";
+import { DEFAULT_WINDOW } from "../types/meta-windows";
 import { supporterScopeKey } from "../app/query-keys";
 import useFilters from "../app/use-filters";
-import useIsPremium from "../app/use-is-premium";
+import useIsPremium, { useAccountState, windowAllowedForAccount } from "../app/use-is-premium";
 import { useMetaWindow } from "./meta-window-state";
 
 /**
@@ -14,6 +14,7 @@ import { useMetaWindow } from "./meta-window-state";
  */
 const AccessEnded = () => {
   const isPremium = useIsPremium();
+  const account = useAccountState();
   const { window, setWindow } = useMetaWindow();
   const { resetTierListFilters } = useFilters();
   const queryClient = useQueryClient();
@@ -26,12 +27,12 @@ const AccessEnded = () => {
     }
     if (isPremium === null) return;
     resetTierListFilters();
-    if (isPremiumWindow(window)) setWindow(DEFAULT_WINDOW);
+    if (!windowAllowedForAccount(account, window)) setWindow(DEFAULT_WINDOW);
     if (wasSupporter.current) {
       wasSupporter.current = false;
       queryClient.removeQueries({ queryKey: supporterScopeKey });
     }
-  }, [isPremium, window, setWindow, resetTierListFilters, queryClient]);
+  }, [isPremium, account, window, setWindow, resetTierListFilters, queryClient]);
 
   return null;
 };

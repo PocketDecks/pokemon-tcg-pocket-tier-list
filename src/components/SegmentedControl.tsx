@@ -1,5 +1,5 @@
 import styled from "styled-components";
-import type { ReactNode } from "react";
+import { useId, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import VisuallyHidden from "./VisuallyHidden";
 
@@ -80,8 +80,20 @@ interface Props<T extends string> {
   disabled?: boolean;
 }
 
+const LockedHint = styled.p`
+  flex-basis: 100%;
+  width: 100%;
+  margin: 0.6rem 0.2rem 0;
+  color: var(--text-muted);
+  font-size: 1.3rem;
+  line-height: 1.4;
+`;
+
 const SegmentedControl = <T extends string>({ label, options, value, onChange, disabled = false }: Props<T>) => {
   const { t } = useTranslation();
+  const hintId = useId();
+  const [lockedHintVisible, setLockedHintVisible] = useState(false);
+  const hasLocked = options.some((option) => option.locked);
   return (
     <Container role="group" aria-label={label}>
       {options.map((option) => {
@@ -96,8 +108,12 @@ const SegmentedControl = <T extends string>({ label, options, value, onChange, d
             disabled={disabled}
             aria-pressed={active}
             aria-disabled={locked || undefined}
+            aria-describedby={locked && hasLocked ? hintId : undefined}
             onClick={() => {
-              if (locked) return;
+              if (locked) {
+                setLockedHintVisible(true);
+                return;
+              }
               onChange(option.value);
             }}
           >
@@ -111,6 +127,11 @@ const SegmentedControl = <T extends string>({ label, options, value, onChange, d
           </ToggleButton>
         );
       })}
+      {hasLocked && (
+        <LockedHint id={hintId} role="status" aria-live="polite" hidden={!lockedHintVisible}>
+          {t("a11y.lockedOption")}
+        </LockedHint>
+      )}
     </Container>
   );
 };

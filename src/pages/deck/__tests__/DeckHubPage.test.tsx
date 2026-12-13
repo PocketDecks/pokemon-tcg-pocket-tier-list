@@ -751,4 +751,20 @@ describe("DeckHubPage card breakdown", () => {
     expect(await screen.findByText("Card breakdown")).toBeTruthy();
     expect(screen.getByText("No published lists for this archetype in the selected window yet.")).toBeTruthy();
   });
+
+  it("shows loading in the breakdown while the window lists resolve instead of claiming emptiness", async () => {
+    decksState.value = {
+      decks: null,
+      rawDecks: null,
+      currentDeckIds: null,
+      metaShareBySlug: {},
+      status: "loading",
+    };
+    matchupsState.value = { matchupsByName: null, loading: true, error: null };
+    renderAt("/deck/mega-greninja-ex");
+
+    expect(await screen.findByText("Card breakdown")).toBeTruthy();
+    expect(screen.getByText("Loading...")).toBeTruthy();
+    expect(screen.queryByText("No published lists for this archetype in the selected window yet.")).toBeNull();
+  });
 });

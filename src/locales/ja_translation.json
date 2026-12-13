@@ -11,7 +11,8 @@
     "primaryNav": "メインナビゲーション",
     "selectLanguage": "言語を選択",
     "switchToLight": "ライトモードに切り替え",
-    "switchToDark": "ダークモードに切り替え"
+    "switchToDark": "ダークモードに切り替え",
+    "lockedOption": "このオプションはSupporter専用です。"
   },
   "premium": {
     "title": "サポーター",
@@ -478,7 +479,6 @@
     "showRareCards_one": "よりレアなカードを{{count}}件表示（10%未満）",
     "showRareCards_other": "よりレアなカードを{{count}}件表示（10%未満）",
     "hideRareCards": "レアなカードを非表示",
-    "windowUnavailable": "このアーキタイプには、この期間の公開データはまだありません。",
     "group": {
       "Pokemon": "ポケモン",
       "Supporter": "サポーター",
@@ -487,8 +487,10 @@
       "Stadium": "スタジアム",
       "Other": "その他のカード"
     },
-    "copiesLine_one": "{{lists}}件で1枚",
-    "copiesLine_other": "{{lists}}件で{{count}}枚"
+    "copiesLine_one": "{{listsPhrase}}で1枚",
+    "copiesLine_other": "{{listsPhrase}}で{{count}}枚",
+    "listsLine_one": "{{count}}件",
+    "listsLine_other": "{{count}}件"
   },
   "expansionPage": {
     "home": "ホーム",

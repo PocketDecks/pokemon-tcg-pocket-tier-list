@@ -11,7 +11,8 @@
     "primaryNav": "주 메뉴",
     "selectLanguage": "언어 선택",
     "switchToLight": "라이트 모드로 전환",
-    "switchToDark": "다크 모드로 전환"
+    "switchToDark": "다크 모드로 전환",
+    "lockedOption": "이 옵션은 Supporter 전용입니다."
   },
   "premium": {
     "title": "서포터",
@@ -478,7 +479,6 @@
     "showRareCards_one": "더 희귀한 카드 {{count}}개 표시 (10% 미만)",
     "showRareCards_other": "더 희귀한 카드 {{count}}개 표시 (10% 미만)",
     "hideRareCards": "희귀한 카드 숨기기",
-    "windowUnavailable": "이 아키타입에는 이 기간에 게시된 데이터가 아직 없습니다.",
     "group": {
       "Pokemon": "포켓몬",
       "Supporter": "서포터",
@@ -487,8 +487,10 @@
       "Stadium": "스타디움",
       "Other": "기타 카드"
     },
-    "copiesLine_one": "{{lists}}개 목록에서 1장",
-    "copiesLine_other": "{{lists}}개 목록에서 {{count}}장"
+    "copiesLine_one": "{{listsPhrase}}에서 1장",
+    "copiesLine_other": "{{listsPhrase}}에서 {{count}}장",
+    "listsLine_one": "{{count}}개 목록",
+    "listsLine_other": "{{count}}개 목록"
   },
   "expansionPage": {
     "home": "홈",

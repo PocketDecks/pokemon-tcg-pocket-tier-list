@@ -12,7 +12,7 @@ export interface SimilarDeck {
   shared: number;
 }
 
-const CARD_ENTRY = /^(\d+):([a-z0-9-]+)$/;
+const CARD_ENTRY = /^([1-9]\d*):([a-z0-9-]+)$/;
 
 const byText = (a: string, b: string) => a.localeCompare(b);
 
@@ -20,6 +20,9 @@ export const parseCardEntry = (entry: string): CoreCard | null => {
   const match = CARD_ENTRY.exec(entry);
   return match ? { count: Number(match[1]), id: match[2] } : null;
 };
+
+export const isFoldedCard = (percent: number): boolean =>
+  Number(percent.toFixed(1)) < 10;
 
 export const coreCardsOf = (entries: string[]): CoreCard[] =>
   entries.flatMap((entry) => {

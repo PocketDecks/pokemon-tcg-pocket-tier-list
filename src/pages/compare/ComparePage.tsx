@@ -146,7 +146,8 @@ const ComparePage = () => {
       const listed = rankedById.get(id);
       if (listed) return listed;
       if (premiumWindowsForSlug(id).length > 0 && isPremium !== true) return null;
-      return resolveDeckDetail(raw, id, {})?.deck ?? null;
+      const resolved = resolveDeckDetail(raw, id, {})?.deck;
+      return resolved && resolved.powerScore !== null ? resolved : null;
     };
     const fallback = (other: ResolvedDeck | null): ResolvedDeck | null => {
       const listed = ranked.find((deck) => deck.id !== other?.id);

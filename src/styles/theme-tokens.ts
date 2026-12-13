@@ -257,7 +257,7 @@ export const matrixScale: Record<ThemeName, MatrixScale> = {
     empty: "#1d1d1b",
     textOnDarkCell: "var(--text-inverse)",
     textOnLightCell: "var(--on-accent)",
-    emptyText: "rgba(255, 255, 255, 0.4)",
+    emptyText: "rgba(255, 255, 255, 0.55)",
     hover: "rgba(255, 255, 255, 0.75)",
   },
   light: {
@@ -268,7 +268,7 @@ export const matrixScale: Record<ThemeName, MatrixScale> = {
     empty: "#FFFFFF",
     textOnDarkCell: "var(--text-inverse)",
     textOnLightCell: "var(--on-accent)",
-    emptyText: "rgba(26, 26, 23, 0.4)",
+    emptyText: "rgba(26, 26, 23, 0.65)",
     hover: "rgba(26, 26, 23, 0.75)",
   },
 };

@@ -31,7 +31,7 @@ const Code = styled.div`
   font-size: 10rem;
   font-weight: 700;
   line-height: 1;
-  color: var(--a);
+  color: var(--a-text);
   letter-spacing: 0.05em;
 
   @media (max-width: 900px) {

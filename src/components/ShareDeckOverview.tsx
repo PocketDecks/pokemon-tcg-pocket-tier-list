@@ -294,19 +294,42 @@ const ShareDeckOverview = ({ model, deckName, deckCode }: Props) => {
   const shareText = (): string =>
     buildShareText(model.deckName, window.location.origin, deckHref(deckSlug(deckName), metaWindow));
 
+  const overviewFile = async (): Promise<File | null> => {
+    if (imageUrl === null) return null;
+    const response = await fetch(imageUrl);
+    const blob = await response.blob();
+    return new File([blob], `${deckSlug(deckName)}-overview.png`, { type: "image/png" });
+  };
+
+  const postWithFile = async (url: string): Promise<void> => {
+    if (imageUrl === null || buildState !== "ready") return;
+    setShareError(false);
+    try {
+      const file = await overviewFile();
+      if (file !== null && navigator.canShare?.({ files: [file] })) {
+        await navigator.share({ files: [file], title: deckName, text: shareText() });
+        return;
+      }
+      download();
+      window.open(url, "_blank", "noopener");
+    } catch (error) {
+      const name =
+        typeof error === "object" && error !== null && "name" in error && typeof error.name === "string"
+          ? error.name
+          : "";
+      if (name !== "AbortError") setShareError(true);
+    }
+  };
+
   const postToTwitter = (): void => {
-    window.open(
-      `https://twitter.com/intent/tweet?text=${encodeURIComponent(shareText())}`,
-      "_blank",
-      "noopener"
+    void postWithFile(
+      `https://twitter.com/intent/tweet?text=${encodeURIComponent(shareText())}`
     );
   };
 
   const postToBluesky = (): void => {
-    window.open(
-      `https://bsky.app/intent/compose?text=${encodeURIComponent(shareText())}`,
-      "_blank",
-      "noopener"
+    void postWithFile(
+      `https://bsky.app/intent/compose?text=${encodeURIComponent(shareText())}`
     );
   };
 

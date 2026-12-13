@@ -91,6 +91,44 @@ describe("matchesEnergy", () => {
       matchesEnergy(["2:a1-001", "1:a1-219"], "Grass")
     ).toBe(true);
   });
+
+  it("lets colourless-only basics on an evolution line through", () => {
+    expect(matchesEnergy(["2:b1-196", "1:b1-102"], "Psychic")).toBe(true);
+    expect(matchesEnergy(["2:b1-184", "2:b3a-020"], "Psychic")).toBe(true);
+  });
+
+  it("passes the published Mega Altaria lists under Psychic", () => {
+    expect(
+      matchesEnergy(
+        ["2:b1-196", "1:b1-102", "2:b1-184", "2:b3a-020", "2:b2b-040", "1:a4a-059", "2:pa-007", "2:b1-225"],
+        "Psychic"
+      )
+    ).toBe(true);
+    expect(
+      matchesEnergy(
+        ["2:b1-196", "1:b1-102", "2:a1-087", "2:a1-089", "2:b1-109", "2:pa-007"],
+        "Psychic"
+      )
+    ).toBe(true);
+  });
+
+  it("still rejects a genuinely off-type attacker", () => {
+    expect(matchesEnergy(["1:c1-042"], "Psychic")).toBe(false);
+    expect(matchesEnergy(["2:a1-001", "1:c1-042"], "Grass")).toBe(false);
+    expect(matchesEnergy(["1:b1-071"], "Psychic")).toBe(false);
+  });
+
+  it("exempts the tested tech printings by id", () => {
+    expect(matchesEnergy(["1:a1-089"], "Psychic")).toBe(true);
+    expect(matchesEnergy(["1:a3-066"], "Psychic")).toBe(true);
+    expect(matchesEnergy(["1:b1-177"], "Psychic")).toBe(true);
+    expect(matchesEnergy(["1:b3b-048"], "Fire")).toBe(true);
+  });
+
+  it("does not exempt ex attackers", () => {
+    expect(matchesEnergy(["1:b1-073"], "Psychic")).toBe(false);
+    expect(matchesEnergy(["1:c1-042"], "Psychic")).toBe(false);
+  });
 });
 
 describe("matchesExFilter", () => {

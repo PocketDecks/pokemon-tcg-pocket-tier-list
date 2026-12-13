@@ -36,6 +36,7 @@ describe("normaliseCard", () => {
       rarity: "◊◊◊◊",
       pack: "Mewtwo",
       type: "Grass",
+      type2: null,
       supertype: "Pokémon",
       health: 190,
       stage: "Stage 2",

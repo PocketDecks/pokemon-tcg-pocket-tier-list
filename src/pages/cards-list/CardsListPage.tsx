@@ -4,7 +4,7 @@ import useExpansions, { ExpansionType } from "../../app/use-expansions";
 import Dropdown from "../../components/Dropdown";
 import SeoContent from "../../components/SeoContent";
 import { useMarkContentReady } from "../../ads/ContentReadyContext";
-import { type ChangeEvent, useRef } from "react";
+import { type ChangeEvent, useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import TierGrid from "../../components/TierGrid";
 import PageTitle from "../../components/PageTitle";
@@ -12,6 +12,48 @@ import CardIcon from "../../components/CardIcon";
 import LastUpdated from "../../components/LastUpdated";
 import { QueryErrorNotice, QueryRetryLine } from "../../components/ErrorBoundary";
 import { useLocaleHref } from "../../app/locale-link";
+import useMissing from "../../app/use-missing";
+import { CARDS_BY_ID } from "../../app/cards-api";
+import styled from "styled-components";
+
+const CutStatus = styled.div`
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem;
+  width: 100%;
+  max-width: 160rem;
+  margin: 0 0 1.2rem;
+  padding: 0 2.4rem;
+  font-size: 1.5rem;
+  color: var(--main);
+
+  @media (max-width: 900px) {
+    padding: 0 1.6rem;
+  }
+`;
+
+const UndoButton = styled.button`
+  min-height: 4.4rem;
+  padding: 0 1.6rem;
+  border-radius: 999px;
+  border: 1px solid var(--line-strong);
+  background: transparent;
+  color: var(--main);
+  font: inherit;
+  font-size: 1.4rem;
+  font-weight: 600;
+  cursor: pointer;
+
+  &:focus-visible {
+    outline: 2px solid var(--main);
+    outline-offset: 3px;
+  }
+
+  &:hover {
+    border-color: var(--main);
+  }
+`;
 
 const CardsListPage = () => {
   const { t } = useTranslation();
@@ -24,8 +66,19 @@ const CardsListPage = () => {
   };
   const { expansion, setExpansion } = useFilters();
   const expansions = useExpansions();
+  const { canUndo, undoMissing, lastRemovedId } = useMissing();
+  const undoRef = useRef<HTMLButtonElement>(null);
+  const previousRemovedId = useRef(lastRemovedId);
+  const lastCutName = lastRemovedId ? (CARDS_BY_ID.get(lastRemovedId)?.name ?? null) : null;
 
   useMarkContentReady(!!cards?.length, !!error || cards !== null);
+
+  useEffect(() => {
+    if (lastRemovedId && lastRemovedId !== previousRemovedId.current && document.activeElement === document.body) {
+      undoRef.current?.focus();
+    }
+    previousRemovedId.current = lastRemovedId;
+  }, [lastRemovedId]);
 
   const filters = (
     <>
@@ -49,6 +102,14 @@ const CardsListPage = () => {
   return (
     <>
       <PageTitle ref={heading} tabIndex={-1}>{t("header.cardsListHeading")}</PageTitle>
+      {lastCutName !== null && (
+        <CutStatus role="status">
+          <span>{t("deckPage.cardRemovedStatus", { card: lastCutName })}</span>
+          <UndoButton ref={undoRef} type="button" onClick={undoMissing} disabled={!canUndo}>
+            {t("deckPage.undo")}
+          </UndoButton>
+        </CutStatus>
+      )}
       {error && cards && <QueryRetryLine onRetry={() => { void retryAndFocus(); }} />}
       <TierGrid
         items={cards}

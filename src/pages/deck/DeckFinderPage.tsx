@@ -185,6 +185,7 @@ const DeckFinderPage = () => {
   const deckMatchups = matchupsByName?.[deck.name];
   const totalMatchup = deckMatchups?.find((m) => m.name === "Total");
   const share = metaShareBySlug?.[deck.name]?.share ?? metaShareBySlug?.[deck.id]?.share;
+  const deckMap = new Map((decks ?? []).map((candidate) => [candidate.name, candidate]));
   const heroStats = buildHeroStats({
     t,
     winRatePct: matchupsLoading
@@ -253,6 +254,7 @@ const DeckFinderPage = () => {
               games: metaShareBySlug?.[deck.name] ? Math.round(metaShareBySlug[deck.name].windowGames) : metaShareBySlug?.[deck.id] ? Math.round(metaShareBySlug[deck.id].windowGames) : null,
               matchups: deckMatchups,
               matchupsError,
+              deckMap,
             })}
           />
         </CardSection>

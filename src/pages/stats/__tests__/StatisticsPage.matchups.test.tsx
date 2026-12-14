@@ -48,12 +48,12 @@ describe("StatisticsPage matchups", () => {
       }),
     });
     useDecks.mockReturnValue({ decks, metaShare: { decks: [] }, status: "ready" });
-    usePipelineTrends.mockReturnValue({ rows: [], isLoading: false, failed: false });
+    usePipelineTrends.mockReturnValue({ rows: [], isLoading: false, failed: false, locked: false });
   });
 
   it("holds the route-ready attribute until the trend data has loaded", () => {
     useMatchups.mockReturnValue({ matchupsByName: {}, loading: false, error: null });
-    usePipelineTrends.mockReturnValue({ rows: [], isLoading: true, failed: false });
+    usePipelineTrends.mockReturnValue({ rows: [], isLoading: true, failed: false, locked: false });
     renderStatistics();
     expect(document.documentElement.dataset.routeReady).toBeUndefined();
   });
@@ -66,7 +66,7 @@ describe("StatisticsPage matchups", () => {
 
   it("sets the route-ready attribute when the trend data fails", () => {
     useMatchups.mockReturnValue({ matchupsByName: {}, loading: false, error: null });
-    usePipelineTrends.mockReturnValue({ rows: [], isLoading: false, failed: true });
+    usePipelineTrends.mockReturnValue({ rows: [], isLoading: false, failed: true, locked: false });
     renderStatistics();
     expect(document.documentElement.dataset.routeReady).toBe("/");
   });

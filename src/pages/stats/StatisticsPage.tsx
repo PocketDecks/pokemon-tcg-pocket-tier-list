@@ -67,6 +67,9 @@ const StatisticsPage = () => {
     const { window: activeWindow } = useMetaWindow();
 
     const renderContent = () => {
+        if (trendQuery.locked) {
+            return <Loading>{t("statistics.windowLocked", { window: t(`window.${activeWindow}`) })}</Loading>;
+        }
         if (trendQuery.failed) {
             return <Loading>{t("statistics.windowUnavailable", { window: t(`window.${activeWindow}`) })}</Loading>;
         }

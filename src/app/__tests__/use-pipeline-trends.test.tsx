@@ -6,10 +6,10 @@ import { EntitlementContext } from "../../contexts/entitlement-state";
 import { AuthContext } from "../../contexts/AuthContext";
 
 const Probe = () => {
-  const { rows, isLoading, failed } = usePipelineTrends();
+  const { rows, isLoading, failed, locked } = usePipelineTrends();
   return (
     <p>
-      {isLoading ? "loading" : failed ? "failed" : `rows:${rows.length}`}
+      {isLoading ? "loading" : locked ? "locked" : failed ? "failed" : `rows:${rows.length}`}
     </p>
   );
 };

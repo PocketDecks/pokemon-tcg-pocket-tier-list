@@ -227,7 +227,8 @@
     "movementPremium": "O movimento é mostrado para os 10 melhores decks. Os apoiantes veem-no para todos os decks.",
     "introGeneric": "Analise o metajogo atual de Pokémon TCG Pocket com dados históricos ao vivo e mapas de calor de confrontos entre arquétipos. Estes dados mostram como a popularidade dos decks e as taxas de vitória mudam ao longo do tempo.",
     "windowUnavailable": "As estatísticas estão indisponíveis para o período {{window}} no momento.",
-    "gamesColumn": "Jogos"
+    "gamesColumn": "Jogos",
+    "windowLocked": "A janela {{window}} é apenas para Supporter. Inicie sessão com acesso Supporter para ver as suas estatísticas."
   },
   "bestDeckFinder": {
     "title": "Encontre o Seu Melhor Deck",

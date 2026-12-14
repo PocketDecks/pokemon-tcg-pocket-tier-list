@@ -54,7 +54,7 @@ describe("StatisticsPage window selector", () => {
     });
     useDecks.mockReturnValue({ decks, metaShare: { decks: [] }, status: "ready" });
     useMatchups.mockReturnValue({ matchupsByName: {}, loading: false, error: null });
-    usePipelineTrends.mockReturnValue({ rows: [], isLoading: false, failed: false });
+    usePipelineTrends.mockReturnValue({ rows: [], isLoading: false, failed: false, locked: false });
 
     renderStatistics();
 

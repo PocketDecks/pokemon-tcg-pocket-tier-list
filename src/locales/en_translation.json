@@ -227,7 +227,8 @@
     "movementPremium": "Movement is shown for the top 10 decks. Supporters see it for every deck.",
     "introGeneric": "Analyse the current Pokémon TCG Pocket metagame using live historical data and archetype matchup heatmaps. This tracking data maps exactly how deck popularity and win rates shift over time, and it draws on results from recent competitive events.",
     "windowUnavailable": "Statistics are unavailable for the {{window}} window right now.",
-    "gamesColumn": "Games"
+    "gamesColumn": "Games",
+    "windowLocked": "The {{window}} window is for Supporters only. Sign in with Supporter access to view its statistics."
   },
   "bestDeckFinder": {
     "title": "Find Your Best Deck",

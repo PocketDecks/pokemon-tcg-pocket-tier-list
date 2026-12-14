@@ -39,7 +39,8 @@ const usePipelineTrends = () => {
   return {
     rows: query.data ?? [],
     isLoading: allowed && query.isPending,
-    failed: account !== "loading" && (!allowed || query.isError),
+    locked: account !== "loading" && !allowed,
+    failed: account !== "loading" && allowed && query.isError,
     unavailableWindow: account === "loading" || allowed ? null : window,
   };
 };

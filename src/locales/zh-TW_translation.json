@@ -227,7 +227,8 @@
     "movementPremium": "變動僅顯示前 10 名牌組。支持者可查看所有牌組。",
     "introGeneric": "借助即時歷史資料與原型對戰熱力圖，分析目前的寶可夢卡牌 Pocket 環境。這些追蹤資料呈現卡組人氣與勝率如何隨時間變化。",
     "windowUnavailable": "{{window}} 時間段的統計目前無法使用。",
-    "gamesColumn": "對局"
+    "gamesColumn": "對局",
+    "windowLocked": "{{window}}視窗僅限Supporter。使用Supporter權限登入後可查看其統計資料。"
   },
   "bestDeckFinder": {
     "title": "尋找你的最佳牌組",

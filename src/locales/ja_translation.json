@@ -227,7 +227,8 @@
     "movementPremium": "動向は上位10デッキのみ表示されます。サポーターではすべてのデッキで表示されます。",
     "introGeneric": "最新の履歴データとアーキタイプ別の相性ヒートマップを使って、ポケモンカードゲーム ポケットの現在の環境を分析できます。デッキの人気度と勝率が時間とともにどう動くかを正確に追跡できます。",
     "windowUnavailable": "{{window}}の統計は現在利用できません。",
-    "gamesColumn": "対戦数"
+    "gamesColumn": "対戦数",
+    "windowLocked": "{{window}}ウィンドウはSupporter限定です。Supporterアクセスでサインインすると統計が見られます。"
   },
   "bestDeckFinder": {
     "title": "最適なデッキを見つけよう",

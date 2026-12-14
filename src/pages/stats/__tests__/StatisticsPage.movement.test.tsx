@@ -98,7 +98,7 @@ beforeAll(async () => {
     writable: true,
     value: () => ({ matches: false, addEventListener: () => {}, removeEventListener: () => {} }),
   });
-  usePipelineTrends.mockReturnValue({ rows: [], isLoading: false, failed: false });
+  usePipelineTrends.mockReturnValue({ rows: [], isLoading: false, failed: false, locked: false });
 });
 
 afterEach(() => {

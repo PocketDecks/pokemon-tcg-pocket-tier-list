@@ -227,7 +227,8 @@
     "movementPremium": "Mișcarea este afișată pentru primele 10 deckuri. Susținătorii o văd pentru fiecare deck.",
     "introGeneric": "Analizați metajocul actual al Pokémon TCG Pocket folosind date istorice în timp real și hărți termice ale matchup-urilor dintre arhetipuri. Aceste date arată cum se schimbă în timp popularitatea deck-urilor și ratele de victorie.",
     "windowUnavailable": "Statisticile sunt indisponibile pentru perioada {{window}} în prezent.",
-    "gamesColumn": "Meciuri"
+    "gamesColumn": "Meciuri",
+    "windowLocked": "Fereastra {{window}} este doar pentru Supporter. Conectează-te cu acces Supporter pentru a-i vedea statisticile."
   },
   "bestDeckFinder": {
     "title": "Găsește-ți cel mai bun deck",

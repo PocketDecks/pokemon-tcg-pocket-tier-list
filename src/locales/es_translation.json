@@ -227,7 +227,8 @@
     "movementPremium": "El movimiento se muestra para los 10 mejores mazos. Los colaboradores lo ven para todos los mazos.",
     "introGeneric": "Analiza el metajuego actual de Pokémon TCG Pocket con datos históricos en vivo y mapas de calor de enfrentamientos entre arquetipos. Estos datos muestran cómo cambian con el tiempo la popularidad de los mazos y las tasas de victoria.",
     "windowUnavailable": "Las estadísticas no están disponibles para el periodo {{window}} ahora.",
-    "gamesColumn": "Partidas"
+    "gamesColumn": "Partidas",
+    "windowLocked": "La ventana {{window}} es solo para Supporter. Inicia sesión con acceso Supporter para ver sus estadísticas."
   },
   "bestDeckFinder": {
     "title": "Encuentra tu mejor mazo",

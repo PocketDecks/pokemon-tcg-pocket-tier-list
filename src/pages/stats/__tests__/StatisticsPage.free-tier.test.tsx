@@ -30,7 +30,7 @@ vi.mock("../../../app/premium-data", async (importOriginal) => {
 });
 vi.mock("../../../app/use-pipeline-trends", () => ({
   __esModule: true,
-  default: () => ({ rows: [], isLoading: false, failed: false }),
+  default: () => ({ rows: [], isLoading: false, failed: false, locked: false }),
 }));
 vi.mock("../../../app/use-expansions", () => ({
   __esModule: true,

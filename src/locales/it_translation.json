@@ -227,7 +227,8 @@
     "movementPremium": "Il movimento è mostrato per i 10 mazzi migliori. I sostenitori lo vedono per ogni mazzo.",
     "introGeneric": "Analizza il metagioco attuale di Pokémon TCG Pocket con dati storici in tempo reale e mappe di calore degli scontri tra archetipi. Questi dati mostrano come cambiano nel tempo la popolarità dei mazzi e i tassi di vittoria.",
     "windowUnavailable": "Le statistiche non sono disponibili per il periodo {{window}} al momento.",
-    "gamesColumn": "Partite"
+    "gamesColumn": "Partite",
+    "windowLocked": "La finestra {{window}} è solo per i Supporter. Accedi con l’accesso Supporter per vedere le sue statistiche."
   },
   "bestDeckFinder": {
     "title": "Trova il Tuo Miglior Mazzo",

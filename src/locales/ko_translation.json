@@ -227,7 +227,8 @@
     "movementPremium": "동향은 상위 10개 덱에 대해서만 표시됩니다. 서포터에서는 모든 덱에 대해 표시됩니다.",
     "introGeneric": "실시간 과거 데이터와 아키타입 상성 히트맵으로 현재 포켓몬 TCG 포켓 메타를 분석하세요. 이 데이터는 덱 인기와 승률이 시간에 따라 어떻게 변하는지 보여줍니다.",
     "windowUnavailable": "{{window}} 기간의 통계는 현재 사용할 수 없습니다.",
-    "gamesColumn": "게임"
+    "gamesColumn": "게임",
+    "windowLocked": "{{window}} 윈도우는 Supporter 전용입니다. Supporter 접속으로 로그인하면 통계를 볼 수 있습니다."
   },
   "bestDeckFinder": {
     "title": "최고의 덱 찾기",

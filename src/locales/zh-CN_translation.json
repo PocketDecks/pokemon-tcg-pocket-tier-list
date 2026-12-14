@@ -227,7 +227,8 @@
     "movementPremium": "环境动向仅显示前 10 名卡组。支持者可查看所有卡组。",
     "introGeneric": "借助实时历史数据和原型对战热力图，分析当前的宝可梦卡牌 Pocket 环境。这些追踪数据展示卡组人气和胜率如何随时间变化。",
     "windowUnavailable": "{{window}} 时间段的统计目前不可用。",
-    "gamesColumn": "对局"
+    "gamesColumn": "对局",
+    "windowLocked": "{{window}}窗口仅限Supporter。使用Supporter权限登录后可查看其统计数据。"
   },
   "bestDeckFinder": {
     "title": "寻找您的最佳卡组",

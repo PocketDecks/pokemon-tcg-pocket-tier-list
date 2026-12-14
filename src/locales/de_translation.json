@@ -227,7 +227,8 @@
     "movementPremium": "Die Bewegung wird für die zehn besten Decks angezeigt. Unterstützer sehen sie für jedes Deck.",
     "introGeneric": "Analysieren Sie die aktuelle Pokémon-TCG-Pocket-Metagame mit Live-Verlaufsdaten und Matchup-Heatmaps der Archetypen. Diese Daten zeigen, wie sich Deck-Beliebtheit und Siegquoten im Laufe der Zeit verändern.",
     "windowUnavailable": "Statistiken sind für den Zeitraum {{window}} derzeit nicht verfügbar.",
-    "gamesColumn": "Spiele"
+    "gamesColumn": "Spiele",
+    "windowLocked": "Das Fenster {{window}} ist nur für Supporter. Melde dich mit Supporter-Zugang an, um seine Statistiken zu sehen."
   },
   "bestDeckFinder": {
     "title": "Finde dein bestes Deck",

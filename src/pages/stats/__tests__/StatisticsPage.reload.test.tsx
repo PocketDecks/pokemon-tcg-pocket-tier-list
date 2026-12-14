@@ -78,7 +78,7 @@ describe("StatisticsPage state across a window load", () => {
 
   const setup = () => {
     useMatchups.mockReturnValue({ matchupsByName: {}, loading: false, error: null });
-    usePipelineTrends.mockReturnValue({ rows: [], isLoading: false, failed: false });
+    usePipelineTrends.mockReturnValue({ rows: [], isLoading: false, failed: false, locked: false });
     useDecks.mockReturnValue(ready);
     return render(tree());
   };

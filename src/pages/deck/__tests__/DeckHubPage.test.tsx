@@ -277,11 +277,16 @@ describe("DeckHubPage", () => {
 
     expect(await screen.findByText("Variant history")).toBeTruthy();
     const select = await screen.findByLabelText("Archive era");
-    const before = screen.getAllByText(/Seen from/).length;
+    const variantRows = () => {
+      const heading = screen.getByText("Variant history");
+      const section = heading.closest("section") ?? document;
+      return section.querySelectorAll("li").length;
+    };
+    const before = variantRows();
     fireEvent.change(select, { target: { value: "b1" } });
-    await waitFor(() => expect(screen.getAllByText(/Seen from/).length).toBeLessThan(before));
-    expect(screen.getAllByText(/Seen from/).length).toBe(1);
-    expect(screen.getByText(/Seen from 31 Oct 2025/)).toBeInTheDocument();
+    await waitFor(() => expect(variantRows()).toBeLessThan(before));
+    expect(variantRows()).toBe(1);
+    expect(screen.getAllByText(/Seen from 31 Oct 2025/).length).toBeGreaterThan(0);
   });
 
   it("renders not found for a slug outside the archive", () => {

@@ -5007,10 +5007,10 @@ pkce-challenge@^5.0.0:
   resolved "https://registry.yarnpkg.com/pkce-challenge/-/pkce-challenge-5.0.2.tgz#372dbfc2ecdfb51e8e582fccec1a79a9b95113c9"
   integrity sha512-vCc54+qyIfKC5e2UN28AZKElwqjLINgiIV3RKI8pDu93TjaAJoB3QrgMzEBouy8yOKsXVXdAinO1QArJf9x5WA==
 
-pokemon-tcg-pocket-cards@^5.5.2:
-  version "5.5.2"
-  resolved "https://registry.yarnpkg.com/pokemon-tcg-pocket-cards/-/pokemon-tcg-pocket-cards-5.5.2.tgz#647a7edd9cf2c8594e2b1d38888406a00c30d5a4"
-  integrity sha512-nGlDjmbH1dhNvw4y7EGORE1t5kvsVZ/Uh8aCDeNyCVMYWuSjTBd/Q+xx+LCvWeTfhC7qlNGPwEu//zoCvQPlvg==
+pokemon-tcg-pocket-cards@^5.6.1:
+  version "5.6.1"
+  resolved "https://registry.yarnpkg.com/pokemon-tcg-pocket-cards/-/pokemon-tcg-pocket-cards-5.6.1.tgz#0cd2d5befb0f7b7bd2b133cf14c46c21486cad6a"
+  integrity sha512-BMA5U8JzVRkC0+hlk3UDGT6y9+oFttELxPFhzC0GcjISEyFZDJ7XfA+So9Fzd21TMFswtxTqnDGsq+BW0vFggQ==
 
 portfinder@^1.0.32:
   version "1.0.38"

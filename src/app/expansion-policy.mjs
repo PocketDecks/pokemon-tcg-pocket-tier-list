@@ -1,6 +1,11 @@
 export const DELUXE_EXPANSION_IDS = new Set(["a4b", "b4b"]);
 
-export const isListedExpansion = (expansion) => !DELUXE_EXPANSION_IDS.has(expansion.id);
+// SP1 (First Partners) is a special pack released on the same day as C1. It
+// is not listed as its own expansion and never counts as the newest set.
+export const SPECIAL_PACK_EXPANSION_IDS = new Set(["sp1"]);
+
+export const isListedExpansion = (expansion) =>
+  !DELUXE_EXPANSION_IDS.has(expansion.id) && !SPECIAL_PACK_EXPANSION_IDS.has(expansion.id);
 
 export const newestExpansion = (list) =>
   list

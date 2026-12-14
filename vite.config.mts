@@ -146,5 +146,13 @@ export default defineConfig({
     environment: "jsdom",
     setupFiles: ["./src/setupTests.ts"],
     include: ["src/**/__tests__/**/*.test.{ts,tsx}"],
+    env: {
+      VITE_FIREBASE_APIKEY: "test-api-key",
+      VITE_FIREBASE_AUTHDOMAIN: "test.firebaseapp.com",
+      VITE_FIREBASE_PROJECTID: "test-project",
+      VITE_FIREBASE_STORAGEBUCKET: "test.appspot.com",
+      VITE_FIREBASE_MESSAGINGSENDERID: "1234567890",
+      VITE_FIREBASE_APPID: "1:1234567890:web:test",
+    },
   },
 });

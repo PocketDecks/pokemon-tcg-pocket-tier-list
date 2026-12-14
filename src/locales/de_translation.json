@@ -12,7 +12,8 @@
     "selectLanguage": "Sprache auswählen",
     "switchToLight": "Zum hellen Modus wechseln",
     "switchToDark": "Zum dunklen Modus wechseln",
-    "lockedOption": "Diese Option ist nur für Supporter verfügbar."
+    "lockedOption": "Diese Option ist nur für Supporter verfügbar.",
+    "lockedOptionFree": "Melden Sie sich kostenlos an, um dieses Fenster zu nutzen."
   },
   "premium": {
     "title": "Unterstützer",

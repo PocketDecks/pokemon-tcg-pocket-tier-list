@@ -12,7 +12,8 @@
     "selectLanguage": "Seleccionar idioma",
     "switchToLight": "Cambiar al modo claro",
     "switchToDark": "Cambiar al modo oscuro",
-    "lockedOption": "Esta opción es solo para Supporters."
+    "lockedOption": "Esta opción es solo para Supporters.",
+    "lockedOptionFree": "Inicia sesión gratis para usar esta ventana."
   },
   "premium": {
     "title": "Colaborador",

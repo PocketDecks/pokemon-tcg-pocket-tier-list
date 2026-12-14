@@ -78,6 +78,7 @@ interface Props<T extends string> {
   value: T;
   onChange: (value: T) => void;
   disabled?: boolean;
+  lockedHintKey?: string;
 }
 
 const LockedHint = styled.p`
@@ -89,11 +90,15 @@ const LockedHint = styled.p`
   line-height: 1.4;
 `;
 
-const SegmentedControl = <T extends string>({ label, options, value, onChange, disabled = false }: Props<T>) => {
+const SegmentedControl = <T extends string>({ label, options, value, onChange, disabled = false, lockedHintKey = "a11y.lockedOption" }: Props<T>) => {
   const { t } = useTranslation();
   const hintId = useId();
   const [lockedHintVisible, setLockedHintVisible] = useState(false);
   const hasLocked = options.some((option) => option.locked);
+  const showLockedHint = (value: T) => {
+    const option = options.find((entry) => entry.value === value);
+    if (option?.locked) setLockedHintVisible(true);
+  };
   return (
     <Container role="group" aria-label={label}>
       {options.map((option) => {
@@ -111,9 +116,10 @@ const SegmentedControl = <T extends string>({ label, options, value, onChange, d
             aria-describedby={locked && hasLocked ? hintId : undefined}
             onClick={() => {
               if (locked) {
-                setLockedHintVisible(true);
+                showLockedHint(option.value);
                 return;
               }
+              setLockedHintVisible(false);
               onChange(option.value);
             }}
           >
@@ -129,7 +135,7 @@ const SegmentedControl = <T extends string>({ label, options, value, onChange, d
       })}
       {hasLocked && (
         <LockedHint id={hintId} role="status" aria-live="polite" hidden={!lockedHintVisible}>
-          {t("a11y.lockedOption")}
+          {t(lockedHintKey)}
         </LockedHint>
       )}
     </Container>

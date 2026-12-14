@@ -136,7 +136,9 @@ const ENERGY_TYPES = [
   "Colorless",
 ];
 
-const ATTACKING_ENERGY_TYPES = ENERGY_TYPES.filter((type) => type !== "Dragon");
+const ATTACKING_ENERGY_TYPES = ENERGY_TYPES.filter(
+  (type) => type !== "Dragon" && type !== "Metal" && type !== "Colorless"
+);
 
 const TierListPage = () => {
   const decksState = useDecks();

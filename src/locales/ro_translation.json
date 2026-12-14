@@ -12,7 +12,8 @@
     "selectLanguage": "Selectează limba",
     "switchToLight": "Comută la modul luminos",
     "switchToDark": "Comută la modul întunecat",
-    "lockedOption": "Această opțiune este doar pentru Supporter."
+    "lockedOption": "Această opțiune este doar pentru Supporter.",
+    "lockedOptionFree": "Conectează-te gratuit pentru a folosi această vizualizare."
   },
   "premium": {
     "title": "Susținător",

@@ -35,6 +35,7 @@ const WindowToggle = () => {
       options={options}
       value={window}
       onChange={setWindow}
+      lockedHintKey={account === "guest" || account === "loading" ? "a11y.lockedOptionFree" : "a11y.lockedOption"}
     />
   );
 };

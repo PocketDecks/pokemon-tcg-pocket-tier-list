@@ -866,22 +866,15 @@ const HubPage = () => {
                     </div>
                   );
                 })}
-                {foldedCount > 0 && (
+                {(foldedCount > 0 || (showAllAggregated && aggregated.some((row) => isFoldedCard(row.percent)))) && (
                   <FoldButton
                     type="button"
                     aria-expanded={showAllAggregated}
-                    onClick={() => setShowAllAggregated(true)}
+                    onClick={() => setShowAllAggregated((current) => !current)}
                   >
-                    {t("deckHub.showRareCards", { count: foldedCount })}
-                  </FoldButton>
-                )}
-                {showAllAggregated && foldedCount === 0 && aggregated.some((row) => isFoldedCard(row.percent)) && (
-                  <FoldButton
-                    type="button"
-                    aria-expanded={showAllAggregated}
-                    onClick={() => setShowAllAggregated(false)}
-                  >
-                    {t("deckHub.hideRareCards")}
+                    {showAllAggregated && foldedCount === 0
+                      ? t("deckHub.hideRareCards")
+                      : t("deckHub.showRareCards", { count: foldedCount })}
                   </FoldButton>
                 )}
               </>

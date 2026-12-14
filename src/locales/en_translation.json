@@ -12,7 +12,8 @@
     "selectLanguage": "Select language",
     "switchToLight": "Switch to light mode",
     "switchToDark": "Switch to dark mode",
-    "lockedOption": "This option is for Supporters only."
+    "lockedOption": "This option is for Supporters only.",
+    "lockedOptionFree": "Sign in free to use this window."
   },
   "premium": {
     "title": "Supporter",

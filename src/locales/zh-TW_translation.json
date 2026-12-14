@@ -12,7 +12,8 @@
     "selectLanguage": "選擇語言",
     "switchToLight": "切換到淺色模式",
     "switchToDark": "切換到深色模式",
-    "lockedOption": "此選項僅供 Supporter 使用。"
+    "lockedOption": "此選項僅供 Supporter 使用。",
+    "lockedOptionFree": "免費登入後即可使用此檢視。"
   },
   "premium": {
     "title": "支持者",

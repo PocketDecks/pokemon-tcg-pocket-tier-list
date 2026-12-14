@@ -12,7 +12,8 @@
     "selectLanguage": "언어 선택",
     "switchToLight": "라이트 모드로 전환",
     "switchToDark": "다크 모드로 전환",
-    "lockedOption": "이 옵션은 Supporter 전용입니다."
+    "lockedOption": "이 옵션은 Supporter 전용입니다.",
+    "lockedOptionFree": "이 보기를 사용하려면 무료로 로그인하세요."
   },
   "premium": {
     "title": "서포터",

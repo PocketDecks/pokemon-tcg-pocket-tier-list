@@ -12,7 +12,8 @@
     "selectLanguage": "Selecionar idioma",
     "switchToLight": "Mudar para o modo claro",
     "switchToDark": "Mudar para o modo escuro",
-    "lockedOption": "Esta opção é apenas para Supporters."
+    "lockedOption": "Esta opção é apenas para Supporters.",
+    "lockedOptionFree": "Entre gratuitamente para usar esta janela."
   },
   "premium": {
     "title": "Apoiante",

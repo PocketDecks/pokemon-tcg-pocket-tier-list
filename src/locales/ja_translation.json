@@ -12,7 +12,8 @@
     "selectLanguage": "言語を選択",
     "switchToLight": "ライトモードに切り替え",
     "switchToDark": "ダークモードに切り替え",
-    "lockedOption": "このオプションはSupporter専用です。"
+    "lockedOption": "このオプションはSupporter専用です。",
+    "lockedOptionFree": "この表示を使うには無料でサインインしてください。"
   },
   "premium": {
     "title": "サポーター",

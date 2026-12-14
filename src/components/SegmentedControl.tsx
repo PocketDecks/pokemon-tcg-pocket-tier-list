@@ -15,7 +15,7 @@ const Container = styled.div`
   box-sizing: border-box;
 
   @media (max-width: 900px) {
-    flex-wrap: nowrap;
+    flex-wrap: wrap;
   }
 `;
 
@@ -81,7 +81,7 @@ interface Props<T extends string> {
 }
 
 const LockedHint = styled.p`
-  flex-basis: 100%;
+  flex: 0 0 100%;
   width: 100%;
   margin: 0.6rem 0.2rem 0;
   color: var(--text-muted);

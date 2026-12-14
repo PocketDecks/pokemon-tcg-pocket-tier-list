@@ -101,7 +101,7 @@
   },
   "../public/data/data-version.json": {
     "bytes": 34,
-    "sha256": "11f620fc00aec5576f49acec37db248969741b727946735a4d6aaeb24eb8a932"
+    "sha256": "9707d87e46d3de64846166c863312f990c2c739638a7710777becb611bbb221c"
   },
   "../src/data/premium-deck-slugs.json": {
     "bytes": 3,

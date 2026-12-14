@@ -299,7 +299,8 @@ describe("DeckHubPage", () => {
     renderAt("/deck/mega-greninja-ex");
 
     expect(await screen.findByText("Card breakdown")).toBeTruthy();
-    expect(screen.getByText("Live deck statistics are unavailable right now. The archive below is still current")).toBeTruthy();
+    expect(screen.getByText(/unavailable for the .* window/)).toBeTruthy();
+    expect(screen.queryByText(/archive below is still current/)).toBeNull();
     expect(screen.queryByText("Variant history")).toBeNull();
   });
 });
@@ -835,7 +836,7 @@ describe("DeckHubPage card breakdown", () => {
     renderAt("/deck/mega-greninja-ex");
 
     expect(await screen.findByText("Card breakdown")).toBeTruthy();
-    expect(screen.getAllByText("Live deck statistics are unavailable right now. The archive below is still current").length).toBeGreaterThan(0);
+    expect(screen.getAllByText("Live deck statistics are unavailable right now.").length).toBeGreaterThan(0);
     expect(screen.queryByText("No published lists for this archetype in the selected window yet.")).toBeNull();
   });
 });

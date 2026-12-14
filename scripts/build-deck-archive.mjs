@@ -5,6 +5,7 @@ import { byCodeUnit } from "./compare.js";
 import { deckArchetypeSlug, deckVariantSlug, hubDisplayName } from "./deck-archetype.mjs";
 import { writeFileAtomic } from "./atomic-write.mjs";
 import { isMainModule } from "./is-main-module.mjs";
+import { DELUXE_EXPANSION_IDS } from "../src/app/expansion-policy.mjs";
 
 const ROOT = path.join(import.meta.dirname, "..");
 const DATA_FILE = path.join(ROOT, "public", "data", "best-decks.json");
@@ -182,10 +183,74 @@ export const variantStateFromHubs = (hubs) => {
   const state = new Map();
   for (const hub of hubs) {
     for (const variant of hub.variants) {
-      state.set(variant.variant, { cards: variant.cards, peakShare: variant.peakShare, peakDate: variant.peakDate });
+      state.set(variant.variant, {
+        cards: variant.cards,
+        peakShare: variant.peakShare,
+        peakDate: variant.peakDate,
+        eras: variant.eras ?? [],
+      });
     }
   }
   return state;
+};
+
+export const eraBoundaries = (expansions) =>
+  expansions
+    .filter((expansion) => expansion.release_date && !DELUXE_EXPANSION_IDS.has(expansion.id))
+    .sort((a, b) => a.release_date.localeCompare(b.release_date))
+    .map((expansion, index, list) => ({
+      id: expansion.id,
+      start: expansion.release_date,
+      end: list[index + 1]?.release_date ?? null,
+    }));
+
+// One immutable publish per era. Each era keeps its last committed deck
+// file, so the era list answers what that era's publish contained instead
+// of when a variant was first sighted.
+export const eraPublishDates = (snapshots, eras) => {
+  const picks = new Map();
+  for (const { date } of snapshots) {
+    for (const era of eras) {
+      if (date < era.start) continue;
+      if (era.end !== null && date >= era.end) continue;
+      const current = picks.get(era.id);
+      if (current === undefined || date > current) picks.set(era.id, date);
+    }
+  }
+  return picks;
+};
+
+export const variantErasFromSnapshots = (snapshots, eras, liveDecks, liveDate) => {
+  const picks = eraPublishDates(snapshots, eras);
+  const currentEra = eras.find(
+    (era) => liveDate >= era.start && (era.end === null || liveDate < era.end)
+  );
+  if (currentEra !== undefined) picks.set(currentEra.id, liveDate);
+  const wanted = new Set(picks.values());
+  const byDate = new Map();
+  for (const snapshot of snapshots) {
+    if (wanted.has(snapshot.date)) byDate.set(snapshot.date, snapshot.decks);
+  }
+  byDate.set(liveDate, liveDecks);
+  const sightings = new Map();
+  for (const [eraId, date] of picks) {
+    const decks = byDate.get(date);
+    if (decks === undefined) continue;
+    for (const deck of decks) {
+      const variant = deckVariantSlug(deck.name);
+      const list = sightings.get(variant) ?? [];
+      if (!list.some((entry) => entry.era === eraId)) {
+        list.push({ era: eraId, date });
+      }
+      sightings.set(variant, list);
+    }
+  }
+  // The live read can predate the last committed publish in the current era;
+  // keep either date, never an earlier era for it.
+  for (const entry of sightings.values()) {
+    entry.sort((a, b) => a.date.localeCompare(b.date));
+  }
+  return sightings;
 };
 
 export const hubFilesFromState = (archive, state) => {
@@ -198,8 +263,8 @@ export const hubFilesFromState = (archive, state) => {
         hub,
         name: hubDisplayName(entries),
         variants: entries.map((entry) => {
-          const record = state.get(entry.variant) ?? { cards: [], peakShare: null, peakDate: null };
-          return {
+          const record = state.get(entry.variant) ?? { cards: [], peakShare: null, peakDate: null, eras: [] };
+          const variantRecord = {
             variant: entry.variant,
             name: entry.name,
             firstSeen: entry.firstSeen,
@@ -208,6 +273,8 @@ export const hubFilesFromState = (archive, state) => {
             peakDate: record.peakDate,
             cards: record.cards,
           };
+          if (record.eras && record.eras.length > 0) variantRecord.eras = record.eras;
+          return variantRecord;
         }),
       },
     ])
@@ -256,6 +323,47 @@ function* snapshotsNewestFirst(calendarEnd) {
   }
 }
 
+function* snapshotsAll() {
+  const dates = new Map();
+  for (const commit of snapshotCommits().reverse()) {
+    const date = snapshotDate(commit);
+    dates.set(date, commit);
+  }
+  const eras = eraBoundaries(readExpansions());
+  const picks = eraPublishDates(
+    [...dates.keys()].map((date) => ({ date })),
+    eras
+  );
+  const wanted = new Set(picks.values());
+  for (const [date, commit] of dates) {
+    if (!wanted.has(date)) continue;
+    yield {
+      date,
+      decks: readJsonFromText(
+        execFileSync("git", ["show", `${commit}:public/data/best-decks.json`], {
+          cwd: ROOT,
+          encoding: "utf8",
+          maxBuffer: 256 * 1024 * 1024,
+        })
+      ),
+    };
+  }
+}
+
+const readExpansions = () => {
+  try {
+    const parsed = JSON.parse(
+      fs.readFileSync(
+        path.join(ROOT, "node_modules", "pokemon-tcg-pocket-cards", "data", "v5", "expansions.min.json"),
+        "utf8"
+      )
+    );
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+};
+
 const main = () => {
   const seeding = process.argv.includes("--seed");
   const archive = seeding ? mergeCurrent(seedArchive()) : mergeCurrent(readJson(OUT_FILE));
@@ -265,6 +373,22 @@ const main = () => {
     ? variantStateFromSnapshots(snapshotsNewestFirst(calendarEnd), ranges)
     : variantStateFromHubs(readHubFiles());
   const state = applyLive(history, readJson(DATA_FILE), calendarEnd);
+  if (seeding || process.argv.includes("--eras")) {
+    const expansions = readExpansions();
+    if (expansions.length > 0) {
+      const eras = eraBoundaries(expansions);
+      const sightings = variantErasFromSnapshots(
+        [...snapshotsAll()],
+        eras,
+        readJson(DATA_FILE),
+        calendarEnd
+      );
+      for (const [variant, record] of state) {
+        const eraSightings = sightings.get(variant);
+        if (eraSightings !== undefined && eraSightings.length > 0) record.eras = eraSightings;
+      }
+    }
+  }
   const hubs = hubFilesFromState(archive, state);
   const output = `${JSON.stringify(archive, null, 2)}\n`;
   if (process.argv.includes("--check")) {

@@ -3,6 +3,7 @@ import { PipelineTrendRow } from "../types/pipeline-data";
 import { useMetaWindow } from "./use-meta-window";
 import { useAccountState, windowAllowedForAccount } from "./use-is-premium";
 import { loadWindowArtefact } from "./meta-window";
+import { trendsKey } from "./query-keys";
 
 // Windowed trends follow the active window and the account ladder. A window
 // the account may not read reports unavailable instead of another window's rows.
@@ -28,7 +29,7 @@ const usePipelineTrends = () => {
   const account = useAccountState();
   const allowed = windowAllowedForAccount(account, window);
   const query = useQuery<PipelineTrendRow[], Error>({
-    queryKey: ["historical-trends", window],
+    queryKey: trendsKey(window),
     retry: false,
     staleTime: Infinity,
     enabled: allowed,

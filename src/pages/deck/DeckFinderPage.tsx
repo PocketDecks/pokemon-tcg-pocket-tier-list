@@ -219,6 +219,8 @@ const DeckFinderPage = () => {
 
   if (!deck) {
     return (
+      <>
+        <WindowToggle />
       <DeckEmptyState
         shrug={t("deckPage.notEnoughShrug")}
         message={
@@ -229,6 +231,7 @@ const DeckFinderPage = () => {
         onUndo={undoMissing}
         undoDisabled={!canUndo}
       />
+      </>
     );
   }
 

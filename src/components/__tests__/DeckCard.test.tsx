@@ -69,6 +69,19 @@ describe("DeckCard", () => {
     expect(images[1].getAttribute("srcset")).toContain("96w");
   });
 
+  it("shows the game count on the tile and in its accessible name", () => {
+    render(
+      <MemoryRouter>
+        <DeckCard deck={deck} metaShare={metaShare} metaShareLabel="Meta share" />
+      </MemoryRouter>
+    );
+
+    expect(screen.getByTestId("deck-card-games-badge")).toHaveTextContent("compare.gameCount");
+    expect(
+      screen.getByRole("link", { name: /compare\.gameCount/ })
+    ).toBeInTheDocument();
+  });
+
   it("uses the neutral share style and no trend arrow inside the dead-band", () => {
     render(
       <MemoryRouter>
@@ -108,7 +121,7 @@ describe("DeckCard", () => {
     );
 
     expect(
-      screen.getByRole("link", { name: "Mega Blaziken ex / Greninja, Meta share 10.0%" })
+      screen.getByRole("link", { name: "Mega Blaziken ex / Greninja, Meta share 10.0%, compare.gameCount" })
     ).toBeInTheDocument();
     expect(screen.getAllByRole("link")).toHaveLength(1);
   });
@@ -367,7 +380,7 @@ describe("DeckCard guide badge", () => {
     // the guide availability rides the focused link's accessible name
     expect(screen.getByTitle("Meta share")).toBeTruthy();
     expect(
-      screen.getByRole("link", { name: "Card One / Greninja, Meta share 10.0%, Guide available" })
+      screen.getByRole("link", { name: "Card One / Greninja, Meta share 10.0%, compare.gameCount, Guide available" })
     ).toBeInTheDocument();
     expect(screen.getAllByRole("link")).toHaveLength(1);
     // the sign itself is never a tab stop
@@ -384,7 +397,7 @@ describe("DeckCard guide badge", () => {
     const tile = screen.getByTestId("deck-card-tile");
     await user.tab();
     // the deck link is the card's only tab stop and it announces the guide
-    expect(document.activeElement).toBe(screen.getByRole("link", { name: "Card One / Greninja, Meta share 10.0%, Guide available" }));
+    expect(document.activeElement).toBe(screen.getByRole("link", { name: "Card One / Greninja, Meta share 10.0%, compare.gameCount, Guide available" }));
     await user.tab();
     // the next stop has left the whole tile: neither the secondary art nor the
     // sign may catch it

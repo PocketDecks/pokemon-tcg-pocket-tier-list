@@ -439,7 +439,8 @@
     "liveSummary_other": "{{count}} aktive Varianten im aktuellen Meta, die stärksten Listen zuerst",
     "notInMeta": "Nicht im aktuellen {{expansion}}-Meta. Durchsuche die Tier-Liste nach aktuellen Deck-Rankings",
     "expansionFallback": "Erweiterung",
-    "unavailable": "Live-Deckstatistiken sind momentan nicht verfügbar. Das Archiv unten ist weiterhin aktuell",
+    "unavailable": "Live-Deckstatistiken sind momentan nicht verfügbar.",
+    "cardBreakdownUnavailable": "Deckarchivdaten sind für das {{window}}-Fenster momentan nicht verfügbar.",
     "seenFrom": "Gesehen von {{from}} bis {{to}}",
     "winRate": "{{value}}% Siegrate",
     "metaShare": "{{value}}% Meta-Anteil",
@@ -565,6 +566,7 @@
   "common": {
     "loading": "Wird geladen...",
     "loadError": "Fehler beim Laden der Daten: {{message}}",
+    "loadErrorWindow": "Deckdaten sind für das {{window}}-Fenster momentan nicht verfügbar. {{message}}",
     "all": "Alle",
     "noCards": "Keine Karten gefunden",
     "noDecks": "Keine Decks gefunden"

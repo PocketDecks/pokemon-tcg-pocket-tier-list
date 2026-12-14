@@ -1,5 +1,10 @@
 import { useQuery } from "@tanstack/react-query";
 
+export interface HubEraSighting {
+  era: string;
+  date: string;
+}
+
 export interface HubVariantRecord {
   variant: string;
   name: string;
@@ -8,6 +13,7 @@ export interface HubVariantRecord {
   peakShare: number | null;
   peakDate: string | null;
   cards: string[];
+  eras?: HubEraSighting[];
 }
 
 export interface HubFile {

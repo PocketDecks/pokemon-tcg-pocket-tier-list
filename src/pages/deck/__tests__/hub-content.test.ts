@@ -2,7 +2,9 @@ import { describe, expect, it } from "vitest";
 import {
   aggregateCards,
   archiveEraForRecord,
+  archiveErasForRecord,
   archetypeTotals,
+  visibleArchiveRecords,
   cardGroupOf,
   coreCardsOf,
   hubPeak,
@@ -309,6 +311,32 @@ describe("archiveEraForRecord", () => {
 
   it("assigns a release-day record to the era starting that day", () => {
     expect(archiveEraForRecord(record({ variant: "d", firstSeen: "2025-12-17", lastSeen: "2025-12-17" }), eras)).toBe("b1a");
+  });
+});
+
+describe("frozen era publishes", () => {
+  const eras = [
+    { id: "b4a", name: "Team Rocket", start: "2026-08-27", end: "2026-10-29" },
+    { id: "c1", name: "Dual Fusion", start: "2026-10-29", end: null },
+  ];
+
+  it("lists every frozen publish era for a long-lived variant", () => {
+    const frozen = record({
+      variant: "altaria",
+      firstSeen: "2025-12-01",
+      lastSeen: "2026-12-11",
+      eras: [
+        { era: "b4a", date: "2026-10-27" },
+        { era: "c1", date: "2026-12-11" },
+      ],
+    });
+    expect(archiveErasForRecord(frozen, eras)).toEqual(["b4a", "c1"]);
+    expect(visibleArchiveRecords([frozen], "c1", eras)).toEqual([frozen]);
+  });
+
+  it("falls back to first sighting for records without frozen eras", () => {
+    const legacy = record({ variant: "legacy", firstSeen: "2026-09-01", lastSeen: "2026-12-11" });
+    expect(archiveErasForRecord(legacy, eras)).toEqual(["b4a"]);
   });
 });
 

@@ -189,7 +189,7 @@ const TierListPage = () => {
             <WindowToggle />
           </WindowToggleCorner>
         </MobileMeta>
-        <div role="alert">{t("common.loadError", { message: decksState.error.message })}</div>
+        <div role="alert">{t("common.loadErrorWindow", { window: t(`window.${metaWindow}`), message: decksState.error.message })}</div>
         <RetryButton
           type="button"
           onClick={() => {

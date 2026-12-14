@@ -439,7 +439,8 @@
     "liveSummary_other": "{{count}} varianti attive nel meta attuale, con le liste più forti per prime",
     "notInMeta": "Non presente nel meta {{expansion}} attuale. Consulta la lista dei tier per le classifiche attuali",
     "expansionFallback": "espansione",
-    "unavailable": "Le statistiche dei mazzi in tempo reale non sono disponibili al momento. L'archivio qui sotto è comunque aggiornato",
+    "unavailable": "Le statistiche dei mazzi in tempo reale non sono disponibili al momento.",
+    "cardBreakdownUnavailable": "I dati dell'archivio dei mazzi non sono disponibili per la finestra {{window}} al momento.",
     "seenFrom": "Visto dal {{from}} al {{to}}",
     "winRate": "{{value}}% di vittorie",
     "metaShare": "{{value}}% del meta",
@@ -566,6 +567,7 @@
   "common": {
     "loading": "Caricamento...",
     "loadError": "Errore durante il caricamento dei dati: {{message}}",
+    "loadErrorWindow": "I dati del mazzo non sono disponibili per la finestra {{window}} al momento. {{message}}",
     "all": "Tutte",
     "noCards": "Nessuna carta trovata",
     "noDecks": "Nessun mazzo trovato"

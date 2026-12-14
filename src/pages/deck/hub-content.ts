@@ -182,6 +182,25 @@ export const archiveEraForRecord = (
   return null;
 };
 
+export const archiveErasForRecord = (
+  record: Pick<HubVariantRecord, "eras" | "firstSeen" | "lastSeen">,
+  eras: readonly ArchiveEra[]
+): string[] => {
+  if (record.eras !== undefined && record.eras.length > 0) {
+    const known = new Set(eras.map((era) => era.id));
+    return [...new Set(record.eras.map((sighting) => sighting.era).filter((id) => known.has(id)))];
+  }
+  const fallback = archiveEraForRecord(record, eras);
+  return fallback === null ? [] : [fallback];
+};
+
+export const visibleArchiveRecords = (
+  records: HubVariantRecord[],
+  era: string,
+  eras: readonly ArchiveEra[]
+): HubVariantRecord[] =>
+  records.filter((record) => archiveErasForRecord(record, eras).includes(era));
+
 export interface ArchetypeTotals {
   winRate: number | null;
   totalGames: number;

@@ -438,7 +438,8 @@
     "liveSummary_other": "現在のメタで{{count}}件のバリエーションが使用中です。最も強いリストを先頭に表示しています",
     "notInMeta": "現在の{{expansion}}のメタには含まれていません。現在のデッキランキングはティアリストで確認できます",
     "expansionFallback": "拡張パック",
-    "unavailable": "ライブのデッキ統計は現在利用できません。下のアーカイブは最新です",
+    "unavailable": "ライブのデッキ統計は現在利用できません。",
+    "cardBreakdownUnavailable": "{{window}}ウィンドウのデッキアーカイブデータは現在利用できません。",
     "seenFrom": "{{from}}から{{to}}まで確認",
     "winRate": "勝率 {{value}}%",
     "metaShare": "メタシェア {{value}}%",
@@ -564,6 +565,7 @@
   "common": {
     "loading": "読み込み中...",
     "loadError": "データを読み込めませんでした: {{message}}",
+    "loadErrorWindow": "{{window}}ウィンドウのデッキデータは現在利用できません。{{message}}",
     "all": "すべて",
     "noCards": "カードが見つかりません",
     "noDecks": "デッキが見つかりません"

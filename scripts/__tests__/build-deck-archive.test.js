@@ -6,10 +6,13 @@ const path = require("node:path");
 const {
   applyLive,
   deckShare,
+  eraBoundaries,
+  eraPublishDates,
   hubFileIssues,
   hubFileText,
   hubFilesFromState,
   listCardIds,
+  variantErasFromSnapshots,
   variantStateFromHubs,
   variantStateFromSnapshots,
 } = require("../build-deck-archive.mjs");
@@ -142,7 +145,7 @@ test("hub files list every variant with its name, dates, peak and cards", () => 
 test("state read back from hub files matches the state that wrote them", () => {
   const restored = variantStateFromHubs([...hubFilesFromState(archive, state).values()]);
   for (const [variant, expected] of state) {
-    assert.deepEqual(restored.get(variant), expected, variant);
+    assert.deepEqual(restored.get(variant), { ...expected, eras: [] }, variant);
   }
 });
 
@@ -207,4 +210,42 @@ test("lists without scores keep the first list with cards", () => {
     lists: [{ cards: [] }, { cards: ["1:a1-001"] }, { cards: ["2:b1-002"] }],
   };
   assert.deepEqual(listCardIds(deck), ["1:a1-001"]);
+});
+
+test("era boundaries skip Deluxe packs and chain end dates", () => {
+  const eras = eraBoundaries([
+    { id: "a4b", release_date: "2025-09-30" },
+    { id: "c1", release_date: "2026-10-29" },
+    { id: "b1", release_date: "2025-10-30" },
+  ]);
+  assert.deepEqual(eras, [
+    { id: "b1", start: "2025-10-30", end: "2026-10-29" },
+    { id: "c1", start: "2026-10-29", end: null },
+  ]);
+});
+
+test("one publish per era keeps the last deck file inside the era", () => {
+  const eras = [
+    { id: "b4a", start: "2026-08-27", end: "2026-10-29" },
+    { id: "c1", start: "2026-10-29", end: null },
+  ];
+  const picks = eraPublishDates(
+    [{ date: "2026-10-27" }, { date: "2026-09-01" }, { date: "2026-12-11" }, { date: "2026-08-01" }],
+    eras
+  );
+  assert.equal(picks.get("b4a"), "2026-10-27");
+  assert.equal(picks.get("c1"), "2026-12-11");
+  const sightings = variantErasFromSnapshots(
+    [
+      { date: "2026-10-27", decks: [{ name: "Alpha-B1-001" }, { name: "Alpha-B1-001" }] },
+      { date: "2026-12-11", decks: [{ name: "Alpha-B1-001" }] },
+    ],
+    eras,
+    [{ name: "Alpha-B1-001" }],
+    "2026-12-12"
+  );
+  assert.deepEqual(sightings.get("alpha-b1-001"), [
+    { era: "b4a", date: "2026-10-27" },
+    { era: "c1", date: "2026-12-12" },
+  ]);
 });

@@ -438,7 +438,8 @@
     "liveSummary_other": "当前环境中有 {{count}} 个在线变体，最强的列表优先显示",
     "notInMeta": "不在当前{{expansion}}环境中。请浏览强度榜查看当前卡组排名",
     "expansionFallback": "扩展包",
-    "unavailable": "目前无法获取实时卡组数据。下方的存档仍然是最新的",
+    "unavailable": "目前无法获取实时卡组数据。",
+    "cardBreakdownUnavailable": "{{window}}窗口的卡组存档数据目前不可用。",
     "seenFrom": "出现于 {{from}} 至 {{to}}",
     "winRate": "胜率 {{value}}%",
     "metaShare": "环境占比 {{value}}%",
@@ -564,6 +565,7 @@
   "common": {
     "loading": "加载中...",
     "loadError": "数据加载失败：{{message}}",
+    "loadErrorWindow": "{{window}}窗口的卡组数据目前不可用。{{message}}",
     "all": "全部",
     "noCards": "未找到卡牌",
     "noDecks": "未找到牌组"

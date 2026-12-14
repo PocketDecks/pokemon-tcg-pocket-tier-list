@@ -440,7 +440,8 @@
     "liveSummary_other": "{{count}} variante active în metagame-ul actual, cu cele mai puternice liste primele",
     "notInMeta": "Nu este în metagame-ul {{expansion}} actual. Consultă tier list-ul pentru clasamentele actuale",
     "expansionFallback": "expansiune",
-    "unavailable": "Statisticile live ale deck-urilor nu sunt disponibile acum. Arhiva de mai jos este totuși actuală",
+    "unavailable": "Statisticile live ale deck-urilor nu sunt disponibile acum.",
+    "cardBreakdownUnavailable": "Datele de arhivă ale deck-urilor nu sunt disponibile pentru fereastra {{window}} acum.",
     "seenFrom": "Văzut din {{from}} până în {{to}}",
     "winRate": "{{value}}% rată de victorii",
     "metaShare": "{{value}}% din metagame",
@@ -567,6 +568,7 @@
   "common": {
     "loading": "Se încarcă...",
     "loadError": "Eroare la încărcarea datelor: {{message}}",
+    "loadErrorWindow": "Datele deck-ului nu sunt disponibile pentru fereastra {{window}} acum. {{message}}",
     "all": "Toate",
     "noCards": "Nu s-au găsit cărți",
     "noDecks": "Nu s-au găsit pachete"

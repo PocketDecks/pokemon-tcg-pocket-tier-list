@@ -29,3 +29,17 @@ export const metaShareKey = (window: WindowId, tier: ArtefactTier) =>
     : (["meta-share", window, tier] as const);
 
 export const premiumCodeKey = (uid: string) => [SUPPORTER_SCOPE, "code", uid] as const;
+
+// Card scores and trends read a Supporter artefact in premium windows, so
+// those reads live under the supporter prefix for those windows. Public
+// windows keep a shared key. The same split drops a previous account's rows
+// on sign-out and on a direct account switch.
+export const cardScoresKey = (window: WindowId) =>
+  isPremiumWindow(window)
+    ? ([SUPPORTER_SCOPE, "card-scores", window] as const)
+    : (["card-scores", window] as const);
+
+export const trendsKey = (window: WindowId) =>
+  isPremiumWindow(window)
+    ? ([SUPPORTER_SCOPE, "historical-trends", window] as const)
+    : (["historical-trends", window] as const);

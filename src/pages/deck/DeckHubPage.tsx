@@ -34,7 +34,8 @@ import CoreCardSection from "./CoreCardSection";
 import NotFoundPage from "../not-found/NotFoundPage";
 import {
   aggregateCards,
-  archiveEraForRecord,
+  archiveErasForRecord,
+  visibleArchiveRecords,
   archetypeTotals,
   isFoldedCard,
   resolvableListCount,
@@ -519,12 +520,7 @@ const HubPage = () => {
     if (previousHubSlug.current === hubSlug) return;
     previousHubSlug.current = hubSlug;
     setShowAllAggregated(false);
-    if (searchParams.has("era")) {
-      const next = new URLSearchParams(searchParams);
-      next.delete("era");
-      setSearchParams(next, { replace: true });
-    }
-  }, [hubSlug, searchParams, setSearchParams]);
+  }, [hubSlug]);
   const account = useAccountState();
   const { t, i18n } = useTranslation();
   const { theme } = useTheme();
@@ -576,14 +572,11 @@ const HubPage = () => {
     end: datedExpansions[index + 1]?.release_date ?? null,
   }));
   const erasWithRecords = new Set(
-    records.flatMap((record) => {
-      const era = archiveEraForRecord(record, archiveEras);
-      return era === null ? [] : [era];
-    })
+    records.flatMap((record) => archiveErasForRecord(record, archiveEras))
   );
   const offeredArchiveEras = archiveEras.filter((era) => erasWithRecords.has(era.id));
   const visibleRecords = account === "supporter" && archiveEra !== ""
-    ? records.filter((record) => archiveEraForRecord(record, archiveEras) === archiveEra)
+    ? visibleArchiveRecords(records, archiveEra, archiveEras)
     : records;
   const recordSeen = hubSeenRange(records.length > 0 ? records : variants);
   const strongest = liveVariants[0];
@@ -827,7 +820,7 @@ const HubPage = () => {
           {hubQuery.isError ? (
             <Section>
               <SectionTitle>{t("deckHub.cardBreakdown")}</SectionTitle>
-              <Muted>{t("deckHub.unavailable")}</Muted>
+              <Muted>{t("deckHub.cardBreakdownUnavailable", { window: t(`window.${metaWindowForHub}`) })}</Muted>
             </Section>
           ) : (
           <>

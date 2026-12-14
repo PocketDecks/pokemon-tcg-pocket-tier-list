@@ -439,7 +439,8 @@
     "liveSummary_other": "{{count}} live variants in the current meta, with the strongest list shown first",
     "notInMeta": "Not in the current {{expansion}} meta. Browse the tier list for current deck rankings",
     "expansionFallback": "expansion",
-    "unavailable": "Live deck statistics are unavailable right now. The archive below is still current",
+    "unavailable": "Live deck statistics are unavailable right now.",
+    "cardBreakdownUnavailable": "Deck archive data is unavailable for the {{window}} window right now.",
     "seenFrom": "Seen from {{from}} to {{to}}",
     "winRate": "{{value}}% win rate",
     "metaShare": "{{value}}% meta share",
@@ -565,6 +566,7 @@
   "common": {
     "loading": "Loading...",
     "loadError": "Error loading data: {{message}}",
+    "loadErrorWindow": "Deck data is unavailable for the {{window}} window right now. {{message}}",
     "all": "All",
     "noCards": "No cards found",
     "noDecks": "No decks found"

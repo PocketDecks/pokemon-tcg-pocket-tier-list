@@ -439,7 +439,8 @@
     "liveSummary_other": "{{count}} variantes activas en el meta actual, con las listas más fuertes primero",
     "notInMeta": "No está en el meta de {{expansion}} actual. Consulta la lista de niveles para ver los rankings actuales",
     "expansionFallback": "expansión",
-    "unavailable": "Las estadísticas de mazos en directo no están disponibles ahora. El archivo de abajo sigue actualizado",
+    "unavailable": "Las estadísticas de mazos en directo no están disponibles ahora.",
+    "cardBreakdownUnavailable": "Los datos del archivo de mazos no están disponibles para la ventana {{window}} ahora.",
     "seenFrom": "Visto desde {{from}} hasta {{to}}",
     "winRate": "{{value}}% de victorias",
     "metaShare": "{{value}}% del meta",
@@ -566,6 +567,7 @@
   "common": {
     "loading": "Cargando...",
     "loadError": "Error al cargar los datos: {{message}}",
+    "loadErrorWindow": "Los datos del mazo no están disponibles para la ventana {{window}} ahora. {{message}}",
     "all": "Todas",
     "noCards": "No se encontraron cartas",
     "noDecks": "No se encontraron mazos"

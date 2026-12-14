@@ -438,7 +438,8 @@
     "liveSummary_other": "目前環境中有 {{count}} 個即時變體，最強的列表優先顯示",
     "notInMeta": "不在目前的{{expansion}}環境中。請瀏覽強度榜查看目前牌組排名",
     "expansionFallback": "擴充包",
-    "unavailable": "目前無法取得即時牌組數據。下方的存檔仍是最新的",
+    "unavailable": "目前無法取得即時牌組數據。",
+    "cardBreakdownUnavailable": "{{window}}視窗的牌組存檔資料目前無法取得。",
     "seenFrom": "出現於 {{from}} 至 {{to}}",
     "winRate": "勝率 {{value}}%",
     "metaShare": "環境佔比 {{value}}%",
@@ -564,6 +565,7 @@
   "common": {
     "loading": "載入中...",
     "loadError": "資料載入失敗：{{message}}",
+    "loadErrorWindow": "{{window}}窗口的牌組資料目前無法取得。{{message}}",
     "all": "全部",
     "noCards": "找不到卡牌",
     "noDecks": "找不到牌組"

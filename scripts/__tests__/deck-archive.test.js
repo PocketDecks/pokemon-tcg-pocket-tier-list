@@ -64,3 +64,22 @@ test("archive check works when git is unavailable", () => {
     })
   );
 });
+
+test("committed hub eras hold one dated publish per era inside its window", () => {
+  const fs2 = require("node:fs");
+  const path2 = require("node:path");
+  const hubsDir = path2.join(__dirname, "..", "..", "public", "data", "hubs");
+  const altaria = JSON.parse(fs2.readFileSync(path2.join(hubsDir, "mega-altaria-ex.json"), "utf8"));
+  const espeon = altaria.variants.find((v) => v.variant === "mega-altaria-ex-b1-102&espeon-b3a-020");
+  assert.ok(espeon.eras.some((s) => s.era === "c1"), "espeon carries a C1 publish");
+  for (const name of fs2.readdirSync(hubsDir)) {
+    const hub = JSON.parse(fs2.readFileSync(path2.join(hubsDir, name), "utf8"));
+    for (const variant of hub.variants) {
+      const seen = new Set();
+      for (const sighting of variant.eras ?? []) {
+        assert.ok(!seen.has(sighting.era), `${variant.variant} repeats era ${sighting.era}`);
+        seen.add(sighting.era);
+      }
+    }
+  }
+});

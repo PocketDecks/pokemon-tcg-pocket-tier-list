@@ -1,5 +1,5 @@
 import styled from "styled-components";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link, useParams, useSearchParams } from "react-router";
 import { useTranslation } from "react-i18next";
 import { useMarkContentReady } from "../../ads/ContentReadyContext";
@@ -522,14 +522,17 @@ const HubPage = () => {
     else next.set("era", nextEra);
     setSearchParams(next, { replace: true });
   };
+  const previousHubSlug = useRef<string | undefined>(hubSlug);
   useEffect(() => {
+    if (previousHubSlug.current === hubSlug) return;
+    previousHubSlug.current = hubSlug;
     setShowAllAggregated(false);
     if (searchParams.has("era")) {
       const next = new URLSearchParams(searchParams);
       next.delete("era");
       setSearchParams(next, { replace: true });
     }
-  }, [hubSlug]);
+  }, [hubSlug, searchParams, setSearchParams]);
   const account = useAccountState();
   const { t, i18n } = useTranslation();
   const { theme } = useTheme();

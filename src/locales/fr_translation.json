@@ -118,6 +118,7 @@
     "matchupsUnavailable": "Les données du deck ne se sont pas chargées. Rechargez la page pour réessayer.",
     "matchupsLoading": "Chargement des matchups",
     "loading": "Chargement du deck",
+    "loadUnavailable": "Les données du deck sont indisponibles pour la fenêtre {{window}} pour le moment. Essayez une autre fenêtre ci-dessus.",
     "shareQrPanel": "Code de deck et code QR",
     "shareQrTitle": "partager le QR",
     "shareQrHeading": "Scannez pour importer ce deck",
@@ -520,6 +521,7 @@
   "loadError": {
     "title": "Échec du chargement",
     "message": "Les scores de cartes n'ont pas pu être chargés. Réessayez.",
+    "windowUnavailable": "Les scores de cartes sont indisponibles pour la fenêtre {{window}} pour le moment.",
     "retry": "Réessayer",
     "errorTitle": "Un problème est survenu",
     "errorMessage": "Cette partie du site n'a pas pu être chargée. Recharger suffit souvent. Souvent.",

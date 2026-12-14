@@ -118,6 +118,7 @@
     "matchupsUnavailable": "덱 데이터를 불러오지 못했습니다. 페이지를 새로고침하여 다시 시도하세요.",
     "matchupsLoading": "매치업 불러오는 중",
     "loading": "덱 불러오는 중",
+    "loadUnavailable": "{{window}} 기간의 덱 데이터를 지금은 사용할 수 없습니다. 위에서 다른 기간을 선택해 보세요.",
     "shareQrPanel": "덱 코드 및 QR 코드",
     "shareQrTitle": "QR 공유",
     "shareQrHeading": "이 덱을 가져오려면 스캔하세요",
@@ -519,6 +520,7 @@
   "loadError": {
     "title": "불러오지 못했습니다",
     "message": "카드 점수를 불러오지 못했습니다. 다시 시도해 주세요.",
+    "windowUnavailable": "{{window}} 기간의 카드 점수는 지금 사용할 수 없습니다.",
     "retry": "다시 시도",
     "errorTitle": "문제가 발생했습니다",
     "errorMessage": "이 페이지 부분을 불러오지 못했습니다. 다시 로드하면 보통 해결됩니다. 보통.",

@@ -44,6 +44,7 @@ vi.mock("../../../app/use-meta-window", () => ({
 }));
 
 vi.mock("../DeckDetailPage", () => ({ __esModule: true, default: () => <p>live deck page</p> }));
+vi.mock("../DeckLoadError", () => ({ __esModule: true, default: () => <p>deck load error</p> }));
 vi.mock("../DeckHubPage", () => ({ __esModule: true, default: () => <p>hub page</p> }));
 vi.mock("../DeckPageSkeleton", () => ({ __esModule: true, default: () => <p>skeleton</p> }));
 vi.mock("../DeckPremiumGate", () => ({ __esModule: true, default: () => <p>premium gate</p> }));

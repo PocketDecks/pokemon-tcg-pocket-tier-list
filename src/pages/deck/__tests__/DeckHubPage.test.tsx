@@ -293,6 +293,15 @@ describe("DeckHubPage", () => {
     renderAt("/deck/does-not-exist");
     expect(screen.getByText("not found page")).toBeTruthy();
   });
+
+  it("shows the breakdown section with an unavailable line when the hub file fails", async () => {
+    stubHubFiles({});
+    renderAt("/deck/mega-greninja-ex");
+
+    expect(await screen.findByText("Card breakdown")).toBeTruthy();
+    expect(screen.getByText("Live deck statistics are unavailable right now. The archive below is still current")).toBeTruthy();
+    expect(screen.queryByText("Variant history")).toBeNull();
+  });
 });
 
 describe("DeckHubPage content", () => {

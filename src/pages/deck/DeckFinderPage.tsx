@@ -170,7 +170,14 @@ const DeckFinderPage = () => {
   // loading or "not enough cards" screens.
   useMarkContentReady(!!deck);
 
-  if (authLoading) return <DeckPageSkeleton showPanel={false} />;
+  if (authLoading) {
+    return (
+      <>
+        <WindowToggle />
+        <DeckPageSkeleton showPanel={false} />
+      </>
+    );
+  }
 
   if (needsSignIn) {
     return (
@@ -193,8 +200,22 @@ const DeckFinderPage = () => {
     );
   }
 
-  if (decksState.status === "loading") return <DeckPageSkeleton showPanel={false} />;
-  if (decksState.status === "error") return <Overlay>{t("common.loadError", { message: decksState.error.message })}</Overlay>;
+  if (decksState.status === "loading") {
+    return (
+      <>
+        <WindowToggle />
+        <DeckPageSkeleton showPanel={false} />
+      </>
+    );
+  }
+  if (decksState.status === "error") {
+    return (
+      <>
+        <WindowToggle />
+        <Overlay>{t("deckPage.loadUnavailable", { window: t(`window.${metaWindow}`) })}</Overlay>
+      </>
+    );
+  }
 
   if (!deck) {
     return (

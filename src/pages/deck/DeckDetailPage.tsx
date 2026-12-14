@@ -179,7 +179,7 @@ const DeckDetailPage = () => {
     return (
       <>
         <WindowToggle />
-        <Overlay>{t("common.loadError", { message: decksState.error.message })}</Overlay>
+        <Overlay>{t("deckPage.loadUnavailable", { window: t(`window.${metaWindow}`) })}</Overlay>
       </>
     );
   }
@@ -194,6 +194,8 @@ const DeckDetailPage = () => {
 
   if (extinct) {
     return (
+      <>
+        <WindowToggle />
       <DeckEmptyState
         shrug={t("deckPage.extinctShrug")}
         message={
@@ -209,6 +211,7 @@ const DeckDetailPage = () => {
         }
         onUndo={undoMissing}
       />
+      </>
     );
   }
 

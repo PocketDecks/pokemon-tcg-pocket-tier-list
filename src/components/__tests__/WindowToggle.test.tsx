@@ -74,6 +74,13 @@ describe("WindowToggle", () => {
     expect(screen.getAllByTestId("icon-lock")).toHaveLength(3);
   });
 
+  it("names guest 20d without the Supporter suffix", () => {
+    renderToggle();
+
+    expect(screen.getByRole("button", { name: "window.20d" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "window.10d (Premium)" })).toBeInTheDocument();
+  });
+
   it("adds 20d for a signed-in free account", () => {
     account.value = "free";
     renderToggle();

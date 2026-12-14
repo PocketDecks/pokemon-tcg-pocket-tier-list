@@ -118,6 +118,7 @@
     "matchupsUnavailable": "Os dados do deck não carregaram. Recarregue a página para tentar novamente.",
     "matchupsLoading": "A carregar confrontos",
     "loading": "A carregar deck",
+    "loadUnavailable": "Os dados do deck estão indisponíveis para a janela {{window}} agora. Tente outra janela acima.",
     "shareQrPanel": "Código do deck e código QR",
     "shareQrTitle": "partilhar QR",
     "shareQrHeading": "Digitalize para importar este deck",
@@ -520,6 +521,7 @@
   "loadError": {
     "title": "Falha ao carregar",
     "message": "As pontuações das cartas não puderam ser carregadas. Tente novamente.",
+    "windowUnavailable": "As pontuações das cartas estão indisponíveis para a janela {{window}} agora.",
     "retry": "Tentar novamente",
     "errorTitle": "Algo correu mal",
     "errorMessage": "Esta parte do site não foi carregada. Recarregar normalmente resolve. Normalmente.",

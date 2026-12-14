@@ -118,6 +118,7 @@
     "matchupsUnavailable": "Matchup-Daten konnten nicht geladen werden. Lade die Seite neu, um es erneut zu versuchen.",
     "matchupsLoading": "Matchups werden geladen",
     "loading": "Deck wird geladen",
+    "loadUnavailable": "Deckdaten sind für das {{window}}-Fenster momentan nicht verfügbar. Wähle oben ein anderes Fenster.",
     "shareQrPanel": "Deck-Code und QR-Code",
     "shareQrTitle": "QR teilen",
     "shareQrHeading": "Scanne, um dieses Deck zu importieren",
@@ -520,6 +521,7 @@
   "loadError": {
     "title": "Laden fehlgeschlagen",
     "message": "Kartenscores konnten nicht geladen werden. Erneut versuchen.",
+    "windowUnavailable": "Kartenscores sind für das {{window}}-Fenster momentan nicht verfügbar.",
     "retry": "Erneut versuchen",
     "errorTitle": "Etwas ist schiefgelaufen",
     "errorMessage": "Dieser Teil der Website konnte nicht geladen werden. Erneut laden hilft meist. Meist.",

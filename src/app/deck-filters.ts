@@ -144,12 +144,14 @@ export const matchesBuiltOnEnergy = (
   return cards.every((card: string) => {
     const cardData = cardOf(card);
     if (cardData.supertype === "Trainer") return true;
-    if (cardData.type === energy || cardData.type2 === energy) return true;
-    if (!TECH_ENERGY_EXEMPT_IDS.has(cardData.id)) return false;
-    return attackCostsOf(cardData).every((cost: string) => {
+    const attackCosts = attackCostsOf(cardData);
+    const paysOnlyInEnergy = attackCosts.every((cost: string) => {
       const coloured = [...new Set(cost.split("").filter((symbol) => symbol !== "C"))];
       return coloured.every((symbol) => symbol === letter);
     });
+    if (TECH_ENERGY_EXEMPT_IDS.has(cardData.id)) return paysOnlyInEnergy;
+    if (cardData.type === energy || cardData.type2 === energy) return paysOnlyInEnergy;
+    return false;
   });
 };
 

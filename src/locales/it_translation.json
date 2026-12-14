@@ -118,6 +118,7 @@
     "matchupsUnavailable": "I dati del mazzo non sono stati caricati. Ricarica la pagina per riprovare.",
     "matchupsLoading": "Caricamento dei matchup",
     "loading": "Caricamento del mazzo",
+    "loadUnavailable": "I dati del mazzo non sono disponibili per la finestra {{window}} al momento. Prova un'altra finestra sopra.",
     "shareQrPanel": "Codice del mazzo e codice QR",
     "shareQrTitle": "condividi QR",
     "shareQrHeading": "Scansiona per importare questo mazzo",
@@ -520,6 +521,7 @@
   "loadError": {
     "title": "Caricamento non riuscito",
     "message": "Impossibile caricare i punteggi delle carte. Riprova.",
+    "windowUnavailable": "I punteggi delle carte non sono disponibili per la finestra {{window}} al momento.",
     "retry": "Riprova",
     "errorTitle": "Qualcosa è andato storto",
     "errorMessage": "Questa parte del sito non è stata caricata. Di solito basta ricaricare. Di solito.",

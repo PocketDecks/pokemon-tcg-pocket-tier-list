@@ -19,6 +19,7 @@ const WindowToggle = () => {
   const options = WINDOW_IDS.map((option) => {
     const locked = !loading && !windowAllowedForAccount(account, option);
     const labelText = t(META_WINDOW_LABEL_KEYS[option]);
+    const lockSuffix = locked && account === "guest" && option === "20d" ? "" : t("a11y.premiumOnly");
     return {
       value: option,
       locked,
@@ -28,7 +29,7 @@ const WindowToggle = () => {
           {locked && <NavIcon name="lock" size={14} />}
         </>
       ),
-      lockLabel: locked ? `${labelText} ${t("a11y.premiumOnly")}`.replaceAll(/\s+/g, " ").trim() : undefined,
+      lockLabel: locked ? (lockSuffix === "" ? labelText : `${labelText} ${lockSuffix}`.replaceAll(/\s+/g, " ").trim()) : undefined,
     };
   });
 

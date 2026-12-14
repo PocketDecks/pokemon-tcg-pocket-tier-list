@@ -11,6 +11,7 @@ import DeckDetailPage from "./DeckDetailPage";
 import DeckHubPage from "./DeckHubPage";
 import DeckPageSkeleton from "./DeckPageSkeleton";
 import DeckPremiumGate from "./DeckPremiumGate";
+import DeckLoadError from "./DeckLoadError";
 import { resolveDeckRoute } from "./resolve-deck-route";
 import NotFoundPage from "../not-found/NotFoundPage";
 
@@ -51,6 +52,8 @@ const DeckRoute = () => {
       return <DeckPremiumGate />;
     case "detail":
       return <DeckDetailPage />;
+    case "error":
+      return <DeckLoadError />;
     case "hub":
       return <DeckHubPage />;
     case "redirect":

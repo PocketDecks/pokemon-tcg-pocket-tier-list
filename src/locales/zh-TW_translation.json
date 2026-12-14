@@ -118,6 +118,7 @@
     "matchupsUnavailable": "牌組資料未能載入。請重新整理頁面再試一次。",
     "matchupsLoading": "正在載入對戰組合",
     "loading": "正在載入牌組",
+    "loadUnavailable": "{{window}}窗口的牌組資料目前無法取得。請在上方嘗試其他視窗。",
     "shareQrPanel": "牌組代碼和 QR 碼",
     "shareQrTitle": "分享 QR 碼",
     "shareQrHeading": "掃描以匯入此牌組",
@@ -519,6 +520,7 @@
   "loadError": {
     "title": "載入失敗",
     "message": "無法載入卡牌評分。請重試。",
+    "windowUnavailable": "{{window}}視窗的卡牌評分目前無法使用。",
     "retry": "重試",
     "errorTitle": "發生問題",
     "errorMessage": "此頁面部分載入失敗。重新載入通常可以解決。通常。",

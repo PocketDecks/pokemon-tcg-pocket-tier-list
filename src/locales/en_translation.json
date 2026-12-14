@@ -118,6 +118,7 @@
     "matchupsUnavailable": "Matchup data didn't load. Refresh the page to try again.",
     "matchupsLoading": "Loading matchups",
     "loading": "Loading deck",
+    "loadUnavailable": "Deck data is unavailable for the {{window}} window right now. Try another window above.",
     "shareQrPanel": "Deck Code and QR Code",
     "shareQrTitle": "share QR",
     "shareQrHeading": "Scan to import this deck",
@@ -520,6 +521,7 @@
   "loadError": {
     "title": "Failed to load",
     "message": "Card scores could not be loaded. Try again.",
+    "windowUnavailable": "Card scores are unavailable for the {{window}} window right now.",
     "retry": "Retry",
     "errorTitle": "Something went wrong",
     "errorMessage": "This part of the site failed to load. Reloading usually fixes it. Usually.",

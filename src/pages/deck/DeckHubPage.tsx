@@ -556,7 +556,7 @@ const HubPage = () => {
     );
   const latest = newestCoveredExpansion(ALL_EXPANSIONS, decks);
   const contentReady =
-    variants.length === 0 || (hub !== undefined && !matchupsLoading);
+    variants.length === 0 || ((hub !== undefined || hubQuery.isError) && !matchupsLoading);
   useMarkContentReady(status !== "loading" && contentReady);
 
   if (!hubSlug || variants.length === 0) return <NotFoundPage />;
@@ -822,8 +822,15 @@ const HubPage = () => {
           })}
         </List>
       )}
-      {hub && (
+      {(hub || hubQuery.isError) && (
         <>
+          {hubQuery.isError ? (
+            <Section>
+              <SectionTitle>{t("deckHub.cardBreakdown")}</SectionTitle>
+              <Muted>{t("deckHub.unavailable")}</Muted>
+            </Section>
+          ) : (
+          <>
           <Section>
             <SectionTitle>{t("deckHub.coreCardsShared")}</SectionTitle>
             <Muted>{t("deckHub.coreScope", { count: records.length })}</Muted>
@@ -1003,6 +1010,8 @@ const HubPage = () => {
               </Rows>
             )}
           </Section>
+          </>
+          )}
         </>
       )}
       <Actions>

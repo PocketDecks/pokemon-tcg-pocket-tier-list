@@ -173,10 +173,11 @@ describe("matchesBuiltOnEnergy", () => {
     expect(matchesBuiltOnEnergy(["2:a1-001"], null)).toBe(true);
   });
 
-  it("requires every Pokémon to carry the selected printed type", () => {
+  it("requires every Pokémon to carry the selected printed type and pay in it", () => {
     expect(matchesBuiltOnEnergy(["2:a1-001", "1:a1-219"], "Grass")).toBe(true);
     expect(matchesBuiltOnEnergy(["2:a1-001"], "Fire")).toBe(false);
-    expect(matchesBuiltOnEnergy(["1:c1-042"], "Darkness")).toBe(true);
+    expect(matchesBuiltOnEnergy(["1:c1-042"], "Darkness")).toBe(false);
+    expect(matchesBuiltOnEnergy(["1:c1-042"], "Water")).toBe(true);
     expect(matchesBuiltOnEnergy(["1:c1-042"], "Psychic")).toBe(false);
   });
 

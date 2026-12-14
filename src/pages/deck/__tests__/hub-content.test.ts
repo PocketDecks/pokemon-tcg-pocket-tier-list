@@ -161,7 +161,8 @@ describe("aggregateCards", () => {
 
   it("skips cards the catalogue cannot resolve and returns empty for no lists", () => {
     expect(aggregateCards([], resolve)).toEqual([]);
-    expect(aggregateCards([["1:missing", "1:a"]], resolve).map((row) => row.id)).toEqual(["a"]);
+    expect(aggregateCards([["1:missing", "1:a"], ["1:a"]], resolve).map((row) => row.id)).toEqual(["a"]);
+    expect(aggregateCards([["1:missing", "1:a"]], resolve)).toEqual([]);
   });
 
   it("reproduces the Hydreigon 20d published-list counts", () => {

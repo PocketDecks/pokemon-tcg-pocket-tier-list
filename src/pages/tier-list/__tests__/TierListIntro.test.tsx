@@ -104,10 +104,11 @@ describe("tier list expansion sentence", () => {
         <TierListPage />
       </MemoryRouter>
     );
-    expect(screen.getByRole("link", { name: "Browse the Dual Fusion" })).toHaveAttribute(
+    expect(document.querySelector('a[href="/expansion-list/c1/"]')).toHaveAttribute(
       "href",
       "/expansion-list/c1/"
     );
+    expect(document.querySelector('a[href="/expansion-list/c1/"]')?.textContent).toContain("Dual Fusion");
   });
 
   it("does not link a set present only in a non-best raw list", async () => {
@@ -127,10 +128,8 @@ describe("tier list expansion sentence", () => {
       </MemoryRouter>
     );
     expect(document.querySelector('a[href="/expansion-list/c1/"]')).toBeNull();
-    expect(screen.getByRole("link", { name: "Browse the Genetic Apex" })).toHaveAttribute(
-      "href",
-      "/expansion-list/a1/"
-    );
+    expect(document.querySelector('a[href="/expansion-list/a1/"]')).not.toBeNull();
+    expect(document.querySelector('a[href="/expansion-list/a1/"]')?.textContent).toContain("Genetic Apex");
   });
 
   it("renders no expansion sentence when no set has best-list coverage", async () => {

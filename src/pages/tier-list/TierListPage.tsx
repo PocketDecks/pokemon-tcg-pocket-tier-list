@@ -2,6 +2,11 @@ import { Trans, useTranslation } from "react-i18next";
 import { useDecks } from "../../app/use-decks";
 import { usePublishedGuideLookup } from "../../app/pilot-guide-store";
 import { rankedDecks } from "../../app/ranked-deck";
+import {
+  attackingEnergiesForLists,
+  builtOnEnergiesForLists,
+  pokemonTypesForLists,
+} from "../../app/deck-filters";
 import useFilters from "../../app/use-filters";
 import { latestBestListExpansion, latestCoveredExpansion } from "../../app/use-expansions";
 import { expansionCode } from "../../app/expansion-policy.mjs";
@@ -93,6 +98,19 @@ const DeckAmountSelect = styled(Dropdown)`
   min-width: 8rem;
 `;
 
+const LockedFilters = styled.div`
+  display: grid;
+  gap: 0.8rem;
+  max-width: 52ch;
+  color: var(--text-muted);
+  font-size: 1.4rem;
+  line-height: 1.5;
+
+  p {
+    margin: 0;
+  }
+`;
+
 const IncludeExContainer = styled.label`
   display: flex;
   align-items: center;
@@ -113,27 +131,6 @@ const IncludeExCheckbox = styled.input.attrs({ type: "checkbox" })`
   margin-left: 0.8rem;
   cursor: pointer;
 `;
-
-const ENERGY_TYPES = [
-  "Grass",
-  "Fire",
-  "Water",
-  "Lightning",
-  "Psychic",
-  "Fighting",
-  "Darkness",
-  "Metal",
-  "Dragon",
-  "Colorless",
-];
-
-const ATTACKING_ENERGY_TYPES = ENERGY_TYPES.filter(
-  (type) => type !== "Dragon" && type !== "Colorless"
-);
-
-const BUILT_ON_ENERGY_TYPES = ENERGY_TYPES.filter(
-  (type) => type !== "Metal" && type !== "Colorless"
-);
 
 const TierListPage = () => {
   const decksState = useDecks();
@@ -192,10 +189,17 @@ const TierListPage = () => {
     );
   }
 
+  const windowLists = (rawDecks ?? []).flatMap((deck) =>
+    (deck.lists ?? []).map((list) => list.cards)
+  );
+  const attackingEnergies = attackingEnergiesForLists(windowLists);
+  const builtOnEnergies = builtOnEnergiesForLists(windowLists);
+  const pokemonTypes = pokemonTypesForLists(windowLists);
+
   const energyOptions = (
     <>
       <option value="">{t("energyDropdown.all")}</option>
-      {ATTACKING_ENERGY_TYPES.map((type) => (
+      {attackingEnergies.map((type) => (
         <option key={type} value={type}>
           {t(`energyDropdown.${type}`)}
         </option>
@@ -214,7 +218,7 @@ const TierListPage = () => {
             }}
           >
             <option value="">{t("filter.pokemonTypeAny")}</option>
-            {ENERGY_TYPES.map((type) => (
+            {pokemonTypes.map((type) => (
               <option key={type} value={type}>
                 {t(`energyDropdown.${type}`)}
               </option>
@@ -239,7 +243,7 @@ const TierListPage = () => {
             }}
           >
             <option value="">{t("filter.builtOnEnergyAny")}</option>
-            {BUILT_ON_ENERGY_TYPES.map((type) => (
+            {builtOnEnergies.map((type) => (
               <option key={type} value={type}>
                 {t(`energyDropdown.${type}`)}
               </option>
@@ -309,7 +313,11 @@ const TierListPage = () => {
             </DeckAmountSelect>
           </DeckAmountContainer>
         </>
-  ) : null;
+  ) : (
+    <LockedFilters>
+      <p>{t("filter.supporterExplanation")}</p>
+    </LockedFilters>
+  );
 
   return (
     <>

@@ -280,13 +280,13 @@ describe("DeckHubPage", () => {
     const variantRows = () => {
       const heading = screen.getByText("Variant history");
       const section = heading.closest("section") ?? document;
-      return section.querySelectorAll("li").length;
+      return Array.from(section.querySelectorAll("li"));
     };
-    const before = variantRows();
+    const before = variantRows().length;
     fireEvent.change(select, { target: { value: "b1" } });
-    await waitFor(() => expect(variantRows()).toBeLessThan(before));
-    expect(variantRows()).toBe(1);
-    expect(screen.getAllByText(/Seen from 31 Oct 2025/).length).toBeGreaterThan(0);
+    await waitFor(() => expect(variantRows().length).toBeLessThan(before));
+    expect(variantRows()).toHaveLength(1);
+    expect(variantRows()[0]?.textContent).toContain("Seen from 31 Oct 2025");
   });
 
   it("renders not found for a slug outside the archive", () => {

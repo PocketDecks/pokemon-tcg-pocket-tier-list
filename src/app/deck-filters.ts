@@ -42,6 +42,19 @@ export const TECH_ENERGY_EXEMPT_IDS: ReadonlySet<string> = new Set([
   "b3b-048",
 ]);
 
+const ALL_ENERGY_TYPES = [
+  "Grass",
+  "Fire",
+  "Water",
+  "Lightning",
+  "Psychic",
+  "Fighting",
+  "Darkness",
+  "Metal",
+  "Dragon",
+  "Colorless",
+];
+
 const ENERGY_LETTER_BY_TYPE: Record<string, string> = {
   Grass: "G",
   Fire: "R",
@@ -139,6 +152,27 @@ export const matchesBuiltOnEnergy = (
     });
   });
 };
+
+export const attackingEnergiesForLists = (lists: readonly string[][]): string[] =>
+  ALL_ENERGY_TYPES.filter(
+    (type) =>
+      type !== "Dragon" &&
+      type !== "Colorless" &&
+      lists.some((cards) => matchesEnergy(cards, type))
+  );
+
+export const builtOnEnergiesForLists = (lists: readonly string[][]): string[] =>
+  ALL_ENERGY_TYPES.filter(
+    (type) =>
+      type !== "Metal" &&
+      type !== "Colorless" &&
+      lists.some((cards) => matchesBuiltOnEnergy(cards, type))
+  );
+
+export const pokemonTypesForLists = (lists: readonly string[][]): string[] =>
+  ALL_ENERGY_TYPES.filter((type) =>
+    lists.some((cards) => matchesTypeFilter(cards, type, "include"))
+  );
 
 export const hasEnoughLatestExpansionCards = (
   cards: string[],

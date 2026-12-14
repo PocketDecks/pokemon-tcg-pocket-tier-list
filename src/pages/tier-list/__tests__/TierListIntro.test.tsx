@@ -92,9 +92,9 @@ describe("tier list expansion sentence", () => {
       </MemoryRouter>
     );
     const paragraph = [...document.querySelectorAll("p")].find((node) =>
-      node.textContent?.startsWith("This tier list ranks the best decks")
+      node.textContent?.startsWith("Pokémon TCG Pocket deck tier list")
     );
-    expect(paragraph?.textContent).toBe(`${seo.tierList.intro} Limitless ${seo.tierList.introAfter}`);
+    expect(paragraph?.textContent).toBe(seo.tierList.intro);
   });
 
   it("links the newest expansion in its own sentence", async () => {
@@ -104,7 +104,7 @@ describe("tier list expansion sentence", () => {
         <TierListPage />
       </MemoryRouter>
     );
-    expect(screen.getByRole("link", { name: "Dual Fusion cards and decks" })).toHaveAttribute(
+    expect(screen.getByRole("link", { name: "Browse the Dual Fusion" })).toHaveAttribute(
       "href",
       "/expansion-list/c1/"
     );
@@ -127,7 +127,7 @@ describe("tier list expansion sentence", () => {
       </MemoryRouter>
     );
     expect(document.querySelector('a[href="/expansion-list/c1/"]')).toBeNull();
-    expect(screen.getByRole("link", { name: "Genetic Apex cards and decks" })).toHaveAttribute(
+    expect(screen.getByRole("link", { name: "Browse the Genetic Apex" })).toHaveAttribute(
       "href",
       "/expansion-list/a1/"
     );

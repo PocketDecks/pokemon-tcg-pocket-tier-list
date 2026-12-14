@@ -5,7 +5,7 @@
     "limitless": "Limitless",
     "introAfter": "",
     "calcHeading": "",
-    "calcBody": "This tier list ranks decks by Power Score from qualified tournament matchups in the selected window. Decks without enough coverage stay unranked. S is the strongest band, F the weakest; bands divide the observed score range.",
+    "calcBody": "This tier list ranks decks by Power Score from qualified tournament matchups in the selected window. Decks without enough coverage stay unranked. Bands are six equal bands over the observed score range, S strongest to F weakest.",
     "tiersHeading": "",
     "tiersBody": "",
     "buildHeading": "",

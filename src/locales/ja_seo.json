@@ -5,7 +5,7 @@
     "limitless": "Limitless",
     "introAfter": "",
     "calcHeading": "",
-    "calcBody": "このティアリストは、選択した期間の公式大会マッチアップからPower Scoreでデッキをランク付けします。サンプル不足のデッキはランク外となります。Sが最強、Fが最弱で、範囲は観測スコアを均等に分割します。",
+    "calcBody": "このティアリストは、選択した期間の公式大会マッチアップからPower Scoreでデッキをランク付けします。サンプル不足のデッキはランク外となります。バンドは観測スコア範囲の6等分で、Sが最強、Fが最弱です。",
     "tiersHeading": "",
     "tiersBody": "",
     "buildHeading": "",

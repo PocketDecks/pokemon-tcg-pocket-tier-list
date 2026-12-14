@@ -12,8 +12,8 @@
     "selectLanguage": "Seleccionar idioma",
     "switchToLight": "Cambiar al modo claro",
     "switchToDark": "Cambiar al modo oscuro",
-    "lockedOption": "Esta opción es solo para Supporters.",
-    "lockedOptionFree": "Inicia sesión gratis para usar esta ventana."
+    "lockedOption": "Solo para Supporter. 10d y Desde C1 son ventanas de Supporter.",
+    "lockedOptionFree": "Inicia sesión gratis para 20d. Los Supporter obtienen 10d y Desde C1."
   },
   "premium": {
     "title": "Colaborador",
@@ -205,10 +205,10 @@
   },
   "window": {
     "label": "Periodo",
-    "10d": "10 días",
-    "20d": "20 días",
-    "30d": "30 días",
-    "all": "Desde la expansión actual"
+    "10d": "10d",
+    "20d": "20d",
+    "30d": "30d",
+    "all": "Desde C1"
   },
   "statistics": {
     "trends": "Tendencias del meta",

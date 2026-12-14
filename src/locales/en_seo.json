@@ -1,18 +1,18 @@
 {
   "tierList": {
     "heading": "Pokémon TCG Pocket | Deck Tier List",
-    "intro": "This tier list ranks the best decks in Pokémon TCG Pocket using competitive results rather than opinion. We score every deck using tournament data from",
+    "intro": "Pokémon TCG Pocket deck tier list from qualified tournament results.",
     "limitless": "Limitless",
-    "introAfter": "events and sort them into tiers from S to F. The list updates regularly to reflect the current metagame as new expansions and balance changes alter the format.",
-    "calcHeading": "How we calculate deck rankings",
-    "calcBody": "Each deck's placement depends on its Power Score, which estimates how often the deck would win against the current field. It uses matchup results from qualified tournaments in the selected window, smoothed with a small prior and weighted by each opponent's share of that field. Decks without enough field coverage are left unranked rather than scored as zero. Frequency Score measures play rate against the most-played deck and Meta Score averages the two. The tier list sorts decks by Power Score and divides the best-to-worst score range into six equal bands, S through F.",
-    "tiersHeading": "Understanding the tiers",
-    "tiersBody": "S contains the highest Power Score decks in the current window, with A and B following in descending score order. C and D are lower-scoring but still competitive, and F holds the lowest band. Bands are equal divisions of the observed score range, not fixed score cut-offs, so a deck's tier can move when the field changes.",
-    "buildHeading": "Building your best deck",
-    "buildBody": "If you do not own every card, you can open any deck to view its full list alongside card-for-card alternatives. You can also use the Best Deck Finder to mark the cards you are missing and instantly find the strongest deck you can build with your current collection. The tool allows you to filter by energy type and rank decks by popularity or raw strength.",
-    "updatesHeading": "Tier list updates",
-    "updatesBody": "The rankings update automatically as fresh tournament results come in. The fastest updates go to Supporter members. The date shown in the lower-right corner always reflects the most recent refresh.",
-    "expansionLink": "Browse the <0>{{name}} cards and decks</0>."
+    "introAfter": "",
+    "calcHeading": "",
+    "calcBody": "This tier list ranks decks by Power Score from qualified tournament matchups in the selected window. Decks without enough coverage stay unranked. S is the strongest band, F the weakest; bands divide the observed score range.",
+    "tiersHeading": "",
+    "tiersBody": "",
+    "buildHeading": "",
+    "buildBody": "",
+    "updatesHeading": "",
+    "updatesBody": "",
+    "expansionLink": "Browse the <0>{{name}}</0>."
   },
   "cardsList": {
     "heading": "Pokémon TCG Pocket | Card Tier List",

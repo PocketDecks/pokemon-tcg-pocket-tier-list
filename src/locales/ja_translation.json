@@ -12,8 +12,8 @@
     "selectLanguage": "言語を選択",
     "switchToLight": "ライトモードに切り替え",
     "switchToDark": "ダークモードに切り替え",
-    "lockedOption": "このオプションはSupporter専用です。",
-    "lockedOptionFree": "この表示を使うには無料でサインインしてください。"
+    "lockedOption": "Supporter限定です。10dとC1以降はSupporterウィンドウです。",
+    "lockedOptionFree": "無料でサインインすると20dが使えます。Supporterは10dとC1以降を利用できます。"
   },
   "premium": {
     "title": "サポーター",
@@ -205,10 +205,10 @@
   },
   "window": {
     "label": "集計期間",
-    "10d": "10日間",
-    "20d": "20日間",
-    "30d": "30日間",
-    "all": "現在の拡張以降"
+    "10d": "10d",
+    "20d": "20d",
+    "30d": "30d",
+    "all": "C1以降"
   },
   "statistics": {
     "trends": "メタトレンド",

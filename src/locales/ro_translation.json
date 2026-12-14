@@ -12,8 +12,8 @@
     "selectLanguage": "Selectează limba",
     "switchToLight": "Comută la modul luminos",
     "switchToDark": "Comută la modul întunecat",
-    "lockedOption": "Această opțiune este doar pentru Supporter.",
-    "lockedOptionFree": "Conectează-te gratuit pentru a folosi această vizualizare."
+    "lockedOption": "Doar pentru Supporter. 10d și Din C1 sunt ferestre pentru Supporter.",
+    "lockedOptionFree": "Conectează-te gratuit pentru 20d. Supporter primesc 10d și Din C1."
   },
   "premium": {
     "title": "Susținător",
@@ -205,10 +205,10 @@
   },
   "window": {
     "label": "Perioadă",
-    "10d": "10 zile",
-    "20d": "20 zile",
-    "30d": "30 zile",
-    "all": "De la expansiunea curentă"
+    "10d": "10d",
+    "20d": "20d",
+    "30d": "30d",
+    "all": "Din C1"
   },
   "statistics": {
     "trends": "Tendințe meta",

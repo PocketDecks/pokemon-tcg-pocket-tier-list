@@ -12,8 +12,8 @@
     "selectLanguage": "Selecionar idioma",
     "switchToLight": "Mudar para o modo claro",
     "switchToDark": "Mudar para o modo escuro",
-    "lockedOption": "Esta opção é apenas para Supporters.",
-    "lockedOptionFree": "Entre gratuitamente para usar esta janela."
+    "lockedOption": "Apenas para Supporter. 10d e Desde C1 são janelas Supporter.",
+    "lockedOptionFree": "Inicie sessão gratuitamente para usar 20d. Os Supporter obtêm 10d e Desde C1."
   },
   "premium": {
     "title": "Apoiante",
@@ -205,10 +205,10 @@
   },
   "window": {
     "label": "Período",
-    "10d": "10 dias",
-    "20d": "20 dias",
-    "30d": "30 dias",
-    "all": "Desde a expansão atual"
+    "10d": "10d",
+    "20d": "20d",
+    "30d": "30d",
+    "all": "Desde C1"
   },
   "statistics": {
     "trends": "Tendências do Meta",

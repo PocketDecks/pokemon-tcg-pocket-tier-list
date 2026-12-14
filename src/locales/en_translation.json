@@ -12,8 +12,8 @@
     "selectLanguage": "Select language",
     "switchToLight": "Switch to light mode",
     "switchToDark": "Switch to dark mode",
-    "lockedOption": "This option is for Supporters only.",
-    "lockedOptionFree": "Sign in free to use this window."
+    "lockedOption": "Supporters only. 10d and Since C1 are Supporter windows.",
+    "lockedOptionFree": "Sign in free for 20d. Supporters get 10d and Since C1."
   },
   "premium": {
     "title": "Supporter",
@@ -205,10 +205,10 @@
   },
   "window": {
     "label": "Time window",
-    "10d": "10 Days",
-    "20d": "20 Days",
-    "30d": "30 Days",
-    "all": "Since current expansion"
+    "10d": "10d",
+    "20d": "20d",
+    "30d": "30d",
+    "all": "Since C1"
   },
   "statistics": {
     "trends": "Meta Trends",

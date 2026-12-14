@@ -12,8 +12,8 @@
     "selectLanguage": "Sprache auswählen",
     "switchToLight": "Zum hellen Modus wechseln",
     "switchToDark": "Zum dunklen Modus wechseln",
-    "lockedOption": "Diese Option ist nur für Supporter verfügbar.",
-    "lockedOptionFree": "Melden Sie sich kostenlos an, um dieses Fenster zu nutzen."
+    "lockedOption": "Nur für Supporter. 10d und Seit C1 sind Supporter-Fenster.",
+    "lockedOptionFree": "Kostenlos anmelden für 20d. Supporter erhalten 10d und Seit C1."
   },
   "premium": {
     "title": "Unterstützer",
@@ -205,10 +205,10 @@
   },
   "window": {
     "label": "Zeitfenster",
-    "10d": "10 Tage",
-    "20d": "20 Tage",
-    "30d": "30 Tage",
-    "all": "Seit aktueller Erweiterung"
+    "10d": "10d",
+    "20d": "20d",
+    "30d": "30d",
+    "all": "Seit C1"
   },
   "statistics": {
     "trends": "Meta-Trends",

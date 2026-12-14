@@ -12,8 +12,8 @@
     "selectLanguage": "選擇語言",
     "switchToLight": "切換到淺色模式",
     "switchToDark": "切換到深色模式",
-    "lockedOption": "此選項僅供 Supporter 使用。",
-    "lockedOptionFree": "免費登入後即可使用此檢視。"
+    "lockedOption": "僅限Supporter。10d和自C1起是Supporter視窗。",
+    "lockedOptionFree": "免費登入即可使用20d。Supporter可使用10d和自C1起。"
   },
   "premium": {
     "title": "支持者",
@@ -205,10 +205,10 @@
   },
   "window": {
     "label": "時間範圍",
-    "10d": "10 天",
-    "20d": "20 天",
-    "30d": "30 天",
-    "all": "自目前擴充起"
+    "10d": "10d",
+    "20d": "20d",
+    "30d": "30d",
+    "all": "自C1起"
   },
   "statistics": {
     "trends": "環境趨勢",

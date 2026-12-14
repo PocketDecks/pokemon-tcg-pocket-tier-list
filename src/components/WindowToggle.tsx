@@ -17,15 +17,17 @@ const WindowToggle = () => {
 
   const options = WINDOW_IDS.map((option) => {
     const locked = !windowAllowedForAccount(account, option);
+    const labelText = t(META_WINDOW_LABEL_KEYS[option]);
     return {
       value: option,
       locked,
       label: (
         <>
-          {t(META_WINDOW_LABEL_KEYS[option])}
+          <span>{labelText}</span>
           {locked && <NavIcon name="lock" size={14} />}
         </>
       ),
+      lockLabel: locked ? `${labelText} ${t("a11y.premiumOnly")}`.replace(/\s+/g, " ").trim() : undefined,
     };
   });
 

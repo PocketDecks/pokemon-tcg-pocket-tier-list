@@ -34,16 +34,19 @@ const DeckAmountContainer = styled.label`
 `;
 
 const WindowToggleCorner = styled.div`
-  position: fixed;
-  bottom: 5.4rem;
-  right: 2rem;
+  position: sticky;
+  top: 1.2rem;
   z-index: 10;
+  display: flex;
+  justify-content: flex-end;
+  pointer-events: none;
+
+  & > * {
+    pointer-events: auto;
+  }
 
   @media (max-width: 900px) {
     position: static;
-    margin: 0 0 2.4rem;
-    display: flex;
-    justify-content: flex-end;
   }
 `;
 
@@ -98,19 +101,6 @@ const IncludeExContainer = styled.label`
   cursor: pointer;
   user-select: none;
   gap: 0.8rem;
-`;
-
-const LockedFilters = styled.div`
-  display: grid;
-  gap: 0.8rem;
-  max-width: 52ch;
-  color: var(--text-muted);
-  font-size: 1.4rem;
-  line-height: 1.5;
-
-  p {
-    margin: 0;
-  }
 `;
 
 const IncludeExCheckbox = styled.input.attrs({ type: "checkbox" })`
@@ -315,11 +305,7 @@ const TierListPage = () => {
             </DeckAmountSelect>
           </DeckAmountContainer>
         </>
-  ) : (
-    <LockedFilters>
-      <p>{t("filter.supporterExplanation")}</p>
-    </LockedFilters>
-  );
+  ) : null;
 
   return (
     <>
@@ -328,6 +314,9 @@ const TierListPage = () => {
           ? t("header.tierListHeading", { name: newest.name, id: expansionCode(newest.id) })
           : t("header.tierListGeneric")}
       </PageTitle>
+      <WindowToggleCorner>
+        <WindowToggle />
+      </WindowToggleCorner>
       <TierGrid
         items={decks ? rankedDecks(decks) : null}
         getScore={(d) => d.powerScore}
@@ -345,19 +334,10 @@ const TierListPage = () => {
       />
       <MobileMeta>
         <LastUpdated />
-        <WindowToggleCorner>
-          <WindowToggle />
-        </WindowToggleCorner>
       </MobileMeta>
       <SeoContent>
         <h2>{t("tierList.heading", { ns: "seo" })}</h2>
-        <p>
-          {t("tierList.intro", { ns: "seo" })}{" "}
-          <a href="https://limitlesstcg.com/" target="_blank" rel="noopener noreferrer">
-            {t("tierList.limitless", { ns: "seo" })}
-          </a>{" "}
-          {t("tierList.introAfter", { ns: "seo" })}
-        </p>
+        <p>{t("tierList.intro", { ns: "seo" })}</p>
         {bestListNewest && (
           <p>
             <Trans
@@ -368,18 +348,7 @@ const TierListPage = () => {
             />
           </p>
         )}
-
-        <h3>{t("tierList.calcHeading", { ns: "seo" })}</h3>
         <p>{t("tierList.calcBody", { ns: "seo" })}</p>
-
-        <h3>{t("tierList.tiersHeading", { ns: "seo" })}</h3>
-        <p>{t("tierList.tiersBody", { ns: "seo" })}</p>
-
-        <h3>{t("tierList.buildHeading", { ns: "seo" })}</h3>
-        <p>{t("tierList.buildBody", { ns: "seo" })}</p>
-
-        <h3>{t("tierList.updatesHeading", { ns: "seo" })}</h3>
-        <p>{t("tierList.updatesBody", { ns: "seo" })}</p>
       </SeoContent>
     </>
   );

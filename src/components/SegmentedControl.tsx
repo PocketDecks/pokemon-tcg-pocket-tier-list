@@ -1,7 +1,6 @@
 import styled from "styled-components";
 import { useId, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
-import VisuallyHidden from "./VisuallyHidden";
 
 const Container = styled.div`
   display: flex;
@@ -29,9 +28,14 @@ const ToggleButton = styled.button<{ $active: boolean; $locked?: boolean }>`
   font-weight: 500;
   background: ${(props) => (props.$active ? "var(--main)" : "transparent")};
   color: ${(props) => (props.$active ? "var(--bg)" : "var(--main)")};
-  opacity: ${(props) => (props.$locked ? 0.5 : 1)};
+  opacity: ${(props) => (props.$locked ? 0.62 : 1)};
   cursor: ${(props) => (props.$locked ? "not-allowed" : "pointer")};
   border: none;
+
+  &:focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 2px;
+  }
   transition: background-color 160ms ease-out, color 160ms ease-out;
 
   flex: 1 1 0;
@@ -70,6 +74,7 @@ export interface SegmentedOption<T extends string> {
   value: T;
   label: ReactNode;
   locked?: boolean;
+  lockLabel?: string;
 }
 
 interface Props<T extends string> {
@@ -113,6 +118,7 @@ const SegmentedControl = <T extends string>({ label, options, value, onChange, d
             disabled={disabled}
             aria-pressed={active}
             aria-disabled={locked || undefined}
+            aria-label={locked ? (option.lockLabel ?? (typeof option.label === "string" ? `${option.label} ${t("a11y.premiumOnly")}`.replace(/\s+/g, " ").trim() : undefined)) : undefined}
             aria-describedby={locked && hasLocked ? hintId : undefined}
             onClick={() => {
               if (locked) {
@@ -124,12 +130,6 @@ const SegmentedControl = <T extends string>({ label, options, value, onChange, d
             }}
           >
             {option.label}
-            {locked && (
-              <>
-                {" "}
-                <VisuallyHidden>{t("a11y.premiumOnly")}</VisuallyHidden>
-              </>
-            )}
           </ToggleButton>
         );
       })}

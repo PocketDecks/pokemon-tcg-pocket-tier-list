@@ -91,18 +91,10 @@ const HubHeroArt = styled.span`
     border-radius: 1.2rem;
   }
 
-  & > * + * {
-    margin-left: -2rem;
-    box-shadow: 0 0 0 3px var(--bg);
-  }
-
   @media (max-width: 600px) {
     & > * {
       width: 5.6rem;
       height: 5.6rem;
-    }
-    & > * + * {
-      margin-left: -1.4rem;
     }
   }
 `;
@@ -767,7 +759,6 @@ const HubPage = () => {
         <HubHero>
           <HubHeroArt aria-hidden="true">
             {strongestResolved && <DeckArt src={strongestResolved.iconPrimary?.image} size={7.2} />}
-            {strongestResolved?.iconSecondary && <DeckArt src={strongestResolved.iconSecondary.image} size={7.2} />}
           </HubHeroArt>
           <HubHeroBody>
             <Title>{t("deckHub.title", { name })}</Title>

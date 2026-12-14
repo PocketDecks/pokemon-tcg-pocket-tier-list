@@ -175,7 +175,14 @@ const DeckDetailPage = () => {
       </>
     );
   }
-  if (decksState.status === "error") return <Overlay>{t("common.loadError", { message: decksState.error.message })}</Overlay>;
+  if (decksState.status === "error") {
+    return (
+      <>
+        <WindowToggle />
+        <Overlay>{t("common.loadError", { message: decksState.error.message })}</Overlay>
+      </>
+    );
+  }
   if (!derived || !deck) {
     return (
       <>
@@ -229,8 +236,8 @@ const DeckDetailPage = () => {
   return (
     <>
       <DeckHeadTags deck={deck} />
-      <DeckHero deck={deck} tier={tierForDeck(tiers, deck.id)} stats={heroStats} />
       <WindowToggle />
+      <DeckHero deck={deck} tier={tierForDeck(tiers, deck.id)} stats={heroStats} />
       <DeckActions>
         {compareAllowed ? (
           <CompareDeckLink to={compareTo}>{t("compare.compareThis")}</CompareDeckLink>

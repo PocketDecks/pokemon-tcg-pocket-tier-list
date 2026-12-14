@@ -12,8 +12,8 @@
     "selectLanguage": "Sélectionner la langue",
     "switchToLight": "Passer au mode clair",
     "switchToDark": "Passer au mode sombre",
-    "lockedOption": "Cette option est réservée aux Supporters.",
-    "lockedOptionFree": "Connectez-vous gratuitement pour utiliser cette fenêtre."
+    "lockedOption": "Réservé aux Supporter. 10d et Depuis C1 sont des fenêtres Supporter.",
+    "lockedOptionFree": "Connectez-vous gratuitement pour 20d. Les Supporter obtiennent 10d et Depuis C1."
   },
   "premium": {
     "title": "Soutien",
@@ -205,10 +205,10 @@
   },
   "window": {
     "label": "Période",
-    "10d": "10 jours",
-    "20d": "20 jours",
-    "30d": "30 jours",
-    "all": "Depuis l'extension actuelle"
+    "10d": "10d",
+    "20d": "20d",
+    "30d": "30d",
+    "all": "Depuis C1"
   },
   "statistics": {
     "trends": "Tendances du méta",

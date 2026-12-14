@@ -22,6 +22,7 @@ import { useTheme } from "../../app/use-theme";
 import { matrixScale } from "../../styles/theme-tokens";
 import { MIN_MATCHUP_GAMES } from "../../app/config";
 import { newestCoveredExpansion } from "../../app/expansion-feed.mjs";
+import { DELUXE_EXPANSION_IDS } from "../../app/expansion-policy.mjs";
 import { ALL_EXPANSIONS } from "../../app/constants";
 import DeckArt from "../../components/DeckArt";
 import WindowToggle from "../../components/WindowToggle";
@@ -36,6 +37,7 @@ import {
   archiveEraForRecord,
   archetypeTotals,
   isFoldedCard,
+  resolvableListCount,
   sharedCoreCards,
   hubPeak,
   mostIncluded,
@@ -554,15 +556,22 @@ const HubPage = () => {
   const headStatus: HubHeadStatus =
     decks === null ? "unknown" : liveVariants.length > 0 ? "live" : "retired";
   const records = hub?.variants ?? [];
-  const archiveEras = ALL_EXPANSIONS
-    .filter((expansion) => expansion.release_date)
-    .map((expansion, index, list) => ({
-      id: expansion.id,
-      name: expansion.name,
-      start: expansion.release_date as string,
-      end: list[index + 1]?.release_date ?? null,
-    }))
-    .sort((a, b) => a.start.localeCompare(b.start));
+  const datedExpansions = ALL_EXPANSIONS
+    .filter((expansion) => expansion.release_date && !DELUXE_EXPANSION_IDS.has(expansion.id))
+    .sort((a, b) => (a.release_date as string).localeCompare(b.release_date as string));
+  const archiveEras = datedExpansions.map((expansion, index) => ({
+    id: expansion.id,
+    name: expansion.name,
+    start: expansion.release_date as string,
+    end: datedExpansions[index + 1]?.release_date ?? null,
+  }));
+  const erasWithRecords = new Set(
+    records.flatMap((record) => {
+      const era = archiveEraForRecord(record, archiveEras);
+      return era === null ? [] : [era];
+    })
+  );
+  const offeredArchiveEras = archiveEras.filter((era) => erasWithRecords.has(era.id));
   const visibleRecords = account === "supporter" && archiveEra !== ""
     ? records.filter((record) => archiveEraForRecord(record, archiveEras) === archiveEra)
     : records;
@@ -586,7 +595,10 @@ const HubPage = () => {
   const publishedLists = (rawDecks ?? [])
     .filter((deck) => deckArchetypeSlug(deck.name) === hubSlug)
     .flatMap((deck) => (deck.lists ?? []).map((list) => list.cards));
-  const aggregateTotal = publishedLists.length;
+  const aggregateTotal = resolvableListCount(publishedLists, (id) => {
+    const card = CARDS_BY_ID.get(id);
+    return card ? { supertype: card.supertype, subtype: card.type } : undefined;
+  });
   const aggregated = aggregateCards(publishedLists, (id) => {
     const card = CARDS_BY_ID.get(id);
     return card ? { supertype: card.supertype, subtype: card.type } : undefined;
@@ -924,16 +936,16 @@ const HubPage = () => {
           <Section>
             <SectionTitle>{t("deckHub.variantHistory")}</SectionTitle>
             <ArchiveEraControls>
-              <ArchiveEraLabel htmlFor="archive-era">{t("deckHub.archiveEra")}</ArchiveEraLabel>
               {account === "supporter" ? (
                 <>
+                  <ArchiveEraLabel htmlFor="archive-era">{t("deckHub.archiveEra")}</ArchiveEraLabel>
                   <Dropdown
                     id="archive-era"
                     value={archiveEra}
                     onChange={(event) => setArchiveEra(event.target.value)}
                   >
                     <option value="">{t("deckHub.archiveEraAll")}</option>
-                    {archiveEras.map((era) => (
+                    {offeredArchiveEras.map((era) => (
                       <option key={era.id} value={era.id}>
                         {era.name}
                       </option>
@@ -941,7 +953,7 @@ const HubPage = () => {
                   </Dropdown>
                   <Muted>{t("deckHub.archiveEraScope")}</Muted>
                 </>
-              ) : (
+              ) : account === "loading" ? null : (
                 <Muted>{t("deckHub.archiveEraLocked")}</Muted>
               )}
             </ArchiveEraControls>

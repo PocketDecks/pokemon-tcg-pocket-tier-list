@@ -167,6 +167,8 @@ const DeckFinderPage = () => {
   // loading or "not enough cards" screens.
   useMarkContentReady(!!deck);
 
+  if (authLoading) return <DeckPageSkeleton showPanel={false} />;
+
   if (needsSignIn) {
     return (
       <>

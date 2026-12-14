@@ -305,6 +305,10 @@ describe("archiveEraForRecord", () => {
     expect(archiveEraForRecord(record({ variant: "b", firstSeen: "2025-12-17", lastSeen: "2026-01-01" }), eras)).toBe("b1a");
     expect(archiveEraForRecord(record({ variant: "c", firstSeen: "2025-01-01", lastSeen: "2025-02-01" }), eras)).toBeNull();
   });
+
+  it("assigns a release-day record to the era starting that day", () => {
+    expect(archiveEraForRecord(record({ variant: "d", firstSeen: "2025-12-17", lastSeen: "2025-12-17" }), eras)).toBe("b1a");
+  });
 });
 
 describe("hubPeak", () => {

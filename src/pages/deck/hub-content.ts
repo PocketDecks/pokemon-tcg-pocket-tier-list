@@ -70,14 +70,23 @@ export const cardGroupOf = (supertype: string, subtype: string): CardGroup => {
   return "Other";
 };
 
+export const resolvableListCount = (
+  lists: string[][],
+  resolve: (id: string) => { supertype: string; subtype: string } | undefined
+): number =>
+  lists.filter((entries) => coreCardsOf(entries).every((card) => resolve(card.id) !== undefined)).length;
+
 export const aggregateCards = (
   lists: string[][],
   resolve: (id: string) => { supertype: string; subtype: string } | undefined
 ): AggregatedCard[] => {
-  const total = lists.length;
+  const resolvableLists = lists.filter((entries) =>
+    coreCardsOf(entries).every((card) => resolve(card.id) !== undefined)
+  );
+  const total = resolvableLists.length;
   if (total === 0) return [];
   const byId = new Map<string, { inclusions: number; copies: Map<number, number> }>();
-  for (const entries of lists) {
+  for (const entries of resolvableLists) {
     const perList = new Map<string, number>();
     for (const card of coreCardsOf(entries)) {
       perList.set(card.id, (perList.get(card.id) ?? 0) + card.count);
@@ -167,7 +176,7 @@ export const archiveEraForRecord = (
 ): string | null => {
   for (const era of eras) {
     if (record.firstSeen < era.start) continue;
-    if (era.end !== null && record.firstSeen > era.end) continue;
+    if (era.end !== null && record.firstSeen >= era.end) continue;
     return era.id;
   }
   return null;

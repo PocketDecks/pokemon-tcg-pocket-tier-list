@@ -264,13 +264,22 @@ describe("DeckHubPage", () => {
   });
 
   it("filters frozen variant history by era for a supporter", async () => {
+    stubHubFiles({
+      "mega-greninja-ex": {
+        ...GRENINJA_HUB,
+        variants: [
+          GRENINJA_HUB.variants[0],
+          { ...GRENINJA_HUB.variants[1], firstSeen: "2026-01-15", lastSeen: "2026-02-01" },
+        ],
+      },
+    });
     renderAt("/deck/mega-greninja-ex", "supporter");
 
     expect(await screen.findByText("Variant history")).toBeTruthy();
     const select = await screen.findByLabelText("Archive era");
+    const before = screen.getAllByText(/Seen from/).length;
     fireEvent.change(select, { target: { value: "b1" } });
-    await waitFor(() => expect(screen.queryByText(/Greninja-A1-089/)).toBeNull());
-    expect(screen.getAllByText(/Seen from/).length).toBeGreaterThan(0);
+    await waitFor(() => expect(screen.getAllByText(/Seen from/).length).toBeLessThan(before));
   });
 
   it("renders not found for a slug outside the archive", () => {

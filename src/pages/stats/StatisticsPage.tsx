@@ -11,6 +11,7 @@ import { latestCoveredExpansion } from "../../app/use-expansions";
 import PageTitle from "../../components/PageTitle";
 import WindowToggle from "../../components/WindowToggle";
 import { useMetaWindow } from "../../app/use-meta-window";
+import useWindowSearchParam from "../../app/use-window-search-param";
 import MatrixSection from "./MatrixSection";
 import MovementSection from "./MovementSection";
 import TrendsSection from "./TrendsSection";
@@ -50,6 +51,7 @@ const StatisticsPage = () => {
     const newest = latestCoveredExpansion(decks);
     const [movementView, setMovementView] = useState<MovementView>("rising");
     const [pinnedSeries, setPinnedSeries] = useState<string | null>(null);
+    useWindowSearchParam();
 
     useMarkContentReady(decksState.status === "ready" && !trendQuery.isLoading);
 

@@ -16,6 +16,7 @@ import AdInContent from "../../ads/AdInContent";
 import { useMarkContentReady } from "../../ads/ContentReadyContext";
 import React, { type ChangeEvent } from "react";
 import { useMetaWindow } from "../../app/use-meta-window";
+import useWindowSearchParam from "../../app/use-window-search-param";
 import { queryClient } from "../../app/query-client";
 import { decksKey } from "../../app/query-keys";
 import TierGrid from "../../components/TierGrid";
@@ -167,6 +168,7 @@ const TierListPage = () => {
   // pilot guide section applies
   const guideFor = usePublishedGuideLookup(i18n.language.split("-")[0]);
   const { window: metaWindow } = useMetaWindow();
+  useWindowSearchParam();
   const newest = latestCoveredExpansion(decks);
   const bestListNewest = latestBestListExpansion(rawDecks);
   const account = useAccountState();

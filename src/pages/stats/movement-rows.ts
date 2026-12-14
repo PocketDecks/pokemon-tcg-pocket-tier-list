@@ -42,6 +42,7 @@ export interface MovementRow {
   /// True for a deck missing from the viewer's deck list, which is shown with a premium crown.
   premium: boolean;
   shareLabel: string;
+  gamesLabel: string;
   shareWidth: number;
   rising: boolean;
   deltaLabel: string;
@@ -73,6 +74,7 @@ export const buildMovementRows = (
       href: hrefFor(entry.name),
       premium: !deck,
       shareLabel: `${(entry.share * 100).toFixed(1)}%`,
+      gamesLabel: Math.round(entry.windowGames).toLocaleString(),
       shareWidth: (entry.share / maxShare) * 100,
       rising,
       deltaLabel: rising ? `+${points}` : points,

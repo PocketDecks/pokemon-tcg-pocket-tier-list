@@ -36,7 +36,7 @@ const fixture = (): string => {
   put(root, "src/app/last-updated.ts", "old timestamp");
   put(root, "notes.txt", "human");
   put(root, "analysis/data/decks/canary", "raw");
-  put(root, "analysis/out/premium/best-decks-30d.json", "old premium");
+  put(root, "analysis/out/premium/best-decks-10d.json", "old premium");
   git(root, "add", ".");
   git(root, "-c", "user.name=Fixture", "-c", "user.email=fixture@example.invalid", "commit", "-qm", "base");
   return root;
@@ -48,7 +48,7 @@ const generate = (scratch: string): void => {
   fs.rmSync(path.join(scratch, "public/og/deck/old.png"));
   put(scratch, "public/data/hubs/new.json", "new hub");
   put(scratch, "src/app/last-updated.ts", "new timestamp");
-  put(scratch, "analysis/out/premium/best-decks-30d.json", "new premium");
+  put(scratch, "analysis/out/premium/best-decks-10d.json", "new premium");
 };
 
 afterEach(() => {
@@ -114,7 +114,7 @@ describe("refresh scratch worktree", () => {
     expect(fs.existsSync(path.join(root, "public/og/deck/old.png"))).toBe(false);
     expect(read(root, "public/og/deck/kept.png")).toBe("kept image");
     expect(read(root, "notes.txt")).toBe("human");
-    expect(read(root, "analysis/out/premium/best-decks-30d.json")).toBe("new premium");
+    expect(read(root, "analysis/out/premium/best-decks-10d.json")).toBe("new premium");
     expect(fs.existsSync(scratch)).toBe(false);
   });
 
@@ -165,7 +165,7 @@ describe("refresh scratch worktree", () => {
     const scratch = beginRefresh(root);
     generate(scratch);
     expect(classifyRefresh(root).sort()).toEqual([
-      "analysis/out/premium/best-decks-30d.json",
+      "analysis/out/premium/best-decks-10d.json",
       "analysis/src/data/limitless-decks.json",
       "public/data/hubs/new.json",
       "public/og/deck/new.png",
@@ -176,10 +176,10 @@ describe("refresh scratch worktree", () => {
   it("does not stage premium output", () => {
     const root = fixture();
     const scratch = beginRefresh(root);
-    put(scratch, "analysis/out/premium/best-decks-30d.json", "new premium");
+    put(scratch, "analysis/out/premium/best-decks-10d.json", "new premium");
     expect(stageRefresh(root)).toEqual([]);
     expect(git(root, "diff", "--cached", "--name-only")).toBe("");
-    expect(read(root, "analysis/out/premium/best-decks-30d.json")).toBe("new premium");
+    expect(read(root, "analysis/out/premium/best-decks-10d.json")).toBe("new premium");
   });
 
   it("refuses to run from inside the scratch worktree", () => {

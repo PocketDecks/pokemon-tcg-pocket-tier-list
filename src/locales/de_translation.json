@@ -125,7 +125,7 @@
     "shareQrCopied": "Kopiert!",
     "shareQrDownload": "QR herunterladen",
     "premiumGateTitle": "Dieses Deck gibt es nur in einem Unterstützer-Zeitfenster",
-    "premiumGateBody": "Es steht in den Ansichten 30 Tage und Gesamtzeit, die für Unterstützer gedacht sind.",
+    "premiumGateBody": "Es steht in den Ansichten für 10 Tage und seit der aktuellen Erweiterung, die für Unterstützer gedacht sind.",
     "premiumGateAction": "Unterstützer werden!",
     "missingHeading": "In deiner Sammlung fehlend",
     "missingOtherMarks": "{{count}} weitere Markierungen auf Karten außerhalb dieser Liste",
@@ -225,7 +225,8 @@
     "noMovement": "Keine Deck-Bewegung in diesem Zeitraum.",
     "movementPremium": "Die Bewegung wird für die zehn besten Decks angezeigt. Unterstützer sehen sie für jedes Deck.",
     "introGeneric": "Analysieren Sie die aktuelle Pokémon-TCG-Pocket-Metagame mit Live-Verlaufsdaten und Matchup-Heatmaps der Archetypen. Diese Daten zeigen, wie sich Deck-Beliebtheit und Siegquoten im Laufe der Zeit verändern.",
-    "windowUnavailable": "Statistiken sind für den Zeitraum {{window}} derzeit nicht verfügbar."
+    "windowUnavailable": "Statistiken sind für den Zeitraum {{window}} derzeit nicht verfügbar.",
+    "gamesColumn": "Spiele"
   },
   "bestDeckFinder": {
     "title": "Finde dein bestes Deck",

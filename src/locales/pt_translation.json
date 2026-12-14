@@ -125,7 +125,7 @@
     "shareQrCopied": "Copiado!",
     "shareQrDownload": "Transferir QR",
     "premiumGateTitle": "Este deck só aparece num período para apoiantes",
-    "premiumGateBody": "Consta das vistas de 30 dias e de todo o período, reservadas a apoiantes.",
+    "premiumGateBody": "Consta das vistas de 10 dias e desde a expansão atual, reservadas a apoiantes.",
     "premiumGateAction": "Torne-se apoiante!",
     "missingHeading": "Ausentes da sua coleção",
     "missingOtherMarks": "{{count}} outras marcações em cartas fora desta lista",
@@ -225,7 +225,8 @@
     "noMovement": "Sem movimento de baralhos neste período.",
     "movementPremium": "O movimento é mostrado para os 10 melhores decks. Os apoiantes veem-no para todos os decks.",
     "introGeneric": "Analise o metajogo atual de Pokémon TCG Pocket com dados históricos ao vivo e mapas de calor de confrontos entre arquétipos. Estes dados mostram como a popularidade dos decks e as taxas de vitória mudam ao longo do tempo.",
-    "windowUnavailable": "As estatísticas estão indisponíveis para o período {{window}} no momento."
+    "windowUnavailable": "As estatísticas estão indisponíveis para o período {{window}} no momento.",
+    "gamesColumn": "Jogos"
   },
   "bestDeckFinder": {
     "title": "Encontre o Seu Melhor Deck",

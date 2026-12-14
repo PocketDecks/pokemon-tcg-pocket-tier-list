@@ -83,6 +83,12 @@ const MovementTable = styled.table`
         width: 24rem;
     }
 
+    th:nth-child(4),
+    td:nth-child(4) {
+        text-align: right;
+        white-space: nowrap;
+    }
+
     th:last-child,
     td:last-child {
         width: 11rem;
@@ -112,6 +118,8 @@ const MovementTable = styled.table`
 
         th:nth-child(3),
         td:nth-child(3),
+        th:nth-child(4),
+        td:nth-child(4),
         th:last-child,
         td:last-child {
             width: auto;
@@ -236,6 +244,7 @@ const MovementTableRow = ({ row }: { row: MovementRow }) => {
                     <ShareValue>{row.shareLabel}</ShareValue>
                 </ShareCell>
             </td>
+            <td>{row.gamesLabel}</td>
             <Delta $rising={row.rising}>
                 <NavIcon name={row.rising ? "arrowUp" : "arrowDown"} size={14} />
                 {row.deltaLabel}
@@ -293,6 +302,7 @@ const MovementSection = ({ metaShare, decksById, view, onViewChange }: Props) =>
                             <th>#</th>
                             <th>{t("statistics.deckColumn")}</th>
                             <th>{t("statistics.shareColumn")}</th>
+                            <th>{t("statistics.gamesColumn")}</th>
                             <th>{t("statistics.deltaColumn")}</th>
                         </tr>
                     </thead>

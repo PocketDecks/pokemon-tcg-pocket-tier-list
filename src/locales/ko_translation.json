@@ -125,7 +125,7 @@
     "shareQrCopied": "복사했습니다",
     "shareQrDownload": "QR 다운로드",
     "premiumGateTitle": "이 덱은 서포터 집계 기간에서만 볼 수 있습니다",
-    "premiumGateBody": "30일과 전체 기간 보기에 포함되어 있으며, 이 보기들은 서포터에 속합니다.",
+    "premiumGateBody": "10일과 현재 확장 이후 보기에 포함되어 있으며, 이 보기들은 서포터용입니다.",
     "premiumGateAction": "서포터가 되어 주세요!",
     "missingHeading": "컬렉션에 없는 카드",
     "missingOtherMarks": "이 목록 외의 카드에 표시 {{count}}건 더 있음",
@@ -225,7 +225,8 @@
     "noMovement": "이 기간에 덱 변동이 없습니다.",
     "movementPremium": "동향은 상위 10개 덱에 대해서만 표시됩니다. 서포터에서는 모든 덱에 대해 표시됩니다.",
     "introGeneric": "실시간 과거 데이터와 아키타입 상성 히트맵으로 현재 포켓몬 TCG 포켓 메타를 분석하세요. 이 데이터는 덱 인기와 승률이 시간에 따라 어떻게 변하는지 보여줍니다.",
-    "windowUnavailable": "{{window}} 기간의 통계는 현재 사용할 수 없습니다."
+    "windowUnavailable": "{{window}} 기간의 통계는 현재 사용할 수 없습니다.",
+    "gamesColumn": "게임"
   },
   "bestDeckFinder": {
     "title": "최고의 덱 찾기",

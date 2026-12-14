@@ -68,10 +68,14 @@ const freeIn = (window: "20d" | "30d"): string[] =>
   window === "20d" ? DECKS.slice(2) : DECKS.slice(0, 10);
 
 describe("premium artefact names", () => {
-  it("lists the eight artefacts", () => {
+  it("lists the twelve artefacts", () => {
     expect([...PREMIUM_ARTEFACT_NAMES].sort()).toEqual([
       "best-decks-10d",
       "best-decks-all",
+      "card-scores-10d",
+      "card-scores-all",
+      "historical-trends-10d",
+      "historical-trends-all",
       "matchup-data-10d",
       "matchup-data-all",
       "meta-share-10d",
@@ -89,10 +93,19 @@ describe("premium artefact names", () => {
 });
 
 describe("splitWindowArtefacts", () => {
-  it("puts the eight full artefacts in the premium files", () => {
+  it("puts the eight full deck artefacts in the premium files", () => {
     const { premiumFiles } = splitWindowArtefacts(artefacts());
 
-    expect(Object.keys(premiumFiles).sort()).toEqual([...PREMIUM_ARTEFACT_NAMES].sort());
+    expect(Object.keys(premiumFiles).sort()).toEqual([
+      "best-decks-10d",
+      "best-decks-all",
+      "matchup-data-10d",
+      "matchup-data-all",
+      "meta-share-10d",
+      "meta-share-20d",
+      "meta-share-30d",
+      "meta-share-all",
+    ]);
   });
 
   it("keeps the 10d and since-expansion files out of the public files", () => {

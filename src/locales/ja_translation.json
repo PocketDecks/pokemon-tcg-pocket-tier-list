@@ -125,7 +125,7 @@
     "shareQrCopied": "コピーしました",
     "shareQrDownload": "QRをダウンロード",
     "premiumGateTitle": "このデッキはサポーター限定の集計期間にのみ表示されます",
-    "premiumGateBody": "30日間と全期間の表示に載っており、これらはサポーターに含まれます。",
+    "premiumGateBody": "10日間と現在の拡張以降の表示に載っており、これらはサポーター向けです。",
     "premiumGateAction": "サポーターになる！",
     "missingHeading": "コレクションにないカード",
     "missingOtherMarks": "このリスト以外のカードにさらに{{count}}件のマーク",
@@ -225,7 +225,8 @@
     "noMovement": "この期間にデッキの動きはありません。",
     "movementPremium": "動向は上位10デッキのみ表示されます。サポーターではすべてのデッキで表示されます。",
     "introGeneric": "最新の履歴データとアーキタイプ別の相性ヒートマップを使って、ポケモンカードゲーム ポケットの現在の環境を分析できます。デッキの人気度と勝率が時間とともにどう動くかを正確に追跡できます。",
-    "windowUnavailable": "{{window}}の統計は現在利用できません。"
+    "windowUnavailable": "{{window}}の統計は現在利用できません。",
+    "gamesColumn": "対戦数"
   },
   "bestDeckFinder": {
     "title": "最適なデッキを見つけよう",

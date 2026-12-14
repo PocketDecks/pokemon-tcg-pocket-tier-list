@@ -48,18 +48,18 @@ const GOOD_DECK = "venusaur-a1-004&bulbasaur-a1-001";
 const OTHER_DECK = "missingno-a1-999";
 const NO_MOVEMENT = "No deck movement in this window.";
 
-const decks = [
+const decks: import("../../../app/json").JsonValue = [
   { name: GOOD_DECK, lists: [{ cards: ["2:a1-004", "1:a1-219"], score: 10, strength: 5 }], percentOfGames: 50, popularity: 100 },
 ];
 
 const jsonResponse = (body: unknown) =>
   Promise.resolve({ ok: true, json: () => Promise.resolve(body) } as unknown as Response);
 
-const renderPage = (metaShareDecks: unknown[], initialWindow?: "10d") => {
-  premiumData.current = async (name: string) => {
-    if (name.startsWith("best-decks")) return decks as unknown as import("../../../app/json").JsonValue;
+const renderPage = (metaShareDecks: import("../../../app/json").JsonValue[], initialWindow?: "10d") => {
+  premiumData.current = async (name: string): Promise<import("../../../app/json").JsonValue> => {
+    if (name.startsWith("best-decks")) return decks;
     if (name.startsWith("meta-share")) {
-      return { generatedAt: "2026-08-24T00:00:00Z", windowDays: 10, decks: metaShareDecks } as unknown as import("../../../app/json").JsonValue;
+      return { generatedAt: "2026-08-24T00:00:00Z", windowDays: 10, decks: metaShareDecks };
     }
     if (name.startsWith("matchup-data")) return {};
     return {};

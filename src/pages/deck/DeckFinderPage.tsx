@@ -169,15 +169,22 @@ const DeckFinderPage = () => {
 
   if (needsSignIn) {
     return (
-      <FinderOverlay>
-        <Shrug>{t("deckPage.finderGateShrug")}</Shrug>
-        <EmptyMessage>{t("deckPage.finderGateBody")}</EmptyMessage>
-        <EmptyActions>
-          <UndoButton type="button" onClick={() => void signInWithGoogle()}>
-            {t("deckPage.finderGateAction")}
-          </UndoButton>
-        </EmptyActions>
-      </FinderOverlay>
+      <>
+        <FinderOverlay>
+          <Shrug>{t("deckPage.finderGateShrug")}</Shrug>
+          <EmptyMessage>{t("deckPage.finderGateBody")}</EmptyMessage>
+          <EmptyActions>
+            <UndoButton type="button" onClick={() => void signInWithGoogle()}>
+              {t("deckPage.finderGateAction")}
+            </UndoButton>
+          </EmptyActions>
+        </FinderOverlay>
+        <SeoContent>
+          <h2>{t("deckFinder.heading", { ns: "seo" })}</h2>
+          <p>{t("deckFinder.intro", { ns: "seo" })}</p>
+          <p>{t("deckFinder.body", { ns: "seo" })}</p>
+        </SeoContent>
+      </>
     );
   }
 
@@ -217,6 +224,7 @@ const DeckFinderPage = () => {
         ? Math.round(totalMatchup.winRate * 100)
         : null,
     metaShare: share,
+    windowGames: metaShareBySlug?.[deck.name]?.windowGames ?? metaShareBySlug?.[deck.id]?.windowGames ?? null,
     energyIds: deck.bestList.energyIds,
   });
 

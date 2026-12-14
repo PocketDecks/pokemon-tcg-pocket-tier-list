@@ -125,7 +125,7 @@
     "shareQrCopied": "Copiat!",
     "shareQrDownload": "Descarcă QR",
     "premiumGateTitle": "Acest deck apare doar într-o perioadă pentru susținători",
-    "premiumGateBody": "Figurează în vizualizările de 30 de zile și pentru toată perioada, rezervate susținătorilor.",
+    "premiumGateBody": "Figurează în vizualizările de 10 zile și din expansiunea curentă, rezervate susținătorilor.",
     "premiumGateAction": "Devino susținător!",
     "missingHeading": "Lipsă din colecția ta",
     "missingOtherMarks": "încă {{count}} marcaje pe cărți din afara acestei liste",
@@ -225,7 +225,8 @@
     "noMovement": "Nicio mișcare a pachetelor în această perioadă.",
     "movementPremium": "Mișcarea este afișată pentru primele 10 deckuri. Susținătorii o văd pentru fiecare deck.",
     "introGeneric": "Analizați metajocul actual al Pokémon TCG Pocket folosind date istorice în timp real și hărți termice ale matchup-urilor dintre arhetipuri. Aceste date arată cum se schimbă în timp popularitatea deck-urilor și ratele de victorie.",
-    "windowUnavailable": "Statisticile sunt indisponibile pentru perioada {{window}} în prezent."
+    "windowUnavailable": "Statisticile sunt indisponibile pentru perioada {{window}} în prezent.",
+    "gamesColumn": "Meciuri"
   },
   "bestDeckFinder": {
     "title": "Găsește-ți cel mai bun deck",

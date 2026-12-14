@@ -125,7 +125,7 @@
     "shareQrCopied": "Copied!",
     "shareQrDownload": "Download QR",
     "premiumGateTitle": "This deck only appears in a Supporter window",
-    "premiumGateBody": "It is listed in the 30 day and all time views, which are for Supporters.",
+    "premiumGateBody": "It is listed in the 10-day and since-expansion views, which are for Supporters.",
     "premiumGateAction": "Become a Supporter!",
     "missingHeading": "Missing from your collection",
     "missingOtherMarks": "{{count}} more marks on cards outside this list",
@@ -225,7 +225,8 @@
     "noMovement": "No deck movement in this window.",
     "movementPremium": "Movement is shown for the top 10 decks. Supporters see it for every deck.",
     "introGeneric": "Analyse the current Pokémon TCG Pocket metagame using live historical data and archetype matchup heatmaps. This tracking data maps exactly how deck popularity and win rates shift over time, and it draws on results from recent competitive events.",
-    "windowUnavailable": "Statistics are unavailable for the {{window}} window right now."
+    "windowUnavailable": "Statistics are unavailable for the {{window}} window right now.",
+    "gamesColumn": "Games"
   },
   "bestDeckFinder": {
     "title": "Find Your Best Deck",

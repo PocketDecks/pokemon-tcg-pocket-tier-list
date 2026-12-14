@@ -222,6 +222,7 @@ const DeckDetailPage = () => {
     t,
     winRatePct: matchupsLoading ? "loading" : winRatePct,
     metaShare: shareEntry?.share,
+    windowGames: shareEntry ? shareEntry.windowGames : null,
     energyIds: deck.bestList.energyIds,
   });
 

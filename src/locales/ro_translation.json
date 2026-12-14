@@ -493,7 +493,12 @@
     "copiesLine_one": "1 copie în {{listsPhrase}}",
     "copiesLine_other": "{{count}} copii în {{listsPhrase}}",
     "listsLine_one": "{{count}} listă",
-    "listsLine_other": "{{count}} liste"
+    "listsLine_other": "{{count}} liste",
+    "archiveEra": "Era arhivei",
+    "archiveEraAll": "Toate erele",
+    "archiveEraScope": "Observații de arhivă înghețate pentru această eră de expansiune.",
+    "archiveEraLocked": "Acest filtru de arhivă este doar pentru susținători.",
+    "archiveEraEmpty": "Nicio variantă arhivată nu a fost văzută în această eră."
   },
   "expansionPage": {
     "home": "Acasă",

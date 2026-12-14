@@ -491,7 +491,12 @@
     "copiesLine_one": "{{listsPhrase}}で1枚",
     "copiesLine_other": "{{listsPhrase}}で{{count}}枚",
     "listsLine_one": "{{count}}件",
-    "listsLine_other": "{{count}}件"
+    "listsLine_other": "{{count}}件",
+    "archiveEra": "アーカイブ時代",
+    "archiveEraAll": "すべての時代",
+    "archiveEraScope": "この拡張時代の凍結されたアーカイブ記録です。",
+    "archiveEraLocked": "このアーカイブフィルターはサポーター専用です。",
+    "archiveEraEmpty": "この時代にアーカイブされた変種は記録されていません。"
   },
   "expansionPage": {
     "home": "ホーム",

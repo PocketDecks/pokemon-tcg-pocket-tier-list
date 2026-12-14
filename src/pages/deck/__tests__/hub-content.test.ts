@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   aggregateCards,
+  archiveEraForRecord,
   archetypeTotals,
   cardGroupOf,
   coreCardsOf,
@@ -290,6 +291,19 @@ describe("newestFirst", () => {
       record({ variant: "new", lastSeen: "2026-03-01" }),
     ]);
     expect(ordered.map((entry) => entry.variant)).toEqual(["new", "old"]);
+  });
+});
+
+describe("archiveEraForRecord", () => {
+  const eras = [
+    { id: "b1", name: "Mega Rising", start: "2025-10-30", end: "2025-12-16" },
+    { id: "b1a", name: "Next", start: "2025-12-17", end: null },
+  ];
+
+  it("assigns a frozen record to the era containing its first sighting", () => {
+    expect(archiveEraForRecord(record({ variant: "a", firstSeen: "2025-11-01", lastSeen: "2026-02-01" }), eras)).toBe("b1");
+    expect(archiveEraForRecord(record({ variant: "b", firstSeen: "2025-12-17", lastSeen: "2026-01-01" }), eras)).toBe("b1a");
+    expect(archiveEraForRecord(record({ variant: "c", firstSeen: "2025-01-01", lastSeen: "2025-02-01" }), eras)).toBeNull();
   });
 });
 

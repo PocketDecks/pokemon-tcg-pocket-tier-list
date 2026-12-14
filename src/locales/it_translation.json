@@ -492,7 +492,12 @@
     "copiesLine_one": "1 copia in {{listsPhrase}}",
     "copiesLine_other": "{{count}} copie in {{listsPhrase}}",
     "listsLine_one": "{{count}} lista",
-    "listsLine_other": "{{count}} liste"
+    "listsLine_other": "{{count}} liste",
+    "archiveEra": "Era dell’archivio",
+    "archiveEraAll": "Tutte le ere",
+    "archiveEraScope": "Avvistamenti d’archivio congelati per questa era di espansione.",
+    "archiveEraLocked": "Questo filtro d’archivio è solo per i sostenitori.",
+    "archiveEraEmpty": "Nessuna variante archiviata è stata vista in questa era."
   },
   "expansionPage": {
     "home": "Pagina iniziale",

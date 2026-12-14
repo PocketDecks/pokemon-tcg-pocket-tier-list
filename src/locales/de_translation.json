@@ -492,7 +492,12 @@
     "copiesLine_one": "1 Kopie in {{listsPhrase}}",
     "copiesLine_other": "{{count}} Kopien in {{listsPhrase}}",
     "listsLine_one": "{{count}} Liste",
-    "listsLine_other": "{{count}} Listen"
+    "listsLine_other": "{{count}} Listen",
+    "archiveEra": "Archivzeitraum",
+    "archiveEraAll": "Alle Zeiträume",
+    "archiveEraScope": "Eingefrorene Archivsichtungen für diesen Erweiterungszeitraum.",
+    "archiveEraLocked": "Dieser Archivfilter ist nur für Unterstützer.",
+    "archiveEraEmpty": "In diesem Zeitraum wurden keine archivierten Varianten gesehen."
   },
   "expansionPage": {
     "home": "Startseite",

@@ -154,6 +154,25 @@ export const similarDecks = (
 export const newestFirst = <T extends HubVariantRecord>(variants: T[]): T[] =>
   [...variants].sort((a, b) => b.lastSeen.localeCompare(a.lastSeen) || byText(a.variant, b.variant));
 
+export interface ArchiveEra {
+  id: string;
+  name: string;
+  start: string;
+  end: string | null;
+}
+
+export const archiveEraForRecord = (
+  record: Pick<HubVariantRecord, "firstSeen" | "lastSeen">,
+  eras: readonly ArchiveEra[]
+): string | null => {
+  for (const era of eras) {
+    if (record.firstSeen < era.start) continue;
+    if (era.end !== null && record.firstSeen > era.end) continue;
+    return era.id;
+  }
+  return null;
+};
+
 export interface ArchetypeTotals {
   winRate: number | null;
   totalGames: number;

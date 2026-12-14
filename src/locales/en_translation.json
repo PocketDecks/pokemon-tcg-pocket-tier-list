@@ -492,7 +492,12 @@
     "copiesLine_one": "1 copy in {{listsPhrase}}",
     "copiesLine_other": "{{count}} copies in {{listsPhrase}}",
     "listsLine_one": "{{count}} list",
-    "listsLine_other": "{{count}} lists"
+    "listsLine_other": "{{count}} lists",
+    "archiveEra": "Archive era",
+    "archiveEraAll": "All eras",
+    "archiveEraScope": "Frozen archive sightings for this expansion era.",
+    "archiveEraLocked": "This archive filter is for Supporters only.",
+    "archiveEraEmpty": "No archived variants were seen in this era."
   },
   "expansionPage": {
     "home": "Home",

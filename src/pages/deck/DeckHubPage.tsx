@@ -15,6 +15,7 @@ import { useMetaWindow } from "../../app/use-meta-window";
 import { dateLocale } from "../../app/format-rankings-date";
 import { comparePowerDescending } from "../../app/ranked-deck";
 import { useHubFile } from "../../app/use-hub-file";
+import { useAccountState } from "../../app/use-is-premium";
 import { CARDS_BY_ID } from "../../app/cards-api";
 import { matrixColourFor, matrixInk } from "../../app/matrix-colour";
 import { useTheme } from "../../app/use-theme";
@@ -24,6 +25,7 @@ import { newestCoveredExpansion } from "../../app/expansion-feed.mjs";
 import { ALL_EXPANSIONS } from "../../app/constants";
 import DeckArt from "../../components/DeckArt";
 import WindowToggle from "../../components/WindowToggle";
+import Dropdown from "../../components/Dropdown";
 import useWindowSearchParam from "../../app/use-window-search-param";
 import SeoContent from "../../components/SeoContent";
 import DeckHubHeadTags, { type HubHeadStatus } from "./DeckHubHeadTags";
@@ -31,6 +33,7 @@ import CoreCardSection from "./CoreCardSection";
 import NotFoundPage from "../not-found/NotFoundPage";
 import {
   aggregateCards,
+  archiveEraForRecord,
   archetypeTotals,
   isFoldedCard,
   sharedCoreCards,
@@ -459,6 +462,21 @@ const Muted = styled.p`
   font-size: 1.4rem;
 `;
 
+const ArchiveEraControls = styled.div`
+  display: grid;
+  gap: 0.8rem;
+  margin: 0 0 1.6rem;
+  max-width: 42rem;
+`;
+
+const ArchiveEraLabel = styled.label`
+  color: var(--text-muted);
+  font-size: 1.3rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+`;
+
 const Actions = styled.nav`
   display: flex;
   flex-wrap: wrap;
@@ -494,6 +512,8 @@ const HubPage = () => {
   const { window: metaWindowForHub } = useMetaWindow();
   useWindowSearchParam();
   const [showAllAggregated, setShowAllAggregated] = useState(false);
+  const [archiveEra, setArchiveEra] = useState("");
+  const account = useAccountState();
   const { t, i18n } = useTranslation();
   const { theme } = useTheme();
   const scale = matrixScale[theme];
@@ -534,6 +554,18 @@ const HubPage = () => {
   const headStatus: HubHeadStatus =
     decks === null ? "unknown" : liveVariants.length > 0 ? "live" : "retired";
   const records = hub?.variants ?? [];
+  const archiveEras = ALL_EXPANSIONS
+    .filter((expansion) => expansion.release_date)
+    .map((expansion, index, list) => ({
+      id: expansion.id,
+      name: expansion.name,
+      start: expansion.release_date as string,
+      end: list[index + 1]?.release_date ?? null,
+    }))
+    .sort((a, b) => a.start.localeCompare(b.start));
+  const visibleRecords = account === "supporter" && archiveEra !== ""
+    ? records.filter((record) => archiveEraForRecord(record, archiveEras) === archiveEra)
+    : records;
   const recordSeen = hubSeenRange(records.length > 0 ? records : variants);
   const strongest = liveVariants[0];
   const strongestDeck = strongest
@@ -896,8 +928,33 @@ const HubPage = () => {
           </Section>
           <Section>
             <SectionTitle>{t("deckHub.variantHistory")}</SectionTitle>
-            <Rows>
-              {newestFirst(records).map((record) => {
+            <ArchiveEraControls>
+              <ArchiveEraLabel htmlFor="archive-era">{t("deckHub.archiveEra")}</ArchiveEraLabel>
+              {account === "supporter" ? (
+                <>
+                  <Dropdown
+                    id="archive-era"
+                    value={archiveEra}
+                    onChange={(event) => setArchiveEra(event.target.value)}
+                  >
+                    <option value="">{t("deckHub.archiveEraAll")}</option>
+                    {archiveEras.map((era) => (
+                      <option key={era.id} value={era.id}>
+                        {era.name}
+                      </option>
+                    ))}
+                  </Dropdown>
+                  <Muted>{t("deckHub.archiveEraScope")}</Muted>
+                </>
+              ) : (
+                <Muted>{t("deckHub.archiveEraLocked")}</Muted>
+              )}
+            </ArchiveEraControls>
+            {visibleRecords.length === 0 ? (
+              <Muted>{t("deckHub.archiveEraEmpty")}</Muted>
+            ) : (
+              <Rows>
+                {newestFirst(visibleRecords).map((record) => {
                 const deck = liveBySlug.get(record.variant);
                 const label = variantDisplayName(record.name, deck);
                 const seenText = t("deckHub.seenFrom", {
@@ -927,7 +984,8 @@ const HubPage = () => {
                   </li>
                 );
               })}
-            </Rows>
+              </Rows>
+            )}
           </Section>
         </>
       )}

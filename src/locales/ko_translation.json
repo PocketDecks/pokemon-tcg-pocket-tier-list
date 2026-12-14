@@ -491,7 +491,12 @@
     "copiesLine_one": "{{listsPhrase}}에서 1장",
     "copiesLine_other": "{{listsPhrase}}에서 {{count}}장",
     "listsLine_one": "{{count}}개 목록",
-    "listsLine_other": "{{count}}개 목록"
+    "listsLine_other": "{{count}}개 목록",
+    "archiveEra": "보관 시대",
+    "archiveEraAll": "모든 시대",
+    "archiveEraScope": "이 확장 시대의 동결된 보관 기록입니다.",
+    "archiveEraLocked": "이 보관 필터는 서포터 전용입니다.",
+    "archiveEraEmpty": "이 시대에는 보관된 변형이 기록되지 않았습니다."
   },
   "expansionPage": {
     "home": "홈",

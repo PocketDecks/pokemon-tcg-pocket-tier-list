@@ -491,7 +491,12 @@
     "copiesLine_one": "{{listsPhrase}}中 1 张",
     "copiesLine_other": "{{listsPhrase}}中 {{count}} 张",
     "listsLine_one": "{{count}} 份列表",
-    "listsLine_other": "{{count}} 份列表"
+    "listsLine_other": "{{count}} 份列表",
+    "archiveEra": "存档时代",
+    "archiveEraAll": "所有时代",
+    "archiveEraScope": "此扩展时代的冻结存档记录。",
+    "archiveEraLocked": "此存档筛选器仅供支持者使用。",
+    "archiveEraEmpty": "此时代未记录任何存档变体。"
   },
   "expansionPage": {
     "home": "首页",

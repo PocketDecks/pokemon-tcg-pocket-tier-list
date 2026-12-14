@@ -4,6 +4,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { MemoryRouter, Route, Routes } from "react-router";
 import i18n from "../../../i18n";
 import { EntitlementContext } from "../../../contexts/entitlement-state";
+import { AuthContext } from "../../../contexts/AuthContext";
 import DeckHubPage from "../DeckHubPage";
 
 const decksState = vi.hoisted(() => ({
@@ -95,15 +96,25 @@ const stubHubFiles = (files: Record<string, unknown>) =>
     })
   );
 
-const renderAt = (path: string) =>
+const renderAt = (path: string, entitlementStatus: "free" | "supporter" = "free") =>
   render(
     <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
-      <EntitlementContext.Provider value={{ status: "free", expiresAt: null }}>
-        <MemoryRouter initialEntries={[path]}>
-          <Routes>
-            <Route path="/deck/:deckId" element={<DeckHubPage />} />
-          </Routes>
-        </MemoryRouter>
+      <EntitlementContext.Provider value={{ status: entitlementStatus, expiresAt: null }}>
+        <AuthContext.Provider
+          value={{
+            user: entitlementStatus === "supporter" ? ({ uid: "supporter-1" } as never) : null,
+            loading: false,
+            signInFailed: false,
+            signInWithGoogle: async () => {},
+            signOut: async () => {},
+          }}
+        >
+          <MemoryRouter initialEntries={[path]}>
+            <Routes>
+              <Route path="/deck/:deckId" element={<DeckHubPage />} />
+            </Routes>
+          </MemoryRouter>
+        </AuthContext.Provider>
       </EntitlementContext.Provider>
     </QueryClientProvider>
   );
@@ -242,6 +253,24 @@ describe("DeckHubPage", () => {
       .map((link) => link.getAttribute("href") ?? "")
       .filter((href) => href.includes("mega-altaria-ex-b1-102"));
     expect(hrefs).toEqual(["/ja/deck/mega-altaria-ex-b1-102/"]);
+  });
+
+  it("explains the archive era filter to a free viewer instead of hiding history behind it", async () => {
+    renderAt("/deck/mega-greninja-ex");
+
+    expect(await screen.findByText("Variant history")).toBeTruthy();
+    expect(screen.getByText("This archive filter is for Supporters only.")).toBeTruthy();
+    expect(screen.queryByLabelText("Archive era")).toBeNull();
+  });
+
+  it("filters frozen variant history by era for a supporter", async () => {
+    renderAt("/deck/mega-greninja-ex", "supporter");
+
+    expect(await screen.findByText("Variant history")).toBeTruthy();
+    const select = await screen.findByLabelText("Archive era");
+    fireEvent.change(select, { target: { value: "b1" } });
+    await waitFor(() => expect(screen.queryByText(/Greninja-A1-089/)).toBeNull());
+    expect(screen.getAllByText(/Seen from/).length).toBeGreaterThan(0);
   });
 
   it("renders not found for a slug outside the archive", () => {

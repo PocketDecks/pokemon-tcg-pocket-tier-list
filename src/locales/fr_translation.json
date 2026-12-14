@@ -492,7 +492,12 @@
     "copiesLine_one": "1 exemplaire dans {{listsPhrase}}",
     "copiesLine_other": "{{count}} exemplaires dans {{listsPhrase}}",
     "listsLine_one": "{{count}} liste",
-    "listsLine_other": "{{count}} listes"
+    "listsLine_other": "{{count}} listes",
+    "archiveEra": "Ère des archives",
+    "archiveEraAll": "Toutes les ères",
+    "archiveEraScope": "Observations d’archive figées pour cette ère d’extension.",
+    "archiveEraLocked": "Ce filtre d’archives est réservé aux soutiens.",
+    "archiveEraEmpty": "Aucune variante archivée n’a été vue dans cette ère."
   },
   "expansionPage": {
     "home": "Accueil",

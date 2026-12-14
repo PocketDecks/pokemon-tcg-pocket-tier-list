@@ -491,7 +491,12 @@
     "copiesLine_one": "{{listsPhrase}}中 1 張",
     "copiesLine_other": "{{listsPhrase}}中 {{count}} 張",
     "listsLine_one": "{{count}} 份列表",
-    "listsLine_other": "{{count}} 份列表"
+    "listsLine_other": "{{count}} 份列表",
+    "archiveEra": "存檔時代",
+    "archiveEraAll": "所有時代",
+    "archiveEraScope": "此擴充時代的凍結存檔記錄。",
+    "archiveEraLocked": "此存檔篩選器僅供支持者使用。",
+    "archiveEraEmpty": "此時代未記錄任何存檔變體。"
   },
   "expansionPage": {
     "home": "首頁",

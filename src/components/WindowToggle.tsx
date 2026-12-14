@@ -27,7 +27,7 @@ const WindowToggle = () => {
           {locked && <NavIcon name="lock" size={14} />}
         </>
       ),
-      lockLabel: locked ? `${labelText} ${t("a11y.premiumOnly")}`.replace(/\s+/g, " ").trim() : undefined,
+      lockLabel: locked ? `${labelText} ${t("a11y.premiumOnly")}`.replaceAll(/\s+/g, " ").trim() : undefined,
     };
   });
 

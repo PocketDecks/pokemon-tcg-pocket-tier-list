@@ -118,7 +118,7 @@ const SegmentedControl = <T extends string>({ label, options, value, onChange, d
             disabled={disabled}
             aria-pressed={active}
             aria-disabled={locked || undefined}
-            aria-label={locked ? (option.lockLabel ?? (typeof option.label === "string" ? `${option.label} ${t("a11y.premiumOnly")}`.replace(/\s+/g, " ").trim() : undefined)) : undefined}
+            aria-label={locked ? (option.lockLabel ?? (typeof option.label === "string" ? `${option.label} ${t("a11y.premiumOnly")}`.replaceAll(/\s+/g, " ").trim() : undefined)) : undefined}
             aria-describedby={locked && hasLocked ? hintId : undefined}
             onClick={() => {
               if (locked) {

@@ -167,6 +167,19 @@ const TierListPage = () => {
   const ready = decksState.status === "ready" && decksState.decks.length > 0;
   useMarkContentReady(ready);
 
+  const windowLists = (rawDecks ?? []).flatMap((deck) =>
+    (deck.lists ?? []).map((list) => list.cards)
+  );
+  const attackingEnergies = attackingEnergiesForLists(windowLists);
+  const builtOnEnergies = builtOnEnergiesForLists(windowLists);
+  const pokemonTypes = pokemonTypesForLists(windowLists);
+
+  useEffect(() => {
+    if (energy !== null && windowLists.length > 0 && !attackingEnergies.includes(energy)) setEnergy?.(null);
+    if (pokemonType !== null && windowLists.length > 0 && !pokemonTypes.includes(pokemonType)) setPokemonType?.(null);
+    if (builtOnEnergy !== null && windowLists.length > 0 && !builtOnEnergies.includes(builtOnEnergy)) setBuiltOnEnergy?.(null);
+  }, [attackingEnergies, pokemonTypes, builtOnEnergies, energy, pokemonType, builtOnEnergy, windowLists.length, setEnergy, setPokemonType, setBuiltOnEnergy]);
+
   if (decksState.status === "error") {
     return (
       <>
@@ -188,19 +201,6 @@ const TierListPage = () => {
       </>
     );
   }
-
-  const windowLists = (rawDecks ?? []).flatMap((deck) =>
-    (deck.lists ?? []).map((list) => list.cards)
-  );
-  const attackingEnergies = attackingEnergiesForLists(windowLists);
-  const builtOnEnergies = builtOnEnergiesForLists(windowLists);
-  const pokemonTypes = pokemonTypesForLists(windowLists);
-
-  useEffect(() => {
-    if (energy !== null && !attackingEnergies.includes(energy)) setEnergy?.(null);
-    if (pokemonType !== null && !pokemonTypes.includes(pokemonType)) setPokemonType?.(null);
-    if (builtOnEnergy !== null && !builtOnEnergies.includes(builtOnEnergy)) setBuiltOnEnergy?.(null);
-  }, [attackingEnergies, pokemonTypes, builtOnEnergies, energy, pokemonType, builtOnEnergy, setEnergy, setPokemonType, setBuiltOnEnergy]);
 
   const energyOptions = (
     <>

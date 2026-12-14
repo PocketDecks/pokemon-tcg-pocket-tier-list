@@ -275,9 +275,7 @@ describe("run", () => {
 
     const files = writeArtefacts.mock.calls[0][0] as Record<string, string>;
     const premium = Object.fromEntries(
-      PREMIUM_ARTEFACT_NAMES.filter(
-        (name) => !name.startsWith("card-scores-") && !name.startsWith("historical-trends-")
-      ).map((name) => [name, files[path.join(PREMIUM_TEST_DIR, `${name}.json`)]])
+      PREMIUM_ARTEFACT_NAMES.map((name) => [name, files[path.join(PREMIUM_TEST_DIR, `${name}.json`)]])
     );
     expect(files["../public/data/data-version.json"]).toBe(
       renderDataVersion(premiumVersion(premium))

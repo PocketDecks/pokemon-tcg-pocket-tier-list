@@ -20,7 +20,7 @@
     "perksLead": "支持者可获得：",
     "perks": {
       "noAds": "无广告",
-      "windows": "30 天和全部时间视图",
+      "windows": "10 天和当前扩展之后的视图",
       "filters": "按能量和排除 EX 筛选卡组",
       "rankings": "按热度或强度排名",
       "decks": "等级列表最多显示 100 套卡组",

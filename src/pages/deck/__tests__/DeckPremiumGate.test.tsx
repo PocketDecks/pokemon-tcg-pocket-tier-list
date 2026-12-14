@@ -23,7 +23,7 @@ describe("DeckPremiumGate", () => {
       "This deck only appears in a Supporter window"
     );
     expect(
-      screen.getByText("It is listed in the 30 day and all time views, which are for Supporters.")
+      screen.getByText("It is listed in the 10-day and since-expansion views, which are for Supporters.")
     ).toBeInTheDocument();
   });
 

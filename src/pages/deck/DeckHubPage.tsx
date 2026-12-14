@@ -815,6 +815,8 @@ const HubPage = () => {
             <SectionTitle>{t("deckHub.cardBreakdown")}</SectionTitle>
             {status === "loading" ? (
               <Muted>{t("common.loading")}</Muted>
+            ) : status === "error" ? (
+              <Muted>{t("deckHub.unavailable")}</Muted>
             ) : aggregateTotal === 0 ? (
               <Muted>{t("deckHub.noPublishedLists")}</Muted>
             ) : (

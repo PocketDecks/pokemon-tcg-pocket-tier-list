@@ -44,7 +44,15 @@ export const buildRunFiles = ({
       ])
     ),
     ...extraPremium,
-    "../public/data/data-version.json": renderDataVersion(premiumVersion(premiumFiles)),
+    "../public/data/data-version.json": renderDataVersion(premiumVersion({
+      ...premiumFiles,
+      ...Object.fromEntries(
+        Object.entries(extraPremium).map(([pathKey, content]) => [
+          pathKey.slice(pathKey.lastIndexOf("/") + 1, -".json".length),
+          content,
+        ])
+      ),
+    })),
     [PREMIUM_DECK_SLUGS_FILE]: renderPremiumDeckSlugs(
       buildPremiumDeckSlugs(
         Object.fromEntries(WINDOW_IDS.map((window) => [window, artefacts[window].bestDecks])),

@@ -108,7 +108,7 @@ const buildRouteMeta = (latest) => ({
   },
   "/premium": {
     title: "Become a Supporter | Top Pocket Decks",
-    description: "Support Top Pocket Decks with a £1 monthly Ko-fi tip. Supporters get no ads, the 30-day and all-time windows, deck filters and up to 100 decks.",
+    description: "Support Top Pocket Decks with a £1 monthly Ko-fi tip. Supporters get no ads, the 10-day and since-expansion windows, deck filters and up to 100 decks.",
     canonical: "https://pocketdecks.top/premium/",
   },
   "/privacy": {

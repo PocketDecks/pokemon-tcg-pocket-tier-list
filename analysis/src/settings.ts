@@ -4,6 +4,13 @@ import expansions from "pokemon-tcg-pocket-cards/data/v5/expansions.json";
 
 export const DELUXE_SET_IDS = new Set(["a4b", "b4b"]);
 
+// SP1 (First Partners) is a special pack released on the same day as C1. It
+// does not start a new format window, so neither the release date nor the
+// deck shards treat it as the current expansion.
+export const SPECIAL_PACK_SET_IDS = new Set(["sp1"]);
+
+export const EXCLUDED_SET_IDS = new Set([...DELUXE_SET_IDS, ...SPECIAL_PACK_SET_IDS]);
+
 const FALLBACK_RELEASE_DATE = new Date("2026-08-27");
 
 export const latestReleaseDate = (
@@ -11,7 +18,7 @@ export const latestReleaseDate = (
 ): Date => {
   let newest: Date | null = null;
   for (const entry of list) {
-    if (DELUXE_SET_IDS.has(entry.id)) continue;
+    if (EXCLUDED_SET_IDS.has(entry.id)) continue;
     if (!entry.release_date) continue;
     const parsed = new Date(entry.release_date);
     if (Number.isNaN(parsed.getTime())) continue;

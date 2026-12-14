@@ -5,6 +5,7 @@ import {
   expansionCode,
   isListedExpansion,
   newestExpansion,
+  SPECIAL_PACK_EXPANSION_IDS,
 } from "../expansion-policy.mjs";
 
 type Entry = { id: string; name: string; release_date: string | null };
@@ -55,6 +56,24 @@ describe("expansion policy", () => {
       .map((e) => e.id);
     expect(deluxe.length).toBeGreaterThan(0);
     for (const id of deluxe) expect(DELUXE_EXPANSION_IDS.has(id)).toBe(true);
+  });
+
+  it("knows every special pack in the installed package", () => {
+    const special = (expansions as Entry[])
+      .filter((e) => e.name === "First Partners")
+      .map((e) => e.id);
+    expect(special).toEqual(["sp1"]);
+    for (const id of special) expect(SPECIAL_PACK_EXPANSION_IDS.has(id)).toBe(true);
+  });
+
+  it("does not list a special pack or pick it as newest on a shared release date", () => {
+    const entries: Entry[] = [
+      { id: "c1", name: "Dual Fusion", release_date: "2026-10-29" },
+      { id: "sp1", name: "First Partners", release_date: "2026-10-29" },
+    ];
+    expect(isListedExpansion(entries[1])).toBe(false);
+    expect(newestExpansion(entries)?.id).toBe("c1");
+    expect(newestExpansion([...entries].reverse())?.id).toBe("c1");
   });
 
   it("names the newest eligible set in the installed package", () => {

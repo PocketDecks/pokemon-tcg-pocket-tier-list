@@ -1,5 +1,5 @@
 import expansions from "pokemon-tcg-pocket-cards/data/v5/expansions.json";
-import { DELUXE_SET_IDS } from "../settings";
+import { EXCLUDED_SET_IDS } from "../settings";
 
 export const PRE_LAUNCH_SHARD = "pre";
 
@@ -15,7 +15,7 @@ interface ExpansionRow {
 
 export const buildShardWindows = (
   list: readonly ExpansionRow[],
-  excluded: ReadonlySet<string> = DELUXE_SET_IDS
+  excluded: ReadonlySet<string> = EXCLUDED_SET_IDS
 ): ShardWindow[] =>
   list
     .filter((row) => row.release_date && !excluded.has(row.id))

@@ -1,7 +1,7 @@
 // scripts/verify-dist-html/expansions.js
 // Expansion page and expansion list checks.
 const { ROUTE_LOCALES } = require("../locale-route.mjs");
-const { DELUXE_EXPANSION_IDS, expansionCode, newestExpansion } = require("../../src/app/expansion-policy.mjs");
+const { DELUXE_EXPANSION_IDS, expansionCode, isListedExpansion, newestExpansion, SPECIAL_PACK_EXPANSION_IDS } = require("../../src/app/expansion-policy.mjs");
 const { expansionIndexPolicy } = require("../../src/app/expansion-index-policy.mjs");
 const { hubHtmlIssues } = require("./hubs");
 const { LOCALE_ENTRY_PREFIXES, loadDecks, localeEntryPrefix } = require("./shared");
@@ -9,7 +9,7 @@ const { LOCALE_ENTRY_PREFIXES, loadDecks, localeEntryPrefix } = require("./share
 const expansionPageIssues = (dist, expansions = loadExpansions(), decks = loadDecks()) => {
   const policy = expansionIndexPolicy(expansions, decks);
   const issues = [];
-  for (const expansion of expansions.filter((entry) => !DELUXE_EXPANSION_IDS.has(entry.id))) {
+  for (const expansion of expansions.filter((entry) => isListedExpansion(entry))) {
     for (const prefix of LOCALE_ENTRY_PREFIXES) {
       const entry = `${prefix}expansion-list/${expansion.id}/index.html`;
       if (!dist.has(entry)) {
@@ -68,7 +68,7 @@ const expansionListIssues = (dist, list = loadExpansions()) => {
   } else if (!sources.some((src) => src.includes(`/packs/${newest.id}-`))) {
     issues.push(`${EXPANSION_LIST_ENTRY}: missing the newest set /packs/${newest.id}-`);
   }
-  for (const id of DELUXE_EXPANSION_IDS) {
+  for (const id of [...DELUXE_EXPANSION_IDS, ...SPECIAL_PACK_EXPANSION_IDS]) {
     if (sources.some((src) => src.includes(`/packs/${id}-`))) {
       issues.push(`${EXPANSION_LIST_ENTRY}: deluxe pack /packs/${id}- is listed`);
     }

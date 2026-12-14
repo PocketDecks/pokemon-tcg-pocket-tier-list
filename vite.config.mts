@@ -10,10 +10,10 @@ import react from "@vitejs/plugin-react";
 const MANROPE_PRELOAD = "__MANROPE_LATIN_PRELOAD__";
 
 const buildSha = (): string => {
-  const fromEnv = process.env.VITE_BUILD_SHA ?? process.env.GITHUB_SHA;
+  const fromEnv = process.env.VITE_BUILD_SHA || process.env.GITHUB_SHA;
   if (fromEnv) return fromEnv.slice(0, 7);
   try {
-    return execFileSync("git", ["rev-parse", "--short=7", "HEAD"], { encoding: "utf8" }).trim();
+    return execFileSync("git", ["rev-parse", "--short=7", "HEAD"], { encoding: "utf8" }).trim().slice(0, 7);
   } catch {
     return "dev";
   }

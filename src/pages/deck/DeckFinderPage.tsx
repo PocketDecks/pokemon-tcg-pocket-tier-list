@@ -27,6 +27,7 @@ import { buildShareModel } from "../../app/share-model";
 import ShareDeckCode from "../../components/ShareDeckCode";
 import ShareDeckOverview from "../../components/ShareDeckOverview";
 import PageTitle from "../../components/PageTitle";
+import WindowToggle from "../../components/WindowToggle";
 import AdInContent from "../../ads/AdInContent";
 import SeoContent from "../../components/SeoContent";
 import { useMarkContentReady } from "../../ads/ContentReadyContext";
@@ -235,6 +236,7 @@ const DeckFinderPage = () => {
   return (
     <>
       <PageTitle>{t("header.deckFinderHeading")}</PageTitle>
+      <WindowToggle />
       <DeckHero deck={deck} tier={tierForDeck(tiers, deck.id)} stats={heroStats} titleAs="h2">
         {relativeScore !== null && (
           <Strength>

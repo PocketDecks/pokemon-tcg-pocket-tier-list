@@ -196,7 +196,7 @@
     "builtOnEnergy": "Construido sobre energía",
     "builtOnEnergyAny": "Cualquier energía",
     "attackingEnergy": "Energía de ataque",
-    "supporterExplanation": "Dos filtros más están tras el acceso Supporter: filtra mazos por los tipos de Pokémon que juegan y por la única energía sobre la que están construidos. Inicia sesión con acceso Supporter para usarlos."
+    "supporterExplanation": "Los filtros de esta página son para Supporter: tipo de Pokémon, energía de construcción, energía de ataque, cartas EX, cantidad de mazos, orden y cartas de la expansión más reciente. Inicia sesión con acceso Supporter para usarlos."
   },
   "expansionList": {
     "viewLabel": "Ordenar por",

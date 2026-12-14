@@ -196,7 +196,7 @@
     "builtOnEnergy": "構築エネルギー",
     "builtOnEnergyAny": "すべてのエネルギー",
     "attackingEnergy": "攻撃エネルギー",
-    "supporterExplanation": "さらに2つのフィルターはサポーター限定です。使用するポケモンのタイプと、構築に使う単一のエネルギーでデッキを絞り込めます。サポーター権限でサインインすると使用できます。"
+    "supporterExplanation": "このページのフィルターはSupporter向けです：ポケモンのタイプ、構築エネルギー、攻撃エネルギー、EXカード、デッキ数、並び順、最新拡張のカード。Supporterアクセスでサインインすると使えます。"
   },
   "expansionList": {
     "viewLabel": "ランキングの単位",

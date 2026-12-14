@@ -83,7 +83,7 @@ describe("SegmentedControl", () => {
       />
     );
 
-    expect(screen.getByRole("button", { name: "Beta (Premium)" })).toHaveAttribute("aria-disabled", "true");
+    expect(screen.getByRole("button", { name: "Beta (Premium)" })).not.toHaveAttribute("aria-disabled");
     expect(screen.getByRole("button", { name: "Alpha" })).not.toHaveAttribute("aria-disabled");
   });
 
@@ -103,7 +103,7 @@ describe("SegmentedControl", () => {
 
     const locked = screen.getByRole("button", { name: "Beta (Premium)" });
     const hint = screen.getByText("This option is for Supporters only.");
-    expect(locked).toHaveAttribute("aria-describedby", hint.id);
+    expect(locked).not.toHaveAttribute("aria-describedby");
     expect(hint).toHaveProperty("hidden", true);
 
     fireEvent.click(locked);
@@ -111,6 +111,7 @@ describe("SegmentedControl", () => {
     expect(onChange).not.toHaveBeenCalled();
     expect(hint).toHaveProperty("hidden", false);
     expect(hint).toHaveAttribute("role", "status");
+    expect(locked).toHaveAttribute("aria-describedby", hint.id);
   });
 
   it("disables all options without a Premium label and re-enables them when the error clears", () => {

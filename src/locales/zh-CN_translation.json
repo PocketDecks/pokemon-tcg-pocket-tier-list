@@ -196,7 +196,7 @@
     "builtOnEnergy": "构筑能量",
     "builtOnEnergyAny": "任意能量",
     "attackingEnergy": "攻击能量",
-    "supporterExplanation": "另外两个筛选器需要 Supporter 权限：按牌组使用的宝可梦属性以及构筑所用的单一能量筛选。请使用 Supporter 权限登录后使用。"
+    "supporterExplanation": "本页筛选器面向Supporter：宝可梦类型、构筑能量、攻击能量、EX卡、牌组数量、排序和最新扩展卡。使用Supporter权限登录后可用。"
   },
   "expansionList": {
     "viewLabel": "排名方式",

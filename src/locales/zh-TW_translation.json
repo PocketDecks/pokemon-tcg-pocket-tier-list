@@ -196,7 +196,7 @@
     "builtOnEnergy": "構築能量",
     "builtOnEnergyAny": "任意能量",
     "attackingEnergy": "攻擊能量",
-    "supporterExplanation": "另外兩個篩選器需要 Supporter 權限：依牌組使用的寶可夢屬性以及構築所用的單一能量篩選。請使用 Supporter 權限登入後使用。"
+    "supporterExplanation": "本頁篩選器面向Supporter：寶可夢類型、構築能量、攻擊能量、EX卡、牌組數量、排序和最新擴展卡。使用Supporter權限登入後可用。"
   },
   "expansionList": {
     "viewLabel": "排名方式",

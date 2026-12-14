@@ -15,8 +15,9 @@ const WindowToggle = () => {
   const account = useAccountState();
   const { window, setWindow } = useMetaWindow();
 
+  const loading = account === "loading";
   const options = WINDOW_IDS.map((option) => {
-    const locked = !windowAllowedForAccount(account, option);
+    const locked = !loading && !windowAllowedForAccount(account, option);
     const labelText = t(META_WINDOW_LABEL_KEYS[option]);
     return {
       value: option,
@@ -37,7 +38,8 @@ const WindowToggle = () => {
       options={options}
       value={window}
       onChange={setWindow}
-      lockedHintKey={account === "guest" || account === "loading" ? "a11y.lockedOptionFree" : "a11y.lockedOption"}
+      disabled={loading}
+      lockedHintKey={account === "guest" ? "a11y.lockedOptionFree" : "a11y.lockedOption"}
     />
   );
 };

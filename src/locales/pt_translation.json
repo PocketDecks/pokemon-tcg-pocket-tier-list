@@ -196,7 +196,7 @@
     "builtOnEnergy": "Construído sobre energia",
     "builtOnEnergyAny": "Qualquer energia",
     "attackingEnergy": "Energia de ataque",
-    "supporterExplanation": "Dois filtros adicionais estão atrás do acesso Supporter: filtre baralhos pelos tipos de Pokémon que eles jogam e pela única energia sobre a qual são construídos. Entre com acesso Supporter para usá-los."
+    "supporterExplanation": "Os filtros desta página são para Supporter: tipo de Pokémon, energia de construção, energia de ataque, cartas EX, quantidade de decks, ordenação e cartas da expansão mais recente. Inicie sessão com acesso Supporter para os usar."
   },
   "expansionList": {
     "viewLabel": "Classificar por",

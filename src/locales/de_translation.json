@@ -196,7 +196,7 @@
     "builtOnEnergy": "Auf Energie aufgebaut",
     "builtOnEnergyAny": "Beliebige Energie",
     "attackingEnergy": "Angriffsenergie",
-    "supporterExplanation": "Zwei weitere Filter sind hinter dem Supporter-Zugang versteckt: Decks nach den Pokémon-Typen filtern, die sie spielen, und nach der einen Energie, auf die sie aufgebaut sind. Melden Sie sich mit Supporter-Zugang an, um sie zu nutzen."
+    "supporterExplanation": "Die Filter auf dieser Seite sind für Supporter: Pokémon-Typ, aufgebaute Energie, Angriffsenergie, EX-Karten, Deckmenge, Sortierung und Karten der neuesten Erweiterung. Melde dich mit Supporter-Zugang an, um sie zu nutzen."
   },
   "expansionList": {
     "viewLabel": "Rangliste nach",

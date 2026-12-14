@@ -1,5 +1,5 @@
 import styled from "styled-components";
-import { useId, useState, type ReactNode } from "react";
+import { useEffect, useId, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 
 const Container = styled.div`
@@ -28,7 +28,7 @@ const ToggleButton = styled.button<{ $active: boolean; $locked?: boolean }>`
   font-weight: 500;
   background: ${(props) => (props.$active ? "var(--main)" : "transparent")};
   color: ${(props) => (props.$active ? "var(--bg)" : "var(--main)")};
-  opacity: ${(props) => (props.$locked ? 0.62 : 1)};
+  opacity: ${(props) => (props.$locked && !props.$active ? 0.62 : 1)};
   cursor: ${(props) => (props.$locked ? "not-allowed" : "pointer")};
   border: none;
 
@@ -100,6 +100,10 @@ const SegmentedControl = <T extends string>({ label, options, value, onChange, d
   const hintId = useId();
   const [lockedHintVisible, setLockedHintVisible] = useState(false);
   const hasLocked = options.some((option) => option.locked);
+  const lockedValues = options.filter((option) => option.locked).map((option) => option.value).join(",");
+  useEffect(() => {
+    setLockedHintVisible(false);
+  }, [lockedValues, lockedHintKey]);
   const showLockedHint = (value: T) => {
     const option = options.find((entry) => entry.value === value);
     if (option?.locked) setLockedHintVisible(true);
@@ -116,10 +120,9 @@ const SegmentedControl = <T extends string>({ label, options, value, onChange, d
             $active={active}
             $locked={locked || disabled}
             disabled={disabled}
-            aria-pressed={active}
-            aria-disabled={locked || undefined}
-            aria-label={locked ? (option.lockLabel ?? (typeof option.label === "string" ? `${option.label} ${t("a11y.premiumOnly")}`.replaceAll(/\s+/g, " ").trim() : undefined)) : undefined}
-            aria-describedby={locked && hasLocked ? hintId : undefined}
+            aria-pressed={active && !locked}
+            aria-label={locked && !active ? (option.lockLabel ?? (typeof option.label === "string" ? `${option.label} ${t("a11y.premiumOnly")}`.replaceAll(/\s+/g, " ").trim() : undefined)) : undefined}
+            aria-describedby={locked && !active && lockedHintVisible ? hintId : undefined}
             onClick={() => {
               if (locked) {
                 showLockedHint(option.value);

@@ -19,7 +19,7 @@ import Dropdown from "../../components/Dropdown";
 import SeoContent from "../../components/SeoContent";
 import AdInContent from "../../ads/AdInContent";
 import { useMarkContentReady } from "../../ads/ContentReadyContext";
-import React, { type ChangeEvent } from "react";
+import React, { useEffect, type ChangeEvent } from "react";
 import { useMetaWindow } from "../../app/use-meta-window";
 import useWindowSearchParam from "../../app/use-window-search-param";
 import { queryClient } from "../../app/query-client";
@@ -195,6 +195,12 @@ const TierListPage = () => {
   const attackingEnergies = attackingEnergiesForLists(windowLists);
   const builtOnEnergies = builtOnEnergiesForLists(windowLists);
   const pokemonTypes = pokemonTypesForLists(windowLists);
+
+  useEffect(() => {
+    if (energy !== null && !attackingEnergies.includes(energy)) setEnergy?.(null);
+    if (pokemonType !== null && !pokemonTypes.includes(pokemonType)) setPokemonType?.(null);
+    if (builtOnEnergy !== null && !builtOnEnergies.includes(builtOnEnergy)) setBuiltOnEnergy?.(null);
+  }, [attackingEnergies, pokemonTypes, builtOnEnergies, energy, pokemonType, builtOnEnergy, setEnergy, setPokemonType, setBuiltOnEnergy]);
 
   const energyOptions = (
     <>

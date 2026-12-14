@@ -68,9 +68,9 @@ describe("WindowToggle", () => {
     renderToggle();
 
     expect(option("window.30d")).not.toHaveAttribute("aria-disabled");
-    expect(option("window.20d")).toHaveAttribute("aria-disabled", "true");
-    expect(option("window.10d")).toHaveAttribute("aria-disabled", "true");
-    expect(option("window.all")).toHaveAttribute("aria-disabled", "true");
+    expect(option("window.20d")).not.toHaveAttribute("aria-disabled");
+    expect(option("window.10d")).not.toHaveAttribute("aria-disabled");
+    expect(option("window.all")).not.toHaveAttribute("aria-disabled");
     expect(screen.getAllByTestId("icon-lock")).toHaveLength(3);
   });
 
@@ -79,8 +79,8 @@ describe("WindowToggle", () => {
     renderToggle();
 
     expect(option("window.20d")).not.toHaveAttribute("aria-disabled");
-    expect(option("window.10d")).toHaveAttribute("aria-disabled", "true");
-    expect(option("window.all")).toHaveAttribute("aria-disabled", "true");
+    expect(option("window.10d")).not.toHaveAttribute("aria-disabled");
+    expect(option("window.all")).not.toHaveAttribute("aria-disabled");
     expect(screen.getAllByTestId("icon-lock")).toHaveLength(2);
   });
 
@@ -93,7 +93,7 @@ describe("WindowToggle", () => {
     account.value = "loading";
     renderToggle();
     expect(option("window.30d")).not.toHaveAttribute("aria-disabled");
-    expect(option("window.10d")).toHaveAttribute("aria-disabled", "true");
+    expect(option("window.10d")).not.toHaveAttribute("aria-disabled");
   });
 
   it("leaves the selection alone when a locked window is clicked", async () => {

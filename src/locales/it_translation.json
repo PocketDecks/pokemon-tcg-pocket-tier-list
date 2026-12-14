@@ -196,7 +196,7 @@
     "builtOnEnergy": "Costruito su energia",
     "builtOnEnergyAny": "Qualsiasi energia",
     "attackingEnergy": "Energia di attacco",
-    "supporterExplanation": "Altri due filtri sono riservati agli Supporter: filtra i mazzi per i tipi di Pokémon che giocano e per l'energia su cui sono costruiti. Accedi con accesso Supporter per usarli."
+    "supporterExplanation": "I filtri di questa pagina sono per i Supporter: tipo di Pokémon, energia di base, energia d’attacco, carte EX, quantità di mazzi, ordinamento e carte dell’espansione più recente. Accedi con l’accesso Supporter per usarli."
   },
   "expansionList": {
     "viewLabel": "Ordina per",

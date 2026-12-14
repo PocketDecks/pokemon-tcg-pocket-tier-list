@@ -196,7 +196,7 @@
     "builtOnEnergy": "Built on energy",
     "builtOnEnergyAny": "Any energy",
     "attackingEnergy": "Attacking energy",
-    "supporterExplanation": "Two more filters sit behind Supporter access: filter decks by the Pokémon types they run, and by the one energy they are built on. Sign in with Supporter access to use them."
+    "supporterExplanation": "The filters on this page are for Supporters: Pokémon type, built-on energy, attacking energy, EX cards, deck amount, sort order and newest-expansion cards. Sign in with Supporter access to use them."
   },
   "expansionList": {
     "viewLabel": "Rank by",

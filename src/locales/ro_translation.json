@@ -196,7 +196,7 @@
     "builtOnEnergy": "Construit pe energie",
     "builtOnEnergyAny": "Orice energie",
     "attackingEnergy": "Energie de atac",
-    "supporterExplanation": "Încă două filtre sunt rezervate abonaților Supporter: filtrează pachetele după tipurile de Pokémon pe care le joacă și după energia unică pe care sunt construite. Conectează-te cu acces Supporter pentru a le folosi."
+    "supporterExplanation": "Filtrele de pe această pagină sunt pentru Supporter: tipul de Pokémon, energia de construcție, energia de atac, cărțile EX, numărul de pachete, ordonarea și cărțile celei mai recente expansiuni. Conectează-te cu acces Supporter pentru a le folosi."
   },
   "expansionList": {
     "viewLabel": "Clasament după",

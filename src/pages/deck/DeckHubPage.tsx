@@ -1,6 +1,6 @@
 import styled from "styled-components";
-import { useState } from "react";
-import { Link, useParams } from "react-router";
+import { useEffect, useState } from "react";
+import { Link, useParams, useSearchParams } from "react-router";
 import { useTranslation } from "react-i18next";
 import { useMarkContentReady } from "../../ads/ContentReadyContext";
 import { archiveForHub } from "../../app/deck-archive";
@@ -513,8 +513,23 @@ const HubPage = () => {
   const { matchupsByName, loading: matchupsLoading } = useMatchups();
   const { window: metaWindowForHub } = useMetaWindow();
   useWindowSearchParam();
+  const [searchParams, setSearchParams] = useSearchParams();
   const [showAllAggregated, setShowAllAggregated] = useState(false);
-  const [archiveEra, setArchiveEra] = useState("");
+  const archiveEra = searchParams.get("era") ?? "";
+  const setArchiveEra = (nextEra: string) => {
+    const next = new URLSearchParams(searchParams);
+    if (nextEra === "") next.delete("era");
+    else next.set("era", nextEra);
+    setSearchParams(next, { replace: true });
+  };
+  useEffect(() => {
+    setShowAllAggregated(false);
+    if (searchParams.has("era")) {
+      const next = new URLSearchParams(searchParams);
+      next.delete("era");
+      setSearchParams(next, { replace: true });
+    }
+  }, [hubSlug]);
   const account = useAccountState();
   const { t, i18n } = useTranslation();
   const { theme } = useTheme();

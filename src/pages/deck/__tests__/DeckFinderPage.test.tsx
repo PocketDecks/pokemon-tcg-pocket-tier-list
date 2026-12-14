@@ -362,4 +362,23 @@ describe("DeckFinderPage", () => {
       finderAuth.value = { user: { uid: "u1" }, loading: false, signInWithGoogle: vi.fn() };
     }
   });
+
+  it("shows no sign-in gate while auth is loading", async () => {
+    finderAuth.value = { user: null, loading: true, signInWithGoogle: vi.fn() };
+    try {
+      renderFinder();
+      expect(await screen.findByTestId("deck-page-skeleton")).toBeInTheDocument();
+      expect(screen.queryByTestId("deck-skeleton-hero")).toBeInTheDocument();
+      expect(screen.queryByRole("button", { name: "Sign in with Google" })).not.toBeInTheDocument();
+    } finally {
+      finderAuth.value = { user: { uid: "u1" }, loading: false, signInWithGoogle: vi.fn() };
+    }
+  });
+
+  it("lets a signed-in free account use the finder", async () => {
+    finderAuth.value = { user: { uid: "u1" }, loading: false, signInWithGoogle: vi.fn() };
+    renderFinder();
+    expect(await screen.findByAltText("Venusaur ex")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Sign in with Google" })).not.toBeInTheDocument();
+  });
 });

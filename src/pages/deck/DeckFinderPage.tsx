@@ -15,6 +15,7 @@ import { uniqueCardsById } from "../../app/unique-cards";
 import DeckPageSkeleton from "./DeckPageSkeleton";
 import useDeckTiers, { tierForDeck } from "../../app/use-deck-tiers";
 import { useMetaWindow } from "../../app/use-meta-window";
+import useWindowSearchParam from "../../app/use-window-search-param";
 import { useAuth } from "../../app/use-auth";
 import {
   EmptyActions,
@@ -151,6 +152,7 @@ const DeckFinderPage = () => {
   const { undoMissing, canUndo, lastRemovedId } = useMissing();
   const { t, i18n } = useTranslation();
   const { window: metaWindow } = useMetaWindow();
+  useWindowSearchParam();
   const { user, loading: authLoading, signInWithGoogle } = useAuth();
   const needsSignIn = !authLoading && user === null;
 

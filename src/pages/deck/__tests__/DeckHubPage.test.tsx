@@ -280,6 +280,8 @@ describe("DeckHubPage", () => {
     const before = screen.getAllByText(/Seen from/).length;
     fireEvent.change(select, { target: { value: "b1" } });
     await waitFor(() => expect(screen.getAllByText(/Seen from/).length).toBeLessThan(before));
+    expect(screen.getAllByText(/Seen from/).length).toBe(1);
+    expect(screen.getByText(/Seen from 31 Oct 2025/)).toBeInTheDocument();
   });
 
   it("renders not found for a slug outside the archive", () => {

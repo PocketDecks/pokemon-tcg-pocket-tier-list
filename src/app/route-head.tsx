@@ -116,7 +116,7 @@ const JA_COPY: HeadCopy = {
   "/premium": {
     title: "サポーターになる | Top Pocket Decks",
     description:
-      "月1ポンドのKo-fiチップでTop Pocket Decksを支援できます。サポーターは広告なし、30日間と全期間の集計、デッキフィルター、最大100デッキを利用できます。",
+      "月1ポンドのKo-fiチップでTop Pocket Decksを支援できます。サポーターは広告なし、10日間とC1以降の集計、デッキフィルター、最大100デッキを利用できます。",
   },
   "/privacy": {
     title: "プライバシーポリシー | Top Pocket Decks",

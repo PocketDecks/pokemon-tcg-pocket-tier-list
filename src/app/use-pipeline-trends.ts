@@ -32,6 +32,7 @@ const usePipelineTrends = () => {
     retry: false,
     staleTime: Infinity,
     enabled: allowed,
+    placeholderData: (previous) => previous,
     queryFn: () => loadTrends(window),
   });
 

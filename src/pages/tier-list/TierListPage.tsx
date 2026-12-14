@@ -128,7 +128,11 @@ const ENERGY_TYPES = [
 ];
 
 const ATTACKING_ENERGY_TYPES = ENERGY_TYPES.filter(
-  (type) => type !== "Dragon" && type !== "Metal" && type !== "Colorless"
+  (type) => type !== "Dragon" && type !== "Colorless"
+);
+
+const BUILT_ON_ENERGY_TYPES = ENERGY_TYPES.filter(
+  (type) => type !== "Metal" && type !== "Colorless"
 );
 
 const TierListPage = () => {
@@ -235,7 +239,7 @@ const TierListPage = () => {
             }}
           >
             <option value="">{t("filter.builtOnEnergyAny")}</option>
-            {ENERGY_TYPES.map((type) => (
+            {BUILT_ON_ENERGY_TYPES.map((type) => (
               <option key={type} value={type}>
                 {t(`energyDropdown.${type}`)}
               </option>

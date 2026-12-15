@@ -22,7 +22,7 @@ import { useTheme } from "../../app/use-theme";
 import { matrixScale } from "../../styles/theme-tokens";
 import { MIN_MATCHUP_GAMES } from "../../app/config";
 import { newestCoveredExpansion } from "../../app/expansion-feed.mjs";
-import { DELUXE_EXPANSION_IDS } from "../../app/expansion-policy.mjs";
+import { isListedExpansion } from "../../app/expansion-policy.mjs";
 import { ALL_EXPANSIONS } from "../../app/constants";
 import DeckArt from "../../components/DeckArt";
 import WindowToggle from "../../components/WindowToggle";
@@ -563,7 +563,7 @@ const HubPage = () => {
     decks === null ? "unknown" : liveVariants.length > 0 ? "live" : "retired";
   const records = hub?.variants ?? [];
   const datedExpansions = ALL_EXPANSIONS
-    .filter((expansion) => expansion.release_date && !DELUXE_EXPANSION_IDS.has(expansion.id))
+    .filter((expansion) => expansion.release_date && isListedExpansion(expansion))
     .sort((a, b) => (a.release_date as string).localeCompare(b.release_date as string));
   const archiveEras = datedExpansions.map((expansion, index) => ({
     id: expansion.id,

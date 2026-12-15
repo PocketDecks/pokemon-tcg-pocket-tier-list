@@ -227,6 +227,14 @@ test("era boundaries skip Deluxe packs and chain end dates", () => {
   ]);
 });
 
+test("era boundaries skip special packs sharing a release date", () => {
+  const eras = eraBoundaries([
+    { id: "sp1", release_date: "2026-10-29" },
+    { id: "c1", release_date: "2026-10-29" },
+  ]);
+  assert.deepEqual(eras, [{ id: "c1", start: "2026-10-29", end: null }]);
+});
+
 test("one publish per era keeps the last deck file inside the era", () => {
   const eras = [
     { id: "b4a", start: "2026-08-27", end: "2026-10-29" },

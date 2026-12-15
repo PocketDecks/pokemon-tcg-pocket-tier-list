@@ -5,7 +5,7 @@ import { byCodeUnit } from "./compare.js";
 import { deckArchetypeSlug, deckVariantSlug, hubDisplayName } from "./deck-archetype.mjs";
 import { writeFileAtomic } from "./atomic-write.mjs";
 import { isMainModule } from "./is-main-module.mjs";
-import { DELUXE_EXPANSION_IDS } from "../src/app/expansion-policy.mjs";
+import { isListedExpansion } from "../src/app/expansion-policy.mjs";
 
 const ROOT = path.join(import.meta.dirname, "..");
 const DATA_FILE = path.join(ROOT, "public", "data", "best-decks.json");
@@ -196,7 +196,7 @@ export const variantStateFromHubs = (hubs) => {
 
 export const eraBoundaries = (expansions) =>
   expansions
-    .filter((expansion) => expansion.release_date && !DELUXE_EXPANSION_IDS.has(expansion.id))
+    .filter((expansion) => expansion.release_date && isListedExpansion(expansion))
     .sort((a, b) => a.release_date.localeCompare(b.release_date))
     .map((expansion, index, list) => ({
       id: expansion.id,

@@ -21,6 +21,8 @@ describe("canonSet", () => {
     expect(canonSet("a4b")).toBe("A4b");
     expect(canonSet("B4b")).toBe("B4b");
     expect(canonSet("b4b")).toBe("B4b");
+    expect(canonSet("SP1")).toBe("SP1");
+    expect(canonSet("sp1")).toBe("SP1");
   });
 });
 

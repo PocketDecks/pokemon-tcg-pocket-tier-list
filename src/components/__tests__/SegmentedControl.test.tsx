@@ -135,4 +135,39 @@ describe("SegmentedControl", () => {
     fireEvent.click(screen.getByRole("button", { name: "Beta" }));
     expect(onChange).toHaveBeenCalledWith("b");
   });
+
+  it("never reports a locked option as pressed even when it is the active value", () => {
+    render(
+      <SegmentedControl
+        label="Window"
+        options={[
+          { value: "a", label: "Alpha" },
+          { value: "b", label: "Beta", locked: true },
+        ]}
+        value="b"
+        onChange={() => {}}
+      />
+    );
+
+    expect(screen.getByRole("button", { name: "Beta" })).toHaveAttribute("aria-pressed", "false");
+  });
+
+  it("hides a visible locked hint when an external value replaces the selection", () => {
+    const options = [
+      { value: "a", label: "Alpha" },
+      { value: "c", label: "Gamma" },
+      { value: "b", label: "Beta", locked: true },
+    ];
+    const { rerender } = render(
+      <SegmentedControl label="Window" options={options} value="a" onChange={() => {}} />
+    );
+
+    fireEvent.click(screen.getByRole("button", { name: "Beta (Premium)" }));
+    const hint = screen.getByText("This option is for Supporters only.");
+    expect(hint).toHaveProperty("hidden", false);
+
+    rerender(<SegmentedControl label="Window" options={options} value="c" onChange={() => {}} />);
+
+    expect(hint).toHaveProperty("hidden", true);
+  });
 });

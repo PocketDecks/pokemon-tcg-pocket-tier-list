@@ -103,7 +103,7 @@ const SegmentedControl = <T extends string>({ label, options, value, onChange, d
   const lockedValues = options.filter((option) => option.locked).map((option) => option.value).join(",");
   useEffect(() => {
     setLockedHintVisible(false);
-  }, [lockedValues, lockedHintKey]);
+  }, [lockedValues, lockedHintKey, value]);
   const showLockedHint = (value: T) => {
     const option = options.find((entry) => entry.value === value);
     if (option?.locked) setLockedHintVisible(true);

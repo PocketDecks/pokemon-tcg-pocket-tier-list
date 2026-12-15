@@ -184,7 +184,7 @@ describe("DeckFinderPage", () => {
     });
     renderFinder();
 
-    expect(await screen.findAllByText("Matchup data didn't load. Refresh the page to try again.", {}, { timeout: 3000 })).toHaveLength(1);
+    expect(await screen.findAllByText("Matchup data for the 30d window didn't load. Refresh the page to try again.", {}, { timeout: 3000 })).toHaveLength(1);
     expect(screen.getByRole("button", { name: /Venusaur ex/ })).toBeInTheDocument();
   });
 
@@ -203,7 +203,7 @@ describe("DeckFinderPage", () => {
     renderFinder();
 
     expect(await screen.findByText("56%")).toBeInTheDocument();
-    expect(screen.queryByText("Matchup data didn't load. Refresh the page to try again.")).not.toBeInTheDocument();
+    expect(screen.queryByText("Matchup data for the 30d window didn't load. Refresh the page to try again.")).not.toBeInTheDocument();
   });
 
   it("lists the next strongest decks under the recommended list, linking to each deck page", async () => {

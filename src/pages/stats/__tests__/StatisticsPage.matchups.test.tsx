@@ -85,4 +85,11 @@ describe("StatisticsPage matchups", () => {
     renderStatistics();
     expect(screen.getByText("deckPage.matchupsUnavailable")).toBeInTheDocument();
   });
+
+  it("names the window in the movement area when share data fails", () => {
+    useDecks.mockReturnValue({ decks, metaShare: null, metaShareUnavailable: true, status: "ready" });
+    useMatchups.mockReturnValue({ matchupsByName: {}, loading: false, error: null });
+    renderStatistics();
+    expect(screen.getByText("common.metaShareUnavailable")).toBeInTheDocument();
+  });
 });

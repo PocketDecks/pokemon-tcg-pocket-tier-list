@@ -162,7 +162,7 @@ describe("DeckDetailPage with a cut card", () => {
     });
     renderDetailPage();
 
-    expect((await screen.findAllByText("Matchup data didn't load. Refresh the page to try again.", {}, { timeout: 3000 })).length).toBe(2);
+    expect((await screen.findAllByText("Matchup data for the 30d window didn't load. Refresh the page to try again.", {}, { timeout: 3000 })).length).toBe(2);
     expect(screen.getByAltText("Venusaur ex")).toBeInTheDocument();
   });
 

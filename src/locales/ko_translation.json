@@ -115,7 +115,7 @@
     "metaShareTooltip": "유효 게임 점유율 ± 주간 변화",
     "showTooltip": "설명 보기",
     "energyUsed": "사용 에너지",
-    "matchupsUnavailable": "덱 데이터를 불러오지 못했습니다. 페이지를 새로고침하여 다시 시도하세요.",
+    "matchupsUnavailable": "{{window}} 기간의 매치업 데이터를 불러오지 못했습니다. 페이지를 새로고침하여 다시 시도하세요.",
     "matchupsLoading": "매치업 불러오는 중",
     "loading": "덱 불러오는 중",
     "loadUnavailable": "{{window}} 기간의 덱 데이터를 지금은 사용할 수 없습니다. 위에서 다른 기간을 선택해 보세요.",
@@ -339,8 +339,7 @@
   },
   "tierList": {
     "metaShare": "메타 점유율",
-    "guideAvailable": "가이드 있음",
-    "metaShareUnavailable": "{{window}} 기간의 메타 점유율과 게임 수는 현재 사용할 수 없습니다."
+    "guideAvailable": "가이드 있음"
   },
   "notFound": {
     "title": "페이지를 찾을 수 없음",
@@ -425,7 +424,7 @@
   },
   "gameCounts": {
     "title": "유효 토너먼트 게임 수",
-    "body": "게임 수는 정확한 총계의 추정치입니다. 각 아티팩트는 고정된 기간(기본 보기에서는 20일)을 다루며, 기간 내의 모든 게임은 동일한 가중치를 가집니다. 기간을 전환하면 어떤 게임이 계산되는지가 바뀌지, 개별 게임의 가중치가 바뀌지는 않습니다."
+    "body": "게임 수는 정확한 총계의 추정치입니다. 각 아티팩트는 고정된 기간(기본 보기에서는 30일)을 다루며, 기간 내의 모든 게임은 동일한 가중치를 가집니다. 기간을 전환하면 어떤 게임이 계산되는지가 바뀌지, 개별 게임의 가중치가 바뀌지는 않습니다."
   },
   "windowDays": {
     "10d": "10일",
@@ -541,7 +540,7 @@
     "statLabel": "항목",
     "statsCaption": "덱 통계",
     "headToHead": "상성",
-    "matchupsUnavailable": "상성 데이터를 불러올 수 없습니다.",
+    "matchupsUnavailable": "{{window}} 기간의 상성 데이터를 불러올 수 없습니다.",
     "matchupsLoading": "상성 데이터 불러오는 중",
     "noGames": "이 기간에 두 덱의 대전 기록이 없습니다.",
     "cardsHeading": "덱리스트",
@@ -569,7 +568,8 @@
     "loadErrorWindow": "{{window}} 기간의 덱 데이터를 지금은 사용할 수 없습니다. {{message}}",
     "all": "전체",
     "noCards": "카드를 찾을 수 없습니다",
-    "noDecks": "덱을 찾을 수 없습니다"
+    "noDecks": "덱을 찾을 수 없습니다",
+    "metaShareUnavailable": "{{window}} 기간의 메타 점유율과 게임 수는 현재 사용할 수 없습니다."
   },
   "pilotGuide": {
     "reviewed": "검토일 {{date}}",

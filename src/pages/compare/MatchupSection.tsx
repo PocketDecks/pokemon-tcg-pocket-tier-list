@@ -1,6 +1,7 @@
 import { lazy, Suspense } from "react";
 import styled from "styled-components";
 import { useTranslation } from "react-i18next";
+import { useMetaWindow } from "../../app/use-meta-window";
 import { variantDisplayName } from "../../app/deck-display";
 import { matrixColourFor, matrixInk } from "../../app/matrix-colour";
 import type { MatchupComparisonRow, WinRateSample } from "../../app/compare-decks";
@@ -83,6 +84,7 @@ const MatchupSection = ({
   failed,
 }: MatchupSectionProps) => {
   const { t } = useTranslation();
+  const { window: metaWindow } = useMetaWindow();
   const scale = matrixScale[theme];
   const cellColour = matrixColourFor(scale);
   const notAvailable = t("compare.notAvailable");
@@ -101,7 +103,7 @@ const MatchupSection = ({
   };
 
   const matchupBody = failed ? (
-    <Notice>{t("compare.matchupsUnavailable")}</Notice>
+    <Notice>{t("compare.matchupsUnavailable", { window: t(`window.${metaWindow}`) })}</Notice>
   ) : loading ? (
     <Notice role="status">{t("compare.matchupsLoading")}</Notice>
   ) : matchupRows.length === 0 ? (

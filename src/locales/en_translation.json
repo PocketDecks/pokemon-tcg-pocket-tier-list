@@ -115,7 +115,7 @@
     "metaShareTooltip": "Share of qualified games ± weekly change",
     "showTooltip": "Show explanation",
     "energyUsed": "Energy Used",
-    "matchupsUnavailable": "Matchup data didn't load. Refresh the page to try again.",
+    "matchupsUnavailable": "Matchup data for the {{window}} window didn't load. Refresh the page to try again.",
     "matchupsLoading": "Loading matchups",
     "loading": "Loading deck",
     "loadUnavailable": "Deck data is unavailable for the {{window}} window right now. Try another window above.",
@@ -340,8 +340,7 @@
   },
   "tierList": {
     "metaShare": "Meta share",
-    "guideAvailable": "Guide available",
-    "metaShareUnavailable": "Meta share and game counts are unavailable for the {{window}} window right now."
+    "guideAvailable": "Guide available"
   },
   "notFound": {
     "title": "Page not found",
@@ -426,7 +425,7 @@
   },
   "gameCounts": {
     "title": "Effective tournament games",
-    "body": "Game counts are estimates of exact totals. Each artefact covers a fixed window, currently 20 days on the default view, and every game inside a window carries the same weight. Switching windows changes which games count rather than how much each one counts."
+    "body": "Game counts are estimates of exact totals. Each artefact covers a fixed window, currently 30 days on the default view, and every game inside a window carries the same weight. Switching windows changes which games count rather than how much each one counts."
   },
   "windowDays": {
     "10d": "10 days",
@@ -542,7 +541,7 @@
     "statLabel": "Stat",
     "statsCaption": "Deck statistics",
     "headToHead": "Head to head",
-    "matchupsUnavailable": "Matchup data is unavailable right now.",
+    "matchupsUnavailable": "Matchup data for the {{window}} window is unavailable right now.",
     "matchupsLoading": "Loading matchups",
     "noGames": "No games between these decks are recorded in this window.",
     "cardsHeading": "Card lists",
@@ -570,7 +569,8 @@
     "loadErrorWindow": "Deck data is unavailable for the {{window}} window right now. {{message}}",
     "all": "All",
     "noCards": "No cards found",
-    "noDecks": "No decks found"
+    "noDecks": "No decks found",
+    "metaShareUnavailable": "Meta share and game counts are unavailable for the {{window}} window right now."
   },
   "pilotGuide": {
     "reviewed": "Reviewed {{date}}",

@@ -115,7 +115,7 @@
     "metaShareTooltip": "Ponderea meciurilor calificate ± schimbare săptămânală",
     "showTooltip": "Afișează explicația",
     "energyUsed": "Energie folosită",
-    "matchupsUnavailable": "Datele deck-ului nu s-au încărcat. Reîncarcă pagina pentru a încerca din nou.",
+    "matchupsUnavailable": "Datele de meciuri pentru fereastra {{window}} nu s-au încărcat. Reîncarcă pagina pentru a încerca din nou.",
     "matchupsLoading": "Se încarcă matchup-urile",
     "loading": "Se încarcă decul",
     "loadUnavailable": "Datele deck-ului nu sunt disponibile pentru fereastra {{window}} acum. Încearcă altă fereastră mai sus.",
@@ -341,8 +341,7 @@
   },
   "tierList": {
     "metaShare": "Cotă meta",
-    "guideAvailable": "Ghid disponibil",
-    "metaShareUnavailable": "Cota meta și numărul de jocuri nu sunt disponibile pentru fereastra {{window}} acum."
+    "guideAvailable": "Ghid disponibil"
   },
   "notFound": {
     "title": "Pagina nu a fost găsită",
@@ -427,7 +426,7 @@
   },
   "gameCounts": {
     "title": "Meciuri de turneu efective",
-    "body": "Numărările meciurilor sunt estimări ale totalurilor exacte. Fiecare artefact acoperă o fereastră fixă, în prezent 20 de zile în vizualizarea implicită, iar fiecare meci dintr-o fereastră are aceeași pondere. Schimbarea ferestrei schimbă ce meciuri contează, nu cât cântărește fiecare."
+    "body": "Numărările meciurilor sunt estimări ale totalurilor exacte. Fiecare artefact acoperă o fereastră fixă, în prezent 30 de zile în vizualizarea implicită, iar fiecare meci dintr-o fereastră are aceeași pondere. Schimbarea ferestrei schimbă ce meciuri contează, nu cât cântărește fiecare."
   },
   "windowDays": {
     "10d": "10 zile",
@@ -548,7 +547,7 @@
     "statLabel": "Statistică",
     "statsCaption": "Statistici de deck",
     "headToHead": "Cap la cap",
-    "matchupsUnavailable": "Datele de matchup nu sunt disponibile acum.",
+    "matchupsUnavailable": "Datele de matchup pentru fereastra {{window}} nu sunt disponibile acum.",
     "matchupsLoading": "Se încarcă matchup-urile",
     "noGames": "Nu există jocuri înregistrate între aceste deck-uri în această perioadă.",
     "cardsHeading": "Liste de cărți",
@@ -577,7 +576,8 @@
     "loadErrorWindow": "Datele deck-ului nu sunt disponibile pentru fereastra {{window}} acum. {{message}}",
     "all": "Toate",
     "noCards": "Nu s-au găsit cărți",
-    "noDecks": "Nu s-au găsit pachete"
+    "noDecks": "Nu s-au găsit pachete",
+    "metaShareUnavailable": "Cota meta și numărul de jocuri nu sunt disponibile pentru fereastra {{window}} acum."
   },
   "pilotGuide": {
     "reviewed": "Revizuit {{date}}",

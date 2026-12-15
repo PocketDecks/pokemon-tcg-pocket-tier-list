@@ -115,7 +115,7 @@
     "metaShareTooltip": "Proporção de partidas qualificadas ± mudança semanal",
     "showTooltip": "Mostrar explicação",
     "energyUsed": "Energia usada",
-    "matchupsUnavailable": "Os dados do deck não carregaram. Recarregue a página para tentar novamente.",
+    "matchupsUnavailable": "Os dados de confrontos para a janela {{window}} não carregaram. Recarregue a página para tentar novamente.",
     "matchupsLoading": "A carregar confrontos",
     "loading": "A carregar deck",
     "loadUnavailable": "Os dados do deck estão indisponíveis para a janela {{window}} agora. Tente outra janela acima.",
@@ -340,8 +340,7 @@
   },
   "tierList": {
     "metaShare": "Participação no Meta",
-    "guideAvailable": "Guia disponível",
-    "metaShareUnavailable": "A quota meta e as contagens de jogos estão indisponíveis para a janela {{window}} agora."
+    "guideAvailable": "Guia disponível"
   },
   "notFound": {
     "title": "Página não encontrada",
@@ -426,7 +425,7 @@
   },
   "gameCounts": {
     "title": "Partidas de torneio efetivas",
-    "body": "As contagens de partidas são estimativas dos totais exatos. Cada artefato cobre uma janela fixa, atualmente 20 dias na vista predefinida, e cada partida dentro de uma janela tem o mesmo peso. Mudar de janela muda quais partidas contam, não quanto cada uma pesa."
+    "body": "As contagens de partidas são estimativas dos totais exatos. Cada artefato cobre uma janela fixa, atualmente 30 dias na vista predefinida, e cada partida dentro de uma janela tem o mesmo peso. Mudar de janela muda quais partidas contam, não quanto cada uma pesa."
   },
   "windowDays": {
     "10d": "10 dias",
@@ -542,7 +541,7 @@
     "statLabel": "Estatística",
     "statsCaption": "Estatísticas do deck",
     "headToHead": "Frente a frente",
-    "matchupsUnavailable": "Os dados de confronto não estão disponíveis de momento.",
+    "matchupsUnavailable": "Os dados de confronto para a janela {{window}} não estão disponíveis de momento.",
     "matchupsLoading": "A carregar confrontos",
     "noGames": "Não há jogos registados entre estes decks neste período.",
     "cardsHeading": "Listas de cartas",
@@ -571,7 +570,8 @@
     "loadErrorWindow": "Os dados do deck estão indisponíveis para a janela {{window}} agora. {{message}}",
     "all": "Todas",
     "noCards": "Nenhuma carta encontrada",
-    "noDecks": "Nenhum deck encontrado"
+    "noDecks": "Nenhum deck encontrado",
+    "metaShareUnavailable": "A quota meta e as contagens de jogos estão indisponíveis para a janela {{window}} agora."
   },
   "pilotGuide": {
     "reviewed": "Revisado {{date}}",

@@ -13,6 +13,7 @@ const decksState = vi.hoisted(() => ({
     rawDecks?: unknown[] | null;
     currentDeckIds?: readonly string[] | null;
     metaShareBySlug: object;
+    metaShareUnavailable?: boolean;
     status: "ready" | "loading" | "error";
     error?: Error;
   },
@@ -871,5 +872,44 @@ describe("DeckHubPage card breakdown", () => {
     expect(await screen.findByText("Card breakdown")).toBeTruthy();
     expect(screen.getAllByText("Live deck statistics are unavailable for the 30d window right now.").length).toBeGreaterThanOrEqual(3);
     expect(screen.queryByText("No current deck shares cards with this list.")).toBeNull();
+  });
+
+  it("names the window when share data fails while keeping healthy sections", async () => {
+    decksState.value = {
+      decks: [liveDeck(GRENINJA, 70, ["Mega Greninja ex", "Greninja ex"])],
+      rawDecks: [],
+      currentDeckIds: [],
+      metaShareBySlug: {},
+      metaShareUnavailable: true,
+      status: "ready",
+    };
+    matchupsState.value = {
+      matchupsByName: { [GRENINJA]: [{ name: "Total", winRate: 0.5, totalGames: 100 }] },
+      loading: false,
+      error: null,
+    };
+    renderAt("/deck/mega-greninja-ex");
+
+    expect(
+      await screen.findByText("Meta share and game counts are unavailable for the 30d window right now.")
+    ).toBeTruthy();
+    expect(await screen.findByText("Card breakdown")).toBeTruthy();
+  });
+
+  it("names the window and keeps the model estimate when matchups fail", async () => {
+    decksState.value = {
+      decks: [liveDeck(GRENINJA, 70, ["Mega Greninja ex", "Greninja ex"], [], 0.52)],
+      rawDecks: [],
+      currentDeckIds: [],
+      metaShareBySlug: {},
+      status: "ready",
+    };
+    matchupsState.value = { matchupsByName: null, loading: false, error: new Error("offline") };
+    renderAt("/deck/mega-greninja-ex");
+
+    expect(
+      await screen.findByText("Matchup data for the 30d window didn't load. Refresh the page to try again.")
+    ).toBeTruthy();
+    expect(screen.getByText("52.0%")).toBeTruthy();
   });
 });

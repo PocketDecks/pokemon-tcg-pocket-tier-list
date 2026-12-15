@@ -115,7 +115,7 @@
     "metaShareTooltip": "合格对局的份额 ± 每周变化",
     "showTooltip": "显示说明",
     "energyUsed": "使用能量",
-    "matchupsUnavailable": "牌组数据未能加载。请刷新页面重试。",
+    "matchupsUnavailable": "{{window}} 时间段的对战数据未能加载。请刷新页面重试。",
     "matchupsLoading": "正在加载对战",
     "loading": "正在加载卡组",
     "loadUnavailable": "{{window}}窗口的卡组数据目前不可用。请在上方尝试其他窗口。",
@@ -339,8 +339,7 @@
   },
   "tierList": {
     "metaShare": "环境占比",
-    "guideAvailable": "有攻略指南",
-    "metaShareUnavailable": "{{window}} 时间段的环境占比和对局数目前不可用。"
+    "guideAvailable": "有攻略指南"
   },
   "notFound": {
     "title": "页面未找到",
@@ -425,7 +424,7 @@
   },
   "gameCounts": {
     "title": "有效比赛对局数",
-    "body": "对局数是精确总数的估计值。每个数据工件覆盖一个固定的时间窗口，默认视图为20天，窗口内的每一局权重相同。切换窗口改变的是哪些对局被计入，而不是每局权重。"
+    "body": "对局数是精确总数的估计值。每个数据工件覆盖一个固定的时间窗口，默认视图为30天，窗口内的每一局权重相同。切换窗口改变的是哪些对局被计入，而不是每局权重。"
   },
   "windowDays": {
     "10d": "10天",
@@ -541,7 +540,7 @@
     "statLabel": "项目",
     "statsCaption": "卡组数据",
     "headToHead": "对局胜率",
-    "matchupsUnavailable": "暂时无法获取对局数据。",
+    "matchupsUnavailable": "{{window}} 时间段的对局数据暂时无法获取。",
     "matchupsLoading": "正在加载对局数据",
     "noGames": "这一时间段内这两个卡组没有对局记录。",
     "cardsHeading": "卡表",
@@ -569,7 +568,8 @@
     "loadErrorWindow": "{{window}}窗口的卡组数据目前不可用。{{message}}",
     "all": "全部",
     "noCards": "未找到卡牌",
-    "noDecks": "未找到牌组"
+    "noDecks": "未找到牌组",
+    "metaShareUnavailable": "{{window}} 时间段的环境占比和对局数目前不可用。"
   },
   "pilotGuide": {
     "reviewed": "审核日期 {{date}}",

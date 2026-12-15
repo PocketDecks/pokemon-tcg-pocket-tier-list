@@ -343,7 +343,7 @@ const TierListPage = () => {
       </PageTitle>
       {metaShareUnavailable && (
         <MetaShareNotice role="status">
-          {t("tierList.metaShareUnavailable", { window: t(`window.${metaWindow}`) })}
+          {t("common.metaShareUnavailable", { window: t(`window.${metaWindow}`) })}
         </MetaShareNotice>
       )}
       <WindowToggleCorner>

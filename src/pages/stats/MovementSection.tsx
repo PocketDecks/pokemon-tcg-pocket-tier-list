@@ -3,6 +3,7 @@ import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { LocaleLink as Link } from "../../app/locale-link";
 import useDeckHref from "../../app/use-deck-href";
+import { useMetaWindow } from "../../app/use-meta-window";
 import type { FullDeckType } from "../../app/deck-types";
 import type { PipelineMetaShare } from "../../types/pipeline-data";
 import { hasMovement } from "../../app/meta-share-window";
@@ -255,13 +256,15 @@ const MovementTableRow = ({ row }: { row: MovementRow }) => {
 
 interface Props {
     metaShare: PipelineMetaShare | null;
+    metaShareUnavailable?: boolean;
     decksById: ReadonlyMap<string, FullDeckType>;
     view: MovementView;
     onViewChange: (view: MovementView) => void;
 }
 
-const MovementSection = ({ metaShare, decksById, view, onViewChange }: Props) => {
+const MovementSection = ({ metaShare, metaShareUnavailable = false, decksById, view, onViewChange }: Props) => {
     const { t } = useTranslation();
+    const { window: metaWindow } = useMetaWindow();
     const deckHref = useDeckHref();
 
     const limited = !!metaShare && metaShare.decks.some((entry) => !hasMovement(entry));
@@ -312,6 +315,10 @@ const MovementSection = ({ metaShare, decksById, view, onViewChange }: Props) =>
                         ))}
                     </tbody>
                 </MovementTable>
+            ) : metaShareUnavailable ? (
+                <MovementNote role="status">
+                    {t("common.metaShareUnavailable", { window: t(`window.${metaWindow}`) })}
+                </MovementNote>
             ) : metaShare !== null ? (
                 <Loading>{t("statistics.noMovement")}</Loading>
             ) : null}

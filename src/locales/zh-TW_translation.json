@@ -115,7 +115,7 @@
     "metaShareTooltip": "合格對局占比 ± 每週變化",
     "showTooltip": "顯示說明",
     "energyUsed": "使用能量",
-    "matchupsUnavailable": "牌組資料未能載入。請重新整理頁面再試一次。",
+    "matchupsUnavailable": "{{window}} 時間段的對戰資料未能載入。請重新整理頁面再試一次。",
     "matchupsLoading": "正在載入對戰組合",
     "loading": "正在載入牌組",
     "loadUnavailable": "{{window}}窗口的牌組資料目前無法取得。請在上方嘗試其他視窗。",
@@ -339,8 +339,7 @@
   },
   "tierList": {
     "metaShare": "環境占比",
-    "guideAvailable": "有攻略指南",
-    "metaShareUnavailable": "{{window}} 時間段的環境占比與對局數目前無法取得。"
+    "guideAvailable": "有攻略指南"
   },
   "notFound": {
     "title": "找不到頁面",
@@ -425,7 +424,7 @@
   },
   "gameCounts": {
     "title": "有效比賽對局數",
-    "body": "對局數是精確總數的估計值。每個資料工件涵蓋一個固定的時間範圍，預設檢視為20天，範圍內的每一局權重相同。切換範圍改變的是哪些對局被計入，而不是每局權重。"
+    "body": "對局數是精確總數的估計值。每個資料工件涵蓋一個固定的時間範圍，預設檢視為30天，範圍內的每一局權重相同。切換範圍改變的是哪些對局被計入，而不是每局權重。"
   },
   "windowDays": {
     "10d": "10天",
@@ -541,7 +540,7 @@
     "statLabel": "項目",
     "statsCaption": "牌組數據",
     "headToHead": "對局勝率",
-    "matchupsUnavailable": "暫時無法取得對局資料。",
+    "matchupsUnavailable": "{{window}} 時間段的對局資料暫時無法取得。",
     "matchupsLoading": "正在載入對局資料",
     "noGames": "這段時間內這兩個牌組沒有對局紀錄。",
     "cardsHeading": "牌表",
@@ -569,7 +568,8 @@
     "loadErrorWindow": "{{window}}窗口的牌組資料目前無法取得。{{message}}",
     "all": "全部",
     "noCards": "找不到卡牌",
-    "noDecks": "找不到牌組"
+    "noDecks": "找不到牌組",
+    "metaShareUnavailable": "{{window}} 時間段的環境占比與對局數目前無法取得。"
   },
   "pilotGuide": {
     "reviewed": "審核日期 {{date}}",

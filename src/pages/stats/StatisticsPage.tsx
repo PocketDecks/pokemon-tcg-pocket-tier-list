@@ -47,7 +47,7 @@ const ToggleRow = styled.div`
 const StatisticsPage = () => {
     const { t } = useTranslation();
     const decksState = useDecks();
-    const { decks, metaShare } = decksState;
+    const { decks, metaShare, metaShareUnavailable } = decksState;
     const trendQuery = usePipelineTrends();
     const newest = latestCoveredExpansion(decks);
     const [movementView, setMovementView] = useState<MovementView>("rising");
@@ -77,7 +77,14 @@ const StatisticsPage = () => {
         if (trendQuery.isLoading) return <Loading>{t("common.loading")}</Loading>;
         if (decksState.status === "loading") return <Loading>{t("common.loading")}</Loading>;
         if (decksState.status === "error") {
-            return <Loading>{t("common.loadError", { message: decksState.error.message })}</Loading>;
+            return (
+                <Loading>
+                    {t("common.loadErrorWindow", {
+                        window: t(`window.${activeWindow}`),
+                        message: decksState.error.message,
+                    })}
+                </Loading>
+            );
         }
         return (
             <>
@@ -89,6 +96,7 @@ const StatisticsPage = () => {
                 <AdInContent placement="statistics" />
                 <MovementSection
                     metaShare={metaShare}
+                    metaShareUnavailable={metaShareUnavailable}
                     decksById={decksById}
                     view={movementView}
                     onViewChange={setMovementView}

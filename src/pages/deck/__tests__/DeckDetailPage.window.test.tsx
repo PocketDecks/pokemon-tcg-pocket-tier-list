@@ -110,4 +110,25 @@ describe("DeckDetailPage window parameter", () => {
     expect(await screen.findByAltText("Venusaur ex")).toBeInTheDocument();
     await waitFor(() => expect(screen.getByTestId("search").textContent).toBe(""));
   });
+
+  it("names the window when share data fails and keeps the deck page", async () => {
+    vi.restoreAllMocks();
+    vi.spyOn(console, "warn").mockImplementation(() => {});
+    vi.spyOn(global, "fetch").mockImplementation((input) => {
+      const url = String(input);
+      if (/best-decks(-20d)?\.json$/.test(url)) return jsonResponse(decks);
+      if (/matchup-data(-20d)?\.json$/.test(url)) return jsonResponse({});
+      if (/meta-share-20d\.json$/.test(url)) return Promise.resolve(new Response("fail", { status: 503 }));
+      if (/meta-share(-20d)?\.json$/.test(url)) {
+        return jsonResponse({ generatedAt: "2026-08-24T00:00:00Z", windowDays: 10, decks: [] });
+      }
+      return jsonResponse(rawCards);
+    });
+    renderDetailPage(`/deck/${GOOD_DECK}?window=20d`, "20d");
+
+    expect(await screen.findByAltText("Venusaur ex")).toBeInTheDocument();
+    expect(
+      await screen.findByText("Meta share and game counts are unavailable for the 20d window right now.", {}, { timeout: 6000 })
+    ).toBeInTheDocument();
+  });
 });

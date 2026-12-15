@@ -115,7 +115,7 @@
     "metaShareTooltip": "Anteil qualifizierter Spiele ± wöchentliche Veränderung",
     "showTooltip": "Erklärung anzeigen",
     "energyUsed": "Genutzte Energie",
-    "matchupsUnavailable": "Matchup-Daten konnten nicht geladen werden. Lade die Seite neu, um es erneut zu versuchen.",
+    "matchupsUnavailable": "Matchup-Daten für das {{window}}-Fenster konnten nicht geladen werden. Lade die Seite neu, um es erneut zu versuchen.",
     "matchupsLoading": "Matchups werden geladen",
     "loading": "Deck wird geladen",
     "loadUnavailable": "Deckdaten sind für das {{window}}-Fenster momentan nicht verfügbar. Wähle oben ein anderes Fenster.",
@@ -340,8 +340,7 @@
   },
   "tierList": {
     "metaShare": "Meta-Anteil",
-    "guideAvailable": "Guide verfügbar",
-    "metaShareUnavailable": "Metaanteil und Spielzahlen sind für das {{window}}-Fenster momentan nicht verfügbar."
+    "guideAvailable": "Guide verfügbar"
   },
   "notFound": {
     "title": "Seite nicht gefunden",
@@ -426,7 +425,7 @@
   },
   "gameCounts": {
     "title": "Effektive Turnierspiele",
-    "body": "Spielzahlen sind Schätzungen der exakten Gesamtsummen. Jedes Artefakt deckt ein festes Zeitfenster ab, standardmäßig 20 Tage, und jedes Spiel innerhalb eines Zeitfensters zählt gleich viel. Der Wechsel des Zeitfensters ändert, welche Spiele zählen, nicht wie stark jedes einzelne zählt."
+    "body": "Spielzahlen sind Schätzungen der exakten Gesamtsummen. Jedes Artefakt deckt ein festes Zeitfenster ab, standardmäßig 30 Tage, und jedes Spiel innerhalb eines Zeitfensters zählt gleich viel. Der Wechsel des Zeitfensters ändert, welche Spiele zählen, nicht wie stark jedes einzelne zählt."
   },
   "windowDays": {
     "10d": "10 Tage",
@@ -542,7 +541,7 @@
     "statLabel": "Statistik",
     "statsCaption": "Deck-Statistiken",
     "headToHead": "Direkter Vergleich",
-    "matchupsUnavailable": "Duell-Daten sind gerade nicht verfügbar.",
+    "matchupsUnavailable": "Duell-Daten für das {{window}}-Fenster sind gerade nicht verfügbar.",
     "matchupsLoading": "Duelle werden geladen",
     "noGames": "In diesem Zeitraum sind keine Spiele zwischen diesen Decks erfasst.",
     "cardsHeading": "Kartenlisten",
@@ -570,7 +569,8 @@
     "loadErrorWindow": "Deckdaten sind für das {{window}}-Fenster momentan nicht verfügbar. {{message}}",
     "all": "Alle",
     "noCards": "Keine Karten gefunden",
-    "noDecks": "Keine Decks gefunden"
+    "noDecks": "Keine Decks gefunden",
+    "metaShareUnavailable": "Metaanteil und Spielzahlen sind für das {{window}}-Fenster momentan nicht verfügbar."
   },
   "pilotGuide": {
     "reviewed": "Überprüft {{date}}",

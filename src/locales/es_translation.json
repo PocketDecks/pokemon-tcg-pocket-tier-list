@@ -115,7 +115,7 @@
     "metaShareTooltip": "Cuota de partidas válidas ± cambio semanal",
     "showTooltip": "Mostrar explicación",
     "energyUsed": "Energía usada",
-    "matchupsUnavailable": "Los datos del mazo no se cargaron. Recarga la página para intentarlo de nuevo.",
+    "matchupsUnavailable": "Los datos de enfrentamientos para la ventana {{window}} no se cargaron. Recarga la página para intentarlo de nuevo.",
     "matchupsLoading": "Cargando enfrentamientos",
     "loading": "Cargando mazo",
     "loadUnavailable": "Los datos del mazo no están disponibles para la ventana {{window}} ahora. Prueba otra ventana arriba.",
@@ -340,8 +340,7 @@
   },
   "tierList": {
     "metaShare": "Cuota del meta",
-    "guideAvailable": "Guía disponible",
-    "metaShareUnavailable": "La cuota meta y los recuentos de partida no están disponibles para la ventana {{window}} ahora."
+    "guideAvailable": "Guía disponible"
   },
   "notFound": {
     "title": "Página no encontrada",
@@ -426,7 +425,7 @@
   },
   "gameCounts": {
     "title": "Partidas de torneo efectivas",
-    "body": "Los recuentos de partidas son estimaciones de los totales exactos. Cada artefacto cubre una ventana fija, actualmente 20 días en la vista predeterminada, y cada partida dentro de una ventana pesa lo mismo. Cambiar de ventana cambia qué partidas cuentan, no cuánto pesa cada una."
+    "body": "Los recuentos de partidas son estimaciones de los totales exactos. Cada artefacto cubre una ventana fija, actualmente 30 días en la vista predeterminada, y cada partida dentro de una ventana pesa lo mismo. Cambiar de ventana cambia qué partidas cuentan, no cuánto pesa cada una."
   },
   "windowDays": {
     "10d": "10 días",
@@ -542,7 +541,7 @@
     "statLabel": "Dato",
     "statsCaption": "Estadísticas del deck",
     "headToHead": "Cara a cara",
-    "matchupsUnavailable": "Los datos de enfrentamientos no están disponibles ahora mismo.",
+    "matchupsUnavailable": "Los datos de enfrentamientos para la ventana {{window}} no están disponibles ahora mismo.",
     "matchupsLoading": "Cargando enfrentamientos",
     "noGames": "No hay partidas registradas entre estos decks en este periodo.",
     "cardsHeading": "Listas de cartas",
@@ -571,7 +570,8 @@
     "loadErrorWindow": "Los datos del mazo no están disponibles para la ventana {{window}} ahora. {{message}}",
     "all": "Todas",
     "noCards": "No se encontraron cartas",
-    "noDecks": "No se encontraron mazos"
+    "noDecks": "No se encontraron mazos",
+    "metaShareUnavailable": "La cuota meta y los recuentos de partida no están disponibles para la ventana {{window}} ahora."
   },
   "pilotGuide": {
     "reviewed": "Revisado {{date}}",

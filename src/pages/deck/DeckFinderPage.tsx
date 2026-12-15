@@ -47,6 +47,7 @@ import {
   StrengthTrack,
   StyledDeckPage,
   MatchupUnavailable,
+  DataNotice,
 } from "./deck-page.styles";
 
 const Shelf = styled.section`
@@ -147,7 +148,7 @@ const UndoButton = styled.button`
 
 const DeckFinderPage = () => {
   const decksState = useDecks();
-  const { decks, scoreBaseline, metaShareBySlug } = decksState;
+  const { decks, scoreBaseline, metaShareBySlug, metaShareUnavailable } = decksState;
   const { matchupsByName, loading: matchupsLoading, error: matchupsError } = useMatchups();
   const tiers = useDeckTiers(decks);
   const { undoMissing, canUndo, lastRemovedId } = useMissing();
@@ -280,6 +281,11 @@ const DeckFinderPage = () => {
           </Strength>
         )}
       </DeckHero>
+      {metaShareUnavailable && (
+        <DataNotice role="status">
+          {t("common.metaShareUnavailable", { window: t(`window.${metaWindow}`) })}
+        </DataNotice>
+      )}
       <StyledDeckPage>
         <CardSection>
           <FinderHelper>{t("deckPage.deckFinderHeader")}</FinderHelper>
@@ -291,7 +297,11 @@ const DeckFinderPage = () => {
               </UndoButton>
             </CutStatus>
           )}
-          {matchupsError && <MatchupUnavailable>{t("deckPage.matchupsUnavailable")}</MatchupUnavailable>}
+          {matchupsError && (
+            <MatchupUnavailable>
+              {t("deckPage.matchupsUnavailable", { window: t(`window.${metaWindow}`) })}
+            </MatchupUnavailable>
+          )}
           <DeckCardGrid cards={uniqueCards} counts={cardCounts} />
           <AdInContent placement="deck" />
           <ShareDeckCode

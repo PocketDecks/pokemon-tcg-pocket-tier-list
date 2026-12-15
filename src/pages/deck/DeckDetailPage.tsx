@@ -52,6 +52,7 @@ import {
   CompareDeckLink,
   CompareDeckDisabled,
   CardSection,
+  DataNotice,
   DeckActions,
   KeyStats,
   KeyStatRow,
@@ -89,7 +90,7 @@ const SwapThumb = ({ card }: { card: CardType }) => (
 const DeckDetailPage = () => {
   const deckId = useParams().deckId;
   const decksState = useDecks();
-  const { decks, metaShareBySlug } = decksState;
+  const { decks, metaShareBySlug, metaShareUnavailable } = decksState;
   const { matchupsByName, loading: matchupsLoading, error: matchupsError } = useMatchups();
   const tiers = useDeckTiers(decks);
   const { missingCounts, canUndo, undoMissing, lastRemovedId } = useMissing();
@@ -241,6 +242,11 @@ const DeckDetailPage = () => {
       <DeckHeadTags deck={deck} />
       <WindowToggleBar />
       <DeckHero deck={deck} tier={tierForDeck(tiers, deck.id)} stats={heroStats} />
+      {metaShareUnavailable && (
+        <DataNotice role="status">
+          {t("common.metaShareUnavailable", { window: t(`window.${metaWindow}`) })}
+        </DataNotice>
+      )}
       <DeckActions>
         {compareAllowed ? (
           <CompareDeckLink to={compareTo}>{t("compare.compareThis")}</CompareDeckLink>

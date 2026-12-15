@@ -115,7 +115,7 @@
     "metaShareTooltip": "Part des parties qualifiées ± variation hebdomadaire",
     "showTooltip": "Afficher l'explication",
     "energyUsed": "Énergie utilisée",
-    "matchupsUnavailable": "Les données du deck ne se sont pas chargées. Rechargez la page pour réessayer.",
+    "matchupsUnavailable": "Les données de confrontations pour la fenêtre {{window}} ne se sont pas chargées. Rechargez la page pour réessayer.",
     "matchupsLoading": "Chargement des matchups",
     "loading": "Chargement du deck",
     "loadUnavailable": "Les données du deck sont indisponibles pour la fenêtre {{window}} pour le moment. Essayez une autre fenêtre ci-dessus.",
@@ -340,8 +340,7 @@
   },
   "tierList": {
     "metaShare": "Part du méta",
-    "guideAvailable": "Guide disponible",
-    "metaShareUnavailable": "La part de méta et le nombre de parties sont indisponibles pour la fenêtre {{window}} pour le moment."
+    "guideAvailable": "Guide disponible"
   },
   "notFound": {
     "title": "Page introuvable",
@@ -426,7 +425,7 @@
   },
   "gameCounts": {
     "title": "Matchs de tournoi effectifs",
-    "body": "Les comptages de matchs sont des estimations des totaux exacts. Chaque artefact couvre une fenêtre fixe, actuellement 20 jours sur la vue par défaut, et chaque match dans une fenêtre compte autant qu'un autre. Changer de fenêtre change quels matchs comptent, pas leur poids individuel."
+    "body": "Les comptages de matchs sont des estimations des totaux exacts. Chaque artefact couvre une fenêtre fixe, actuellement 30 jours sur la vue par défaut, et chaque match dans une fenêtre compte autant qu'un autre. Changer de fenêtre change quels matchs comptent, pas leur poids individuel."
   },
   "windowDays": {
     "10d": "10 jours",
@@ -542,7 +541,7 @@
     "statLabel": "Statistique",
     "statsCaption": "Statistiques du deck",
     "headToHead": "Face-à-face",
-    "matchupsUnavailable": "Les données de confrontation sont indisponibles pour le moment.",
+    "matchupsUnavailable": "Les données de confrontation pour la fenêtre {{window}} sont indisponibles pour le moment.",
     "matchupsLoading": "Chargement des confrontations",
     "noGames": "Aucune partie entre ces decks n'est enregistrée sur cette période.",
     "cardsHeading": "Listes de cartes",
@@ -571,7 +570,8 @@
     "loadErrorWindow": "Les données du deck sont indisponibles pour la fenêtre {{window}} pour le moment. {{message}}",
     "all": "Toutes",
     "noCards": "Aucune carte trouvée",
-    "noDecks": "Aucun deck trouvé"
+    "noDecks": "Aucun deck trouvé",
+    "metaShareUnavailable": "La part de méta et le nombre de parties sont indisponibles pour la fenêtre {{window}} pour le moment."
   },
   "pilotGuide": {
     "reviewed": "Révisé {{date}}",

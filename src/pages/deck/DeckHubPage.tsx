@@ -457,6 +457,17 @@ const Muted = styled.p`
   font-size: 1.4rem;
 `;
 
+const HubNotice = styled.p`
+  margin: 0 0 1.6rem;
+  padding: 1.2rem 1.4rem;
+  border: 1px solid var(--line-strong);
+  border-radius: 1rem;
+  background: var(--surface-sunk);
+  color: var(--text-muted);
+  font-size: 1.4rem;
+  line-height: 1.5;
+`;
+
 const ArchiveEraControls = styled.div`
   display: grid;
   gap: 0.8rem;
@@ -502,8 +513,8 @@ const shareText = (value: number) => (value > 0 && value < 0.0005 ? "<0.1" : per
 
 const HubPage = () => {
   const { deckId: hubSlug } = useParams();
-  const { status, decks, rawDecks, currentDeckIds, metaShareBySlug } = useDecks();
-  const { matchupsByName, loading: matchupsLoading } = useMatchups();
+  const { status, decks, rawDecks, currentDeckIds, metaShareBySlug, metaShareUnavailable } = useDecks();
+  const { matchupsByName, loading: matchupsLoading, error: matchupsError } = useMatchups();
   const { window: metaWindowForHub } = useMetaWindow();
   useWindowSearchParam();
   const [searchParams, setSearchParams] = useSearchParams();
@@ -777,6 +788,16 @@ const HubPage = () => {
           })}
         </History>
       </Header>
+      {metaShareUnavailable && (
+        <HubNotice role="status">
+          {t("common.metaShareUnavailable", { window: t(`window.${metaWindowForHub}`) })}
+        </HubNotice>
+      )}
+      {matchupsError && (
+        <HubNotice role="status">
+          {t("deckPage.matchupsUnavailable", { window: t(`window.${metaWindowForHub}`) })}
+        </HubNotice>
+      )}
       {stats.length > 0 && (
         <Stats>
           {stats.map((stat) => (

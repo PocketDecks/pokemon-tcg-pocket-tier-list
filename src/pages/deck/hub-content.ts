@@ -170,28 +170,13 @@ export interface ArchiveEra {
   end: string | null;
 }
 
-export const archiveEraForRecord = (
-  record: Pick<HubVariantRecord, "firstSeen" | "lastSeen">,
-  eras: readonly ArchiveEra[]
-): string | null => {
-  for (const era of eras) {
-    if (record.firstSeen < era.start) continue;
-    if (era.end !== null && record.firstSeen >= era.end) continue;
-    return era.id;
-  }
-  return null;
-};
-
 export const archiveErasForRecord = (
-  record: Pick<HubVariantRecord, "eras" | "firstSeen" | "lastSeen">,
+  record: Pick<HubVariantRecord, "eras">,
   eras: readonly ArchiveEra[]
 ): string[] => {
-  if (record.eras !== undefined && record.eras.length > 0) {
-    const known = new Set(eras.map((era) => era.id));
-    return [...new Set(record.eras.map((sighting) => sighting.era).filter((id) => known.has(id)))];
-  }
-  const fallback = archiveEraForRecord(record, eras);
-  return fallback === null ? [] : [fallback];
+  if (record.eras === undefined || record.eras.length === 0) return [];
+  const known = new Set(eras.map((era) => era.id));
+  return [...new Set(record.eras.map((sighting) => sighting.era).filter((id) => known.has(id)))];
 };
 
 export const visibleArchiveRecords = (

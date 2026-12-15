@@ -253,6 +253,75 @@ export const variantErasFromSnapshots = (snapshots, eras, liveDecks, liveDate) =
   return sightings;
 };
 
+const storedEraIds = (state) => {
+  const ids = new Set();
+  for (const record of state.values()) {
+    for (const sighting of record.eras ?? []) ids.add(sighting.era);
+  }
+  return ids;
+};
+
+export const missingStoredEras = (state, archive, eras) => {
+  if (eras.length === 0) return [];
+  const marked = storedEraIds(state);
+  return eras
+    .filter((era) => {
+      const end = era.end ?? "9999-12-31";
+      const published = archive.some((entry) => entry.lastSeen >= era.start && entry.lastSeen < end);
+      return published && !marked.has(era.id);
+    })
+    .map((era) => era.id);
+};
+
+const latestStoredSighting = (state) => {
+  let latest = null;
+  for (const record of state.values()) {
+    for (const sighting of record.eras ?? []) {
+      if (latest === null || sighting.date > latest.date) {
+        latest = { date: sighting.date, ids: new Set([sighting.era]) };
+      } else if (sighting.date === latest.date) {
+        latest.ids.add(sighting.era);
+      }
+    }
+  }
+  return latest;
+};
+
+export const routineEraId = (state, eras, calendarEnd, storedArchive) => {
+  if (eras.length > 0) {
+    const missing = missingStoredEras(state, storedArchive, eras);
+    if (missing.length > 0) throw new Error(`missing era ${missing.join(", ")}`);
+    const current = eras.find(
+      (era) => calendarEnd >= era.start && (era.end === null || calendarEnd < era.end)
+    );
+    if (current === undefined) throw new Error(`missing era for ${calendarEnd}`);
+    return current.id;
+  }
+  const latest = latestStoredSighting(state);
+  if (latest === null || latest.ids.size !== 1) throw new Error("missing era publication");
+  const archivedLatest = storedArchive.reduce(
+    (max, entry) => (entry.lastSeen > max ? entry.lastSeen : max),
+    ""
+  );
+  if (archivedLatest !== latest.date) throw new Error(`missing era for ${archivedLatest || calendarEnd}`);
+  return [...latest.ids][0];
+};
+
+export const applyRoutineEras = (state, decks, eraId, date) => {
+  for (const record of state.values()) {
+    record.eras = (record.eras ?? []).filter((sighting) => sighting.era !== eraId);
+  }
+  for (const deck of decks) {
+    const record = state.get(deckVariantSlug(deck.name));
+    if (record === undefined) continue;
+    if (!record.eras.some((sighting) => sighting.era === eraId)) {
+      record.eras.push({ era: eraId, date });
+    }
+    record.eras.sort((a, b) => a.date.localeCompare(b.date) || a.era.localeCompare(b.era));
+  }
+  return state;
+};
+
 export const hubFilesFromState = (archive, state) => {
   const grouped = new Map();
   for (const entry of archive) grouped.set(entry.hub, [...(grouped.get(entry.hub) ?? []), entry]);
@@ -366,13 +435,15 @@ const readExpansions = () => {
 
 const main = () => {
   const seeding = process.argv.includes("--seed");
-  const archive = seeding ? mergeCurrent(seedArchive()) : mergeCurrent(readJson(OUT_FILE));
+  const storedArchive = seeding ? [] : readJson(OUT_FILE);
+  const archive = seeding ? mergeCurrent(seedArchive()) : mergeCurrent(storedArchive);
   const calendarEnd = currentSnapshotDate();
   const ranges = new Map(archive.map((entry) => [entry.variant, { firstSeen: entry.firstSeen, lastSeen: entry.lastSeen }]));
+  const liveDecks = readJson(DATA_FILE);
   const history = seeding
     ? variantStateFromSnapshots(snapshotsNewestFirst(calendarEnd), ranges)
     : variantStateFromHubs(readHubFiles());
-  const state = applyLive(history, readJson(DATA_FILE), calendarEnd);
+  const state = applyLive(history, liveDecks, calendarEnd);
   if (seeding || process.argv.includes("--eras")) {
     const expansions = readExpansions();
     if (expansions.length > 0) {
@@ -380,7 +451,7 @@ const main = () => {
       const sightings = variantErasFromSnapshots(
         [...snapshotsAll()],
         eras,
-        readJson(DATA_FILE),
+        liveDecks,
         calendarEnd
       );
       for (const [variant, record] of state) {
@@ -388,6 +459,10 @@ const main = () => {
         if (eraSightings !== undefined && eraSightings.length > 0) record.eras = eraSightings;
       }
     }
+  } else {
+    const eras = eraBoundaries(readExpansions());
+    const eraId = routineEraId(state, eras, calendarEnd, storedArchive);
+    applyRoutineEras(state, liveDecks, eraId, calendarEnd);
   }
   const hubs = hubFilesFromState(archive, state);
   const output = `${JSON.stringify(archive, null, 2)}\n`;

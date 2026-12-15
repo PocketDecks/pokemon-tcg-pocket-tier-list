@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
   aggregateCards,
-  archiveEraForRecord,
   archiveErasForRecord,
   archetypeTotals,
   visibleArchiveRecords,
@@ -297,23 +296,6 @@ describe("newestFirst", () => {
   });
 });
 
-describe("archiveEraForRecord", () => {
-  const eras = [
-    { id: "b1", name: "Mega Rising", start: "2025-10-30", end: "2025-12-16" },
-    { id: "b1a", name: "Next", start: "2025-12-17", end: null },
-  ];
-
-  it("assigns a frozen record to the era containing its first sighting", () => {
-    expect(archiveEraForRecord(record({ variant: "a", firstSeen: "2025-11-01", lastSeen: "2026-02-01" }), eras)).toBe("b1");
-    expect(archiveEraForRecord(record({ variant: "b", firstSeen: "2025-12-17", lastSeen: "2026-01-01" }), eras)).toBe("b1a");
-    expect(archiveEraForRecord(record({ variant: "c", firstSeen: "2025-01-01", lastSeen: "2025-02-01" }), eras)).toBeNull();
-  });
-
-  it("assigns a release-day record to the era starting that day", () => {
-    expect(archiveEraForRecord(record({ variant: "d", firstSeen: "2025-12-17", lastSeen: "2025-12-17" }), eras)).toBe("b1a");
-  });
-});
-
 describe("frozen era publishes", () => {
   const eras = [
     { id: "b4a", name: "Team Rocket", start: "2026-08-27", end: "2026-10-29" },
@@ -334,9 +316,21 @@ describe("frozen era publishes", () => {
     expect(visibleArchiveRecords([frozen], "c1", eras)).toEqual([frozen]);
   });
 
-  it("falls back to first sighting for records without frozen eras", () => {
+  it("keeps unmarked legacy records out of every frozen era", () => {
     const legacy = record({ variant: "legacy", firstSeen: "2026-09-01", lastSeen: "2026-12-11" });
-    expect(archiveErasForRecord(legacy, eras)).toEqual(["b4a"]);
+    expect(archiveErasForRecord(legacy, eras)).toEqual([]);
+    expect(visibleArchiveRecords([legacy], "b4a", eras)).toEqual([]);
+    expect(visibleArchiveRecords([legacy], "c1", eras)).toEqual([]);
+  });
+
+  it("ignores era markers that are absent from the current era list", () => {
+    const stale = record({
+      variant: "stale",
+      firstSeen: "2026-09-01",
+      lastSeen: "2026-12-11",
+      eras: [{ era: "removed-era", date: "2026-09-01" }, { era: "c1", date: "2026-12-11" }],
+    });
+    expect(archiveErasForRecord(stale, eras)).toEqual(["c1"]);
   });
 });
 

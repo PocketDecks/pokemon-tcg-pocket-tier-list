@@ -9,15 +9,38 @@ import SegmentedControl from "./SegmentedControl";
 
 const Bar = styled.div`
   width: min(160rem, calc(100% - 6rem));
-  margin: 1.6rem auto 0;
+  margin: 2rem auto 0;
   display: flex;
   justify-content: flex-end;
 
   @media (max-width: 900px) {
     width: calc(100% - 4.8rem);
-    margin-top: 1.2rem;
+    margin-top: 1.4rem;
     justify-content: center;
   }
+`;
+
+const Shell = styled.div`
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  max-width: 100%;
+
+  @media (max-width: 900px) {
+    flex-direction: column;
+    align-items: center;
+    gap: 0.6rem;
+  }
+`;
+
+const Caption = styled.span`
+  color: var(--text-muted);
+  font-size: 1.1rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  line-height: 1.2;
+  text-transform: uppercase;
+  white-space: nowrap;
 `;
 
 /**
@@ -48,15 +71,18 @@ const WindowToggle = () => {
   });
 
   return (
-    <SegmentedControl
-      label={t("window.label")}
-      options={options}
-      value={window}
-      onChange={setWindow}
-      disabled={loading}
-      lockedHintKey={account === "guest" ? "a11y.lockedOptionFree" : "a11y.lockedOption"}
-      compact
-    />
+    <Shell>
+      <Caption aria-hidden="true">{t("window.label")}</Caption>
+      <SegmentedControl
+        label={t("window.label")}
+        options={options}
+        value={window}
+        onChange={setWindow}
+        disabled={loading}
+        lockedHintKey={account === "guest" ? "a11y.lockedOptionFree" : "a11y.lockedOption"}
+        compact
+      />
+    </Shell>
   );
 };
 

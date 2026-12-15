@@ -52,6 +52,7 @@ const WindowToggleCorner = styled.div`
 
   @media (max-width: 900px) {
     position: static;
+    justify-content: center;
   }
 `;
 

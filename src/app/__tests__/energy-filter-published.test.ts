@@ -13,7 +13,7 @@ const options = {
   applyPairedTrim: false,
 };
 
-describe("published 20d decks under the attacking-energy filter", () => {
+describe("published default-window decks under the attacking-energy filter", () => {
   it("keeps both Mega Altaria variants under Psychic", () => {
     const decks = buildDecks(bestDecks, { ...options, energy: "Psychic" });
     const names = decks.map((deck) => deck.name);

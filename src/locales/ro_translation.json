@@ -341,7 +341,8 @@
   },
   "tierList": {
     "metaShare": "Cotă meta",
-    "guideAvailable": "Ghid disponibil"
+    "guideAvailable": "Ghid disponibil",
+    "metaShareUnavailable": "Cota meta și numărul de jocuri nu sunt disponibile pentru fereastra {{window}} acum."
   },
   "notFound": {
     "title": "Pagina nu a fost găsită",
@@ -437,10 +438,11 @@
   "deckHub": {
     "title": "Deck {{name}}",
     "liveSummary_one": "{{count}} variantă activă în metagame-ul actual, cu cea mai puternică listă primă",
+    "liveSummary_few": "{{count}} variante active în metagame-ul actual, cu cele mai puternice liste primele",
     "liveSummary_other": "{{count}} variante active în metagame-ul actual, cu cele mai puternice liste primele",
     "notInMeta": "Nu este în metagame-ul {{expansion}} actual. Consultă tier list-ul pentru clasamentele actuale",
     "expansionFallback": "expansiune",
-    "unavailable": "Statisticile live ale deck-urilor nu sunt disponibile acum.",
+    "unavailable": "Statisticile live ale deck-urilor nu sunt disponibile pentru fereastra {{window}} acum.",
     "cardBreakdownUnavailable": "Datele de arhivă ale deck-urilor nu sunt disponibile pentru fereastra {{window}} acum.",
     "seenFrom": "Văzut din {{from}} până în {{to}}",
     "winRate": "{{value}}% rată de victorii",
@@ -478,12 +480,14 @@
     "variantWinRate": "Rata de victorii a variantei",
     "variantShare": "Ponderea în meta a variantei",
     "coreScope_one": "Acest arhetip are {{count}} variantă înregistrată.",
+    "coreScope_few": "Acest arhetip are {{count}} variante înregistrate.",
     "coreScope_other": "Acest arhetip are {{count}} variante înregistrate.",
     "cardBreakdown": "Defalcarea cărților",
     "cardBreakdownScope": "În {{total}} liste publicate ({{window}}).",
     "noPublishedLists": "Încă nu există liste publicate pentru acest arhetip în perioada selectată.",
     "inclusionLine": "în {{inclusions}} din {{total}} liste · {{percent}}%",
     "showRareCards_one": "Afișează {{count}} carte mai rară (sub 10%)",
+    "showRareCards_few": "Afișează {{count}} cărți mai rare (sub 10%)",
     "showRareCards_other": "Afișează {{count}} cărți mai rare (sub 10%)",
     "hideRareCards": "Ascunde cărțile mai rare",
     "group": {
@@ -495,8 +499,10 @@
       "Other": "Alte cărți"
     },
     "copiesLine_one": "1 copie în {{listsPhrase}}",
+    "copiesLine_few": "{{count}} copii în {{listsPhrase}}",
     "copiesLine_other": "{{count}} copii în {{listsPhrase}}",
     "listsLine_one": "{{count}} listă",
+    "listsLine_few": "{{count}} liste",
     "listsLine_other": "{{count}} liste",
     "archiveEra": "Era arhivei",
     "archiveEraAll": "Toate erele",

@@ -340,7 +340,8 @@
   },
   "tierList": {
     "metaShare": "Meta share",
-    "guideAvailable": "Guide available"
+    "guideAvailable": "Guide available",
+    "metaShareUnavailable": "Meta share and game counts are unavailable for the {{window}} window right now."
   },
   "notFound": {
     "title": "Page not found",
@@ -439,7 +440,7 @@
     "liveSummary_other": "{{count}} live variants in the current meta, with the strongest list shown first",
     "notInMeta": "Not in the current {{expansion}} meta. Browse the tier list for current deck rankings",
     "expansionFallback": "expansion",
-    "unavailable": "Live deck statistics are unavailable right now.",
+    "unavailable": "Live deck statistics are unavailable for the {{window}} window right now.",
     "cardBreakdownUnavailable": "Deck archive data is unavailable for the {{window}} window right now.",
     "seenFrom": "Seen from {{from}} to {{to}}",
     "winRate": "{{value}}% win rate",

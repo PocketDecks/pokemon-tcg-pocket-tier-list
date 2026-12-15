@@ -339,7 +339,8 @@
   },
   "tierList": {
     "metaShare": "環境占比",
-    "guideAvailable": "有攻略指南"
+    "guideAvailable": "有攻略指南",
+    "metaShareUnavailable": "{{window}} 時間段的環境占比與對局數目前無法取得。"
   },
   "notFound": {
     "title": "找不到頁面",
@@ -438,7 +439,7 @@
     "liveSummary_other": "目前環境中有 {{count}} 個即時變體，最強的列表優先顯示",
     "notInMeta": "不在目前的{{expansion}}環境中。請瀏覽強度榜查看目前牌組排名",
     "expansionFallback": "擴充包",
-    "unavailable": "目前無法取得即時牌組數據。",
+    "unavailable": "{{window}}視窗的即時牌組數據目前無法取得。",
     "cardBreakdownUnavailable": "{{window}}視窗的牌組存檔資料目前無法取得。",
     "seenFrom": "出現於 {{from}} 至 {{to}}",
     "winRate": "勝率 {{value}}%",

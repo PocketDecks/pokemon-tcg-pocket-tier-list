@@ -54,7 +54,7 @@ export const flattenKeys = (obj: Record<string, unknown>, prefix = ""): string[]
   });
 
 const PLURAL_PATTERN =
-  /^(?:feedback\.rateLimitedFor|compare\.gameCount)(?:_(?:zero|one|two|few|many|other))?$/;
+  /^(?:feedback\.rateLimitedFor|compare\.gameCount|deckHub\.(?:liveSummary|coreScope|showRareCards|copiesLine|listsLine))(?:_(?:zero|one|two|few|many|other))?$/;
 
 const comparableKeys = (obj: Record<string, unknown>) =>
   flattenKeys(obj).map((key) =>
@@ -245,6 +245,36 @@ describe("plural families", () => {
     expect(render(19)).toBe("19 meciuri");
     expect(render(20)).toBe("20 de meciuri");
     expect(render(101)).toBe("101 meciuri");
+  });
+
+  it("renders Romanian deck hub counts in Romanian at every sampled count", async () => {
+    const instance = createInstance();
+    await instance.init({
+      lng: "ro",
+      fallbackLng: false,
+      resources: { ro: { translation: ro } },
+      interpolation: { escapeValue: false },
+    });
+
+    const keys = [
+      "deckHub.liveSummary",
+      "deckHub.coreScope",
+      "deckHub.showRareCards",
+      "deckHub.copiesLine",
+      "deckHub.listsLine",
+    ];
+
+    for (const key of keys) {
+      for (const count of [0, 2, 101]) {
+        const result = instance.t(key, {
+          count,
+          returnDetails: true,
+          listsPhrase: "2 liste",
+        }) as { res: string; exactUsedKey: string };
+        expect(result.res).toContain(String(count));
+        expect(result.exactUsedKey.endsWith("_few"), `${key} ${count}`).toBe(true);
+      }
+    }
   });
 });
 

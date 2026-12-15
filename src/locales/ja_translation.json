@@ -339,7 +339,8 @@
   },
   "tierList": {
     "metaShare": "メタシェア",
-    "guideAvailable": "ガイドあり"
+    "guideAvailable": "ガイドあり",
+    "metaShareUnavailable": "{{window}}ウィンドウのメタシェアと対戦数は現在利用できません。"
   },
   "notFound": {
     "title": "ページが見つかりません",
@@ -438,7 +439,7 @@
     "liveSummary_other": "現在のメタで{{count}}件のバリエーションが使用中です。最も強いリストを先頭に表示しています",
     "notInMeta": "現在の{{expansion}}のメタには含まれていません。現在のデッキランキングはティアリストで確認できます",
     "expansionFallback": "拡張パック",
-    "unavailable": "ライブのデッキ統計は現在利用できません。",
+    "unavailable": "{{window}}ウィンドウのライブのデッキ統計は現在利用できません。",
     "cardBreakdownUnavailable": "{{window}}ウィンドウのデッキアーカイブデータは現在利用できません。",
     "seenFrom": "{{from}}から{{to}}まで確認",
     "winRate": "勝率 {{value}}%",

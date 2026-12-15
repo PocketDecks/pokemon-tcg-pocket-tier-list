@@ -340,7 +340,8 @@
   },
   "tierList": {
     "metaShare": "Cuota del meta",
-    "guideAvailable": "Guía disponible"
+    "guideAvailable": "Guía disponible",
+    "metaShareUnavailable": "La cuota meta y los recuentos de partida no están disponibles para la ventana {{window}} ahora."
   },
   "notFound": {
     "title": "Página no encontrada",
@@ -439,7 +440,7 @@
     "liveSummary_other": "{{count}} variantes activas en el meta actual, con las listas más fuertes primero",
     "notInMeta": "No está en el meta de {{expansion}} actual. Consulta la lista de niveles para ver los rankings actuales",
     "expansionFallback": "expansión",
-    "unavailable": "Las estadísticas de mazos en directo no están disponibles ahora.",
+    "unavailable": "Las estadísticas de mazos en directo no están disponibles para la ventana {{window}} ahora.",
     "cardBreakdownUnavailable": "Los datos del archivo de mazos no están disponibles para la ventana {{window}} ahora.",
     "seenFrom": "Visto desde {{from}} hasta {{to}}",
     "winRate": "{{value}}% de victorias",

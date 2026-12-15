@@ -339,7 +339,8 @@
   },
   "tierList": {
     "metaShare": "环境占比",
-    "guideAvailable": "有攻略指南"
+    "guideAvailable": "有攻略指南",
+    "metaShareUnavailable": "{{window}} 时间段的环境占比和对局数目前不可用。"
   },
   "notFound": {
     "title": "页面未找到",
@@ -438,7 +439,7 @@
     "liveSummary_other": "当前环境中有 {{count}} 个在线变体，最强的列表优先显示",
     "notInMeta": "不在当前{{expansion}}环境中。请浏览强度榜查看当前卡组排名",
     "expansionFallback": "扩展包",
-    "unavailable": "目前无法获取实时卡组数据。",
+    "unavailable": "{{window}}窗口的实时卡组数据目前不可用。",
     "cardBreakdownUnavailable": "{{window}}窗口的卡组存档数据目前不可用。",
     "seenFrom": "出现于 {{from}} 至 {{to}}",
     "winRate": "胜率 {{value}}%",

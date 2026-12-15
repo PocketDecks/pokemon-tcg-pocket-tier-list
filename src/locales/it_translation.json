@@ -340,7 +340,8 @@
   },
   "tierList": {
     "metaShare": "Condivisione nel Meta",
-    "guideAvailable": "Guida disponibile"
+    "guideAvailable": "Guida disponibile",
+    "metaShareUnavailable": "La quota meta e i conteggi delle partite non sono disponibili per la finestra {{window}} al momento."
   },
   "notFound": {
     "title": "Pagina non trovata",
@@ -439,7 +440,7 @@
     "liveSummary_other": "{{count}} varianti attive nel meta attuale, con le liste più forti per prime",
     "notInMeta": "Non presente nel meta {{expansion}} attuale. Consulta la lista dei tier per le classifiche attuali",
     "expansionFallback": "espansione",
-    "unavailable": "Le statistiche dei mazzi in tempo reale non sono disponibili al momento.",
+    "unavailable": "Le statistiche dei mazzi in tempo reale non sono disponibili per la finestra {{window}} al momento.",
     "cardBreakdownUnavailable": "I dati dell'archivio dei mazzi non sono disponibili per la finestra {{window}} al momento.",
     "seenFrom": "Visto dal {{from}} al {{to}}",
     "winRate": "{{value}}% di vittorie",

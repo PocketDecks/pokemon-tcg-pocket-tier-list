@@ -339,7 +339,8 @@
   },
   "tierList": {
     "metaShare": "메타 점유율",
-    "guideAvailable": "가이드 있음"
+    "guideAvailable": "가이드 있음",
+    "metaShareUnavailable": "{{window}} 기간의 메타 점유율과 게임 수는 현재 사용할 수 없습니다."
   },
   "notFound": {
     "title": "페이지를 찾을 수 없음",
@@ -438,7 +439,7 @@
     "liveSummary_other": "현재 메타에서 활성 변형 {{count}}개, 가장 강한 리스트를 먼저 표시합니다",
     "notInMeta": "현재 {{expansion}} 메타에 없습니다. 현재 덱 순위는 티어 리스트에서 확인하세요",
     "expansionFallback": "확장팩",
-    "unavailable": "실시간 덱 통계를 지금은 사용할 수 없습니다.",
+    "unavailable": "{{window}} 기간의 실시간 덱 통계를 지금은 사용할 수 없습니다.",
     "cardBreakdownUnavailable": "{{window}} 기간의 덱 아카이브 데이터를 지금은 사용할 수 없습니다.",
     "seenFrom": "{{from}}부터 {{to}}까지 확인됨",
     "winRate": "승률 {{value}}%",

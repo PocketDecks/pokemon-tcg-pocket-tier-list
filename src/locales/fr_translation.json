@@ -340,7 +340,8 @@
   },
   "tierList": {
     "metaShare": "Part du méta",
-    "guideAvailable": "Guide disponible"
+    "guideAvailable": "Guide disponible",
+    "metaShareUnavailable": "La part de méta et le nombre de parties sont indisponibles pour la fenêtre {{window}} pour le moment."
   },
   "notFound": {
     "title": "Page introuvable",
@@ -439,7 +440,7 @@
     "liveSummary_other": "{{count}} variantes actives dans le méta actuel, avec les listes les plus fortes en premier",
     "notInMeta": "Absent du méta {{expansion}} actuel. Consultez la liste des tiers pour les classements actuels",
     "expansionFallback": "extension",
-    "unavailable": "Les statistiques des decks en direct sont indisponibles pour le moment.",
+    "unavailable": "Les statistiques des decks en direct sont indisponibles pour la fenêtre {{window}} pour le moment.",
     "cardBreakdownUnavailable": "Les données d'archive des decks sont indisponibles pour la fenêtre {{window}} pour le moment.",
     "seenFrom": "Vu du {{from}} au {{to}}",
     "winRate": "{{value}}% de victoires",

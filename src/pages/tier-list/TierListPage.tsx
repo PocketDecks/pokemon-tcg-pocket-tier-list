@@ -111,6 +111,14 @@ const LockedFilters = styled.div`
   }
 `;
 
+const MetaShareNotice = styled.p`
+  max-width: 68ch;
+  margin: 0 0 1.6rem;
+  color: var(--text-muted);
+  font-size: 1.4rem;
+  line-height: 1.5;
+`;
+
 const IncludeExContainer = styled.label`
   display: flex;
   align-items: center;
@@ -134,7 +142,7 @@ const IncludeExCheckbox = styled.input.attrs({ type: "checkbox" })`
 
 const TierListPage = () => {
   const decksState = useDecks();
-  const { decks, rawDecks, metaShareBySlug } = decksState;
+  const { decks, rawDecks, metaShareBySlug, metaShareUnavailable } = decksState;
   const {
     energy,
     setEnergy,
@@ -332,6 +340,11 @@ const TierListPage = () => {
           ? t("header.tierListHeading", { name: newest.name, id: expansionCode(newest.id) })
           : t("header.tierListGeneric")}
       </PageTitle>
+      {metaShareUnavailable && (
+        <MetaShareNotice role="status">
+          {t("tierList.metaShareUnavailable", { window: t(`window.${metaWindow}`) })}
+        </MetaShareNotice>
+      )}
       <WindowToggleCorner>
         <WindowToggle />
       </WindowToggleCorner>

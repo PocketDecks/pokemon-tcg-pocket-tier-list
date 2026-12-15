@@ -59,6 +59,7 @@ const GRENINJA_HUB = {
       peakShare: 0.13,
       peakDate: "2026-10-29",
       cards: ["2:b2b-007", "1:b1-073", "2:a1-004"],
+      eras: [{ era: "b1", date: "2025-12-16" }],
     },
     {
       variant: "mega-greninja-ex-c1-042&greninja-a1-089",
@@ -68,6 +69,7 @@ const GRENINJA_HUB = {
       peakShare: 0.04,
       peakDate: "2025-12-01",
       cards: ["1:b2b-007"],
+      eras: [{ era: "b1a", date: "2026-01-28" }],
     },
   ],
 };
@@ -287,6 +289,20 @@ describe("DeckHubPage", () => {
     await waitFor(() => expect(variantRows().length).toBeLessThan(before));
     expect(variantRows()).toHaveLength(1);
     expect(variantRows()[0]?.textContent).toContain("Seen from 31 Oct 2025");
+  });
+
+  it("keeps the menu and displayed history consistent for an era outside the menu", async () => {
+    decksState.value = { decks: [liveDeck(GRENINJA, 70, ["Mega Greninja ex", "Greninja ex"])], metaShareBySlug: {}, status: "ready" };
+    renderAt("/deck/mega-greninja-ex?era=invalid", "supporter");
+
+    expect(await screen.findByText("Variant history")).toBeTruthy();
+    const select = await screen.findByLabelText<HTMLSelectElement>("Archive era");
+    expect(select.value).toBe("");
+    const heading = screen.getByText("Variant history");
+    const section = heading.closest("section") ?? document;
+    const rows = Array.from(section.querySelectorAll("li"));
+    expect(rows).toHaveLength(2);
+    expect(document.body.textContent).not.toContain("No archived variants were seen in this era.");
   });
 
   it("renders not found for a slug outside the archive", () => {
@@ -836,7 +852,24 @@ describe("DeckHubPage card breakdown", () => {
     renderAt("/deck/mega-greninja-ex");
 
     expect(await screen.findByText("Card breakdown")).toBeTruthy();
-    expect(screen.getAllByText("Live deck statistics are unavailable right now.").length).toBeGreaterThan(0);
+    expect(screen.getAllByText("Live deck statistics are unavailable for the 30d window right now.").length).toBeGreaterThan(0);
     expect(screen.queryByText("No published lists for this archetype in the selected window yet.")).toBeNull();
+  });
+
+  it("names the window in the similar decks section when live decks fail", async () => {
+    decksState.value = {
+      decks: null,
+      rawDecks: null,
+      currentDeckIds: null,
+      metaShareBySlug: {},
+      status: "error",
+      error: new Error("offline"),
+    };
+    matchupsState.value = { matchupsByName: null, loading: false, error: null };
+    renderAt("/deck/mega-greninja-ex");
+
+    expect(await screen.findByText("Card breakdown")).toBeTruthy();
+    expect(screen.getAllByText("Live deck statistics are unavailable for the 30d window right now.").length).toBeGreaterThanOrEqual(3);
+    expect(screen.queryByText("No current deck shares cards with this list.")).toBeNull();
   });
 });

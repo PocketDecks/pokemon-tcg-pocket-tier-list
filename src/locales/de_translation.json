@@ -340,7 +340,8 @@
   },
   "tierList": {
     "metaShare": "Meta-Anteil",
-    "guideAvailable": "Guide verfügbar"
+    "guideAvailable": "Guide verfügbar",
+    "metaShareUnavailable": "Metaanteil und Spielzahlen sind für das {{window}}-Fenster momentan nicht verfügbar."
   },
   "notFound": {
     "title": "Seite nicht gefunden",
@@ -439,7 +440,7 @@
     "liveSummary_other": "{{count}} aktive Varianten im aktuellen Meta, die stärksten Listen zuerst",
     "notInMeta": "Nicht im aktuellen {{expansion}}-Meta. Durchsuche die Tier-Liste nach aktuellen Deck-Rankings",
     "expansionFallback": "Erweiterung",
-    "unavailable": "Live-Deckstatistiken sind momentan nicht verfügbar.",
+    "unavailable": "Live-Deckstatistiken sind für das {{window}}-Fenster momentan nicht verfügbar.",
     "cardBreakdownUnavailable": "Deckarchivdaten sind für das {{window}}-Fenster momentan nicht verfügbar.",
     "seenFrom": "Gesehen von {{from}} bis {{to}}",
     "winRate": "{{value}}% Siegrate",

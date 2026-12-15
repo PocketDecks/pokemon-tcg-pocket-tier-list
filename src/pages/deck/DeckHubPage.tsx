@@ -508,7 +508,7 @@ const HubPage = () => {
   useWindowSearchParam();
   const [searchParams, setSearchParams] = useSearchParams();
   const [showAllAggregated, setShowAllAggregated] = useState(false);
-  const archiveEra = searchParams.get("era") ?? "";
+  const requestedArchiveEra = searchParams.get("era") ?? "";
   const setArchiveEra = (nextEra: string) => {
     const next = new URLSearchParams(searchParams);
     if (nextEra === "") next.delete("era");
@@ -575,8 +575,11 @@ const HubPage = () => {
     records.flatMap((record) => archiveErasForRecord(record, archiveEras))
   );
   const offeredArchiveEras = archiveEras.filter((era) => erasWithRecords.has(era.id));
-  const visibleRecords = account === "supporter" && archiveEra !== ""
-    ? visibleArchiveRecords(records, archiveEra, archiveEras)
+  const selectedArchiveEra = offeredArchiveEras.some((era) => era.id === requestedArchiveEra)
+    ? requestedArchiveEra
+    : "";
+  const visibleRecords = account === "supporter" && selectedArchiveEra !== ""
+    ? visibleArchiveRecords(records, selectedArchiveEra, archiveEras)
     : records;
   const recordSeen = hubSeenRange(records.length > 0 ? records : variants);
   const strongest = liveVariants[0];
@@ -759,7 +762,7 @@ const HubPage = () => {
         </HubHero>
         <WindowToggle />
         {status === "loading" ? null : decks === null ? (
-          <Summary>{t("deckHub.unavailable")}</Summary>
+          <Summary>{t("deckHub.unavailable", { window: t(`window.${metaWindowForHub}`) })}</Summary>
         ) : liveVariants.length > 0 ? (
           <Summary>{t("deckHub.liveSummary", { count: liveVariants.length })}</Summary>
         ) : (
@@ -837,7 +840,7 @@ const HubPage = () => {
             {status === "loading" ? (
               <Muted>{t("common.loading")}</Muted>
             ) : status === "error" ? (
-              <Muted>{t("deckHub.unavailable")}</Muted>
+              <Muted>{t("deckHub.unavailable", { window: t(`window.${metaWindowForHub}`) })}</Muted>
             ) : aggregateTotal === 0 ? (
               <Muted>{t("deckHub.noPublishedLists")}</Muted>
             ) : (
@@ -923,7 +926,11 @@ const HubPage = () => {
           )}
           <Section>
             <SectionTitle>{t("deckHub.similarDecks")}</SectionTitle>
-            {similar.length === 0 ? (
+            {decks === null ? (
+              status === "error" ? (
+                <Muted>{t("deckHub.unavailable", { window: t(`window.${metaWindowForHub}`) })}</Muted>
+              ) : null
+            ) : similar.length === 0 ? (
               <Muted>{t("deckHub.noSimilarDecks")}</Muted>
             ) : (
               <Rows>
@@ -950,7 +957,7 @@ const HubPage = () => {
                   <ArchiveEraLabel htmlFor="archive-era">{t("deckHub.archiveEra")}</ArchiveEraLabel>
                   <Dropdown
                     id="archive-era"
-                    value={archiveEra}
+                    value={selectedArchiveEra}
                     onChange={(event) => setArchiveEra(event.target.value)}
                   >
                     <option value="">{t("deckHub.archiveEraAll")}</option>

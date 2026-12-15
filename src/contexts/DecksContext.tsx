@@ -42,6 +42,7 @@ interface DecksShared {
   currentDeckIds?: readonly string[] | null;
   metaShare: PipelineMetaShare | null;
   metaShareBySlug: Record<string, MetaShareEntry> | null;
+  metaShareUnavailable?: boolean;
 }
 
 /// `ready` is the only state with a deck list; `error` is reported only while
@@ -131,6 +132,7 @@ export const DecksProvider: React.FC<{ children: React.ReactNode }> = ({
       currentDeckIds,
       metaShare: settledMetaShare,
       metaShareBySlug,
+      metaShareUnavailable: shareQuery.isError,
     };
     if (decks !== null) {
       return { ...shared, status: "ready", decks, scoreBaseline };
@@ -146,6 +148,7 @@ export const DecksProvider: React.FC<{ children: React.ReactNode }> = ({
     scoreBaseline,
     settledMetaShare,
     metaShareBySlug,
+    shareQuery.isError,
     decksError,
   ]);
 

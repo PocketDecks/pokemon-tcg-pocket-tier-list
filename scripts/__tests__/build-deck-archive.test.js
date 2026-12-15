@@ -6,8 +6,10 @@ const path = require("node:path");
 const {
   applyLive,
   applyRoutineEras,
+  closedEraMismatches,
   deckShare,
   eraBoundaries,
+  eraHashes,
   eraPublishDates,
   hubFileIssues,
   hubFileText,
@@ -316,4 +318,32 @@ test("routine era update replaces current membership and retains closed eras", (
     { era: "b4a", date: "2026-10-27" },
     { era: "c1", date: "2026-12-12" },
   ]);
+});
+
+test("closed era membership hashes catch a removed or added marker but ignore the current era", () => {
+  const state = new Map([
+    ["alpha-b1-001", { eras: [{ era: "b4a", date: "2026-10-27" }, { era: "c1", date: "2026-12-11" }] }],
+    ["beta-b1-003", { eras: [{ era: "b4a", date: "2026-10-27" }] }],
+  ]);
+  const manifest = eraHashes(state);
+  assert.deepEqual(closedEraMismatches(state, "c1", manifest), []);
+
+  const missing = new Map([
+    ["alpha-b1-001", { eras: [{ era: "c1", date: "2026-12-11" }] }],
+    ["beta-b1-003", { eras: [{ era: "b4a", date: "2026-10-27" }] }],
+  ]);
+  assert.deepEqual(closedEraMismatches(missing, "c1", manifest), ["b4a"]);
+
+  const extra = new Map([
+    ["alpha-b1-001", { eras: [{ era: "b4a", date: "2026-10-27" }, { era: "c1", date: "2026-12-11" }] }],
+    ["beta-b1-003", { eras: [{ era: "b4a", date: "2026-10-27" }] }],
+    ["gamma-b1-004", { eras: [{ era: "b4a", date: "2026-10-27" }] }],
+  ]);
+  assert.deepEqual(closedEraMismatches(extra, "c1", manifest), ["b4a"]);
+
+  const currentChanged = new Map([
+    ["alpha-b1-001", { eras: [{ era: "b4a", date: "2026-10-27" }, { era: "c1", date: "2026-12-12" }] }],
+    ["beta-b1-003", { eras: [{ era: "b4a", date: "2026-10-27" }] }],
+  ]);
+  assert.deepEqual(closedEraMismatches(currentChanged, "c1", manifest), []);
 });

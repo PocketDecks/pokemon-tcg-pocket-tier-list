@@ -1,5 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
+import { createHash } from "node:crypto";
 import { execFileSync } from "node:child_process";
 import { byCodeUnit } from "./compare.js";
 import { deckArchetypeSlug, deckVariantSlug, hubDisplayName } from "./deck-archetype.mjs";
@@ -12,6 +13,7 @@ const DATA_FILE = path.join(ROOT, "public", "data", "best-decks.json");
 const HISTORICAL_FILE = path.join(ROOT, "public", "data", "historical-trends.json");
 const OUT_FILE = path.join(ROOT, "public", "data", "deck-archive.json");
 const HUBS_DIR = path.join(ROOT, "public", "data", "hubs");
+const MANIFEST_FILE = path.join(ROOT, "scripts", "data", "era-memberships.json");
 
 const readJson = (file) => JSON.parse(fs.readFileSync(file, "utf8"));
 
@@ -307,6 +309,32 @@ export const routineEraId = (state, eras, calendarEnd, storedArchive) => {
   return [...latest.ids][0];
 };
 
+export const eraHashes = (state) => {
+  const hashes = {};
+  for (const eraId of storedEraIds(state)) {
+    const pairs = [];
+    for (const [variant, record] of state) {
+      for (const sighting of record.eras ?? []) {
+        if (sighting.era === eraId) pairs.push(`${variant}|${sighting.date}`);
+      }
+    }
+    pairs.sort(byCodeUnit);
+    const hash = createHash("sha256");
+    for (const pair of pairs) hash.update(`${pair}\n`);
+    hashes[eraId] = hash.digest("hex");
+  }
+  return Object.fromEntries(Object.entries(hashes).sort(([a], [b]) => byCodeUnit(a, b)));
+};
+
+export const closedEraMismatches = (state, currentEraId, manifest) => {
+  const observed = eraHashes(state);
+  const ids = new Set([...Object.keys(observed), ...Object.keys(manifest)]);
+  ids.delete(currentEraId);
+  return [...ids].filter((id) => observed[id] !== manifest[id]).sort(byCodeUnit);
+};
+
+export const eraManifestText = (state) => `${JSON.stringify(eraHashes(state), null, 2)}\n`;
+
 export const applyRoutineEras = (state, decks, eraId, date) => {
   for (const record of state.values()) {
     record.eras = (record.eras ?? []).filter((sighting) => sighting.era !== eraId);
@@ -462,14 +490,22 @@ const main = () => {
   } else {
     const eras = eraBoundaries(readExpansions());
     const eraId = routineEraId(state, eras, calendarEnd, storedArchive);
+    if (!fs.existsSync(MANIFEST_FILE)) throw new Error("missing era membership manifest");
+    const mismatched = closedEraMismatches(state, eraId, readJson(MANIFEST_FILE));
+    if (mismatched.length > 0) {
+      throw new Error(`closed era membership mismatch: ${mismatched.join(", ")}`);
+    }
     applyRoutineEras(state, liveDecks, eraId, calendarEnd);
   }
   const hubs = hubFilesFromState(archive, state);
   const output = `${JSON.stringify(archive, null, 2)}\n`;
+  const manifestText = eraManifestText(state);
   if (process.argv.includes("--check")) {
     const current = fs.existsSync(OUT_FILE) ? fs.readFileSync(OUT_FILE, "utf8") : "";
+    const currentManifest = fs.existsSync(MANIFEST_FILE) ? fs.readFileSync(MANIFEST_FILE, "utf8") : "";
     const issues = [
       ...(current !== output ? [`${OUT_FILE} is out of date`] : []),
+      ...(currentManifest !== manifestText ? [`${MANIFEST_FILE} is out of date`] : []),
       ...hubFileIssues(hubs),
     ];
     if (issues.length > 0) {
@@ -479,6 +515,8 @@ const main = () => {
     return;
   }
   writeFileAtomic(OUT_FILE, output);
+  fs.mkdirSync(path.dirname(MANIFEST_FILE), { recursive: true });
+  writeFileAtomic(MANIFEST_FILE, manifestText);
   fs.mkdirSync(HUBS_DIR, { recursive: true });
   for (const [hub, content] of hubs) writeFileAtomic(path.join(HUBS_DIR, `${hub}.json`), hubFileText(content));
   for (const name of orphanHubFiles(hubs, HUBS_DIR)) fs.rmSync(path.join(HUBS_DIR, name));

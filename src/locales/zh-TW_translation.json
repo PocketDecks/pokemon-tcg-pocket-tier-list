@@ -12,8 +12,8 @@
     "selectLanguage": "選擇語言",
     "switchToLight": "切換到淺色模式",
     "switchToDark": "切換到深色模式",
-    "lockedOption": "僅限Supporter。10d和自C1起是Supporter視窗。",
-    "lockedOptionFree": "免費登入即可使用20d。Supporter可使用10d和自C1起。"
+    "lockedOption": "僅限Supporter。10d 與目前擴充視窗是 Supporter 視窗。",
+    "lockedOptionFree": "免費登入即可使用 20d。Supporter 可使用 10d 與目前擴充視窗。"
   },
   "premium": {
     "title": "支持者",
@@ -209,7 +209,7 @@
     "10d": "10d",
     "20d": "20d",
     "30d": "30d",
-    "all": "自C1起"
+    "all": "自{{id}}起"
   },
   "statistics": {
     "trends": "環境趨勢",
@@ -498,7 +498,7 @@
     "listsLine_other": "{{count}} 份列表",
     "archiveEra": "存檔時代",
     "archiveEraAll": "所有時代",
-    "archiveEraScope": "此擴充時代的凍結存檔記錄。",
+    "archiveEraScope": "此擴充時代的凍結檔案成員資格。日期與最高份額涵蓋每個變體的完整歷史。",
     "archiveEraLocked": "此存檔篩選器僅供支持者使用。",
     "archiveEraEmpty": "此時代未記錄任何存檔變體。"
   },

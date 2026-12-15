@@ -12,8 +12,8 @@
     "selectLanguage": "Sprache auswählen",
     "switchToLight": "Zum hellen Modus wechseln",
     "switchToDark": "Zum dunklen Modus wechseln",
-    "lockedOption": "Nur für Supporter. 10d und Seit C1 sind Supporter-Fenster.",
-    "lockedOptionFree": "Kostenlos anmelden für 20d. Supporter erhalten 10d und Seit C1."
+    "lockedOption": "Nur für Supporter. 10d und das Fenster der aktuellen Erweiterung sind Supporter-Fenster.",
+    "lockedOptionFree": "Kostenlos anmelden für 20d. Supporter erhalten 10d und das Fenster der aktuellen Erweiterung."
   },
   "premium": {
     "title": "Unterstützer",
@@ -209,7 +209,7 @@
     "10d": "10d",
     "20d": "20d",
     "30d": "30d",
-    "all": "Seit C1"
+    "all": "Seit {{id}}"
   },
   "statistics": {
     "trends": "Meta-Trends",
@@ -499,7 +499,7 @@
     "listsLine_other": "{{count}} Listen",
     "archiveEra": "Archivzeitraum",
     "archiveEraAll": "Alle Zeiträume",
-    "archiveEraScope": "Eingefrorene Archivsichtungen für diesen Erweiterungszeitraum.",
+    "archiveEraScope": "Eingefrorene Archivmitgliedschaften für diese Erweiterungsära. Daten und Spitzenanteil beziehen sich auf die gesamte Historie jeder Variante.",
     "archiveEraLocked": "Dieser Archivfilter ist nur für Unterstützer.",
     "archiveEraEmpty": "In diesem Zeitraum wurden keine archivierten Varianten gesehen."
   },

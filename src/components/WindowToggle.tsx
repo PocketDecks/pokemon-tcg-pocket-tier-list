@@ -2,6 +2,8 @@ import { useTranslation } from "react-i18next";
 import styled from "styled-components";
 import { WINDOW_IDS } from "../types/meta-windows";
 import { META_WINDOW_LABEL_KEYS } from "../app/meta-window";
+import { ALL_EXPANSIONS } from "../app/constants";
+import { expansionCode, newestExpansion } from "../app/expansion-policy.mjs";
 import { useAccountState, windowAllowedForAccount } from "../app/use-is-premium";
 import { useMetaWindow } from "../app/use-meta-window";
 import NavIcon from "./NavIcon";
@@ -53,9 +55,11 @@ const WindowToggle = () => {
   const { window, setWindow } = useMetaWindow();
 
   const loading = account === "loading";
+  const newest = newestExpansion(ALL_EXPANSIONS);
+  const allId = newest ? expansionCode(newest.id) : "";
   const options = WINDOW_IDS.map((option) => {
     const locked = !loading && !windowAllowedForAccount(account, option);
-    const labelText = t(META_WINDOW_LABEL_KEYS[option]);
+    const labelText = t(META_WINDOW_LABEL_KEYS[option], option === "all" ? { id: allId } : undefined);
     const lockSuffix = locked && account === "guest" && option === "20d" ? "" : t("a11y.premiumOnly");
     return {
       value: option,

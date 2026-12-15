@@ -12,8 +12,8 @@
     "selectLanguage": "言語を選択",
     "switchToLight": "ライトモードに切り替え",
     "switchToDark": "ダークモードに切り替え",
-    "lockedOption": "Supporter限定です。10dとC1以降はSupporterウィンドウです。",
-    "lockedOptionFree": "無料でサインインすると20dが使えます。Supporterは10dとC1以降を利用できます。"
+    "lockedOption": "Supporter限定です。10dと現在の拡張以降のウィンドウはSupporterウィンドウです。",
+    "lockedOptionFree": "無料でサインインすると20dが使えます。Supporterは10dと現在の拡張以降のウィンドウを利用できます。"
   },
   "premium": {
     "title": "サポーター",
@@ -209,7 +209,7 @@
     "10d": "10d",
     "20d": "20d",
     "30d": "30d",
-    "all": "C1以降"
+    "all": "{{id}}以降"
   },
   "statistics": {
     "trends": "メタトレンド",
@@ -498,7 +498,7 @@
     "listsLine_other": "{{count}}件",
     "archiveEra": "アーカイブ時代",
     "archiveEraAll": "すべての時代",
-    "archiveEraScope": "この拡張時代の凍結されたアーカイブ記録です。",
+    "archiveEraScope": "この拡張時代のアーカイブ所属を固定表示しています。日付と最大シェアは各バリアントの全履歴を対象とします。",
     "archiveEraLocked": "このアーカイブフィルターはサポーター専用です。",
     "archiveEraEmpty": "この時代にアーカイブされた変種は記録されていません。"
   },

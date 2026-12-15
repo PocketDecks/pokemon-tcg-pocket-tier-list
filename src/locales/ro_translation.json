@@ -12,8 +12,8 @@
     "selectLanguage": "Selectează limba",
     "switchToLight": "Comută la modul luminos",
     "switchToDark": "Comută la modul întunecat",
-    "lockedOption": "Doar pentru Supporter. 10d și Din C1 sunt ferestre pentru Supporter.",
-    "lockedOptionFree": "Conectează-te gratuit pentru 20d. Supporter primesc 10d și Din C1."
+    "lockedOption": "Doar pentru Supporter. 10d și fereastra expansiunii curente sunt ferestre pentru Supporter.",
+    "lockedOptionFree": "Conectează-te gratuit pentru 20d. Supporter primesc 10d și fereastra expansiunii curente."
   },
   "premium": {
     "title": "Susținător",
@@ -209,7 +209,7 @@
     "10d": "10d",
     "20d": "20d",
     "30d": "30d",
-    "all": "Din C1"
+    "all": "Din {{id}}"
   },
   "statistics": {
     "trends": "Tendințe meta",
@@ -505,7 +505,7 @@
     "listsLine_other": "{{count}} liste",
     "archiveEra": "Era arhivei",
     "archiveEraAll": "Toate erele",
-    "archiveEraScope": "Observații de arhivă înghețate pentru această eră de expansiune.",
+    "archiveEraScope": "Apartenențe de arhivă înghețate pentru această eră de expansiune. Datele și cota maximă acoperă istoricul complet al fiecărei variante.",
     "archiveEraLocked": "Acest filtru de arhivă este doar pentru susținători.",
     "archiveEraEmpty": "Nicio variantă arhivată nu a fost văzută în această eră."
   },

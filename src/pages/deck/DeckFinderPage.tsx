@@ -149,14 +149,14 @@ const UndoButton = styled.button`
 const DeckFinderPage = () => {
   const decksState = useDecks();
   const { decks, scoreBaseline, metaShareBySlug, metaShareUnavailable } = decksState;
-  const { matchupsByName, loading: matchupsLoading, error: matchupsError } = useMatchups();
-  const tiers = useDeckTiers(decks);
-  const { undoMissing, canUndo, lastRemovedId } = useMissing();
   const { t, i18n } = useTranslation();
   const { window: metaWindow } = useMetaWindow();
   useWindowSearchParam();
   const { user, loading: authLoading, signInWithGoogle } = useAuth();
   const needsSignIn = !authLoading && user === null;
+  const { matchupsByName, loading: matchupsLoading, error: matchupsError } = useMatchups(!authLoading && user !== null);
+  const tiers = useDeckTiers(decks);
+  const { undoMissing, canUndo, lastRemovedId } = useMissing();
 
   const lastCutName = lastRemovedId
     ? (CARDS_BY_ID.get(lastRemovedId)?.name ?? null)

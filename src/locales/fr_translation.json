@@ -12,8 +12,8 @@
     "selectLanguage": "Sélectionner la langue",
     "switchToLight": "Passer au mode clair",
     "switchToDark": "Passer au mode sombre",
-    "lockedOption": "Réservé aux Supporter. 10d et Depuis C1 sont des fenêtres Supporter.",
-    "lockedOptionFree": "Connectez-vous gratuitement pour 20d. Les Supporter obtiennent 10d et Depuis C1."
+    "lockedOption": "Réservé aux Supporter. 10d et la fenêtre de l'extension actuelle sont des fenêtres Supporter.",
+    "lockedOptionFree": "Connectez-vous gratuitement pour 20d. Les Supporter obtiennent 10d et la fenêtre de l'extension actuelle."
   },
   "premium": {
     "title": "Soutien",
@@ -209,7 +209,7 @@
     "10d": "10d",
     "20d": "20d",
     "30d": "30d",
-    "all": "Depuis C1"
+    "all": "Depuis {{id}}"
   },
   "statistics": {
     "trends": "Tendances du méta",
@@ -499,7 +499,7 @@
     "listsLine_other": "{{count}} listes",
     "archiveEra": "Ère des archives",
     "archiveEraAll": "Toutes les ères",
-    "archiveEraScope": "Observations d’archive figées pour cette ère d’extension.",
+    "archiveEraScope": "Appartenances d'archive figées pour cette ère d'extension. Les dates et la part maximale couvrent tout l'historique de chaque variante.",
     "archiveEraLocked": "Ce filtre d’archives est réservé aux soutiens.",
     "archiveEraEmpty": "Aucune variante archivée n’a été vue dans cette ère."
   },

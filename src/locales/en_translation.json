@@ -12,8 +12,8 @@
     "selectLanguage": "Select language",
     "switchToLight": "Switch to light mode",
     "switchToDark": "Switch to dark mode",
-    "lockedOption": "Supporters only. 10d and Since C1 are Supporter windows.",
-    "lockedOptionFree": "Sign in free for 20d. Supporters get 10d and Since C1."
+    "lockedOption": "Supporters only. 10d and the current-expansion window are Supporter windows.",
+    "lockedOptionFree": "Sign in free for 20d. Supporters get 10d and the current-expansion window."
   },
   "premium": {
     "title": "Supporter",
@@ -209,7 +209,7 @@
     "10d": "10d",
     "20d": "20d",
     "30d": "30d",
-    "all": "Since C1"
+    "all": "Since {{id}}"
   },
   "statistics": {
     "trends": "Meta Trends",
@@ -499,7 +499,7 @@
     "listsLine_other": "{{count}} lists",
     "archiveEra": "Archive era",
     "archiveEraAll": "All eras",
-    "archiveEraScope": "Frozen archive sightings for this expansion era.",
+    "archiveEraScope": "Frozen archive memberships for this expansion era. Dates and peak share cover each variant's full history.",
     "archiveEraLocked": "This archive filter is for Supporters only.",
     "archiveEraEmpty": "No archived variants were seen in this era."
   },

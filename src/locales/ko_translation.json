@@ -12,8 +12,8 @@
     "selectLanguage": "언어 선택",
     "switchToLight": "라이트 모드로 전환",
     "switchToDark": "다크 모드로 전환",
-    "lockedOption": "Supporter 전용입니다. 10d와 C1 이후는 Supporter 윈도우입니다.",
-    "lockedOptionFree": "무료로 로그인하면 20d를 사용할 수 있습니다. Supporter는 10d와 C1 이후를 이용할 수 있습니다."
+    "lockedOption": "Supporter 전용입니다. 10d와 현재 확장 이후 윈도우는 Supporter 윈도우입니다.",
+    "lockedOptionFree": "무료로 로그인하면 20d를 사용할 수 있습니다. Supporter는 10d와 현재 확장 이후 윈도우를 이용할 수 있습니다."
   },
   "premium": {
     "title": "서포터",
@@ -209,7 +209,7 @@
     "10d": "10d",
     "20d": "20d",
     "30d": "30d",
-    "all": "C1 이후"
+    "all": "{{id}} 이후"
   },
   "statistics": {
     "trends": "메타 트렌드",
@@ -498,7 +498,7 @@
     "listsLine_other": "{{count}}개 목록",
     "archiveEra": "보관 시대",
     "archiveEraAll": "모든 시대",
-    "archiveEraScope": "이 확장 시대의 동결된 보관 기록입니다.",
+    "archiveEraScope": "이 확장 시대의 아카이브 소속을 고정 표시합니다. 날짜와 최대 점유율은 각 변형의 전체 기록을 기준으로 합니다.",
     "archiveEraLocked": "이 보관 필터는 서포터 전용입니다.",
     "archiveEraEmpty": "이 시대에는 보관된 변형이 기록되지 않았습니다."
   },

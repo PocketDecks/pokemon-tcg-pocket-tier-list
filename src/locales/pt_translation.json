@@ -12,8 +12,8 @@
     "selectLanguage": "Selecionar idioma",
     "switchToLight": "Mudar para o modo claro",
     "switchToDark": "Mudar para o modo escuro",
-    "lockedOption": "Apenas para Supporter. 10d e Desde C1 são janelas Supporter.",
-    "lockedOptionFree": "Inicie sessão gratuitamente para usar 20d. Os Supporter obtêm 10d e Desde C1."
+    "lockedOption": "Apenas para Supporter. 10d e a janela da expansão atual são janelas Supporter.",
+    "lockedOptionFree": "Inicie sessão gratuitamente para usar 20d. Os Supporter obtêm 10d e a janela da expansão atual."
   },
   "premium": {
     "title": "Apoiante",
@@ -209,7 +209,7 @@
     "10d": "10d",
     "20d": "20d",
     "30d": "30d",
-    "all": "Desde C1"
+    "all": "Desde {{id}}"
   },
   "statistics": {
     "trends": "Tendências do Meta",
@@ -499,7 +499,7 @@
     "listsLine_other": "{{count}} listas",
     "archiveEra": "Era do arquivo",
     "archiveEraAll": "Todas as eras",
-    "archiveEraScope": "Registos de arquivo congelados para esta era de expansão.",
+    "archiveEraScope": "Associações de arquivo congeladas para esta era de expansão. As datas e a quota máxima cobrem o histórico completo de cada variante.",
     "archiveEraLocked": "Este filtro de arquivo é apenas para apoiantes.",
     "archiveEraEmpty": "Nenhuma variante arquivada foi vista nesta era."
   },

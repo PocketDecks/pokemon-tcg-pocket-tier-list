@@ -165,14 +165,16 @@ export const useDecks = () => {
   return context;
 };
 
-export const useMatchups = () => {
+export const useMatchups = (enabled = true) => {
   const { window } = useMetaWindow();
   const account = useAccountState();
+  const queryOptions = windowQueryOptions(window, account);
   const { data, isLoading, error } = useQuery({
     queryKey: matchupsKey(window),
     queryFn: () => fetchMatchupData(window),
     retry: 1,
-    ...windowQueryOptions(window, account),
+    ...queryOptions,
+    enabled: queryOptions.enabled && enabled,
   });
   useFallbackWhenDenied(error);
   return { matchupsByName: data ?? null, loading: isLoading, error: error ?? null };

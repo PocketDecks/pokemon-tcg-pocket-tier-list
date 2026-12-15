@@ -12,8 +12,8 @@
     "selectLanguage": "Seleziona lingua",
     "switchToLight": "Passa al tema chiaro",
     "switchToDark": "Passa al tema scuro",
-    "lockedOption": "Solo per i Supporter. 10d e Da C1 sono finestre Supporter.",
-    "lockedOptionFree": "Accedi gratis per 20d. I Supporter ottengono 10d e Da C1."
+    "lockedOption": "Solo per i Supporter. 10d e la finestra dell'espansione attuale sono finestre Supporter.",
+    "lockedOptionFree": "Accedi gratis per 20d. I Supporter ottengono 10d e la finestra dell'espansione attuale."
   },
   "premium": {
     "title": "Sostenitore",
@@ -209,7 +209,7 @@
     "10d": "10d",
     "20d": "20d",
     "30d": "30d",
-    "all": "Da C1"
+    "all": "Da {{id}}"
   },
   "statistics": {
     "trends": "Tendenze del Meta",
@@ -499,7 +499,7 @@
     "listsLine_other": "{{count}} liste",
     "archiveEra": "Era dell’archivio",
     "archiveEraAll": "Tutte le ere",
-    "archiveEraScope": "Avvistamenti d’archivio congelati per questa era di espansione.",
+    "archiveEraScope": "Appartenenze archiviate congelate per questa era di espansione. Le date e la quota massima coprono l'intera cronologia di ogni variante.",
     "archiveEraLocked": "Questo filtro d’archivio è solo per i sostenitori.",
     "archiveEraEmpty": "Nessuna variante archiviata è stata vista in questa era."
   },

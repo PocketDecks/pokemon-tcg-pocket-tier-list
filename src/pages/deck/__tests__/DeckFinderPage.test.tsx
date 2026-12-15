@@ -353,9 +353,11 @@ describe("DeckFinderPage", () => {
   it("gates guests behind sign-in instead of the finder UI", async () => {
     finderAuth.value = { user: null, loading: false, signInWithGoogle: vi.fn() };
     try {
+      vi.mocked(globalThis.fetch).mockClear();
       renderFinder();
       expect(await screen.findByRole("button", { name: "Sign in with Google" })).toBeInTheDocument();
       expect(screen.queryByAltText("Venusaur ex")).not.toBeInTheDocument();
+      expect(vi.mocked(globalThis.fetch).mock.calls.some(([input]) => String(input).includes("matchup-data"))).toBe(false);
       fireEvent.click(screen.getByRole("button", { name: "Sign in with Google" }));
       expect(finderAuth.value.signInWithGoogle).toHaveBeenCalledOnce();
     } finally {

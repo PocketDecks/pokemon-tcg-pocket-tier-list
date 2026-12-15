@@ -11,7 +11,9 @@
     "primaryNav": "Main navigation",
     "selectLanguage": "Select language",
     "switchToLight": "Switch to light mode",
-    "switchToDark": "Switch to dark mode"
+    "switchToDark": "Switch to dark mode",
+    "lockedOption": "Supporters only. 10d and the current-expansion window are Supporter windows.",
+    "lockedOptionFree": "Sign in free for 20d. Supporters get 10d and the current-expansion window."
   },
   "premium": {
     "title": "Supporter",
@@ -19,7 +21,7 @@
     "perksLead": "Supporters get:",
     "perks": {
       "noAds": "No ads",
-      "windows": "30-day and all-time windows",
+      "windows": "10-day and since-expansion windows",
       "filters": "Energy and no-EX deck filters",
       "rankings": "Rankings by popularity or strength",
       "decks": "Up to 100 decks on the tier list",
@@ -113,9 +115,10 @@
     "metaShareTooltip": "Share of qualified games ± weekly change",
     "showTooltip": "Show explanation",
     "energyUsed": "Energy Used",
-    "matchupsUnavailable": "Matchup data didn't load. Refresh the page to try again.",
+    "matchupsUnavailable": "Matchup data for the {{window}} window didn't load. Refresh the page to try again.",
     "matchupsLoading": "Loading matchups",
     "loading": "Loading deck",
+    "loadUnavailable": "Deck data is unavailable for the {{window}} window right now. Try another window above.",
     "shareQrPanel": "Deck Code and QR Code",
     "shareQrTitle": "share QR",
     "shareQrHeading": "Scan to import this deck",
@@ -124,7 +127,7 @@
     "shareQrCopied": "Copied!",
     "shareQrDownload": "Download QR",
     "premiumGateTitle": "This deck only appears in a Supporter window",
-    "premiumGateBody": "It is listed in the 30 day and all time views, which are for Supporters.",
+    "premiumGateBody": "It is listed in the 10-day and since-expansion views, which are for Supporters.",
     "premiumGateAction": "Become a Supporter!",
     "missingHeading": "Missing from your collection",
     "missingOtherMarks": "{{count}} more marks on cards outside this list",
@@ -156,7 +159,10 @@
     "shareOnTwitter": "Post on Twitter",
     "shareOnBluesky": "Post on Bluesky",
     "shareOverviewAction": "Deck overview",
-    "cardRemovedStatus": "Removed {{card}}. The list updated below."
+    "cardRemovedStatus": "Removed {{card}}. The list updated below.",
+    "finderGateShrug": "Sign in to build your deck",
+    "finderGateBody": "The Best Deck Finder needs a free Google sign-in. Rankings stay open to everyone; building and comparing your own list is the account feature.",
+    "finderGateAction": "Sign in with Google"
   },
   "energyDropdown": {
     "all": "All Energy Types",
@@ -182,7 +188,16 @@
     "meta": "Meta Score",
     "winRate": "Win Rate",
     "latestExpansionCards": "Cards from latest expansion",
-    "latestExpansionCardsAny": "Any"
+    "latestExpansionCardsAny": "Any",
+    "pokemonType": "Pokémon type",
+    "pokemonTypeAny": "Any type",
+    "pokemonTypeMode": "Type mode",
+    "includeType": "Include this type",
+    "excludeType": "Exclude this type",
+    "builtOnEnergy": "Built on energy",
+    "builtOnEnergyAny": "Any energy",
+    "attackingEnergy": "Attacking energy",
+    "supporterExplanation": "The filters on this page are for Supporters: Pokémon type, built-on energy, attacking energy, EX cards, deck amount, sort order and newest-expansion cards. Sign in with Supporter access to use them."
   },
   "expansionList": {
     "viewLabel": "Rank by",
@@ -191,10 +206,10 @@
   },
   "window": {
     "label": "Time window",
-    "10d": "10 Days",
-    "20d": "20 Days",
-    "30d": "30 Days",
-    "all": "All Time"
+    "10d": "10d",
+    "20d": "20d",
+    "30d": "30d",
+    "all": "Since {{id}}"
   },
   "statistics": {
     "trends": "Meta Trends",
@@ -211,7 +226,10 @@
     "noTrends": "Trend data is unavailable right now.",
     "noMovement": "No deck movement in this window.",
     "movementPremium": "Movement is shown for the top 10 decks. Supporters see it for every deck.",
-    "introGeneric": "Analyse the current Pokémon TCG Pocket metagame using live historical data and archetype matchup heatmaps. This tracking data maps exactly how deck popularity and win rates shift over time, and it draws on results from recent competitive events."
+    "introGeneric": "Analyse the current Pokémon TCG Pocket metagame using live historical data and archetype matchup heatmaps. This tracking data maps exactly how deck popularity and win rates shift over time, and it draws on results from recent competitive events.",
+    "windowUnavailable": "Statistics are unavailable for the {{window}} window right now.",
+    "gamesColumn": "Games",
+    "windowLocked": "The {{window}} window is for Supporters only. Sign in with Supporter access to view its statistics."
   },
   "bestDeckFinder": {
     "title": "Find Your Best Deck",
@@ -237,7 +255,8 @@
     "privacy": "Privacy Policy",
     "privacySettings": "Privacy settings",
     "feedback": "Feedback",
-    "build": "Build"
+    "build": "Build",
+    "preview": "Preview"
   },
   "feedback": {
     "title": "Send feedback",
@@ -406,13 +425,13 @@
   },
   "gameCounts": {
     "title": "Effective tournament games",
-    "body": "Game counts are estimates of exact totals. Each artefact covers a fixed window, currently 20 days on the default view, and every game inside a window carries the same weight. Switching windows changes which games count rather than how much each one counts."
+    "body": "Game counts are estimates of exact totals. Each artefact covers a fixed window, currently 30 days on the default view, and every game inside a window carries the same weight. Switching windows changes which games count rather than how much each one counts."
   },
   "windowDays": {
     "10d": "10 days",
     "20d": "20 days",
     "30d": "30 days",
-    "all": "all time"
+    "all": "since the current expansion"
   },
   "deckHub": {
     "title": "{{name}} Deck",
@@ -420,7 +439,8 @@
     "liveSummary_other": "{{count}} live variants in the current meta, with the strongest list shown first",
     "notInMeta": "Not in the current {{expansion}} meta. Browse the tier list for current deck rankings",
     "expansionFallback": "expansion",
-    "unavailable": "Live deck statistics are unavailable right now. The archive below is still current",
+    "unavailable": "Live deck statistics are unavailable for the {{window}} window right now.",
+    "cardBreakdownUnavailable": "Deck archive data is unavailable for the {{window}} window right now.",
     "seenFrom": "Seen from {{from}} to {{to}}",
     "winRate": "{{value}}% win rate",
     "metaShare": "{{value}}% meta share",
@@ -457,7 +477,31 @@
     "variantWinRate": "Variant win rate",
     "variantShare": "Variant meta share",
     "coreScope_one": "This archetype has {{count}} recorded variant.",
-    "coreScope_other": "This archetype has {{count}} recorded variants."
+    "coreScope_other": "This archetype has {{count}} recorded variants.",
+    "cardBreakdown": "Card breakdown",
+    "cardBreakdownScope": "Across {{total}} published lists ({{window}}).",
+    "noPublishedLists": "No published lists for this archetype in the selected window yet.",
+    "inclusionLine": "in {{inclusions}} of {{total}} lists · {{percent}}%",
+    "showRareCards_one": "Show {{count}} rarer card (under 10%)",
+    "showRareCards_other": "Show {{count}} rarer cards (under 10%)",
+    "hideRareCards": "Hide rarer cards",
+    "group": {
+      "Pokemon": "Pokémon",
+      "Supporter": "Supporters",
+      "Item": "Items",
+      "Tool": "Tools",
+      "Stadium": "Stadiums",
+      "Other": "Other cards"
+    },
+    "copiesLine_one": "1 copy in {{listsPhrase}}",
+    "copiesLine_other": "{{count}} copies in {{listsPhrase}}",
+    "listsLine_one": "{{count}} list",
+    "listsLine_other": "{{count}} lists",
+    "archiveEra": "Archive era",
+    "archiveEraAll": "All eras",
+    "archiveEraScope": "Frozen archive memberships for this expansion era. Dates and peak share cover each variant's full history.",
+    "archiveEraLocked": "This archive filter is for Supporters only.",
+    "archiveEraEmpty": "No archived variants were seen in this era."
   },
   "expansionPage": {
     "home": "Home",
@@ -478,6 +522,7 @@
   "loadError": {
     "title": "Failed to load",
     "message": "Card scores could not be loaded. Try again.",
+    "windowUnavailable": "Card scores are unavailable for the {{window}} window right now.",
     "retry": "Retry",
     "errorTitle": "Something went wrong",
     "errorMessage": "This part of the site failed to load. Reloading usually fixes it. Usually.",
@@ -496,7 +541,7 @@
     "statLabel": "Stat",
     "statsCaption": "Deck statistics",
     "headToHead": "Head to head",
-    "matchupsUnavailable": "Matchup data is unavailable right now.",
+    "matchupsUnavailable": "Matchup data for the {{window}} window is unavailable right now.",
     "matchupsLoading": "Loading matchups",
     "noGames": "No games between these decks are recorded in this window.",
     "cardsHeading": "Card lists",
@@ -521,9 +566,11 @@
   "common": {
     "loading": "Loading...",
     "loadError": "Error loading data: {{message}}",
+    "loadErrorWindow": "Deck data is unavailable for the {{window}} window right now. {{message}}",
     "all": "All",
     "noCards": "No cards found",
-    "noDecks": "No decks found"
+    "noDecks": "No decks found",
+    "metaShareUnavailable": "Meta share and game counts are unavailable for the {{window}} window right now."
   },
   "pilotGuide": {
     "reviewed": "Reviewed {{date}}",

@@ -3,12 +3,12 @@ import { PREMIUM_DECK_SLUGS, premiumWindowsForSlug } from "../premium-deck-slugs
 
 describe("premiumWindowsForSlug", () => {
   const list = {
-    "mega-altaria-ex-b1-102&bonsly-b3-078": ["30d", "all"],
+    "mega-altaria-ex-b1-102&bonsly-b3-078": ["10d", "all"],
     "old-a1-009": ["all"],
   } as const;
 
   it("returns the windows that offer a premium-only deck, in order", () => {
-    expect(premiumWindowsForSlug("mega-altaria-ex-b1-102&bonsly-b3-078", list)).toEqual(["30d", "all"]);
+    expect(premiumWindowsForSlug("mega-altaria-ex-b1-102&bonsly-b3-078", list)).toEqual(["10d", "all"]);
     expect(premiumWindowsForSlug("old-a1-009", list)).toEqual(["all"]);
   });
 
@@ -23,7 +23,7 @@ describe("premiumWindowsForSlug", () => {
   });
 
   it("drops anything that is not a premium window", () => {
-    expect(premiumWindowsForSlug("x", { x: ["20d", "30d", "bogus"] })).toEqual(["30d"]);
+    expect(premiumWindowsForSlug("x", { x: ["20d", "10d", "bogus"] })).toEqual(["10d"]);
   });
 
   it("lists only premium windows for every deck in the committed list", () => {

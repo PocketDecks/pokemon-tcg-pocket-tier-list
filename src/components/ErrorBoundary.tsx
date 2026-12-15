@@ -59,12 +59,12 @@ const ErrorNotice = () => {
   );
 };
 
-export const QueryErrorNotice = ({ onRetry }: { onRetry: () => void }) => {
+export const QueryErrorNotice = ({ onRetry, message }: { onRetry: () => void; message?: string }) => {
   const { t } = useTranslation();
   return (
     <Notice role="alert">
       <Title>{t("loadError.title")}</Title>
-      <Message>{t("loadError.message")}</Message>
+      <Message>{message ?? t("loadError.message")}</Message>
       <RetryButton type="button" onClick={onRetry}>
         {t("loadError.retry")}
       </RetryButton>

@@ -3,6 +3,10 @@ import { CARDS_BY_ID, type CardType } from "./cards-api";
 import { parseScoreRef } from "./card-ref";
 import useFilters from "./use-filters";
 import useMissing from "./use-missing";
+import { loadWindowArtefact } from "./meta-window";
+import { useMetaWindow } from "./use-meta-window";
+import { useAccountState, windowAllowedForAccount } from "./use-is-premium";
+import { cardScoresKey } from "./query-keys";
 import { ALL_EXPANSIONS } from "./constants";
 
 const knownSets = new Set(ALL_EXPANSIONS.map((entry) => entry.id));
@@ -57,12 +61,9 @@ export const parseCardScores = (payload: unknown): ScoreRow[] => {
   return payload;
 };
 
-export const fetchCardScores = async (): Promise<ScoreRow[]> => {
-  const response = await fetch("/data/card-scores.json");
-  if (!response.ok) {
-    throw new Error(`Card score request failed with status ${response.status}`);
-  }
-  return parseCardScores(await response.json());
+export const fetchCardScores = async (window: string = "30d"): Promise<ScoreRow[]> => {
+  const data = await loadWindowArtefact("card-scores", window as never);
+  return parseCardScores(data);
 };
 
 const useCards = (amount: number = 30, options: UseCardsOptions = {}): UseCardsResult => {
@@ -70,14 +71,18 @@ const useCards = (amount: number = 30, options: UseCardsOptions = {}): UseCardsR
   const expansion = options.ignoreExpansionFilter ? null : chosenExpansion;
   const { missing: collected } = useMissing();
 
-  const {
-    data: cards,
-    error: scoresError,
-    refetch: refetchScores,
-  } = useQuery({
-    queryKey: ["card-scores"],
-    queryFn: fetchCardScores,
-  });
+  const { window: metaWindow } = useMetaWindow();
+  const account = useAccountState();
+  const scoresAllowed = windowAllowedForAccount(account, metaWindow);
+  const { data: fetchedCards, error: scoresError, refetch: refetchScores } =
+    useQuery({
+      queryKey: cardScoresKey(metaWindow),
+      queryFn: () => fetchCardScores(metaWindow),
+      enabled: scoresAllowed,
+    });
+  // A cached read made for another account must not render while this
+  // account's entitlement is unresolved, or once it has resolved as free.
+  const cards = scoresAllowed ? fetchedCards : undefined;
 
   const error = scoresError;
   const retry = async () => {

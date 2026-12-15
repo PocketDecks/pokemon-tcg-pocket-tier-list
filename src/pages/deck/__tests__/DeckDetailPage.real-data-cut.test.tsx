@@ -21,6 +21,8 @@ vi.mock("../../../ads/AdInContent", () => ({
 }));
 
 vi.mock("../../../app/use-is-premium", () => ({
+  useAccountState: () => "guest",
+  windowAllowedForAccount: (_a: string, w: string) => w === "30d",
   __esModule: true,
   default: () => true,
 }));

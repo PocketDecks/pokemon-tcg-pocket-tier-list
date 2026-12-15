@@ -35,7 +35,9 @@ export interface WindowArtefacts {
 }
 
 // Windows anchor on the newest data date, not the run clock, so a refresh
-// that lands days after the last scrape still fills its window.
+// that lands days after the last scrape still fills its window. The store
+// itself is already floored at the latest expansion release, so the
+// since-expansion window is the stored population as provided.
 const decksInWindow = (decks: Deck[], window: WindowId, anchor: Date): Deck[] => {
   const days = WINDOW_LENGTH_DAYS[window];
   if (days === null) return decks;

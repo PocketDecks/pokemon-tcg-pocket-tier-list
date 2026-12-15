@@ -1,7 +1,14 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 vi.mock("react-i18next", () => ({
-  useTranslation: () => ({ t: (key: string) => (key === "a11y.premiumOnly" ? "(Premium)" : key) }),
+  useTranslation: () => ({
+    t: (key: string) =>
+      key === "a11y.premiumOnly"
+        ? "(Premium)"
+        : key === "a11y.lockedOption"
+          ? "This option is for Supporters only."
+          : key,
+  }),
 }));
 
 import SegmentedControl from "../SegmentedControl";
@@ -76,8 +83,35 @@ describe("SegmentedControl", () => {
       />
     );
 
-    expect(screen.getByRole("button", { name: "Beta (Premium)" })).toHaveAttribute("aria-disabled", "true");
+    expect(screen.getByRole("button", { name: "Beta (Premium)" })).not.toHaveAttribute("aria-disabled");
     expect(screen.getByRole("button", { name: "Alpha" })).not.toHaveAttribute("aria-disabled");
+  });
+
+  it("explains a locked option when it is activated instead of staying silent", () => {
+    const onChange = vi.fn();
+    render(
+      <SegmentedControl
+        label="Window"
+        options={[
+          { value: "a", label: "Alpha" },
+          { value: "b", label: "Beta", locked: true },
+        ]}
+        value="a"
+        onChange={onChange}
+      />
+    );
+
+    const locked = screen.getByRole("button", { name: "Beta (Premium)" });
+    const hint = screen.getByText("This option is for Supporters only.");
+    expect(locked).not.toHaveAttribute("aria-describedby");
+    expect(hint).toHaveProperty("hidden", true);
+
+    fireEvent.click(locked);
+
+    expect(onChange).not.toHaveBeenCalled();
+    expect(hint).toHaveProperty("hidden", false);
+    expect(hint).toHaveAttribute("role", "status");
+    expect(locked).toHaveAttribute("aria-describedby", hint.id);
   });
 
   it("disables all options without a Premium label and re-enables them when the error clears", () => {
@@ -100,5 +134,59 @@ describe("SegmentedControl", () => {
     for (const button of screen.getAllByRole("button")) expect(button).toBeEnabled();
     fireEvent.click(screen.getByRole("button", { name: "Beta" }));
     expect(onChange).toHaveBeenCalledWith("b");
+  });
+
+  it("never reports a locked option as pressed even when it is the active value", () => {
+    render(
+      <SegmentedControl
+        label="Window"
+        options={[
+          { value: "a", label: "Alpha" },
+          { value: "b", label: "Beta", locked: true },
+        ]}
+        value="b"
+        onChange={() => {}}
+      />
+    );
+
+    expect(screen.getByRole("button", { name: "Beta" })).toHaveAttribute("aria-pressed", "false");
+  });
+
+  it("hides a visible locked hint when an external value replaces the selection", () => {
+    const options = [
+      { value: "a", label: "Alpha" },
+      { value: "c", label: "Gamma" },
+      { value: "b", label: "Beta", locked: true },
+    ];
+    const { rerender } = render(
+      <SegmentedControl label="Window" options={options} value="a" onChange={() => {}} />
+    );
+
+    fireEvent.click(screen.getByRole("button", { name: "Beta (Premium)" }));
+    const hint = screen.getByText("This option is for Supporters only.");
+    expect(hint).toHaveProperty("hidden", false);
+
+    rerender(<SegmentedControl label="Window" options={options} value="c" onChange={() => {}} />);
+
+    expect(hint).toHaveProperty("hidden", true);
+  });
+
+  it("gives compact options a 44px minimum width", () => {
+    render(
+      <SegmentedControl
+        label="Compact"
+        options={[
+          { value: "a", label: "Alpha" },
+          { value: "b", label: "Beta" },
+        ]}
+        value="a"
+        onChange={() => {}}
+        compact
+      />
+    );
+    const css = stylesheetText();
+    const className = optionClass(screen.getByRole("button", { name: "Alpha" }), css);
+    expect(className).not.toBe("");
+    expect(css).toMatch(new RegExp(`\\.${className}\\s*\\{[^}]*min-width:\\s*4\\.4rem`));
   });
 });

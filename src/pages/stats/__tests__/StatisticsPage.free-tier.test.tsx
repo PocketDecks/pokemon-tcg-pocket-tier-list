@@ -15,17 +15,22 @@ const state = vi.hoisted(() => ({
   loadPremiumArtefact: vi.fn(),
 }));
 
-vi.mock("../../../app/use-is-premium", () => ({
-  __esModule: true,
-  default: () => state.isPremium,
-}));
+vi.mock("../../../app/use-is-premium", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("../../../app/use-is-premium")>();
+  return {
+    ...actual,
+    useAccountState: () =>
+      state.isPremium === null ? "loading" : state.isPremium ? "supporter" : "guest",
+    default: () => state.isPremium,
+  };
+});
 vi.mock("../../../app/premium-data", async (importOriginal) => {
   const actual = await importOriginal<typeof import("../../../app/premium-data")>();
   return { ...actual, loadPremiumArtefact: state.loadPremiumArtefact };
 });
 vi.mock("../../../app/use-pipeline-trends", () => ({
   __esModule: true,
-  default: () => ({ rows: [], isLoading: false, failed: false }),
+  default: () => ({ rows: [], isLoading: false, failed: false, locked: false }),
 }));
 vi.mock("../../../app/use-expansions", () => ({
   __esModule: true,

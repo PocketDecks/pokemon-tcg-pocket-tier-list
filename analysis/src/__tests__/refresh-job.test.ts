@@ -338,10 +338,10 @@ describe("refresh job decisions with a fake runner", () => {
         shards: { s1: { file: "s1.ndjson", count: values.decks, minDate: "2026-11-23", maxDate: "2026-11-23" } },
       }));
       const decks = Array.from({ length: values.window }, (_, index) => ({ id: index }));
-      for (const file of ["best-decks-10d.json", "best-decks-20d.json", "best-decks.json"]) {
+      for (const file of ["best-decks-20d.json", "best-decks-30d.json", "best-decks.json"]) {
         writeFixture(h.scratch, `public/data/${file}`, JSON.stringify(decks));
       }
-      for (const file of ["best-decks-30d.json", "best-decks-all.json"]) {
+      for (const file of ["best-decks-10d.json", "best-decks-all.json"]) {
         writeFixture(h.scratch, `analysis/out/premium/${file}`, JSON.stringify(decks));
       }
       writeFixture(h.scratch, "public/data/data-version.json", JSON.stringify({ premium: values.version }));

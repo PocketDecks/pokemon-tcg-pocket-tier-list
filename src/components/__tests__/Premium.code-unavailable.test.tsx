@@ -15,7 +15,10 @@ const mocks = vi.hoisted(() => ({
 }));
 
 vi.mock("../../app/use-is-premium", () => ({
-  default: () => false,
+  
+  useAccountState: () => "guest",
+  windowAllowedForAccount: (_a: string, w: string) => w === "30d",
+default: () => false,
   usePremiumExpiry: () => null,
 }));
 vi.mock("../../contexts/AuthContext", () => ({ useAuth: mocks.useAuth }));

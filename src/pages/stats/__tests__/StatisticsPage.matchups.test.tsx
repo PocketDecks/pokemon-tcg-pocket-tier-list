@@ -13,7 +13,7 @@ const { useDecks, useMatchups, usePipelineTrends } = vi.hoisted(() => ({
 }));
 
 vi.mock("../../../app/use-decks", () => ({ useDecks, useMatchups }));
-vi.mock("../../../app/use-is-premium", () => ({ __esModule: true, default: () => true }));
+vi.mock("../../../app/use-is-premium", () => ({ __esModule: true, useAccountState: () => "guest", windowAllowedForAccount: (_a: string, w: string) => w === "30d", default: () => true }));
 vi.mock("../../../app/use-pipeline-trends", () => ({ __esModule: true, default: usePipelineTrends }));
 vi.mock("../../../ads/AdInContent", () => ({ __esModule: true, default: () => null }));
 vi.mock("../../../components/SeoContent", () => ({ __esModule: true, default: ({ children }: { children: React.ReactNode }) => <>{children}</> }));
@@ -48,12 +48,12 @@ describe("StatisticsPage matchups", () => {
       }),
     });
     useDecks.mockReturnValue({ decks, metaShare: { decks: [] }, status: "ready" });
-    usePipelineTrends.mockReturnValue({ rows: [], isLoading: false, failed: false });
+    usePipelineTrends.mockReturnValue({ rows: [], isLoading: false, failed: false, locked: false });
   });
 
   it("holds the route-ready attribute until the trend data has loaded", () => {
     useMatchups.mockReturnValue({ matchupsByName: {}, loading: false, error: null });
-    usePipelineTrends.mockReturnValue({ rows: [], isLoading: true, failed: false });
+    usePipelineTrends.mockReturnValue({ rows: [], isLoading: true, failed: false, locked: false });
     renderStatistics();
     expect(document.documentElement.dataset.routeReady).toBeUndefined();
   });
@@ -66,7 +66,7 @@ describe("StatisticsPage matchups", () => {
 
   it("sets the route-ready attribute when the trend data fails", () => {
     useMatchups.mockReturnValue({ matchupsByName: {}, loading: false, error: null });
-    usePipelineTrends.mockReturnValue({ rows: [], isLoading: false, failed: true });
+    usePipelineTrends.mockReturnValue({ rows: [], isLoading: false, failed: true, locked: false });
     renderStatistics();
     expect(document.documentElement.dataset.routeReady).toBe("/");
   });
@@ -84,5 +84,12 @@ describe("StatisticsPage matchups", () => {
     useMatchups.mockReturnValue({ matchupsByName: null, loading: false, error: new Error("network down") });
     renderStatistics();
     expect(screen.getByText("deckPage.matchupsUnavailable")).toBeInTheDocument();
+  });
+
+  it("names the window in the movement area when share data fails", () => {
+    useDecks.mockReturnValue({ decks, metaShare: null, metaShareUnavailable: true, status: "ready" });
+    useMatchups.mockReturnValue({ matchupsByName: {}, loading: false, error: null });
+    renderStatistics();
+    expect(screen.getByText("common.metaShareUnavailable")).toBeInTheDocument();
   });
 });

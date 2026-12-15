@@ -11,7 +11,9 @@
     "primaryNav": "Navigare principală",
     "selectLanguage": "Selectează limba",
     "switchToLight": "Comută la modul luminos",
-    "switchToDark": "Comută la modul întunecat"
+    "switchToDark": "Comută la modul întunecat",
+    "lockedOption": "Doar pentru Supporter. 10d și fereastra expansiunii curente sunt ferestre pentru Supporter.",
+    "lockedOptionFree": "Conectează-te gratuit pentru 20d. Supporter primesc 10d și fereastra expansiunii curente."
   },
   "premium": {
     "title": "Susținător",
@@ -19,7 +21,7 @@
     "perksLead": "Susținătorii primesc:",
     "perks": {
       "noAds": "Fără reclame",
-      "windows": "Ferestre de 30 de zile și pentru toată perioada",
+      "windows": "Vizualizări de 10 zile și din expansiunea curentă",
       "filters": "Filtre pentru deck-uri după energie și fără EX",
       "rankings": "Clasamente după popularitate sau putere",
       "decks": "Până la 100 de deck-uri în tier list",
@@ -113,9 +115,10 @@
     "metaShareTooltip": "Ponderea meciurilor calificate ± schimbare săptămânală",
     "showTooltip": "Afișează explicația",
     "energyUsed": "Energie folosită",
-    "matchupsUnavailable": "Datele deck-ului nu s-au încărcat. Reîncarcă pagina pentru a încerca din nou.",
+    "matchupsUnavailable": "Datele de meciuri pentru fereastra {{window}} nu s-au încărcat. Reîncarcă pagina pentru a încerca din nou.",
     "matchupsLoading": "Se încarcă matchup-urile",
     "loading": "Se încarcă decul",
+    "loadUnavailable": "Datele deck-ului nu sunt disponibile pentru fereastra {{window}} acum. Încearcă altă fereastră mai sus.",
     "shareQrPanel": "Cod de pachet și cod QR",
     "shareQrTitle": "partajează QR",
     "shareQrHeading": "Scanează pentru a importa acest deck",
@@ -124,7 +127,7 @@
     "shareQrCopied": "Copiat!",
     "shareQrDownload": "Descarcă QR",
     "premiumGateTitle": "Acest deck apare doar într-o perioadă pentru susținători",
-    "premiumGateBody": "Figurează în vizualizările de 30 de zile și pentru toată perioada, rezervate susținătorilor.",
+    "premiumGateBody": "Figurează în vizualizările de 10 zile și din expansiunea curentă, rezervate susținătorilor.",
     "premiumGateAction": "Devino susținător!",
     "missingHeading": "Lipsă din colecția ta",
     "missingOtherMarks": "încă {{count}} marcaje pe cărți din afara acestei liste",
@@ -156,7 +159,10 @@
     "shareOnTwitter": "Postează pe Twitter",
     "shareOnBluesky": "Postează pe Bluesky",
     "shareOverviewAction": "Prezentarea deck-ului",
-    "cardRemovedStatus": "Eliminată: {{card}}. Lista de mai jos a fost actualizată."
+    "cardRemovedStatus": "Eliminată: {{card}}. Lista de mai jos a fost actualizată.",
+    "finderGateShrug": "Conectează-te pentru a-ți construi pachetul",
+    "finderGateBody": "Best Deck Finder are nevoie de o conectare Google gratuită. Clasamentele rămân deschise pentru toți; crearea și compararea propriei liste este funcția contului.",
+    "finderGateAction": "Conectează-te cu Google"
   },
   "energyDropdown": {
     "all": "Toate tipurile de energie",
@@ -182,7 +188,16 @@
     "meta": "Scor meta",
     "winRate": "Rată de victorie",
     "latestExpansionCards": "Cărți din cea mai recentă expansiune",
-    "latestExpansionCardsAny": "Oricare"
+    "latestExpansionCardsAny": "Oricare",
+    "pokemonType": "Tip Pokémon",
+    "pokemonTypeAny": "Orice tip",
+    "pokemonTypeMode": "Modul tip",
+    "includeType": "Includi acest tip",
+    "excludeType": "Exclude acest tip",
+    "builtOnEnergy": "Construit pe energie",
+    "builtOnEnergyAny": "Orice energie",
+    "attackingEnergy": "Energie de atac",
+    "supporterExplanation": "Filtrele de pe această pagină sunt pentru Supporter: tipul de Pokémon, energia de construcție, energia de atac, cărțile EX, numărul de pachete, ordonarea și cărțile celei mai recente expansiuni. Conectează-te cu acces Supporter pentru a le folosi."
   },
   "expansionList": {
     "viewLabel": "Clasament după",
@@ -191,10 +206,10 @@
   },
   "window": {
     "label": "Perioadă",
-    "10d": "10 zile",
-    "20d": "20 zile",
-    "30d": "30 zile",
-    "all": "Toată perioada"
+    "10d": "10d",
+    "20d": "20d",
+    "30d": "30d",
+    "all": "Din {{id}}"
   },
   "statistics": {
     "trends": "Tendințe meta",
@@ -211,7 +226,10 @@
     "noTrends": "Datele despre tendințe nu sunt disponibile acum.",
     "noMovement": "Nicio mișcare a pachetelor în această perioadă.",
     "movementPremium": "Mișcarea este afișată pentru primele 10 deckuri. Susținătorii o văd pentru fiecare deck.",
-    "introGeneric": "Analizați metajocul actual al Pokémon TCG Pocket folosind date istorice în timp real și hărți termice ale matchup-urilor dintre arhetipuri. Aceste date arată cum se schimbă în timp popularitatea deck-urilor și ratele de victorie."
+    "introGeneric": "Analizați metajocul actual al Pokémon TCG Pocket folosind date istorice în timp real și hărți termice ale matchup-urilor dintre arhetipuri. Aceste date arată cum se schimbă în timp popularitatea deck-urilor și ratele de victorie.",
+    "windowUnavailable": "Statisticile sunt indisponibile pentru perioada {{window}} în prezent.",
+    "gamesColumn": "Meciuri",
+    "windowLocked": "Fereastra {{window}} este doar pentru Supporter. Conectează-te cu acces Supporter pentru a-i vedea statisticile."
   },
   "bestDeckFinder": {
     "title": "Găsește-ți cel mai bun deck",
@@ -237,7 +255,8 @@
     "privacy": "Politica de confidențialitate",
     "privacySettings": "Setări de confidențialitate",
     "feedback": "Feedback",
-    "build": "Versiune"
+    "build": "Versiune",
+    "preview": "Previzualizare"
   },
   "feedback": {
     "title": "Trimite feedback",
@@ -407,21 +426,23 @@
   },
   "gameCounts": {
     "title": "Meciuri de turneu efective",
-    "body": "Numărările meciurilor sunt estimări ale totalurilor exacte. Fiecare artefact acoperă o fereastră fixă, în prezent 20 de zile în vizualizarea implicită, iar fiecare meci dintr-o fereastră are aceeași pondere. Schimbarea ferestrei schimbă ce meciuri contează, nu cât cântărește fiecare."
+    "body": "Numărările meciurilor sunt estimări ale totalurilor exacte. Fiecare artefact acoperă o fereastră fixă, în prezent 30 de zile în vizualizarea implicită, iar fiecare meci dintr-o fereastră are aceeași pondere. Schimbarea ferestrei schimbă ce meciuri contează, nu cât cântărește fiecare."
   },
   "windowDays": {
     "10d": "10 zile",
     "20d": "20 zile",
     "30d": "30 zile",
-    "all": "toată perioada"
+    "all": "de la expansiunea curentă"
   },
   "deckHub": {
     "title": "Deck {{name}}",
     "liveSummary_one": "{{count}} variantă activă în metagame-ul actual, cu cea mai puternică listă primă",
+    "liveSummary_few": "{{count}} variante active în metagame-ul actual, cu cele mai puternice liste primele",
     "liveSummary_other": "{{count}} variante active în metagame-ul actual, cu cele mai puternice liste primele",
     "notInMeta": "Nu este în metagame-ul {{expansion}} actual. Consultă tier list-ul pentru clasamentele actuale",
     "expansionFallback": "expansiune",
-    "unavailable": "Statisticile live ale deck-urilor nu sunt disponibile acum. Arhiva de mai jos este totuși actuală",
+    "unavailable": "Statisticile live ale deck-urilor nu sunt disponibile pentru fereastra {{window}} acum.",
+    "cardBreakdownUnavailable": "Datele de arhivă ale deck-urilor nu sunt disponibile pentru fereastra {{window}} acum.",
     "seenFrom": "Văzut din {{from}} până în {{to}}",
     "winRate": "{{value}}% rată de victorii",
     "metaShare": "{{value}}% din metagame",
@@ -458,7 +479,35 @@
     "variantWinRate": "Rata de victorii a variantei",
     "variantShare": "Ponderea în meta a variantei",
     "coreScope_one": "Acest arhetip are {{count}} variantă înregistrată.",
-    "coreScope_other": "Acest arhetip are {{count}} variante înregistrate."
+    "coreScope_few": "Acest arhetip are {{count}} variante înregistrate.",
+    "coreScope_other": "Acest arhetip are {{count}} variante înregistrate.",
+    "cardBreakdown": "Defalcarea cărților",
+    "cardBreakdownScope": "În {{total}} liste publicate ({{window}}).",
+    "noPublishedLists": "Încă nu există liste publicate pentru acest arhetip în perioada selectată.",
+    "inclusionLine": "în {{inclusions}} din {{total}} liste · {{percent}}%",
+    "showRareCards_one": "Afișează {{count}} carte mai rară (sub 10%)",
+    "showRareCards_few": "Afișează {{count}} cărți mai rare (sub 10%)",
+    "showRareCards_other": "Afișează {{count}} cărți mai rare (sub 10%)",
+    "hideRareCards": "Ascunde cărțile mai rare",
+    "group": {
+      "Pokemon": "Pokémon",
+      "Supporter": "Susținători",
+      "Item": "Obiecte",
+      "Tool": "Instrumente",
+      "Stadium": "Stadioane",
+      "Other": "Alte cărți"
+    },
+    "copiesLine_one": "1 copie în {{listsPhrase}}",
+    "copiesLine_few": "{{count}} copii în {{listsPhrase}}",
+    "copiesLine_other": "{{count}} copii în {{listsPhrase}}",
+    "listsLine_one": "{{count}} listă",
+    "listsLine_few": "{{count}} liste",
+    "listsLine_other": "{{count}} liste",
+    "archiveEra": "Era arhivei",
+    "archiveEraAll": "Toate erele",
+    "archiveEraScope": "Apartenențe de arhivă înghețate pentru această eră de expansiune. Datele și cota maximă acoperă istoricul complet al fiecărei variante.",
+    "archiveEraLocked": "Acest filtru de arhivă este doar pentru susținători.",
+    "archiveEraEmpty": "Nicio variantă arhivată nu a fost văzută în această eră."
   },
   "expansionPage": {
     "home": "Acasă",
@@ -479,6 +528,7 @@
   "loadError": {
     "title": "Încărcarea a eșuat",
     "message": "Scorurile cărților nu au putut fi încărcate. Încearcă din nou.",
+    "windowUnavailable": "Scorurile cărților nu sunt disponibile pentru fereastra {{window}} acum.",
     "retry": "Reîncearcă",
     "errorTitle": "Ceva nu a funcționat",
     "errorMessage": "Această parte a site-ului nu a putut fi încărcată. Reîncărcarea ajută de obicei. De obicei.",
@@ -497,7 +547,7 @@
     "statLabel": "Statistică",
     "statsCaption": "Statistici de deck",
     "headToHead": "Cap la cap",
-    "matchupsUnavailable": "Datele de matchup nu sunt disponibile acum.",
+    "matchupsUnavailable": "Datele de matchup pentru fereastra {{window}} nu sunt disponibile acum.",
     "matchupsLoading": "Se încarcă matchup-urile",
     "noGames": "Nu există jocuri înregistrate între aceste deck-uri în această perioadă.",
     "cardsHeading": "Liste de cărți",
@@ -523,9 +573,11 @@
   "common": {
     "loading": "Se încarcă...",
     "loadError": "Eroare la încărcarea datelor: {{message}}",
+    "loadErrorWindow": "Datele deck-ului nu sunt disponibile pentru fereastra {{window}} acum. {{message}}",
     "all": "Toate",
     "noCards": "Nu s-au găsit cărți",
-    "noDecks": "Nu s-au găsit pachete"
+    "noDecks": "Nu s-au găsit pachete",
+    "metaShareUnavailable": "Cota meta și numărul de jocuri nu sunt disponibile pentru fereastra {{window}} acum."
   },
   "pilotGuide": {
     "reviewed": "Revizuit {{date}}",

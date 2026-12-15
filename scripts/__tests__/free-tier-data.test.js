@@ -18,8 +18,8 @@ const freeNamesOf = (decks) =>
   );
 
 const WINDOWS = [
-  { label: "10d", suffix: "-10d", ranking: "best-decks-10d.json" },
   { label: "20d", suffix: "-20d", ranking: "best-decks-20d.json" },
+  { label: "30d", suffix: "-30d", ranking: "best-decks-30d.json" },
   { label: "default", suffix: "", ranking: "best-decks.json" },
 ];
 
@@ -58,8 +58,8 @@ for (const { label, suffix, ranking } of WINDOWS) {
   });
 }
 
-test("the default files match the 20d files", () => {
+test("the default files match the 30d files", () => {
   for (const base of ["matchup-data", "meta-share"]) {
-    assert.deepStrictEqual(readJson(`${base}.json`), readJson(`${base}-20d.json`));
+    assert.deepStrictEqual(readJson(`${base}.json`), readJson(`${base}-30d.json`));
   }
 });

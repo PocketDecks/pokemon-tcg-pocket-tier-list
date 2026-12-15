@@ -49,12 +49,12 @@ export const fixtureRoot = (): string => {
     })
   );
 
-  for (const file of ["best-decks-10d.json", "best-decks-20d.json", "best-decks.json"]) {
+  for (const file of ["best-decks-20d.json", "best-decks-30d.json", "best-decks.json"]) {
     const decks = realJson<unknown[]>(`public/data/${file}`).slice(0, 1);
     writeFixture(root, `public/data/${file}`, JSON.stringify(decks));
   }
   const premiumDecks = realJson<unknown[]>("public/data/best-decks-20d.json").slice(0, 1);
-  for (const file of ["best-decks-30d.json", "best-decks-all.json"]) {
+  for (const file of ["best-decks-10d.json", "best-decks-all.json"]) {
     writeFixture(root, `analysis/out/premium/${file}`, JSON.stringify(premiumDecks));
   }
   writeFixture(root, "public/data/data-version.json", realText("public/data/data-version.json"));

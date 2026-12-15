@@ -21,18 +21,18 @@ describe("planPremiumUpload", () => {
   it("plans one document per artefact and a version document that lists every hash", () => {
     const plan = planPremiumUpload({ files: files(), version: "abc", existing: [] });
 
-    expect(plan.artefactWrites).toHaveLength(8);
-    const write = plan.artefactWrites.find((entry) => entry.path === "premiumData/abc/artefacts/best-decks-30d");
+    expect(plan.artefactWrites).toHaveLength(12);
+    const write = plan.artefactWrites.find((entry) => entry.path === "premiumData/abc/artefacts/best-decks-10d");
     expect(write?.data).toEqual({
-      payload: '{"name":"best-decks-30d"}',
-      sha256: sha256Hex('{"name":"best-decks-30d"}'),
+      payload: '{"name":"best-decks-10d"}',
+      sha256: sha256Hex('{"name":"best-decks-10d"}'),
     });
     expect(plan.versionWrite.path).toBe("premiumData/abc");
     expect(Object.keys(plan.versionWrite.data.artefacts).sort()).toEqual(
       [...PREMIUM_ARTEFACT_NAMES].sort()
     );
-    expect(plan.versionWrite.data.artefacts["best-decks-30d"]).toBe(
-      sha256Hex('{"name":"best-decks-30d"}')
+    expect(plan.versionWrite.data.artefacts["best-decks-10d"]).toBe(
+      sha256Hex('{"name":"best-decks-10d"}')
     );
     expect(plan.deleteVersions).toEqual([]);
   });
@@ -133,10 +133,10 @@ describe("checkPremiumVersion", () => {
   it("fails when the version document lists a different hash from the artefact", () => {
     const snapshot = completeSnapshot();
     snapshot.versionDocument = {
-      artefacts: { ...snapshot.versionDocument!.artefacts, "best-decks-30d": "0".repeat(64) },
+      artefacts: { ...snapshot.versionDocument!.artefacts, "best-decks-10d": "0".repeat(64) },
     };
 
-    expect(checkPremiumVersion(snapshot)).toEqual(["artefact best-decks-30d hash mismatch"]);
+    expect(checkPremiumVersion(snapshot)).toEqual(["artefact best-decks-10d hash mismatch"]);
   });
 });
 

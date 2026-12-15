@@ -2,6 +2,7 @@ import styled from "styled-components";
 import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { useMatchups } from "../../app/use-decks";
+import { useMetaWindow } from "../../app/use-meta-window";
 import { useTheme } from "../../app/use-theme";
 import { buildTiers } from "../../app/tier-helper";
 import { sortByPowerScore } from "../../app/score-baseline";
@@ -43,6 +44,7 @@ const MatchupSkeleton = styled.div`
 const MatrixSection = ({ decks }: { decks: FullDeckType[] }) => {
     const { t } = useTranslation();
     const { theme } = useTheme();
+    const { window: metaWindow } = useMetaWindow();
     const scale = matrixScale[theme];
     const { matchupsByName, loading, error } = useMatchups();
 
@@ -76,7 +78,9 @@ const MatrixSection = ({ decks }: { decks: FullDeckType[] }) => {
                     <VisuallyHidden>{t("deckPage.matchupsLoading")}</VisuallyHidden>
                 </MatchupSkeleton>
             ) : error ? (
-                <MatchupUnavailable>{t("deckPage.matchupsUnavailable")}</MatchupUnavailable>
+                <MatchupUnavailable>
+                    {t("deckPage.matchupsUnavailable", { window: t(`window.${metaWindow}`) })}
+                </MatchupUnavailable>
             ) : (
                 <MatchupMatrix
                     decks={sortedDecks}

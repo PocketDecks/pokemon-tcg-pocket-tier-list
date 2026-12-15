@@ -6,7 +6,7 @@
       "variant": "mega-tyranitar-ex-c1-085",
       "name": "mega-tyranitar-ex-c1-085",
       "firstSeen": "2026-11-05",
-      "lastSeen": "2026-11-28",
+      "lastSeen": "2026-12-11",
       "peakShare": 0.0043997485857950975,
       "peakDate": "2026-11-05",
       "cards": [
@@ -22,6 +22,12 @@
         "2:a2-146",
         "1:b2-145",
         "2:b1-219"
+      ],
+      "eras": [
+        {
+          "era": "c1",
+          "date": "2026-12-11"
+        }
       ]
     },
     {
@@ -50,9 +56,9 @@
       "variant": "mega-tyranitar-ex-c1-085&tyranitar-a4-119",
       "name": "mega-tyranitar-ex-c1-085&tyranitar-a4-119",
       "firstSeen": "2026-11-28",
-      "lastSeen": "2026-11-28",
-      "peakShare": 0.0030179127725856697,
-      "peakDate": "2026-11-28",
+      "lastSeen": "2026-12-11",
+      "peakShare": 0.003156822810590631,
+      "peakDate": "2026-12-11",
       "cards": [
         "2:a4-103",
         "2:c1-076",
@@ -70,6 +76,12 @@
         "1:b2-145",
         "1:c1-122",
         "1:b1-219"
+      ],
+      "eras": [
+        {
+          "era": "c1",
+          "date": "2026-12-11"
+        }
       ]
     }
   ]

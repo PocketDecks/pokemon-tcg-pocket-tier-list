@@ -12,6 +12,7 @@ import CardIcon from "../../components/CardIcon";
 import LastUpdated from "../../components/LastUpdated";
 import { QueryErrorNotice, QueryRetryLine } from "../../components/ErrorBoundary";
 import { useLocaleHref } from "../../app/locale-link";
+import { useMetaWindow } from "../../app/use-meta-window";
 import useMissing from "../../app/use-missing";
 import { CARDS_BY_ID } from "../../app/cards-api";
 import styled from "styled-components";
@@ -59,6 +60,7 @@ const CardsListPage = () => {
   const { t } = useTranslation();
   const tierListHref = useLocaleHref("/tier-list");
   const { cards, error, retry } = useCards(30);
+  const { window: metaWindow } = useMetaWindow();
   const heading = useRef<HTMLHeadingElement>(null);
   const retryAndFocus = async () => {
     await retry();
@@ -117,7 +119,7 @@ const CardsListPage = () => {
         getKey={(c) => c.id}
         renderItem={(card) => <CardIcon card={card} />}
         filters={filters}
-        error={error && !cards ? <QueryErrorNotice onRetry={() => { void retryAndFocus(); }} /> : undefined}
+        error={error && !cards ? <QueryErrorNotice onRetry={() => { void retryAndFocus(); }} message={t("loadError.windowUnavailable", { window: t(`window.${metaWindow}`) })} /> : undefined}
         footer={<LastUpdated />}
         emptyLabel={t("common.noCards")}
       />

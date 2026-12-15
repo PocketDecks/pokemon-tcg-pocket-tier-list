@@ -11,7 +11,9 @@
     "primaryNav": "Hauptnavigation",
     "selectLanguage": "Sprache auswählen",
     "switchToLight": "Zum hellen Modus wechseln",
-    "switchToDark": "Zum dunklen Modus wechseln"
+    "switchToDark": "Zum dunklen Modus wechseln",
+    "lockedOption": "Nur für Supporter. 10d und das Fenster der aktuellen Erweiterung sind Supporter-Fenster.",
+    "lockedOptionFree": "Kostenlos anmelden für 20d. Supporter erhalten 10d und das Fenster der aktuellen Erweiterung."
   },
   "premium": {
     "title": "Unterstützer",
@@ -19,7 +21,7 @@
     "perksLead": "Unterstützer bekommen:",
     "perks": {
       "noAds": "Keine Werbung",
-      "windows": "30-Tage- und Gesamtzeit-Ansicht",
+      "windows": "Fenster für 10 Tage und seit der aktuellen Erweiterung",
       "filters": "Deck-Filter nach Energie und ohne EX",
       "rankings": "Ranglisten nach Beliebtheit oder Stärke",
       "decks": "Bis zu 100 Decks in der Tier-Liste",
@@ -113,9 +115,10 @@
     "metaShareTooltip": "Anteil qualifizierter Spiele ± wöchentliche Veränderung",
     "showTooltip": "Erklärung anzeigen",
     "energyUsed": "Genutzte Energie",
-    "matchupsUnavailable": "Matchup-Daten konnten nicht geladen werden. Lade die Seite neu, um es erneut zu versuchen.",
+    "matchupsUnavailable": "Matchup-Daten für das {{window}}-Fenster konnten nicht geladen werden. Lade die Seite neu, um es erneut zu versuchen.",
     "matchupsLoading": "Matchups werden geladen",
     "loading": "Deck wird geladen",
+    "loadUnavailable": "Deckdaten sind für das {{window}}-Fenster momentan nicht verfügbar. Wähle oben ein anderes Fenster.",
     "shareQrPanel": "Deck-Code und QR-Code",
     "shareQrTitle": "QR teilen",
     "shareQrHeading": "Scanne, um dieses Deck zu importieren",
@@ -124,7 +127,7 @@
     "shareQrCopied": "Kopiert!",
     "shareQrDownload": "QR herunterladen",
     "premiumGateTitle": "Dieses Deck gibt es nur in einem Unterstützer-Zeitfenster",
-    "premiumGateBody": "Es steht in den Ansichten 30 Tage und Gesamtzeit, die für Unterstützer gedacht sind.",
+    "premiumGateBody": "Es steht in den Ansichten für 10 Tage und seit der aktuellen Erweiterung, die für Unterstützer gedacht sind.",
     "premiumGateAction": "Unterstützer werden!",
     "missingHeading": "In deiner Sammlung fehlend",
     "missingOtherMarks": "{{count}} weitere Markierungen auf Karten außerhalb dieser Liste",
@@ -156,7 +159,10 @@
     "shareOnTwitter": "Auf Twitter posten",
     "shareOnBluesky": "Auf Bluesky posten",
     "shareOverviewAction": "Deck-Übersicht",
-    "cardRemovedStatus": "Entfernt: {{card}}. Die Liste unten wurde aktualisiert."
+    "cardRemovedStatus": "Entfernt: {{card}}. Die Liste unten wurde aktualisiert.",
+    "finderGateShrug": "Melden Sie sich an, um Ihr Deck zu bauen",
+    "finderGateBody": "Der Best Deck Finder erfordert eine kostenlose Google-Anmeldung. Die Ranglisten bleiben für alle offen; das Erstellen und Vergleichen Ihrer eigenen Liste ist die Kontofunktion.",
+    "finderGateAction": "Mit Google anmelden"
   },
   "energyDropdown": {
     "all": "Alle Energietypen",
@@ -182,7 +188,16 @@
     "meta": "Meta-Wert",
     "winRate": "Gewinnrate",
     "latestExpansionCards": "Karten aus neuester Erweiterung",
-    "latestExpansionCardsAny": "Beliebig"
+    "latestExpansionCardsAny": "Beliebig",
+    "pokemonType": "Pokémon-Typ",
+    "pokemonTypeAny": "Beliebiger Typ",
+    "pokemonTypeMode": "Typ-Modus",
+    "includeType": "Diesen Typ einschließen",
+    "excludeType": "Diesen Typ ausschließen",
+    "builtOnEnergy": "Auf Energie aufgebaut",
+    "builtOnEnergyAny": "Beliebige Energie",
+    "attackingEnergy": "Angriffsenergie",
+    "supporterExplanation": "Die Filter auf dieser Seite sind für Supporter: Pokémon-Typ, aufgebaute Energie, Angriffsenergie, EX-Karten, Deckmenge, Sortierung und Karten der neuesten Erweiterung. Melde dich mit Supporter-Zugang an, um sie zu nutzen."
   },
   "expansionList": {
     "viewLabel": "Rangliste nach",
@@ -191,10 +206,10 @@
   },
   "window": {
     "label": "Zeitfenster",
-    "10d": "10 Tage",
-    "20d": "20 Tage",
-    "30d": "30 Tage",
-    "all": "Gesamtzeit"
+    "10d": "10d",
+    "20d": "20d",
+    "30d": "30d",
+    "all": "Seit {{id}}"
   },
   "statistics": {
     "trends": "Meta-Trends",
@@ -211,7 +226,10 @@
     "noTrends": "Trenddaten sind derzeit nicht verfügbar.",
     "noMovement": "Keine Deck-Bewegung in diesem Zeitraum.",
     "movementPremium": "Die Bewegung wird für die zehn besten Decks angezeigt. Unterstützer sehen sie für jedes Deck.",
-    "introGeneric": "Analysieren Sie die aktuelle Pokémon-TCG-Pocket-Metagame mit Live-Verlaufsdaten und Matchup-Heatmaps der Archetypen. Diese Daten zeigen, wie sich Deck-Beliebtheit und Siegquoten im Laufe der Zeit verändern."
+    "introGeneric": "Analysieren Sie die aktuelle Pokémon-TCG-Pocket-Metagame mit Live-Verlaufsdaten und Matchup-Heatmaps der Archetypen. Diese Daten zeigen, wie sich Deck-Beliebtheit und Siegquoten im Laufe der Zeit verändern.",
+    "windowUnavailable": "Statistiken sind für den Zeitraum {{window}} derzeit nicht verfügbar.",
+    "gamesColumn": "Spiele",
+    "windowLocked": "Das Fenster {{window}} ist nur für Supporter. Melde dich mit Supporter-Zugang an, um seine Statistiken zu sehen."
   },
   "bestDeckFinder": {
     "title": "Finde dein bestes Deck",
@@ -237,7 +255,8 @@
     "privacy": "Datenschutz",
     "privacySettings": "Datenschutzeinstellungen",
     "feedback": "Feedback",
-    "build": "Build"
+    "build": "Build",
+    "preview": "Vorschau"
   },
   "feedback": {
     "title": "Feedback senden",
@@ -406,13 +425,13 @@
   },
   "gameCounts": {
     "title": "Effektive Turnierspiele",
-    "body": "Spielzahlen sind Schätzungen der exakten Gesamtsummen. Jedes Artefakt deckt ein festes Zeitfenster ab, standardmäßig 20 Tage, und jedes Spiel innerhalb eines Zeitfensters zählt gleich viel. Der Wechsel des Zeitfensters ändert, welche Spiele zählen, nicht wie stark jedes einzelne zählt."
+    "body": "Spielzahlen sind Schätzungen der exakten Gesamtsummen. Jedes Artefakt deckt ein festes Zeitfenster ab, standardmäßig 30 Tage, und jedes Spiel innerhalb eines Zeitfensters zählt gleich viel. Der Wechsel des Zeitfensters ändert, welche Spiele zählen, nicht wie stark jedes einzelne zählt."
   },
   "windowDays": {
     "10d": "10 Tage",
     "20d": "20 Tage",
     "30d": "30 Tage",
-    "all": "gesamter Zeitraum"
+    "all": "seit der aktuellen Erweiterung"
   },
   "deckHub": {
     "title": "{{name}}-Deck",
@@ -420,7 +439,8 @@
     "liveSummary_other": "{{count}} aktive Varianten im aktuellen Meta, die stärksten Listen zuerst",
     "notInMeta": "Nicht im aktuellen {{expansion}}-Meta. Durchsuche die Tier-Liste nach aktuellen Deck-Rankings",
     "expansionFallback": "Erweiterung",
-    "unavailable": "Live-Deckstatistiken sind momentan nicht verfügbar. Das Archiv unten ist weiterhin aktuell",
+    "unavailable": "Live-Deckstatistiken sind für das {{window}}-Fenster momentan nicht verfügbar.",
+    "cardBreakdownUnavailable": "Deckarchivdaten sind für das {{window}}-Fenster momentan nicht verfügbar.",
     "seenFrom": "Gesehen von {{from}} bis {{to}}",
     "winRate": "{{value}}% Siegrate",
     "metaShare": "{{value}}% Meta-Anteil",
@@ -457,7 +477,31 @@
     "variantWinRate": "Siegquote der Variante",
     "variantShare": "Meta-Anteil der Variante",
     "coreScope_one": "Dieser Archetyp hat {{count}} erfasste Variante.",
-    "coreScope_other": "Dieser Archetyp hat {{count}} erfasste Varianten."
+    "coreScope_other": "Dieser Archetyp hat {{count}} erfasste Varianten.",
+    "cardBreakdown": "Kartenaufschlüsselung",
+    "cardBreakdownScope": "Über {{total}} veröffentlichte Listen ({{window}}).",
+    "noPublishedLists": "Noch keine veröffentlichten Listen für diesen Archetyp im gewählten Zeitraum.",
+    "inclusionLine": "in {{inclusions}} von {{total}} Listen · {{percent}}%",
+    "showRareCards_one": "{{count}} seltenere Karte anzeigen (unter 10 %)",
+    "showRareCards_other": "{{count}} seltenere Karten anzeigen (unter 10 %)",
+    "hideRareCards": "Seltenere Karten ausblenden",
+    "group": {
+      "Pokemon": "Pokémon",
+      "Supporter": "Unterstützer",
+      "Item": "Items",
+      "Tool": "Werkzeuge",
+      "Stadium": "Stadien",
+      "Other": "Weitere Karten"
+    },
+    "copiesLine_one": "1 Kopie in {{listsPhrase}}",
+    "copiesLine_other": "{{count}} Kopien in {{listsPhrase}}",
+    "listsLine_one": "{{count}} Liste",
+    "listsLine_other": "{{count}} Listen",
+    "archiveEra": "Archivzeitraum",
+    "archiveEraAll": "Alle Zeiträume",
+    "archiveEraScope": "Eingefrorene Archivmitgliedschaften für diese Erweiterungsära. Daten und Spitzenanteil beziehen sich auf die gesamte Historie jeder Variante.",
+    "archiveEraLocked": "Dieser Archivfilter ist nur für Unterstützer.",
+    "archiveEraEmpty": "In diesem Zeitraum wurden keine archivierten Varianten gesehen."
   },
   "expansionPage": {
     "home": "Startseite",
@@ -478,6 +522,7 @@
   "loadError": {
     "title": "Laden fehlgeschlagen",
     "message": "Kartenscores konnten nicht geladen werden. Erneut versuchen.",
+    "windowUnavailable": "Kartenscores sind für das {{window}}-Fenster momentan nicht verfügbar.",
     "retry": "Erneut versuchen",
     "errorTitle": "Etwas ist schiefgelaufen",
     "errorMessage": "Dieser Teil der Website konnte nicht geladen werden. Erneut laden hilft meist. Meist.",
@@ -496,7 +541,7 @@
     "statLabel": "Statistik",
     "statsCaption": "Deck-Statistiken",
     "headToHead": "Direkter Vergleich",
-    "matchupsUnavailable": "Duell-Daten sind gerade nicht verfügbar.",
+    "matchupsUnavailable": "Duell-Daten für das {{window}}-Fenster sind gerade nicht verfügbar.",
     "matchupsLoading": "Duelle werden geladen",
     "noGames": "In diesem Zeitraum sind keine Spiele zwischen diesen Decks erfasst.",
     "cardsHeading": "Kartenlisten",
@@ -521,9 +566,11 @@
   "common": {
     "loading": "Wird geladen...",
     "loadError": "Fehler beim Laden der Daten: {{message}}",
+    "loadErrorWindow": "Deckdaten sind für das {{window}}-Fenster momentan nicht verfügbar. {{message}}",
     "all": "Alle",
     "noCards": "Keine Karten gefunden",
-    "noDecks": "Keine Decks gefunden"
+    "noDecks": "Keine Decks gefunden",
+    "metaShareUnavailable": "Metaanteil und Spielzahlen sind für das {{window}}-Fenster momentan nicht verfügbar."
   },
   "pilotGuide": {
     "reviewed": "Überprüft {{date}}",

@@ -17,4 +17,10 @@ describe("buildShareContextLine", () => {
     const t = (key: string) => (key === "window.all" ? "All Time" : "Last updated:");
     expect(buildShareContextLine(t, "de", "all")).toContain("Dezember 2026");
   });
+
+  it("passes the newest expansion code to the all-time window label", () => {
+    const t = vi.fn((key: string) => key);
+    buildShareContextLine(t, "en", "all");
+    expect(t).toHaveBeenCalledWith("window.all", { id: "C1" });
+  });
 });

@@ -11,7 +11,9 @@
     "primaryNav": "主导航",
     "selectLanguage": "选择语言",
     "switchToLight": "切换到浅色模式",
-    "switchToDark": "切换到深色模式"
+    "switchToDark": "切换到深色模式",
+    "lockedOption": "仅限Supporter。10d 和当前扩展窗口是 Supporter 窗口。",
+    "lockedOptionFree": "免费登录即可使用 20d。Supporter 可使用 10d 和当前扩展窗口。"
   },
   "premium": {
     "title": "支持者",
@@ -19,7 +21,7 @@
     "perksLead": "支持者可获得：",
     "perks": {
       "noAds": "无广告",
-      "windows": "30 天和全部时间视图",
+      "windows": "10 天和当前扩展之后的视图",
       "filters": "按能量和排除 EX 筛选卡组",
       "rankings": "按热度或强度排名",
       "decks": "等级列表最多显示 100 套卡组",
@@ -113,9 +115,10 @@
     "metaShareTooltip": "合格对局的份额 ± 每周变化",
     "showTooltip": "显示说明",
     "energyUsed": "使用能量",
-    "matchupsUnavailable": "牌组数据未能加载。请刷新页面重试。",
+    "matchupsUnavailable": "{{window}} 时间段的对战数据未能加载。请刷新页面重试。",
     "matchupsLoading": "正在加载对战",
     "loading": "正在加载卡组",
+    "loadUnavailable": "{{window}}窗口的卡组数据目前不可用。请在上方尝试其他窗口。",
     "shareQrPanel": "牌组代码和二维码",
     "shareQrTitle": "分享二维码",
     "shareQrHeading": "扫描以导入此卡组",
@@ -124,7 +127,7 @@
     "shareQrCopied": "已复制！",
     "shareQrDownload": "下载二维码",
     "premiumGateTitle": "该卡组仅出现在支持者时间范围内",
-    "premiumGateBody": "它列在 30 天和全部时间视图中，这些视图属于支持者功能。",
+    "premiumGateBody": "它列在 10 天和当前扩展之后的视图中，这些视图属于支持者功能。",
     "premiumGateAction": "成为支持者！",
     "missingHeading": "收藏中缺少",
     "missingOtherMarks": "本列表之外的卡牌还有 {{count}} 个标记",
@@ -156,7 +159,10 @@
     "shareOnTwitter": "发布到 Twitter",
     "shareOnBluesky": "发布到 Bluesky",
     "shareOverviewAction": "卡组概览",
-    "cardRemovedStatus": "已移除：{{card}}。下方列表已更新。"
+    "cardRemovedStatus": "已移除：{{card}}。下方列表已更新。",
+    "finderGateShrug": "登录后构建你的卡组",
+    "finderGateBody": "最佳卡组查找器需要免费的 Google 登录。排名对所有人开放；构建和比较你自己的列表是账号功能。",
+    "finderGateAction": "使用 Google 登录"
   },
   "energyDropdown": {
     "all": "所有能量类型",
@@ -182,7 +188,16 @@
     "meta": "环境评分",
     "winRate": "胜率",
     "latestExpansionCards": "最新扩展包卡牌",
-    "latestExpansionCardsAny": "任意"
+    "latestExpansionCardsAny": "任意",
+    "pokemonType": "宝可梦属性",
+    "pokemonTypeAny": "任意属性",
+    "pokemonTypeMode": "属性模式",
+    "includeType": "包含此属性",
+    "excludeType": "排除此属性",
+    "builtOnEnergy": "构筑能量",
+    "builtOnEnergyAny": "任意能量",
+    "attackingEnergy": "攻击能量",
+    "supporterExplanation": "本页筛选器面向Supporter：宝可梦类型、构筑能量、攻击能量、EX卡、牌组数量、排序和最新扩展卡。使用Supporter权限登录后可用。"
   },
   "expansionList": {
     "viewLabel": "排名方式",
@@ -191,10 +206,10 @@
   },
   "window": {
     "label": "时间范围",
-    "10d": "10 天",
-    "20d": "20 天",
-    "30d": "30 天",
-    "all": "全部时间"
+    "10d": "10d",
+    "20d": "20d",
+    "30d": "30d",
+    "all": "自{{id}}起"
   },
   "statistics": {
     "trends": "环境趋势",
@@ -211,7 +226,10 @@
     "noTrends": "暂时无法获取趋势数据。",
     "noMovement": "此时间段内没有卡组变动。",
     "movementPremium": "环境动向仅显示前 10 名卡组。支持者可查看所有卡组。",
-    "introGeneric": "借助实时历史数据和原型对战热力图，分析当前的宝可梦卡牌 Pocket 环境。这些追踪数据展示卡组人气和胜率如何随时间变化。"
+    "introGeneric": "借助实时历史数据和原型对战热力图，分析当前的宝可梦卡牌 Pocket 环境。这些追踪数据展示卡组人气和胜率如何随时间变化。",
+    "windowUnavailable": "{{window}} 时间段的统计目前不可用。",
+    "gamesColumn": "对局",
+    "windowLocked": "{{window}}窗口仅限Supporter。使用Supporter权限登录后可查看其统计数据。"
   },
   "bestDeckFinder": {
     "title": "寻找您的最佳卡组",
@@ -237,7 +255,8 @@
     "privacy": "隐私政策",
     "privacySettings": "隐私设置",
     "feedback": "反馈",
-    "build": "构建"
+    "build": "构建",
+    "preview": "预览"
   },
   "feedback": {
     "title": "发送反馈",
@@ -405,13 +424,13 @@
   },
   "gameCounts": {
     "title": "有效比赛对局数",
-    "body": "对局数是精确总数的估计值。每个数据工件覆盖一个固定的时间窗口，默认视图为20天，窗口内的每一局权重相同。切换窗口改变的是哪些对局被计入，而不是每局权重。"
+    "body": "对局数是精确总数的估计值。每个数据工件覆盖一个固定的时间窗口，默认视图为30天，窗口内的每一局权重相同。切换窗口改变的是哪些对局被计入，而不是每局权重。"
   },
   "windowDays": {
     "10d": "10天",
     "20d": "20天",
     "30d": "30天",
-    "all": "全部时间"
+    "all": "自当前扩展起"
   },
   "deckHub": {
     "title": "{{name}} 卡组",
@@ -419,7 +438,8 @@
     "liveSummary_other": "当前环境中有 {{count}} 个在线变体，最强的列表优先显示",
     "notInMeta": "不在当前{{expansion}}环境中。请浏览强度榜查看当前卡组排名",
     "expansionFallback": "扩展包",
-    "unavailable": "目前无法获取实时卡组数据。下方的存档仍然是最新的",
+    "unavailable": "{{window}}窗口的实时卡组数据目前不可用。",
+    "cardBreakdownUnavailable": "{{window}}窗口的卡组存档数据目前不可用。",
     "seenFrom": "出现于 {{from}} 至 {{to}}",
     "winRate": "胜率 {{value}}%",
     "metaShare": "环境占比 {{value}}%",
@@ -456,7 +476,31 @@
     "variantWinRate": "变体胜率",
     "variantShare": "变体环境占比",
     "coreScope_one": "该原型共有 {{count}} 个已记录变体。",
-    "coreScope_other": "该原型共有 {{count}} 个已记录变体。"
+    "coreScope_other": "该原型共有 {{count}} 个已记录变体。",
+    "cardBreakdown": "卡牌分布",
+    "cardBreakdownScope": "共 {{total}} 份已发布列表（{{window}}）。",
+    "noPublishedLists": "所选时间段内该原型尚无已发布列表。",
+    "inclusionLine": "{{total}} 份列表中的 {{inclusions}} 份 · {{percent}}%",
+    "showRareCards_one": "显示 {{count}} 张较少见的卡牌（低于 10%）",
+    "showRareCards_other": "显示 {{count}} 张较少见的卡牌（低于 10%）",
+    "hideRareCards": "隐藏较少见的卡牌",
+    "group": {
+      "Pokemon": "宝可梦",
+      "Supporter": "支持者",
+      "Item": "物品",
+      "Tool": "工具",
+      "Stadium": "场地",
+      "Other": "其他卡牌"
+    },
+    "copiesLine_one": "{{listsPhrase}}中 1 张",
+    "copiesLine_other": "{{listsPhrase}}中 {{count}} 张",
+    "listsLine_one": "{{count}} 份列表",
+    "listsLine_other": "{{count}} 份列表",
+    "archiveEra": "存档时代",
+    "archiveEraAll": "所有时代",
+    "archiveEraScope": "此扩展时代的冻结档案成员资格。日期和最高份额涵盖每个变体的完整历史。",
+    "archiveEraLocked": "此存档筛选器仅供支持者使用。",
+    "archiveEraEmpty": "此时代未记录任何存档变体。"
   },
   "expansionPage": {
     "home": "首页",
@@ -477,6 +521,7 @@
   "loadError": {
     "title": "加载失败",
     "message": "无法加载卡牌评分。请重试。",
+    "windowUnavailable": "{{window}}窗口的卡牌评分目前不可用。",
     "retry": "重试",
     "errorTitle": "出错了",
     "errorMessage": "此页面部分加载失败。重新加载通常可以解决。通常。",
@@ -495,7 +540,7 @@
     "statLabel": "项目",
     "statsCaption": "卡组数据",
     "headToHead": "对局胜率",
-    "matchupsUnavailable": "暂时无法获取对局数据。",
+    "matchupsUnavailable": "{{window}} 时间段的对局数据暂时无法获取。",
     "matchupsLoading": "正在加载对局数据",
     "noGames": "这一时间段内这两个卡组没有对局记录。",
     "cardsHeading": "卡表",
@@ -520,9 +565,11 @@
   "common": {
     "loading": "加载中...",
     "loadError": "数据加载失败：{{message}}",
+    "loadErrorWindow": "{{window}}窗口的卡组数据目前不可用。{{message}}",
     "all": "全部",
     "noCards": "未找到卡牌",
-    "noDecks": "未找到牌组"
+    "noDecks": "未找到牌组",
+    "metaShareUnavailable": "{{window}} 时间段的环境占比和对局数目前不可用。"
   },
   "pilotGuide": {
     "reviewed": "审核日期 {{date}}",

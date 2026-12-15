@@ -1,8 +1,13 @@
 import { describe, expect, it } from "vitest";
 import {
+  aggregateCards,
+  archiveErasForRecord,
   archetypeTotals,
+  visibleArchiveRecords,
+  cardGroupOf,
   coreCardsOf,
   hubPeak,
+  isFoldedCard,
   mostIncluded,
   newestFirst,
   parseCardEntry,
@@ -36,6 +41,11 @@ describe("parseCardEntry", () => {
 
   it("rejects an entry without a count", () => {
     expect(parseCardEntry("b2b-007")).toBeNull();
+  });
+
+  it("rejects a zero count so a malformed artefact entry never reads as a copy row", () => {
+    expect(parseCardEntry("0:a1-001")).toBeNull();
+    expect(parseCardEntry("2:A1-001")).toBeNull();
   });
 });
 
@@ -108,6 +118,61 @@ describe("sharedCoreCards", () => {
       ["a3-144", "b1-155", "b1-157", "b1-225", "pa-005"].sort()
     );
     expect(shared.find((card) => card.id === "b1-225")?.count).toBe(1);
+  });
+});
+
+describe("aggregateCards", () => {
+  const resolve = (id: string) =>
+    ({
+      "a": { supertype: "Pokémon", subtype: "Grass" },
+      "b": { supertype: "Trainer", subtype: "Supporter" },
+      "c": { supertype: "Trainer", subtype: "Item" },
+      "d": { supertype: "Trainer", subtype: "Tool" },
+      "e": { supertype: "Trainer", subtype: "Stadium" },
+    })[id];
+
+  it("counts inclusions, percentages and copy distributions over all lists", () => {
+    const rows = aggregateCards(
+      [
+        ["2:a", "1:b", "1:c"],
+        ["1:a", "2:b"],
+        ["2:a", "1:d"],
+      ],
+      resolve
+    );
+    expect(rows.map((row) => row.id)).toEqual(["a", "b", "c", "d"]);
+    expect(rows[0]).toMatchObject({ inclusions: 3, percent: 100, copies: { 1: 1, 2: 2 }, group: "Pokemon" });
+    expect(rows[1]).toMatchObject({ inclusions: 2, copies: { 1: 1, 2: 1 }, group: "Supporter" });
+    expect(rows[2]).toMatchObject({ inclusions: 1, copies: { 1: 1 }, group: "Item" });
+  });
+
+  it("folds by the displayed percentage so a row that reads 10.0% stays visible", () => {
+    expect(isFoldedCard(20 / 201 * 100)).toBe(false);
+    expect(isFoldedCard(10)).toBe(false);
+    expect(isFoldedCard(9.94)).toBe(true);
+    expect(isFoldedCard(5)).toBe(true);
+  });
+
+  it("groups trainers by subtype and defaults unknown trainers to Other", () => {
+    expect(cardGroupOf("Trainer", "Tool")).toBe("Tool");
+    expect(cardGroupOf("Trainer", "Stadium")).toBe("Stadium");
+    expect(cardGroupOf("Trainer", "Something")).toBe("Other");
+    expect(cardGroupOf("Pokémon", "Fire")).toBe("Pokemon");
+  });
+
+  it("skips cards the catalogue cannot resolve and returns empty for no lists", () => {
+    expect(aggregateCards([], resolve)).toEqual([]);
+    expect(aggregateCards([["1:missing", "1:a"], ["1:a"]], resolve).map((row) => row.id)).toEqual(["a"]);
+    expect(aggregateCards([["1:missing", "1:a"]], resolve)).toEqual([]);
+  });
+
+  it("reproduces the Hydreigon 20d published-list counts", () => {
+    const hydreigonLists: string[][] = [
+      ["2:b1-155", "2:b1-157", "1:b1-151", "1:b3-115", "2:pa-007", "2:b1-225", "1:a1-225", "1:a2-150", "2:b2-145", "2:pa-005", "2:a3-144", "2:b4-148"],
+    ];
+    const rows = aggregateCards(hydreigonLists, () => ({ supertype: "Pokémon", subtype: "Darkness" }));
+    expect(rows).toHaveLength(12);
+    expect(rows.find((row) => row.id === "b1-225")).toMatchObject({ inclusions: 1, percent: 100, copies: { 2: 1 } });
   });
 });
 
@@ -228,6 +293,44 @@ describe("newestFirst", () => {
       record({ variant: "new", lastSeen: "2026-03-01" }),
     ]);
     expect(ordered.map((entry) => entry.variant)).toEqual(["new", "old"]);
+  });
+});
+
+describe("frozen era publishes", () => {
+  const eras = [
+    { id: "b4a", name: "Team Rocket", start: "2026-08-27", end: "2026-10-29" },
+    { id: "c1", name: "Dual Fusion", start: "2026-10-29", end: null },
+  ];
+
+  it("lists every frozen publish era for a long-lived variant", () => {
+    const frozen = record({
+      variant: "altaria",
+      firstSeen: "2025-12-01",
+      lastSeen: "2026-12-11",
+      eras: [
+        { era: "b4a", date: "2026-10-27" },
+        { era: "c1", date: "2026-12-11" },
+      ],
+    });
+    expect(archiveErasForRecord(frozen, eras)).toEqual(["b4a", "c1"]);
+    expect(visibleArchiveRecords([frozen], "c1", eras)).toEqual([frozen]);
+  });
+
+  it("keeps unmarked legacy records out of every frozen era", () => {
+    const legacy = record({ variant: "legacy", firstSeen: "2026-09-01", lastSeen: "2026-12-11" });
+    expect(archiveErasForRecord(legacy, eras)).toEqual([]);
+    expect(visibleArchiveRecords([legacy], "b4a", eras)).toEqual([]);
+    expect(visibleArchiveRecords([legacy], "c1", eras)).toEqual([]);
+  });
+
+  it("ignores era markers that are absent from the current era list", () => {
+    const stale = record({
+      variant: "stale",
+      firstSeen: "2026-09-01",
+      lastSeen: "2026-12-11",
+      eras: [{ era: "removed-era", date: "2026-09-01" }, { era: "c1", date: "2026-12-11" }],
+    });
+    expect(archiveErasForRecord(stale, eras)).toEqual(["c1"]);
   });
 });
 

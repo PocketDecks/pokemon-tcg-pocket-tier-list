@@ -11,13 +11,13 @@ const state = vi.hoisted(() => ({
   status: "ready" as "ready" | "loading" | "error",
   error: null as Error | null,
   premium: false as boolean | null,
-  window: "20d" as "10d" | "20d" | "30d" | "all",
+  window: "30d" as "10d" | "20d" | "30d" | "all",
   setWindow: vi.fn(),
 }));
 
 vi.mock("../../../data/premium-deck-slugs.json", () => ({
   default: {
-    "mega-altaria-ex-b1-102&bonsly-b3-078": ["30d", "all"],
+    "mega-altaria-ex-b1-102&bonsly-b3-078": ["10d", "all"],
     "old-a1-009": ["all"],
   },
 }));
@@ -30,16 +30,21 @@ vi.mock("../../../app/use-decks", () => ({
   }),
 }));
 
-vi.mock("../../../app/use-is-premium", () => ({
-  __esModule: true,
-  default: () => state.premium,
-}));
+vi.mock("../../../app/use-is-premium", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("../../../app/use-is-premium")>();
+  return {
+    ...actual,
+    useAccountState: () => "guest",
+    default: () => state.premium,
+  };
+});
 
 vi.mock("../../../app/use-meta-window", () => ({
   useMetaWindow: () => ({ window: state.window, setWindow: state.setWindow }),
 }));
 
 vi.mock("../DeckDetailPage", () => ({ __esModule: true, default: () => <p>live deck page</p> }));
+vi.mock("../DeckLoadError", () => ({ __esModule: true, default: () => <p>deck load error</p> }));
 vi.mock("../DeckHubPage", () => ({ __esModule: true, default: () => <p>hub page</p> }));
 vi.mock("../DeckPageSkeleton", () => ({ __esModule: true, default: () => <p>skeleton</p> }));
 vi.mock("../DeckPremiumGate", () => ({ __esModule: true, default: () => <p>premium gate</p> }));
@@ -60,7 +65,7 @@ beforeEach(() => {
   state.status = "ready";
   state.error = null;
   state.premium = false;
-  state.window = "20d";
+  state.window = "30d";
   state.setWindow.mockReset();
 });
 
@@ -116,7 +121,7 @@ describe("DeckRoute for a deck only the premium windows offer", () => {
     const view = renderAt(`/deck/${PREMIUM_ONLY}`);
 
     expect(state.setWindow).toHaveBeenCalledTimes(1);
-    expect(state.setWindow).toHaveBeenCalledWith("30d");
+    expect(state.setWindow).toHaveBeenCalledWith("10d");
     view.rerender(tree(`/deck/${PREMIUM_ONLY}`));
     expect(screen.getByText("live deck page")).toBeTruthy();
     expect(screen.queryByText("not found page")).toBeNull();
@@ -132,7 +137,7 @@ describe("DeckRoute for a deck only the premium windows offer", () => {
 
   it("renders the deck once the selected window offers it", () => {
     state.premium = true;
-    state.window = "30d";
+    state.window = "10d";
     state.decks = [{ id: PREMIUM_ONLY, name: PREMIUM_ONLY }];
     renderAt(`/deck/${PREMIUM_ONLY}`);
 

@@ -4,7 +4,7 @@ import { describe, expect, it, vi } from "vitest";
 import DeckCard from "../DeckCard";
 import type { FullDeckType } from "../../contexts/DecksContext";
 
-const selected = vi.hoisted(() => ({ window: "20d" as "10d" | "20d" | "30d" | "all" }));
+const selected = vi.hoisted(() => ({ window: "30d" as "10d" | "20d" | "30d" | "all" }));
 
 vi.mock("../../app/use-meta-window", () => ({
   useMetaWindow: () => ({ window: selected.window, setWindow: () => {} }),
@@ -47,18 +47,18 @@ const hrefs = () => screen.getAllByRole("link", { hidden: true }).map((link) => 
 
 describe("DeckCard window link", () => {
   it("links to the plain deck page in the default window", () => {
-    renderCard("20d");
+    renderCard("30d");
 
     expect(hrefs()).toEqual(["/deck/deck-1/", "/deck/deck-1/"]);
   });
 
   it("carries a non-default window on both the tile and the secondary icon", () => {
-    renderCard("30d");
+    renderCard("20d");
 
-    expect(hrefs()).toEqual(["/deck/deck-1/?window=30d", "/deck/deck-1/?window=30d"]);
+    expect(hrefs()).toEqual(["/deck/deck-1/?window=20d", "/deck/deck-1/?window=20d"]);
   });
 
-  it("carries the free 10-day window too", () => {
+  it("carries the premium 10-day window too", () => {
     renderCard("10d");
 
     expect(hrefs()).toEqual(["/deck/deck-1/?window=10d", "/deck/deck-1/?window=10d"]);

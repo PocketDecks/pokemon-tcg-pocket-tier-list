@@ -31,7 +31,10 @@ vi.mock("../../ads/useAdBlocked", () => ({
   default: () => true,
 }));
 
-vi.mock("../../app/use-is-premium", () => ({ __esModule: true, default: () => false }));
+vi.mock("../../app/use-is-premium", () => ({ 
+  useAccountState: () => "supporter",
+  windowAllowedForAccount: (_a: string, w: string) => w === "30d",
+__esModule: true, default: () => false }));
 
 const payload = vi.hoisted(() => ({ fetchBestDecks: vi.fn() }));
 
@@ -134,10 +137,10 @@ describe("the shiny CTA opens the default feed's leader", () => {
     const cta = await screen.findByRole("link", { name: "POKéMON" });
     expect(cta).toHaveAttribute("href", `/deck/${leaderId}/`);
     fireEvent.click(cta);
-    expect(await screen.findByTestId("deck-window")).toHaveTextContent("20d");
+    expect(await screen.findByTestId("deck-window")).toHaveTextContent("30d");
     expect(screen.getByTestId("deck-path")).toHaveTextContent(`/deck/${leaderId}`);
     // a value only the default feed can produce
-    expect(screen.getByTestId("deck-games")).toHaveTextContent("Games (20 days): 2");
+    expect(screen.getByTestId("deck-games")).toHaveTextContent("Games (30 days): 2");
     const windows = payload.fetchBestDecks.mock.calls.map(([window]) => window);
     expect(windows).toContain(DEFAULT_WINDOW);
     expect(windows.slice(windows.indexOf(DEFAULT_WINDOW))).not.toContain("10d");
@@ -165,7 +168,7 @@ describe("the shiny CTA opens the default feed's leader", () => {
     const cta = await screen.findByRole("link", { name: "POKéMON" });
     fireEvent.click(cta);
     expect(await screen.findByTestId("deck-window")).toHaveTextContent(DEFAULT_WINDOW);
-    expect(screen.getByTestId("deck-games")).toHaveTextContent("Games (20 days): 2");
+    expect(screen.getByTestId("deck-games")).toHaveTextContent("Games (30 days): 2");
   });
 
   it("offers no destination when no deck carries a usable score, and keeps the other actions", async () => {

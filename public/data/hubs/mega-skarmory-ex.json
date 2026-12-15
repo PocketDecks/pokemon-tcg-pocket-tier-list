@@ -6,7 +6,7 @@
       "variant": "mega-skarmory-ex-c1-091&mantyke-a4a-023",
       "name": "mega-skarmory-ex-c1-091&mantyke-a4a-023",
       "firstSeen": "2026-11-14",
-      "lastSeen": "2026-11-28",
+      "lastSeen": "2026-12-11",
       "peakShare": 0.011000778816199376,
       "peakDate": "2026-11-28",
       "cards": [
@@ -22,6 +22,12 @@
         "1:pa-002",
         "2:b2-148",
         "1:b4-154"
+      ],
+      "eras": [
+        {
+          "era": "c1",
+          "date": "2026-12-11"
+        }
       ]
     }
   ]

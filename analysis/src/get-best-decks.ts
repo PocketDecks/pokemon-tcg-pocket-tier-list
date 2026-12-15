@@ -234,12 +234,23 @@ export const run = async (): Promise<void> => {
 
   const unmatchedDecks = reportUnmatched(population.windows[DEFAULT_WINDOW].qualified);
 
-  // Trends and card scores stay un-windowed, so they read the whole store
-  // through the all-time window and the published page keeps the same
-  // history and card table as before the selector landed.
   const allQualified = population.windows.all.qualified;
-  const trends = buildTrends(allQualified, pickTrendNames(artefacts.all.bestDecks));
-  const cardScoresList = buildCardScores(allQualified, scoringWeights(population.anchor));
+  const weights = scoringWeights(population.anchor);
+  const trendsByWindow = Object.fromEntries(
+    WINDOW_IDS.map((window) => [
+      window,
+      buildTrends(
+        population.windows[window].qualified,
+        pickTrendNames(artefacts[window].bestDecks)
+      ),
+    ])
+  ) as Record<WindowId, ReturnType<typeof buildTrends>>;
+  const cardScoresByWindow = Object.fromEntries(
+    WINDOW_IDS.map((window) => [
+      window,
+      buildCardScores(population.windows[window].qualified, weights),
+    ])
+  ) as Record<WindowId, ReturnType<typeof buildCardScores>>;
 
   assertCardsKnown(artefacts[DEFAULT_WINDOW].bestDecks);
   assertAllWindowIconIdsKnown(artefacts);
@@ -255,7 +266,7 @@ export const run = async (): Promise<void> => {
 
   publish({
     artefacts,
-    files: { trends, cardScoresList, today },
+    files: { trendsByWindow, cardScoresByWindow, today },
     deckNames,
     newestQualifiedDate: newestDeckDate(allQualified),
     latestDataDate: newestDeckDate(allDecks),

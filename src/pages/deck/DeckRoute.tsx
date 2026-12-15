@@ -11,6 +11,8 @@ import DeckDetailPage from "./DeckDetailPage";
 import DeckHubPage from "./DeckHubPage";
 import DeckPageSkeleton from "./DeckPageSkeleton";
 import DeckPremiumGate from "./DeckPremiumGate";
+import DeckLoadError from "./DeckLoadError";
+import { WindowToggleBar } from "../../components/WindowToggle";
 import { resolveDeckRoute } from "./resolve-deck-route";
 import NotFoundPage from "../not-found/NotFoundPage";
 
@@ -46,11 +48,18 @@ const DeckRoute = () => {
 
   switch (route.kind) {
     case "skeleton":
-      return <DeckPageSkeleton />;
+      return (
+        <>
+          <WindowToggleBar />
+          <DeckPageSkeleton />
+        </>
+      );
     case "gate":
       return <DeckPremiumGate />;
     case "detail":
       return <DeckDetailPage />;
+    case "error":
+      return <DeckLoadError />;
     case "hub":
       return <DeckHubPage />;
     case "redirect":

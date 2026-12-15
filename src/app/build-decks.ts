@@ -5,8 +5,11 @@ import {
   findUnresolvedCardIds,
   hasEnoughLatestExpansionCards,
   isAffordable,
+  matchesBuiltOnEnergy,
   matchesEnergy,
   matchesExFilter,
+  matchesTypeFilter,
+  type TypeFilterMode,
 } from "./deck-filters";
 import { resolveDeck } from "./deck-resolution";
 import { getSortValue } from "./sorting-helper";
@@ -16,6 +19,9 @@ import type { PipelineDeckList, PipelinePartialDeck } from "../types/pipeline-da
 export interface BuildOptions {
   missingCounts: Record<string, number>;
   energy: string | null;
+  pokemonType?: string | null;
+  pokemonTypeMode?: TypeFilterMode;
+  builtOnEnergy?: string | null;
   includeEx: boolean;
   deckAmount: number;
   sortBy: SortBy;
@@ -41,6 +47,9 @@ export const buildDecks = (
   const {
     missingCounts,
     energy,
+    pokemonType = null,
+    pokemonTypeMode = "include",
+    builtOnEnergy = null,
     includeEx,
     deckAmount,
     sortBy,
@@ -68,6 +77,10 @@ export const buildDecks = (
           isAffordable(list.cards, missingCounts)
         )
         .filter((list: PipelineDeckList) => matchesEnergy(list.cards, energy))
+        .filter((list: PipelineDeckList) =>
+          matchesTypeFilter(list.cards, pokemonType, pokemonTypeMode)
+        )
+        .filter((list: PipelineDeckList) => matchesBuiltOnEnergy(list.cards, builtOnEnergy))
         .filter((list: PipelineDeckList) => matchesExFilter(list.cards, includeEx))
         .filter((list: PipelineDeckList) =>
           hasEnoughLatestExpansionCards(

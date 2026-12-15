@@ -3,6 +3,8 @@ import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { MemoryRouter, Route, Routes } from "react-router";
 import i18n from "../../../i18n";
+import { EntitlementContext } from "../../../contexts/entitlement-state";
+import { AuthContext } from "../../../contexts/AuthContext";
 import DeckHubPage from "../DeckHubPage";
 
 const decksState = vi.hoisted(() => ({
@@ -11,6 +13,7 @@ const decksState = vi.hoisted(() => ({
     rawDecks?: unknown[] | null;
     currentDeckIds?: readonly string[] | null;
     metaShareBySlug: object;
+    metaShareUnavailable?: boolean;
     status: "ready" | "loading" | "error";
     error?: Error;
   },
@@ -28,6 +31,10 @@ vi.mock("../../../app/use-decks", () => ({
 }));
 
 vi.mock("../../../app/use-theme", () => ({ useTheme: () => ({ theme: "dark", toggle: () => {} }) }));
+
+vi.mock("../../../app/use-meta-window", () => ({
+  useMetaWindow: () => ({ window: "30d" as const, setWindow: () => {} }),
+}));
 
 vi.mock("../../../ads/ContentReadyContext", () => ({
   useMarkContentReady: (ready: boolean) => readiness.markContentReady(ready),
@@ -53,6 +60,7 @@ const GRENINJA_HUB = {
       peakShare: 0.13,
       peakDate: "2026-10-29",
       cards: ["2:b2b-007", "1:b1-073", "2:a1-004"],
+      eras: [{ era: "b1", date: "2025-12-16" }],
     },
     {
       variant: "mega-greninja-ex-c1-042&greninja-a1-089",
@@ -62,6 +70,7 @@ const GRENINJA_HUB = {
       peakShare: 0.04,
       peakDate: "2025-12-01",
       cards: ["1:b2b-007"],
+      eras: [{ era: "b1a", date: "2026-01-28" }],
     },
   ],
 };
@@ -90,14 +99,26 @@ const stubHubFiles = (files: Record<string, unknown>) =>
     })
   );
 
-const renderAt = (path: string) =>
+const renderAt = (path: string, entitlementStatus: "free" | "supporter" = "free") =>
   render(
     <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
-      <MemoryRouter initialEntries={[path]}>
-        <Routes>
-          <Route path="/deck/:deckId" element={<DeckHubPage />} />
-        </Routes>
-      </MemoryRouter>
+      <EntitlementContext.Provider value={{ status: entitlementStatus, expiresAt: null }}>
+        <AuthContext.Provider
+          value={{
+            user: entitlementStatus === "supporter" ? ({ uid: "supporter-1" } as never) : null,
+            loading: false,
+            signInFailed: false,
+            signInWithGoogle: async () => {},
+            signOut: async () => {},
+          }}
+        >
+          <MemoryRouter initialEntries={[path]}>
+            <Routes>
+              <Route path="/deck/:deckId" element={<DeckHubPage />} />
+            </Routes>
+          </MemoryRouter>
+        </AuthContext.Provider>
+      </EntitlementContext.Provider>
     </QueryClientProvider>
   );
 
@@ -221,11 +242,13 @@ describe("DeckHubPage", () => {
     };
     render(
       <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
-        <MemoryRouter initialEntries={["/ja/deck/mega-altaria-ex"]}>
-          <Routes>
-            <Route path="/ja/deck/:deckId" element={<DeckHubPage />} />
-          </Routes>
-        </MemoryRouter>
+        <EntitlementContext.Provider value={{ status: "free", expiresAt: null }}>
+          <MemoryRouter initialEntries={["/ja/deck/mega-altaria-ex"]}>
+            <Routes>
+              <Route path="/ja/deck/:deckId" element={<DeckHubPage />} />
+            </Routes>
+          </MemoryRouter>
+        </EntitlementContext.Provider>
       </QueryClientProvider>
     );
     const hrefs = screen
@@ -235,9 +258,67 @@ describe("DeckHubPage", () => {
     expect(hrefs).toEqual(["/ja/deck/mega-altaria-ex-b1-102/"]);
   });
 
+  it("explains the archive era filter to a free viewer instead of hiding history behind it", async () => {
+    renderAt("/deck/mega-greninja-ex");
+
+    expect(await screen.findByText("Variant history")).toBeTruthy();
+    expect(screen.getByText("This archive filter is for Supporters only.")).toBeTruthy();
+    expect(screen.queryByLabelText("Archive era")).toBeNull();
+  });
+
+  it("filters frozen variant history by era for a supporter", async () => {
+    stubHubFiles({
+      "mega-greninja-ex": {
+        ...GRENINJA_HUB,
+        variants: [
+          GRENINJA_HUB.variants[0],
+          { ...GRENINJA_HUB.variants[1], firstSeen: "2026-01-15", lastSeen: "2026-02-01" },
+        ],
+      },
+    });
+    renderAt("/deck/mega-greninja-ex", "supporter");
+
+    expect(await screen.findByText("Variant history")).toBeTruthy();
+    const select = await screen.findByLabelText("Archive era");
+    const variantRows = () => {
+      const heading = screen.getByText("Variant history");
+      const section = heading.closest("section") ?? document;
+      return Array.from(section.querySelectorAll("li"));
+    };
+    const before = variantRows().length;
+    fireEvent.change(select, { target: { value: "b1" } });
+    await waitFor(() => expect(variantRows().length).toBeLessThan(before));
+    expect(variantRows()).toHaveLength(1);
+    expect(variantRows()[0]?.textContent).toContain("Seen from 31 Oct 2025");
+  });
+
+  it("keeps the menu and displayed history consistent for an era outside the menu", async () => {
+    decksState.value = { decks: [liveDeck(GRENINJA, 70, ["Mega Greninja ex", "Greninja ex"])], metaShareBySlug: {}, status: "ready" };
+    renderAt("/deck/mega-greninja-ex?era=invalid", "supporter");
+
+    expect(await screen.findByText("Variant history")).toBeTruthy();
+    const select = await screen.findByLabelText<HTMLSelectElement>("Archive era");
+    expect(select.value).toBe("");
+    const heading = screen.getByText("Variant history");
+    const section = heading.closest("section") ?? document;
+    const rows = Array.from(section.querySelectorAll("li"));
+    expect(rows).toHaveLength(2);
+    expect(document.body.textContent).not.toContain("No archived variants were seen in this era.");
+  });
+
   it("renders not found for a slug outside the archive", () => {
     renderAt("/deck/does-not-exist");
     expect(screen.getByText("not found page")).toBeTruthy();
+  });
+
+  it("shows the breakdown section with an unavailable line when the hub file fails", async () => {
+    stubHubFiles({});
+    renderAt("/deck/mega-greninja-ex");
+
+    expect(await screen.findByText("Card breakdown")).toBeTruthy();
+    expect(screen.getByText(/unavailable for the .* window/)).toBeTruthy();
+    expect(screen.queryByText(/archive below is still current/)).toBeNull();
+    expect(screen.queryByText("Variant history")).toBeNull();
   });
 });
 
@@ -629,13 +710,15 @@ describe("DeckHubPage landmarks", () => {
     decksState.value = { decks: [], metaShareBySlug: {}, status: "ready" };
     const { container } = render(
       <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
-        <main>
-          <MemoryRouter initialEntries={["/deck/mega-greninja-ex"]}>
-            <Routes>
-              <Route path="/deck/:deckId" element={<DeckHubPage />} />
-            </Routes>
-          </MemoryRouter>
-        </main>
+        <EntitlementContext.Provider value={{ status: "free", expiresAt: null }}>
+          <main>
+            <MemoryRouter initialEntries={["/deck/mega-greninja-ex"]}>
+              <Routes>
+                <Route path="/deck/:deckId" element={<DeckHubPage />} />
+              </Routes>
+            </MemoryRouter>
+          </main>
+        </EntitlementContext.Provider>
       </QueryClientProvider>
     );
     expect(container.querySelectorAll("main")).toHaveLength(1);
@@ -693,5 +776,140 @@ describe("DeckHubPage without live data", () => {
     renderAt("/deck/mega-greninja-ex");
     expect(await screen.findByText(/is tracked on Top Pocket Decks/)).toBeTruthy();
     expect(document.body.textContent).not.toMatch(/was last seen on|not in the current meta/);
+  });
+});
+
+describe("DeckHubPage card breakdown", () => {
+  it("aggregates every published list with inclusions, copies and the under-10% fold", async () => {
+    const rare = (): string => "1:b2-145";
+    const common = Array.from({ length: 20 }, () => ["2:a1-004", "1:a1-219"]);
+    const withRare = common.map((list, index) => (index === 0 ? [...list, rare()] : list));
+    decksState.value = {
+      decks: [],
+      rawDecks: [
+        {
+          name: GRENINJA,
+          lists: withRare.map((cards) => ({ cards, score: 0.5, strength: 0.5 })),
+        },
+      ],
+      currentDeckIds: [],
+      metaShareBySlug: {},
+      status: "ready",
+    };
+    matchupsState.value = { matchupsByName: {}, loading: false, error: null };
+    renderAt("/deck/mega-greninja-ex");
+
+    expect(await screen.findByText("Card breakdown")).toBeTruthy();
+    expect(screen.getByText(/Across 20 published lists/)).toBeTruthy();
+    expect(screen.getAllByText(/in 20 of 20 lists · 100\.0%/).length).toBeGreaterThan(0);
+    const fold = screen.getByRole("button", { name: /Show 1 rarer card/ });
+    expect(fold.getAttribute("aria-expanded")).toBe("false");
+    fireEvent.click(fold);
+    expect(screen.getByRole("button", { name: /Hide rarer cards/ }).getAttribute("aria-expanded")).toBe("true");
+    expect(screen.getByText(/in 1 of 20 lists · 5\.0%/)).toBeTruthy();
+  });
+
+  it("states the unavailable state when no published lists exist in the window", async () => {
+    decksState.value = {
+      decks: [],
+      rawDecks: [{ name: GRENINJA, lists: [] }],
+      currentDeckIds: [],
+      metaShareBySlug: {},
+      status: "ready",
+    };
+    matchupsState.value = { matchupsByName: {}, loading: false, error: null };
+    renderAt("/deck/mega-greninja-ex");
+
+    expect(await screen.findByText("Card breakdown")).toBeTruthy();
+    expect(screen.getByText("No published lists for this archetype in the selected window yet.")).toBeTruthy();
+  });
+
+  it("shows loading in the breakdown while the window lists resolve instead of claiming emptiness", async () => {
+    decksState.value = {
+      decks: null,
+      rawDecks: null,
+      currentDeckIds: null,
+      metaShareBySlug: {},
+      status: "loading",
+    };
+    matchupsState.value = { matchupsByName: null, loading: true, error: null };
+    renderAt("/deck/mega-greninja-ex");
+
+    expect(await screen.findByText("Card breakdown")).toBeTruthy();
+    expect(screen.getByText("Loading...")).toBeTruthy();
+    expect(screen.queryByText("No published lists for this archetype in the selected window yet.")).toBeNull();
+  });
+
+  it("shows unavailable in the breakdown on a decks error instead of claiming no lists", async () => {
+    decksState.value = {
+      decks: null,
+      rawDecks: null,
+      currentDeckIds: null,
+      metaShareBySlug: {},
+      status: "error",
+      error: new Error("offline"),
+    };
+    matchupsState.value = { matchupsByName: null, loading: false, error: null };
+    renderAt("/deck/mega-greninja-ex");
+
+    expect(await screen.findByText("Card breakdown")).toBeTruthy();
+    expect(screen.getAllByText("Live deck statistics are unavailable for the 30d window right now.").length).toBeGreaterThan(0);
+    expect(screen.queryByText("No published lists for this archetype in the selected window yet.")).toBeNull();
+  });
+
+  it("names the window in the similar decks section when live decks fail", async () => {
+    decksState.value = {
+      decks: null,
+      rawDecks: null,
+      currentDeckIds: null,
+      metaShareBySlug: {},
+      status: "error",
+      error: new Error("offline"),
+    };
+    matchupsState.value = { matchupsByName: null, loading: false, error: null };
+    renderAt("/deck/mega-greninja-ex");
+
+    expect(await screen.findByText("Card breakdown")).toBeTruthy();
+    expect(screen.getAllByText("Live deck statistics are unavailable for the 30d window right now.").length).toBeGreaterThanOrEqual(3);
+    expect(screen.queryByText("No current deck shares cards with this list.")).toBeNull();
+  });
+
+  it("names the window when share data fails while keeping healthy sections", async () => {
+    decksState.value = {
+      decks: [liveDeck(GRENINJA, 70, ["Mega Greninja ex", "Greninja ex"])],
+      rawDecks: [],
+      currentDeckIds: [],
+      metaShareBySlug: {},
+      metaShareUnavailable: true,
+      status: "ready",
+    };
+    matchupsState.value = {
+      matchupsByName: { [GRENINJA]: [{ name: "Total", winRate: 0.5, totalGames: 100 }] },
+      loading: false,
+      error: null,
+    };
+    renderAt("/deck/mega-greninja-ex");
+
+    expect(
+      await screen.findByText("Meta share and game counts are unavailable for the 30d window right now.")
+    ).toBeTruthy();
+    expect(await screen.findByText("Card breakdown")).toBeTruthy();
+  });
+
+  it("names the window and keeps the model estimate when matchups fail", async () => {
+    decksState.value = {
+      decks: [liveDeck(GRENINJA, 70, ["Mega Greninja ex", "Greninja ex"], [], 0.52)],
+      rawDecks: [],
+      currentDeckIds: [],
+      metaShareBySlug: {},
+      status: "ready",
+    };
+    matchupsState.value = { matchupsByName: null, loading: false, error: new Error("offline") };
+    renderAt("/deck/mega-greninja-ex");
+
+    expect(
+      await screen.findByText("Matchup data for the 30d window didn't load. Refresh the page to try again.")
+    ).toBeTruthy();
+    expect(screen.getByText("52.0%")).toBeTruthy();
   });
 });

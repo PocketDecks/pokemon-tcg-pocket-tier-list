@@ -27,6 +27,8 @@ vi.mock("../../../app/use-decks", () => ({
 }));
 
 vi.mock("../../../app/use-filters", () => ({
+  useAccountState: () => "guest",
+  windowAllowedForAccount: (_a: string, w: string) => w === "30d",
   default: () => ({
     energy: null,
     setEnergy: vi.fn(),
@@ -41,7 +43,7 @@ vi.mock("../../../app/use-filters", () => ({
   }),
 }));
 
-vi.mock("../../../app/use-is-premium", () => ({ default: () => false }));
+vi.mock("../../../app/use-is-premium", () => ({ default: () => false, useAccountState: () => "guest" as const, windowAllowedForAccount: (_a: string, w: string) => w === "30d" }));
 vi.mock("../../../ads/ContentReadyContext", () => ({ useMarkContentReady: vi.fn() }));
 vi.mock("../../../ads/AdInContent", () => ({ default: () => null }));
 
@@ -90,9 +92,9 @@ describe("tier list expansion sentence", () => {
       </MemoryRouter>
     );
     const paragraph = [...document.querySelectorAll("p")].find((node) =>
-      node.textContent?.startsWith("This tier list ranks the best decks")
+      node.textContent?.startsWith("Pokémon TCG Pocket deck tier list")
     );
-    expect(paragraph?.textContent).toBe(`${seo.tierList.intro} Limitless ${seo.tierList.introAfter}`);
+    expect(paragraph?.textContent).toBe(seo.tierList.intro);
   });
 
   it("links the newest expansion in its own sentence", async () => {
@@ -102,10 +104,11 @@ describe("tier list expansion sentence", () => {
         <TierListPage />
       </MemoryRouter>
     );
-    expect(screen.getByRole("link", { name: "Dual Fusion cards and decks" })).toHaveAttribute(
+    expect(document.querySelector('a[href="/expansion-list/c1/"]')).toHaveAttribute(
       "href",
       "/expansion-list/c1/"
     );
+    expect(document.querySelector('a[href="/expansion-list/c1/"]')?.textContent).toContain("Dual Fusion");
   });
 
   it("does not link a set present only in a non-best raw list", async () => {
@@ -125,10 +128,8 @@ describe("tier list expansion sentence", () => {
       </MemoryRouter>
     );
     expect(document.querySelector('a[href="/expansion-list/c1/"]')).toBeNull();
-    expect(screen.getByRole("link", { name: "Genetic Apex cards and decks" })).toHaveAttribute(
-      "href",
-      "/expansion-list/a1/"
-    );
+    expect(document.querySelector('a[href="/expansion-list/a1/"]')).not.toBeNull();
+    expect(document.querySelector('a[href="/expansion-list/a1/"]')?.textContent).toContain("Genetic Apex");
   });
 
   it("renders no expansion sentence when no set has best-list coverage", async () => {

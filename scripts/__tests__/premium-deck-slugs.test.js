@@ -37,19 +37,19 @@ test("the committed slug list passes its own checks against the live decks", () 
 });
 
 test("loads a list from an explicit file", () => {
-  const file = writeTemp(`{"${PREMIUM_ONLY}":["30d","all"]}\n`);
-  assert.deepEqual(loadPremiumDeckSlugs(file), { [PREMIUM_ONLY]: ["30d", "all"] });
+  const file = writeTemp(`{"${PREMIUM_ONLY}":["10d","all"]}\n`);
+  assert.deepEqual(loadPremiumDeckSlugs(file), { [PREMIUM_ONLY]: ["10d", "all"] });
 });
 
 test("accepts a sorted list of premium-only slugs offered in premium windows", () => {
   assert.deepEqual(
-    premiumDeckSlugIssues({ "a-a1-001": ["all"], [PREMIUM_ONLY]: ["30d", "all"] }, new Set(["live-a1-002"])),
+    premiumDeckSlugIssues({ "a-a1-001": ["all"], [PREMIUM_ONLY]: ["10d", "all"] }, new Set(["live-a1-002"])),
     []
   );
 });
 
 test("flags a slug the default window already offers", () => {
-  assert.deepEqual(premiumDeckSlugIssues({ "live-a1-002": ["30d"] }, new Set(["live-a1-002"])), [
+  assert.deepEqual(premiumDeckSlugIssues({ "live-a1-002": ["10d"] }, new Set(["live-a1-002"])), [
     "live-a1-002: also offered in the default window",
   ]);
 });
@@ -63,7 +63,7 @@ test("flags keys out of order", () => {
 test("flags windows that are empty, repeated or not premium windows", () => {
   assert.deepEqual(
     premiumDeckSlugIssues(
-      { "a-a1-001": [], "b-a1-001": ["30d", "30d"], "c-a1-001": ["20d"], "d-a1-001": "all" },
+      { "a-a1-001": [], "b-a1-001": ["10d", "10d"], "c-a1-001": ["20d"], "d-a1-001": "all" },
       new Set()
     ),
     [

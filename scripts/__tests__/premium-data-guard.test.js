@@ -16,13 +16,17 @@ const makeDist = (files) => {
   return dir;
 };
 
-test("lists the six premium window files", () => {
+test("lists the ten premium window files", () => {
   assert.deepStrictEqual([...PREMIUM_DATA_FILES].sort(), [
-    "best-decks-30d.json",
+    "best-decks-10d.json",
     "best-decks-all.json",
-    "matchup-data-30d.json",
+    "card-scores-10d.json",
+    "card-scores-all.json",
+    "historical-trends-10d.json",
+    "historical-trends-all.json",
+    "matchup-data-10d.json",
     "matchup-data-all.json",
-    "meta-share-30d.json",
+    "meta-share-10d.json",
     "meta-share-all.json",
   ]);
 });
@@ -38,14 +42,14 @@ test("public data carries a sixteen character premium version", () => {
 });
 
 test("passes a dist whose data folder holds only public files", () => {
-  const dir = makeDist(["data/best-decks.json", "data/best-decks-10d.json", "data/data-version.json", "index.html"]);
+  const dir = makeDist(["data/best-decks.json", "data/best-decks-30d.json", "data/data-version.json", "index.html"]);
   assert.deepStrictEqual(findPremiumDataFiles(dir), []);
 });
 
 test("rejects a dist containing a premium file", () => {
-  const dir = makeDist(["data/best-decks.json", "data/matchup-data-30d.json", "data/meta-share-all.json"]);
+  const dir = makeDist(["data/best-decks.json", "data/matchup-data-10d.json", "data/meta-share-all.json"]);
   assert.deepStrictEqual(findPremiumDataFiles(dir).sort(), [
-    path.join("data", "matchup-data-30d.json"),
+    path.join("data", "matchup-data-10d.json"),
     path.join("data", "meta-share-all.json"),
   ]);
 });

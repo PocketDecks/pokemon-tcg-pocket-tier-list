@@ -11,7 +11,9 @@
     "primaryNav": "Navigazione principale",
     "selectLanguage": "Seleziona lingua",
     "switchToLight": "Passa al tema chiaro",
-    "switchToDark": "Passa al tema scuro"
+    "switchToDark": "Passa al tema scuro",
+    "lockedOption": "Solo per i Supporter. 10d e la finestra dell'espansione attuale sono finestre Supporter.",
+    "lockedOptionFree": "Accedi gratis per 20d. I Supporter ottengono 10d e la finestra dell'espansione attuale."
   },
   "premium": {
     "title": "Sostenitore",
@@ -19,7 +21,7 @@
     "perksLead": "I sostenitori ottengono:",
     "perks": {
       "noAds": "Nessuna pubblicità",
-      "windows": "Finestre da 30 giorni e di tutto il periodo",
+      "windows": "Finestre di 10 giorni e dall’espansione attuale",
       "filters": "Filtri per i mazzi per energia e senza EX",
       "rankings": "Classifiche per popolarità o forza",
       "decks": "Fino a 100 mazzi nella Tier List",
@@ -113,9 +115,10 @@
     "metaShareTooltip": "Quota di partite qualificate ± cambiamento settimanale",
     "showTooltip": "Mostra spiegazione",
     "energyUsed": "Energia usata",
-    "matchupsUnavailable": "I dati del mazzo non sono stati caricati. Ricarica la pagina per riprovare.",
+    "matchupsUnavailable": "I dati degli scontri per la finestra {{window}} non sono stati caricati. Ricarica la pagina per riprovare.",
     "matchupsLoading": "Caricamento dei matchup",
     "loading": "Caricamento del mazzo",
+    "loadUnavailable": "I dati del mazzo non sono disponibili per la finestra {{window}} al momento. Prova un'altra finestra sopra.",
     "shareQrPanel": "Codice del mazzo e codice QR",
     "shareQrTitle": "condividi QR",
     "shareQrHeading": "Scansiona per importare questo mazzo",
@@ -124,7 +127,7 @@
     "shareQrCopied": "Copiato!",
     "shareQrDownload": "Scarica QR",
     "premiumGateTitle": "Questo mazzo compare solo in un periodo per sostenitori",
-    "premiumGateBody": "È presente nelle viste di 30 giorni e di tutto il periodo, riservate ai sostenitori.",
+    "premiumGateBody": "È presente nelle viste di 10 giorni e dall’espansione attuale, riservate ai sostenitori.",
     "premiumGateAction": "Diventa sostenitore!",
     "missingHeading": "Mancanti dalla tua collezione",
     "missingOtherMarks": "{{count}} altri contrassegni su carte fuori da questa lista",
@@ -156,7 +159,10 @@
     "shareOnTwitter": "Posta su Twitter",
     "shareOnBluesky": "Posta su Bluesky",
     "shareOverviewAction": "Panoramica del mazzo",
-    "cardRemovedStatus": "Rimossa: {{card}}. L'elenco sotto è stato aggiornato."
+    "cardRemovedStatus": "Rimossa: {{card}}. L'elenco sotto è stato aggiornato.",
+    "finderGateShrug": "Accedi per creare il tuo mazzo",
+    "finderGateBody": "Il Best Deck Finder richiede un accesso Google gratuito. Le classifiche restano aperte a tutti; creare e confrontare la propria lista è la funzione dell'account.",
+    "finderGateAction": "Accedi con Google"
   },
   "energyDropdown": {
     "all": "Tutti i Tipi di Energia",
@@ -182,7 +188,16 @@
     "meta": "Punteggio meta",
     "winRate": "Tasso di Vittoria",
     "latestExpansionCards": "Carte dall'ultima espansione",
-    "latestExpansionCardsAny": "Qualsiasi"
+    "latestExpansionCardsAny": "Qualsiasi",
+    "pokemonType": "Tipo di Pokémon",
+    "pokemonTypeAny": "Qualsiasi tipo",
+    "pokemonTypeMode": "Modalità tipo",
+    "includeType": "Includi questo tipo",
+    "excludeType": "Escludi questo tipo",
+    "builtOnEnergy": "Costruito su energia",
+    "builtOnEnergyAny": "Qualsiasi energia",
+    "attackingEnergy": "Energia di attacco",
+    "supporterExplanation": "I filtri di questa pagina sono per i Supporter: tipo di Pokémon, energia di base, energia d’attacco, carte EX, quantità di mazzi, ordinamento e carte dell’espansione più recente. Accedi con l’accesso Supporter per usarli."
   },
   "expansionList": {
     "viewLabel": "Ordina per",
@@ -191,10 +206,10 @@
   },
   "window": {
     "label": "Periodo",
-    "10d": "10 giorni",
-    "20d": "20 giorni",
-    "30d": "30 giorni",
-    "all": "Sempre"
+    "10d": "10d",
+    "20d": "20d",
+    "30d": "30d",
+    "all": "Da {{id}}"
   },
   "statistics": {
     "trends": "Tendenze del Meta",
@@ -211,7 +226,10 @@
     "noTrends": "I dati sulle tendenze non sono disponibili al momento.",
     "noMovement": "Nessun movimento di mazzi in questo periodo.",
     "movementPremium": "Il movimento è mostrato per i 10 mazzi migliori. I sostenitori lo vedono per ogni mazzo.",
-    "introGeneric": "Analizza il metagioco attuale di Pokémon TCG Pocket con dati storici in tempo reale e mappe di calore degli scontri tra archetipi. Questi dati mostrano come cambiano nel tempo la popolarità dei mazzi e i tassi di vittoria."
+    "introGeneric": "Analizza il metagioco attuale di Pokémon TCG Pocket con dati storici in tempo reale e mappe di calore degli scontri tra archetipi. Questi dati mostrano come cambiano nel tempo la popolarità dei mazzi e i tassi di vittoria.",
+    "windowUnavailable": "Le statistiche non sono disponibili per il periodo {{window}} al momento.",
+    "gamesColumn": "Partite",
+    "windowLocked": "La finestra {{window}} è solo per i Supporter. Accedi con l’accesso Supporter per vedere le sue statistiche."
   },
   "bestDeckFinder": {
     "title": "Trova il Tuo Miglior Mazzo",
@@ -237,7 +255,8 @@
     "privacy": "Informativa sulla Privacy",
     "privacySettings": "Impostazioni privacy",
     "feedback": "Feedback",
-    "build": "Versione"
+    "build": "Versione",
+    "preview": "Anteprima"
   },
   "feedback": {
     "title": "Invia un feedback",
@@ -406,13 +425,13 @@
   },
   "gameCounts": {
     "title": "Partite di torneo effettive",
-    "body": "I conteggi delle partite sono stime dei totali esatti. Ogni artefatto copre una finestra fissa, attualmente 20 giorni nella vista predefinita, e ogni partita all'interno di una finestra ha lo stesso peso. Cambiare finestra cambia quali partite contano, non quanto pesa ciascuna."
+    "body": "I conteggi delle partite sono stime dei totali esatti. Ogni artefatto copre una finestra fissa, attualmente 30 giorni nella vista predefinita, e ogni partita all'interno di una finestra ha lo stesso peso. Cambiare finestra cambia quali partite contano, non quanto pesa ciascuna."
   },
   "windowDays": {
     "10d": "10 giorni",
     "20d": "20 giorni",
     "30d": "30 giorni",
-    "all": "tutto il periodo"
+    "all": "dall'espansione corrente"
   },
   "deckHub": {
     "title": "Mazzo {{name}}",
@@ -420,7 +439,8 @@
     "liveSummary_other": "{{count}} varianti attive nel meta attuale, con le liste più forti per prime",
     "notInMeta": "Non presente nel meta {{expansion}} attuale. Consulta la lista dei tier per le classifiche attuali",
     "expansionFallback": "espansione",
-    "unavailable": "Le statistiche dei mazzi in tempo reale non sono disponibili al momento. L'archivio qui sotto è comunque aggiornato",
+    "unavailable": "Le statistiche dei mazzi in tempo reale non sono disponibili per la finestra {{window}} al momento.",
+    "cardBreakdownUnavailable": "I dati dell'archivio dei mazzi non sono disponibili per la finestra {{window}} al momento.",
     "seenFrom": "Visto dal {{from}} al {{to}}",
     "winRate": "{{value}}% di vittorie",
     "metaShare": "{{value}}% del meta",
@@ -457,7 +477,31 @@
     "variantWinRate": "Percentuale di vittorie della variante",
     "variantShare": "Quota meta della variante",
     "coreScope_one": "Questo archetipo ha {{count}} variante registrata.",
-    "coreScope_other": "Questo archetipo ha {{count}} varianti registrate."
+    "coreScope_other": "Questo archetipo ha {{count}} varianti registrate.",
+    "cardBreakdown": "Ripartizione delle carte",
+    "cardBreakdownScope": "In {{total}} liste pubblicate ({{window}}).",
+    "noPublishedLists": "Nessuna lista pubblicata per questo archetipo nel periodo selezionato.",
+    "inclusionLine": "in {{inclusions}} liste su {{total}} · {{percent}}%",
+    "showRareCards_one": "Mostra {{count}} carta più rara (sotto il 10%)",
+    "showRareCards_other": "Mostra {{count}} carte più rare (sotto il 10%)",
+    "hideRareCards": "Nascondi le carte più rare",
+    "group": {
+      "Pokemon": "Pokémon",
+      "Supporter": "Sostenitori",
+      "Item": "Oggetti",
+      "Tool": "Strumenti",
+      "Stadium": "Stadi",
+      "Other": "Altre carte"
+    },
+    "copiesLine_one": "1 copia in {{listsPhrase}}",
+    "copiesLine_other": "{{count}} copie in {{listsPhrase}}",
+    "listsLine_one": "{{count}} lista",
+    "listsLine_other": "{{count}} liste",
+    "archiveEra": "Era dell’archivio",
+    "archiveEraAll": "Tutte le ere",
+    "archiveEraScope": "Appartenenze archiviate congelate per questa era di espansione. Le date e la quota massima coprono l'intera cronologia di ogni variante.",
+    "archiveEraLocked": "Questo filtro d’archivio è solo per i sostenitori.",
+    "archiveEraEmpty": "Nessuna variante archiviata è stata vista in questa era."
   },
   "expansionPage": {
     "home": "Pagina iniziale",
@@ -478,6 +522,7 @@
   "loadError": {
     "title": "Caricamento non riuscito",
     "message": "Impossibile caricare i punteggi delle carte. Riprova.",
+    "windowUnavailable": "I punteggi delle carte non sono disponibili per la finestra {{window}} al momento.",
     "retry": "Riprova",
     "errorTitle": "Qualcosa è andato storto",
     "errorMessage": "Questa parte del sito non è stata caricata. Di solito basta ricaricare. Di solito.",
@@ -496,7 +541,7 @@
     "statLabel": "Statistica",
     "statsCaption": "Statistiche del deck",
     "headToHead": "Testa a testa",
-    "matchupsUnavailable": "I dati sugli scontri non sono disponibili al momento.",
+    "matchupsUnavailable": "I dati sugli scontri per la finestra {{window}} non sono disponibili al momento.",
     "matchupsLoading": "Caricamento degli scontri",
     "noGames": "Non ci sono partite registrate tra questi deck in questo periodo.",
     "cardsHeading": "Liste delle carte",
@@ -522,9 +567,11 @@
   "common": {
     "loading": "Caricamento...",
     "loadError": "Errore durante il caricamento dei dati: {{message}}",
+    "loadErrorWindow": "I dati del mazzo non sono disponibili per la finestra {{window}} al momento. {{message}}",
     "all": "Tutte",
     "noCards": "Nessuna carta trovata",
-    "noDecks": "Nessun mazzo trovato"
+    "noDecks": "Nessun mazzo trovato",
+    "metaShareUnavailable": "La quota meta e i conteggi delle partite non sono disponibili per la finestra {{window}} al momento."
   },
   "pilotGuide": {
     "reviewed": "Revisionato {{date}}",

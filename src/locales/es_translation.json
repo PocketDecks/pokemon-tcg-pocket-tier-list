@@ -11,7 +11,9 @@
     "primaryNav": "Navegación principal",
     "selectLanguage": "Seleccionar idioma",
     "switchToLight": "Cambiar al modo claro",
-    "switchToDark": "Cambiar al modo oscuro"
+    "switchToDark": "Cambiar al modo oscuro",
+    "lockedOption": "Solo para Supporter. 10d y la ventana de la expansión actual son ventanas de Supporter.",
+    "lockedOptionFree": "Inicia sesión gratis para 20d. Los Supporter obtienen 10d y la ventana de la expansión actual."
   },
   "premium": {
     "title": "Colaborador",
@@ -19,7 +21,7 @@
     "perksLead": "Los colaboradores tienen:",
     "perks": {
       "noAds": "Sin anuncios",
-      "windows": "Ventanas de 30 días y de todo el tiempo",
+      "windows": "Vistas de 10 días y desde la expansión actual",
       "filters": "Filtros de mazos por energía y sin EX",
       "rankings": "Clasificaciones por popularidad o fuerza",
       "decks": "Hasta 100 mazos en la Tier List",
@@ -113,9 +115,10 @@
     "metaShareTooltip": "Cuota de partidas válidas ± cambio semanal",
     "showTooltip": "Mostrar explicación",
     "energyUsed": "Energía usada",
-    "matchupsUnavailable": "Los datos del mazo no se cargaron. Recarga la página para intentarlo de nuevo.",
+    "matchupsUnavailable": "Los datos de enfrentamientos para la ventana {{window}} no se cargaron. Recarga la página para intentarlo de nuevo.",
     "matchupsLoading": "Cargando enfrentamientos",
     "loading": "Cargando mazo",
+    "loadUnavailable": "Los datos del mazo no están disponibles para la ventana {{window}} ahora. Prueba otra ventana arriba.",
     "shareQrPanel": "Código de mazo y código QR",
     "shareQrTitle": "compartir QR",
     "shareQrHeading": "Escanea para importar este mazo",
@@ -124,7 +127,7 @@
     "shareQrCopied": "¡Copiado!",
     "shareQrDownload": "Descargar QR",
     "premiumGateTitle": "Este mazo solo aparece en un periodo para colaboradores",
-    "premiumGateBody": "Figura en las vistas de 30 días y de todo el tiempo, que son para colaboradores.",
+    "premiumGateBody": "Figura en las vistas de 10 días y desde la expansión actual, que son para colaboradores.",
     "premiumGateAction": "¡Hazte colaborador!",
     "missingHeading": "Ausentes de tu colección",
     "missingOtherMarks": "{{count}} marcas más en cartas fuera de esta lista",
@@ -156,7 +159,10 @@
     "shareOnTwitter": "Publicar en Twitter",
     "shareOnBluesky": "Publicar en Bluesky",
     "shareOverviewAction": "Resumen del deck",
-    "cardRemovedStatus": "Eliminada: {{card}}. La lista siguiente se actualizó."
+    "cardRemovedStatus": "Eliminada: {{card}}. La lista siguiente se actualizó.",
+    "finderGateShrug": "Inicia sesión para crear tu mazo",
+    "finderGateBody": "El Best Deck Finder necesita un inicio de sesión gratuito con Google. Las clasificaciones siguen abiertas para todos; crear y comparar tu propia lista es la función de la cuenta.",
+    "finderGateAction": "Iniciar sesión con Google"
   },
   "energyDropdown": {
     "all": "Todos los tipos de Energía",
@@ -182,7 +188,16 @@
     "meta": "Puntuación meta",
     "winRate": "Tasa de victoria",
     "latestExpansionCards": "Cartas de la expansión más reciente",
-    "latestExpansionCardsAny": "Cualquiera"
+    "latestExpansionCardsAny": "Cualquiera",
+    "pokemonType": "Tipo de Pokémon",
+    "pokemonTypeAny": "Cualquier tipo",
+    "pokemonTypeMode": "Modo de tipo",
+    "includeType": "Incluir este tipo",
+    "excludeType": "Excluir este tipo",
+    "builtOnEnergy": "Construido sobre energía",
+    "builtOnEnergyAny": "Cualquier energía",
+    "attackingEnergy": "Energía de ataque",
+    "supporterExplanation": "Los filtros de esta página son para Supporter: tipo de Pokémon, energía de construcción, energía de ataque, cartas EX, cantidad de mazos, orden y cartas de la expansión más reciente. Inicia sesión con acceso Supporter para usarlos."
   },
   "expansionList": {
     "viewLabel": "Ordenar por",
@@ -191,10 +206,10 @@
   },
   "window": {
     "label": "Periodo",
-    "10d": "10 días",
-    "20d": "20 días",
-    "30d": "30 días",
-    "all": "Todo el tiempo"
+    "10d": "10d",
+    "20d": "20d",
+    "30d": "30d",
+    "all": "Desde {{id}}"
   },
   "statistics": {
     "trends": "Tendencias del meta",
@@ -211,7 +226,10 @@
     "noTrends": "Los datos de tendencias no están disponibles ahora mismo.",
     "noMovement": "No hay movimiento de mazos en este periodo.",
     "movementPremium": "El movimiento se muestra para los 10 mejores mazos. Los colaboradores lo ven para todos los mazos.",
-    "introGeneric": "Analiza el metajuego actual de Pokémon TCG Pocket con datos históricos en vivo y mapas de calor de enfrentamientos entre arquetipos. Estos datos muestran cómo cambian con el tiempo la popularidad de los mazos y las tasas de victoria."
+    "introGeneric": "Analiza el metajuego actual de Pokémon TCG Pocket con datos históricos en vivo y mapas de calor de enfrentamientos entre arquetipos. Estos datos muestran cómo cambian con el tiempo la popularidad de los mazos y las tasas de victoria.",
+    "windowUnavailable": "Las estadísticas no están disponibles para el periodo {{window}} ahora.",
+    "gamesColumn": "Partidas",
+    "windowLocked": "La ventana {{window}} es solo para Supporter. Inicia sesión con acceso Supporter para ver sus estadísticas."
   },
   "bestDeckFinder": {
     "title": "Encuentra tu mejor mazo",
@@ -237,7 +255,8 @@
     "privacy": "Política de privacidad",
     "privacySettings": "Configuración de privacidad",
     "feedback": "Comentarios",
-    "build": "Versión"
+    "build": "Versión",
+    "preview": "Vista previa"
   },
   "feedback": {
     "title": "Enviar comentarios",
@@ -406,13 +425,13 @@
   },
   "gameCounts": {
     "title": "Partidas de torneo efectivas",
-    "body": "Los recuentos de partidas son estimaciones de los totales exactos. Cada artefacto cubre una ventana fija, actualmente 20 días en la vista predeterminada, y cada partida dentro de una ventana pesa lo mismo. Cambiar de ventana cambia qué partidas cuentan, no cuánto pesa cada una."
+    "body": "Los recuentos de partidas son estimaciones de los totales exactos. Cada artefacto cubre una ventana fija, actualmente 30 días en la vista predeterminada, y cada partida dentro de una ventana pesa lo mismo. Cambiar de ventana cambia qué partidas cuentan, no cuánto pesa cada una."
   },
   "windowDays": {
     "10d": "10 días",
     "20d": "20 días",
     "30d": "30 días",
-    "all": "todo el periodo"
+    "all": "desde la expansión actual"
   },
   "deckHub": {
     "title": "Mazo {{name}}",
@@ -420,7 +439,8 @@
     "liveSummary_other": "{{count}} variantes activas en el meta actual, con las listas más fuertes primero",
     "notInMeta": "No está en el meta de {{expansion}} actual. Consulta la lista de niveles para ver los rankings actuales",
     "expansionFallback": "expansión",
-    "unavailable": "Las estadísticas de mazos en directo no están disponibles ahora. El archivo de abajo sigue actualizado",
+    "unavailable": "Las estadísticas de mazos en directo no están disponibles para la ventana {{window}} ahora.",
+    "cardBreakdownUnavailable": "Los datos del archivo de mazos no están disponibles para la ventana {{window}} ahora.",
     "seenFrom": "Visto desde {{from}} hasta {{to}}",
     "winRate": "{{value}}% de victorias",
     "metaShare": "{{value}}% del meta",
@@ -457,7 +477,31 @@
     "variantWinRate": "Porcentaje de victorias de la variante",
     "variantShare": "Cuota de meta de la variante",
     "coreScope_one": "Este arquetipo tiene {{count}} variante registrada.",
-    "coreScope_other": "Este arquetipo tiene {{count}} variantes registradas."
+    "coreScope_other": "Este arquetipo tiene {{count}} variantes registradas.",
+    "cardBreakdown": "Desglose de cartas",
+    "cardBreakdownScope": "En {{total}} listas publicadas ({{window}}).",
+    "noPublishedLists": "Aún no hay listas publicadas para este arquetipo en el periodo seleccionado.",
+    "inclusionLine": "en {{inclusions}} de {{total}} listas · {{percent}}%",
+    "showRareCards_one": "Mostrar {{count}} carta menos frecuente (menos del 10 %)",
+    "showRareCards_other": "Mostrar {{count}} cartas menos frecuentes (menos del 10 %)",
+    "hideRareCards": "Ocultar cartas menos frecuentes",
+    "group": {
+      "Pokemon": "Pokémon",
+      "Supporter": "Partidarios",
+      "Item": "Objetos",
+      "Tool": "Herramientas",
+      "Stadium": "Estadios",
+      "Other": "Otras cartas"
+    },
+    "copiesLine_one": "1 copia en {{listsPhrase}}",
+    "copiesLine_other": "{{count}} copias en {{listsPhrase}}",
+    "listsLine_one": "{{count}} lista",
+    "listsLine_other": "{{count}} listas",
+    "archiveEra": "Era del archivo",
+    "archiveEraAll": "Todas las eras",
+    "archiveEraScope": "Membresías de archivo congeladas para esta era de expansión. Las fechas y la cuota máxima cubren el historial completo de cada variante.",
+    "archiveEraLocked": "Este filtro de archivo es solo para colaboradores.",
+    "archiveEraEmpty": "No se vieron variantes archivadas en esta era."
   },
   "expansionPage": {
     "home": "Inicio",
@@ -478,6 +522,7 @@
   "loadError": {
     "title": "Error al cargar",
     "message": "No se pudieron cargar las puntuaciones de cartas. Inténtalo de nuevo.",
+    "windowUnavailable": "Las puntuaciones de cartas no están disponibles para la ventana {{window}} ahora.",
     "retry": "Reintentar",
     "errorTitle": "Algo salió mal",
     "errorMessage": "Esta parte del sitio no se pudo cargar. Recargar suele resolverlo. Normalmente.",
@@ -496,7 +541,7 @@
     "statLabel": "Dato",
     "statsCaption": "Estadísticas del deck",
     "headToHead": "Cara a cara",
-    "matchupsUnavailable": "Los datos de enfrentamientos no están disponibles ahora mismo.",
+    "matchupsUnavailable": "Los datos de enfrentamientos para la ventana {{window}} no están disponibles ahora mismo.",
     "matchupsLoading": "Cargando enfrentamientos",
     "noGames": "No hay partidas registradas entre estos decks en este periodo.",
     "cardsHeading": "Listas de cartas",
@@ -522,9 +567,11 @@
   "common": {
     "loading": "Cargando...",
     "loadError": "Error al cargar los datos: {{message}}",
+    "loadErrorWindow": "Los datos del mazo no están disponibles para la ventana {{window}} ahora. {{message}}",
     "all": "Todas",
     "noCards": "No se encontraron cartas",
-    "noDecks": "No se encontraron mazos"
+    "noDecks": "No se encontraron mazos",
+    "metaShareUnavailable": "La cuota meta y los recuentos de partida no están disponibles para la ventana {{window}} ahora."
   },
   "pilotGuide": {
     "reviewed": "Revisado {{date}}",

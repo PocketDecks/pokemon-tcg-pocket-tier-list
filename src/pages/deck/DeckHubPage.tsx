@@ -1,5 +1,6 @@
 import styled from "styled-components";
-import { Link, useParams } from "react-router";
+import { useEffect, useRef, useState } from "react";
+import { Link, useParams, useSearchParams } from "react-router";
 import { useTranslation } from "react-i18next";
 import { useMarkContentReady } from "../../ads/ContentReadyContext";
 import { archiveForHub } from "../../app/deck-archive";
@@ -8,24 +9,36 @@ import { LocaleLink, useLocaleHref } from "../../app/locale-link";
 import useDeckHref from "../../app/use-deck-href";
 import { hubDisplayName, hubSeenRange } from "../../app/deck-archetype";
 import { deckDisplayName, variantDisplayName } from "../../app/deck-display";
+import { deckArchetypeSlug } from "../../app/deck-archetype";
 import { useDecks, useMatchups } from "../../app/use-decks";
+import { useMetaWindow } from "../../app/use-meta-window";
 import { dateLocale } from "../../app/format-rankings-date";
 import { comparePowerDescending } from "../../app/ranked-deck";
 import { useHubFile } from "../../app/use-hub-file";
+import { useAccountState } from "../../app/use-is-premium";
 import { CARDS_BY_ID } from "../../app/cards-api";
 import { matrixColourFor, matrixInk } from "../../app/matrix-colour";
 import { useTheme } from "../../app/use-theme";
 import { matrixScale } from "../../styles/theme-tokens";
 import { MIN_MATCHUP_GAMES } from "../../app/config";
 import { newestCoveredExpansion } from "../../app/expansion-feed.mjs";
+import { isListedExpansion } from "../../app/expansion-policy.mjs";
 import { ALL_EXPANSIONS } from "../../app/constants";
 import DeckArt from "../../components/DeckArt";
+import WindowToggle from "../../components/WindowToggle";
+import Dropdown from "../../components/Dropdown";
+import useWindowSearchParam from "../../app/use-window-search-param";
 import SeoContent from "../../components/SeoContent";
 import DeckHubHeadTags, { type HubHeadStatus } from "./DeckHubHeadTags";
 import CoreCardSection from "./CoreCardSection";
 import NotFoundPage from "../not-found/NotFoundPage";
 import {
+  aggregateCards,
+  archiveErasForRecord,
+  visibleArchiveRecords,
   archetypeTotals,
+  isFoldedCard,
+  resolvableListCount,
   sharedCoreCards,
   hubPeak,
   mostIncluded,
@@ -39,6 +52,11 @@ const Page = styled.div`
   max-width: 100rem;
   margin: 0 auto;
   padding: 4rem 2.4rem 8rem;
+  box-sizing: border-box;
+
+  @media (max-width: 900px) {
+    padding: 3.2rem 1.6rem 6.4rem;
+  }
 `;
 
 const Header = styled.header`
@@ -51,6 +69,41 @@ const Header = styled.header`
 const Title = styled.h1`
   font-size: clamp(2.8rem, 5vw, 4.8rem);
   line-height: 1.1;
+`;
+
+
+const HubHero = styled.div`
+  display: flex;
+  align-items: center;
+  gap: 2rem;
+  margin-bottom: 2.4rem;
+  min-width: 0;
+
+  @media (max-width: 600px) {
+    gap: 1.4rem;
+  }
+`;
+
+const HubHeroArt = styled.span`
+  display: flex;
+  flex-shrink: 0;
+
+  & > * {
+    border-radius: 1.2rem;
+  }
+
+  @media (max-width: 600px) {
+    & > * {
+      width: 5.6rem;
+      height: 5.6rem;
+    }
+  }
+`;
+
+const HubHeroBody = styled.div`
+  min-width: 0;
+  display: grid;
+  gap: 0.8rem;
 `;
 
 const Summary = styled.p`
@@ -202,6 +255,80 @@ const SectionTitle = styled.h2`
   }
 `;
 
+const AggregateGroup = styled.h3`
+  margin: 2.4rem 0 1rem;
+  color: var(--text-muted);
+  font-size: 1.2rem;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+`;
+
+const AggregateRow = styled.li`
+  display: flex;
+  align-items: center;
+  gap: 1.2rem;
+  padding: 1rem 0;
+  border-bottom: 1px solid var(--line);
+  font-size: 1.5rem;
+  min-width: 0;
+
+  @media (max-width: 600px) {
+    flex-wrap: wrap;
+    row-gap: 0.4rem;
+  }
+`;
+
+const AggregateName = styled.span`
+  flex: 1 1 auto;
+  min-width: 0;
+`;
+
+const AggregateFigure = styled.span`
+  flex-shrink: 0;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+
+  @media (max-width: 600px) {
+    flex-shrink: 1;
+    flex-basis: 100%;
+    min-width: 0;
+    overflow-wrap: anywhere;
+    text-align: left;
+  }
+`;
+
+const AggregateIcon = styled.span`
+  display: inline-flex;
+  flex-shrink: 0;
+  border-radius: 0.5rem;
+  overflow: hidden;
+  background: var(--fill-hover);
+  align-self: center;
+`;
+
+const FoldButton = styled.button`
+  display: inline-flex;
+  align-items: center;
+  gap: 0.8rem;
+  min-height: 4.4rem;
+  margin-top: 1.6rem;
+  padding: 0.8rem 1.6rem;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--main);
+  font: inherit;
+  font-size: 1.4rem;
+  font-weight: 600;
+  cursor: pointer;
+
+  &:hover {
+    background: var(--fill-hover);
+  }
+`;
+
 const SubTitle = styled.h3`
   margin-bottom: 0.6rem;
   color: var(--text-muted);
@@ -330,6 +457,32 @@ const Muted = styled.p`
   font-size: 1.4rem;
 `;
 
+const HubNotice = styled.p`
+  margin: 0 0 1.6rem;
+  padding: 1.2rem 1.4rem;
+  border: 1px solid var(--line-strong);
+  border-radius: 1rem;
+  background: var(--surface-sunk);
+  color: var(--text-muted);
+  font-size: 1.4rem;
+  line-height: 1.5;
+`;
+
+const ArchiveEraControls = styled.div`
+  display: grid;
+  gap: 0.8rem;
+  margin: 0 0 1.6rem;
+  max-width: 42rem;
+`;
+
+const ArchiveEraLabel = styled.label`
+  color: var(--text-muted);
+  font-size: 1.3rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+`;
+
 const Actions = styled.nav`
   display: flex;
   flex-wrap: wrap;
@@ -360,8 +513,26 @@ const shareText = (value: number) => (value > 0 && value < 0.0005 ? "<0.1" : per
 
 const HubPage = () => {
   const { deckId: hubSlug } = useParams();
-  const { status, decks, rawDecks, currentDeckIds, metaShareBySlug } = useDecks();
-  const { matchupsByName, loading: matchupsLoading } = useMatchups();
+  const { status, decks, rawDecks, currentDeckIds, metaShareBySlug, metaShareUnavailable } = useDecks();
+  const { matchupsByName, loading: matchupsLoading, error: matchupsError } = useMatchups();
+  const { window: metaWindowForHub } = useMetaWindow();
+  useWindowSearchParam();
+  const [searchParams, setSearchParams] = useSearchParams();
+  const [showAllAggregated, setShowAllAggregated] = useState(false);
+  const requestedArchiveEra = searchParams.get("era") ?? "";
+  const setArchiveEra = (nextEra: string) => {
+    const next = new URLSearchParams(searchParams);
+    if (nextEra === "") next.delete("era");
+    else next.set("era", nextEra);
+    setSearchParams(next, { replace: true });
+  };
+  const previousHubSlug = useRef<string | undefined>(hubSlug);
+  useEffect(() => {
+    if (previousHubSlug.current === hubSlug) return;
+    previousHubSlug.current = hubSlug;
+    setShowAllAggregated(false);
+  }, [hubSlug]);
+  const account = useAccountState();
   const { t, i18n } = useTranslation();
   const { theme } = useTheme();
   const scale = matrixScale[theme];
@@ -392,7 +563,7 @@ const HubPage = () => {
     );
   const latest = newestCoveredExpansion(ALL_EXPANSIONS, decks);
   const contentReady =
-    variants.length === 0 || (hub !== undefined && !matchupsLoading);
+    variants.length === 0 || ((hub !== undefined || hubQuery.isError) && !matchupsLoading);
   useMarkContentReady(status !== "loading" && contentReady);
 
   if (!hubSlug || variants.length === 0) return <NotFoundPage />;
@@ -402,10 +573,34 @@ const HubPage = () => {
   const headStatus: HubHeadStatus =
     decks === null ? "unknown" : liveVariants.length > 0 ? "live" : "retired";
   const records = hub?.variants ?? [];
+  const datedExpansions = ALL_EXPANSIONS
+    .filter((expansion) => expansion.release_date && isListedExpansion(expansion))
+    .sort((a, b) => (a.release_date as string).localeCompare(b.release_date as string));
+  const archiveEras = datedExpansions.map((expansion, index) => ({
+    id: expansion.id,
+    name: expansion.name,
+    start: expansion.release_date as string,
+    end: datedExpansions[index + 1]?.release_date ?? null,
+  }));
+  const erasWithRecords = new Set(
+    records.flatMap((record) => archiveErasForRecord(record, archiveEras))
+  );
+  const offeredArchiveEras = archiveEras.filter((era) => erasWithRecords.has(era.id));
+  const selectedArchiveEra = offeredArchiveEras.some((era) => era.id === requestedArchiveEra)
+    ? requestedArchiveEra
+    : "";
+  const visibleRecords = account === "supporter" && selectedArchiveEra !== ""
+    ? visibleArchiveRecords(records, selectedArchiveEra, archiveEras)
+    : records;
   const recordSeen = hubSeenRange(records.length > 0 ? records : variants);
   const strongest = liveVariants[0];
   const strongestDeck = strongest
     ? liveBySlug.get(strongest.variant) ?? currentById.get(strongest.variant)
+    : undefined;
+  const strongestRaw = strongest ? currentById.get(strongest.variant) : undefined;
+  const strongestResolved = strongest
+    ? (liveBySlug.get(strongest.variant) ??
+      (strongestRaw ? resolveDeckDetail([strongestRaw], strongest.variant, {})?.deck : undefined))
     : undefined;
   const strongestShare = strongest ? metaShareBySlug?.[strongest.variant]?.share : undefined;
   const coreCards = sharedCoreCards(records.map((record) => record.cards));
@@ -414,6 +609,21 @@ const HubPage = () => {
     return entry ? [{ ...card, name: entry.name, image: entry.image }] : [];
   });
   const coreIds = new Set(coreCards.map((card) => card.id));
+  const publishedLists = (rawDecks ?? [])
+    .filter((deck) => deckArchetypeSlug(deck.name) === hubSlug)
+    .flatMap((deck) => (deck.lists ?? []).map((list) => list.cards));
+  const aggregateTotal = resolvableListCount(publishedLists, (id) => {
+    const card = CARDS_BY_ID.get(id);
+    return card ? { supertype: card.supertype, subtype: card.type } : undefined;
+  });
+  const aggregated = aggregateCards(publishedLists, (id) => {
+    const card = CARDS_BY_ID.get(id);
+    return card ? { supertype: card.supertype, subtype: card.type } : undefined;
+  });
+  const visibleAggregated = showAllAggregated
+    ? aggregated
+    : aggregated.filter((row) => !isFoldedCard(row.percent));
+  const foldedCount = aggregated.length - visibleAggregated.length;
   const matchups = strongestDeck
     ? pickMatchups(matchupsByName?.[strongestDeck.name], strongestDeck.name, liveNames, MIN_MATCHUP_GAMES, 3)
     : { best: [], worst: [] };
@@ -553,9 +763,17 @@ const HubPage = () => {
     <Page>
       <DeckHubHeadTags name={name} slug={hubSlug ?? ""} status={headStatus} />
       <Header>
-        <Title>{t("deckHub.title", { name })}</Title>
+        <HubHero>
+          <HubHeroArt aria-hidden="true">
+            {strongestResolved && <DeckArt src={strongestResolved.iconPrimary?.image} size={7.2} />}
+          </HubHeroArt>
+          <HubHeroBody>
+            <Title>{t("deckHub.title", { name })}</Title>
+          </HubHeroBody>
+        </HubHero>
+        <WindowToggle />
         {status === "loading" ? null : decks === null ? (
-          <Summary>{t("deckHub.unavailable")}</Summary>
+          <Summary>{t("deckHub.unavailable", { window: t(`window.${metaWindowForHub}`) })}</Summary>
         ) : liveVariants.length > 0 ? (
           <Summary>{t("deckHub.liveSummary", { count: liveVariants.length })}</Summary>
         ) : (
@@ -570,6 +788,16 @@ const HubPage = () => {
           })}
         </History>
       </Header>
+      {metaShareUnavailable && (
+        <HubNotice role="status">
+          {t("common.metaShareUnavailable", { window: t(`window.${metaWindowForHub}`) })}
+        </HubNotice>
+      )}
+      {matchupsError && (
+        <HubNotice role="status">
+          {t("deckPage.matchupsUnavailable", { window: t(`window.${metaWindowForHub}`) })}
+        </HubNotice>
+      )}
       {stats.length > 0 && (
         <Stats>
           {stats.map((stat) => (
@@ -611,8 +839,15 @@ const HubPage = () => {
           })}
         </List>
       )}
-      {hub && (
+      {(hub || hubQuery.isError) && (
         <>
+          {hubQuery.isError ? (
+            <Section>
+              <SectionTitle>{t("deckHub.cardBreakdown")}</SectionTitle>
+              <Muted>{t("deckHub.cardBreakdownUnavailable", { window: t(`window.${metaWindowForHub}`) })}</Muted>
+            </Section>
+          ) : (
+          <>
           <Section>
             <SectionTitle>{t("deckHub.coreCardsShared")}</SectionTitle>
             <Muted>{t("deckHub.coreScope", { count: records.length })}</Muted>
@@ -620,6 +855,75 @@ const HubPage = () => {
               cards={namedCore}
               empty={<Muted>{t("deckHub.noSharedCoreCards")}</Muted>}
             />
+          </Section>
+          <Section>
+            <SectionTitle>{t("deckHub.cardBreakdown")}</SectionTitle>
+            {status === "loading" ? (
+              <Muted>{t("common.loading")}</Muted>
+            ) : status === "error" ? (
+              <Muted>{t("deckHub.unavailable", { window: t(`window.${metaWindowForHub}`) })}</Muted>
+            ) : aggregateTotal === 0 ? (
+              <Muted>{t("deckHub.noPublishedLists")}</Muted>
+            ) : (
+              <>
+                <Muted>
+                  {t("deckHub.cardBreakdownScope", {
+                    total: aggregateTotal,
+                    window: t(`window.${metaWindowForHub}`),
+                  })}
+                </Muted>
+                {(["Pokemon", "Supporter", "Item", "Tool", "Stadium", "Other"] as const).map((group) => {
+                  const groupRows = visibleAggregated.filter((row) => row.group === group);
+                  if (groupRows.length === 0) return null;
+                  return (
+                    <div key={group}>
+                      <AggregateGroup>{t(`deckHub.group.${group}`)}</AggregateGroup>
+                      <Rows>
+                        {groupRows.map((row) => {
+                          const card = CARDS_BY_ID.get(row.id);
+                          const copiesText = Object.entries(row.copies)
+                            .map(([count, listsWithCount]) =>
+                              t("deckHub.copiesLine", {
+                                count: Number(count),
+                                listsPhrase: t("deckHub.listsLine", { count: listsWithCount }),
+                              })
+                            )
+                            .join(" · ");
+                          return (
+                            <AggregateRow key={row.id}>
+                              <AggregateIcon aria-hidden="true">
+                                <DeckArt src={card?.image} size={3.6} />
+                              </AggregateIcon>
+                              <AggregateName>{card?.name ?? row.id}</AggregateName>
+                              <AggregateFigure>
+                                {t("deckHub.inclusionLine", {
+                                  inclusions: row.inclusions,
+                                  total: aggregateTotal,
+                                  percent: row.percent.toFixed(1),
+                                })}
+                                {" · "}
+                                {copiesText}
+                              </AggregateFigure>
+                            </AggregateRow>
+                          );
+                        })}
+                      </Rows>
+                    </div>
+                  );
+                })}
+                {(foldedCount > 0 || (showAllAggregated && aggregated.some((row) => isFoldedCard(row.percent)))) && (
+                  <FoldButton
+                    type="button"
+                    aria-expanded={showAllAggregated}
+                    onClick={() => setShowAllAggregated((current) => !current)}
+                  >
+                    {showAllAggregated && foldedCount === 0
+                      ? t("deckHub.hideRareCards")
+                      : t("deckHub.showRareCards", { count: foldedCount })}
+                  </FoldButton>
+                )}
+              </>
+            )}
           </Section>
           {strongestDeck && hasMatchups && (
             <Section>
@@ -643,7 +947,11 @@ const HubPage = () => {
           )}
           <Section>
             <SectionTitle>{t("deckHub.similarDecks")}</SectionTitle>
-            {similar.length === 0 ? (
+            {decks === null ? (
+              status === "error" ? (
+                <Muted>{t("deckHub.unavailable", { window: t(`window.${metaWindowForHub}`) })}</Muted>
+              ) : null
+            ) : similar.length === 0 ? (
               <Muted>{t("deckHub.noSimilarDecks")}</Muted>
             ) : (
               <Rows>
@@ -664,8 +972,33 @@ const HubPage = () => {
           </Section>
           <Section>
             <SectionTitle>{t("deckHub.variantHistory")}</SectionTitle>
-            <Rows>
-              {newestFirst(records).map((record) => {
+            <ArchiveEraControls>
+              {account === "supporter" ? (
+                <>
+                  <ArchiveEraLabel htmlFor="archive-era">{t("deckHub.archiveEra")}</ArchiveEraLabel>
+                  <Dropdown
+                    id="archive-era"
+                    value={selectedArchiveEra}
+                    onChange={(event) => setArchiveEra(event.target.value)}
+                  >
+                    <option value="">{t("deckHub.archiveEraAll")}</option>
+                    {offeredArchiveEras.map((era) => (
+                      <option key={era.id} value={era.id}>
+                        {era.name}
+                      </option>
+                    ))}
+                  </Dropdown>
+                  <Muted>{t("deckHub.archiveEraScope")}</Muted>
+                </>
+              ) : account === "loading" ? null : (
+                <Muted>{t("deckHub.archiveEraLocked")}</Muted>
+              )}
+            </ArchiveEraControls>
+            {visibleRecords.length === 0 ? (
+              <Muted>{t("deckHub.archiveEraEmpty")}</Muted>
+            ) : (
+              <Rows>
+                {newestFirst(visibleRecords).map((record) => {
                 const deck = liveBySlug.get(record.variant);
                 const label = variantDisplayName(record.name, deck);
                 const seenText = t("deckHub.seenFrom", {
@@ -695,8 +1028,11 @@ const HubPage = () => {
                   </li>
                 );
               })}
-            </Rows>
+              </Rows>
+            )}
           </Section>
+          </>
+          )}
         </>
       )}
       <Actions>

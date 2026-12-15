@@ -20,7 +20,7 @@ interface Props {
 const TrendsSection = ({ decks, pinnedSeries, onPinnedSeriesChange }: Props) => {
     const { t, i18n } = useTranslation();
     const { window: metaWindow } = useMetaWindow();
-    const { rows, failed } = usePipelineTrends();
+    const { rows, failed, isLoading } = usePipelineTrends();
     const [hoveredSeries, setHoveredSeries] = useState<string | null>(null);
 
     const visibleRows = useMemo(() => {
@@ -46,8 +46,8 @@ const TrendsSection = ({ decks, pinnedSeries, onPinnedSeriesChange }: Props) => 
             </SectionHeader>
 
             <TrendChart
-                data={visibleRows}
-                names={seriesNames}
+                data={isLoading ? [] : visibleRows}
+                names={isLoading ? [] : seriesNames}
                 title={t("statistics.trends")}
                 failed={failed}
                 noDataLabel={t("statistics.noTrends")}

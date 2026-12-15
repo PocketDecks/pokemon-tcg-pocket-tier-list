@@ -93,11 +93,11 @@ const rows: Row[] = [
   ],
 
   // Decks not loaded (decks === null)
-  ["detail for a live variant when decks fail", { decks: null, entryHub: "garchomp" }, "detail"],
+  ["error for a live variant when decks fail", { decks: null, entryHub: "garchomp" }, "error"],
   [
-    "detail for a retired variant when decks fail (no redirect while decks are unknown)",
+    "error for a retired variant when decks fail (no redirect while decks are unknown)",
     { deckId: "umbreon-ex-a4-112&greninja-a1-089", decks: null, entryHub: "umbreon-ex" },
-    "detail",
+    "error",
   ],
   ["hub for a known hub when decks fail", { decks: null, hubHasDecks: true }, "hub"],
   ["not-found for an unknown slug when decks fail", { decks: null }, "not-found"],

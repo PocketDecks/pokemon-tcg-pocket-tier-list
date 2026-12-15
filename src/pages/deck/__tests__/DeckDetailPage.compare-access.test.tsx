@@ -15,10 +15,10 @@ const premiumState = vi.hoisted(() => ({ value: false as boolean | null }));
 
 vi.mock("../../../ads/AdInContent", () => ({ __esModule: true, default: () => null }));
 
-vi.mock("../../../app/use-is-premium", () => ({
-  __esModule: true,
-  default: () => premiumState.value,
-}));
+vi.mock("../../../app/use-is-premium", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("../../../app/use-is-premium")>();
+  return { ...actual, useAccountState: () => "supporter", default: () => premiumState.value };
+});
 
 vi.mock("../../../contexts/AuthContext", () => ({
   __esModule: true,
@@ -30,7 +30,7 @@ vi.mock("../../../app/use-expansions", () => ({ __esModule: true, default: () =>
 vi.mock("../../../data/premium-deck-slugs.json", () => ({
   __esModule: true,
   default: {
-    "venusaur-a1-004&bulbasaur-a1-001": ["30d", "all"],
+    "venusaur-a1-004&bulbasaur-a1-001": ["10d", "all"],
   },
 }));
 
@@ -68,7 +68,7 @@ const renderDetailPage = (deckId: string) =>
     <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
       <UIProvider>
         <MissingContextProvider>
-          <MetaWindowProvider initialWindow="20d">
+          <MetaWindowProvider initialWindow="30d">
             <DecksProvider>
               <ContentReadyProvider>
                 <MemoryRouter initialEntries={[`/deck/${deckId}`]}>

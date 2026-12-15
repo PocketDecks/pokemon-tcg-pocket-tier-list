@@ -2,7 +2,7 @@ import React, { createContext, useContext, useEffect, useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
 import useMissing from "../app/use-missing";
 import useFilters from "../app/use-filters";
-import useIsPremium from "../app/use-is-premium";
+import { useAccountState, windowAllowedForAccount, type AccountState } from "../app/use-is-premium";
 import type { CardType } from "../app/cards-api";
 import useExpansions from "../app/use-expansions";
 import { newestExpansion } from "../app/expansion-policy.mjs";
@@ -42,6 +42,7 @@ interface DecksShared {
   currentDeckIds?: readonly string[] | null;
   metaShare: PipelineMetaShare | null;
   metaShareBySlug: Record<string, MetaShareEntry> | null;
+  metaShareUnavailable?: boolean;
 }
 
 /// `ready` is the only state with a deck list; `error` is reported only while
@@ -59,7 +60,7 @@ export const DecksProvider: React.FC<{ children: React.ReactNode }> = ({
   children,
 }) => {
   const { missingCounts } = useMissing();
-  const { energy, includeEx, deckAmount, sortBy, latestExpansionCards } = useFilters();
+  const { energy, pokemonType, pokemonTypeMode, builtOnEnergy, includeEx, deckAmount, sortBy, latestExpansionCards } = useFilters();
   const expansions = useExpansions();
   const { window } = useMetaWindow();
 
@@ -101,17 +102,23 @@ export const DecksProvider: React.FC<{ children: React.ReactNode }> = ({
     return buildDecks(rawDecks, {
       missingCounts,
       energy,
+      pokemonType,
+      pokemonTypeMode,
+      builtOnEnergy,
       includeEx,
       deckAmount,
       sortBy,
       latestExpansionId,
       latestExpansionCards,
-      applyPairedTrim: energy === null,
+      applyPairedTrim: energy === null && pokemonType === null && builtOnEnergy === null,
     });
   }, [
     rawDecks,
     missingCounts,
     energy,
+    pokemonType,
+    pokemonTypeMode,
+    builtOnEnergy,
     includeEx,
     deckAmount,
     sortBy,
@@ -125,6 +132,7 @@ export const DecksProvider: React.FC<{ children: React.ReactNode }> = ({
       currentDeckIds,
       metaShare: settledMetaShare,
       metaShareBySlug,
+      metaShareUnavailable: shareQuery.isError,
     };
     if (decks !== null) {
       return { ...shared, status: "ready", decks, scoreBaseline };
@@ -140,6 +148,7 @@ export const DecksProvider: React.FC<{ children: React.ReactNode }> = ({
     scoreBaseline,
     settledMetaShare,
     metaShareBySlug,
+    shareQuery.isError,
     decksError,
   ]);
 
@@ -156,14 +165,16 @@ export const useDecks = () => {
   return context;
 };
 
-export const useMatchups = () => {
+export const useMatchups = (enabled = true) => {
   const { window } = useMetaWindow();
-  const isPremium = useIsPremium();
+  const account = useAccountState();
+  const queryOptions = windowQueryOptions(window, account);
   const { data, isLoading, error } = useQuery({
     queryKey: matchupsKey(window),
     queryFn: () => fetchMatchupData(window),
     retry: 1,
-    ...windowQueryOptions(window, isPremium),
+    ...queryOptions,
+    enabled: queryOptions.enabled && enabled,
   });
   useFallbackWhenDenied(error);
   return { matchupsByName: data ?? null, loading: isLoading, error: error ?? null };
@@ -203,33 +214,32 @@ const PREMIUM_LOAD_ATTEMPTS = 3;
 const retryUnlessDenied = (failureCount: number, error: Error): boolean =>
   !(error instanceof PremiumAccessError) && failureCount < PREMIUM_LOAD_ATTEMPTS - 1;
 
-const windowQueryOptions = (window: WindowId, isPremium: boolean | null) => {
-  const options: { enabled: boolean; retry?: typeof retryUnlessDenied } = {
-    enabled: !isPremiumWindow(window) || isPremium === true,
-  };
-  if (isPremiumWindow(window)) options.retry = retryUnlessDenied;
-  return options;
+const windowQueryOptions = (window: WindowId, account: AccountState) => {
+  const enabled = windowAllowedForAccount(account, window);
+  return isPremiumWindow(window)
+    ? { enabled, retry: retryUnlessDenied }
+    : { enabled };
 };
 
-const tierOf = (isPremium: boolean | null): ArtefactTier =>
-  isPremium === true ? "full" : "public";
+const tierOf = (account: AccountState): ArtefactTier =>
+  account === "supporter" ? "full" : "public";
 
 const useDecksData = (window: WindowId) => {
-  const isPremium = useIsPremium();
+  const account = useAccountState();
   return useQuery({
     queryKey: decksKey(window),
     queryFn: () => fetchBestDecks(window),
-    ...windowQueryOptions(window, isPremium),
+    ...windowQueryOptions(window, account),
   });
 };
 
 const useMetaShareData = (window: WindowId) => {
-  const isPremium = useIsPremium();
-  const tier = tierOf(isPremium);
+  const account = useAccountState();
+  const tier = tierOf(account);
   return useQuery({
     queryKey: metaShareKey(window, tier),
     queryFn: () => loadMetaShare(window, tier),
-    ...windowQueryOptions(window, isPremium),
+    ...windowQueryOptions(window, account),
     // Two retries for a failed share load; a denied premium read is not retried.
     retry: retryUnlessDenied,
   });

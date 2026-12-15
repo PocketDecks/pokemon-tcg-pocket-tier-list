@@ -45,7 +45,10 @@ vi.mock("../../ads/useAdBlocked", () => ({
   default: vi.fn((enabled: boolean) => enabled && state.blocked),
 }));
 
-vi.mock("../../app/use-is-premium", () => ({ __esModule: true, default: () => false }));
+vi.mock("../../app/use-is-premium", () => ({ 
+  useAccountState: () => "supporter",
+  windowAllowedForAccount: (_a: string, w: string) => w === "30d",
+__esModule: true, default: () => false }));
 
 // the component imports the hook from ../contexts/meta-window-state;
 // mocking the app/ re-export leaves the real hook in place, so the "10d"
@@ -82,6 +85,8 @@ const strip = (value: string): string =>
   value.replaceAll(/<\/?em>/g, "").replaceAll(/<0>|<\/0>/g, "").replaceAll(/<\/?link>/g, "");
 
 let queryClient: QueryClient;
+
+const DEFAULT_FEED_KEY = ["decks", "30d"] as const;
 
 const mount = (ui: ReactElement) =>
   render(
@@ -467,7 +472,7 @@ describe("shiny actions", () => {
     // key refetches and the rendered target must follow without a remount
     decks.current = [leaderDeck("new-leader-a1-004", 0.9, { powerScore: 90 })];
     await act(async () => {
-      await queryClient.invalidateQueries({ queryKey: ["decks", state.window] });
+      await queryClient.invalidateQueries({ queryKey: DEFAULT_FEED_KEY });
     });
     await waitFor(() =>
       expect(screen.getByRole("link", { name: "POKéMON" }).getAttribute("href")).toBe("/deck/new-leader-a1-004/")
@@ -494,7 +499,7 @@ describe("shiny actions", () => {
     await waitFor(() => expect(screen.getByRole("link", { name: "POKéMON" })).toBeTruthy());
     // the ranking request is the public default window, never the visitor's
     const { fetchBestDecks } = await import("../../app/deck-payload");
-    expect(fetchBestDecks).toHaveBeenCalledWith("20d");
+    expect(fetchBestDecks).toHaveBeenCalledWith("30d");
     expect(screen.getByRole("link", { name: "POKéMON" }).getAttribute("href")).toBe("/deck/gengar-ex-c1-010/");
   });
 
@@ -506,7 +511,7 @@ describe("shiny actions", () => {
     // the mocked hook is the one the component reads, so this case really runs
     // on 10d; the ranking still comes from the public default feed
     const { fetchBestDecks } = await import("../../app/deck-payload");
-    await waitFor(() => expect(fetchBestDecks).toHaveBeenCalledWith("20d"));
+    await waitFor(() => expect(fetchBestDecks).toHaveBeenCalledWith("30d"));
     expect(vi.mocked(fetchBestDecks).mock.calls.some(([window]) => window === "10d")).toBe(false);
     expect(screen.getByRole("link", { name: "FIGHT" })).toBeTruthy();
     expect(screen.getByRole("link", { name: "BAG" })).toBeTruthy();

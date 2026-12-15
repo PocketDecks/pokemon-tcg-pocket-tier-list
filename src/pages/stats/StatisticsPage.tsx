@@ -10,6 +10,8 @@ import { useDecks } from "../../app/use-decks";
 import { latestCoveredExpansion } from "../../app/use-expansions";
 import PageTitle from "../../components/PageTitle";
 import WindowToggle from "../../components/WindowToggle";
+import { useMetaWindow } from "../../app/use-meta-window";
+import useWindowSearchParam from "../../app/use-window-search-param";
 import MatrixSection from "./MatrixSection";
 import MovementSection from "./MovementSection";
 import TrendsSection from "./TrendsSection";
@@ -38,17 +40,19 @@ const ToggleRow = styled.div`
 
     @media (max-width: 600px) {
         width: 100%;
+        justify-content: center;
     }
 `;
 
 const StatisticsPage = () => {
     const { t } = useTranslation();
     const decksState = useDecks();
-    const { decks, metaShare } = decksState;
+    const { decks, metaShare, metaShareUnavailable } = decksState;
     const trendQuery = usePipelineTrends();
     const newest = latestCoveredExpansion(decks);
     const [movementView, setMovementView] = useState<MovementView>("rising");
     const [pinnedSeries, setPinnedSeries] = useState<string | null>(null);
+    useWindowSearchParam();
 
     useMarkContentReady(decksState.status === "ready" && !trendQuery.isLoading);
 
@@ -61,10 +65,26 @@ const StatisticsPage = () => {
     // flight. The build-time prerender snapshots this route with no network
     // data available, so returning early would ship a page whose only content
     // is "Loading..." to crawlers.
+    const { window: activeWindow } = useMetaWindow();
+
     const renderContent = () => {
+        if (trendQuery.locked) {
+            return <Loading>{t("statistics.windowLocked", { window: t(`window.${activeWindow}`) })}</Loading>;
+        }
+        if (trendQuery.failed) {
+            return <Loading>{t("statistics.windowUnavailable", { window: t(`window.${activeWindow}`) })}</Loading>;
+        }
+        if (trendQuery.isLoading) return <Loading>{t("common.loading")}</Loading>;
         if (decksState.status === "loading") return <Loading>{t("common.loading")}</Loading>;
         if (decksState.status === "error") {
-            return <Loading>{t("common.loadError", { message: decksState.error.message })}</Loading>;
+            return (
+                <Loading>
+                    {t("common.loadErrorWindow", {
+                        window: t(`window.${activeWindow}`),
+                        message: decksState.error.message,
+                    })}
+                </Loading>
+            );
         }
         return (
             <>
@@ -76,6 +96,7 @@ const StatisticsPage = () => {
                 <AdInContent placement="statistics" />
                 <MovementSection
                     metaShare={metaShare}
+                    metaShareUnavailable={metaShareUnavailable}
                     decksById={decksById}
                     view={movementView}
                     onViewChange={setMovementView}

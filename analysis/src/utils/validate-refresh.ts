@@ -63,8 +63,8 @@ const readPreviousCount = (
 
 const readNewestDeckDate = (dataDir: string, premiumDir: string): string | null => {
   const metaFiles = [
-    path.join(dataDir, "meta-share-10d.json"),
-    path.join(premiumDir, "meta-share-30d.json"),
+    path.join(premiumDir, "meta-share-10d.json"),
+    path.join(dataDir, "meta-share-30d.json"),
     path.join(premiumDir, "meta-share-all.json"),
   ];
   const dates = metaFiles
@@ -126,13 +126,13 @@ export const validateRefresh = (
   }
 
   const defaultFile = path.join(dataDir, "best-decks.json");
-  const twentyDay = path.join(dataDir, "best-decks-20d.json");
+  const defaultWindowFile = path.join(dataDir, "best-decks-30d.json");
   if (!fs.existsSync(defaultFile)) {
     failures.push("best-decks.json is missing");
   } else if (
-    fs.readFileSync(defaultFile, "utf8") !== fs.readFileSync(twentyDay, "utf8")
+    fs.readFileSync(defaultFile, "utf8") !== fs.readFileSync(defaultWindowFile, "utf8")
   ) {
-    failures.push("best-decks.json differs from best-decks-20d.json");
+    failures.push("best-decks.json differs from best-decks-30d.json");
   }
 
   const images = fs.existsSync(imagesDir)

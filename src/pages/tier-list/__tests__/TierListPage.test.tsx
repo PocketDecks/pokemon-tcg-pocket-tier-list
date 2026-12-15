@@ -67,7 +67,11 @@ vi.mock("../../../app/use-filters", () => ({
   }),
 }));
 
-vi.mock("../../../app/use-is-premium", () => ({ default: () => false }));
+vi.mock("../../../app/use-is-premium", () => ({
+  default: () => false,
+  useAccountState: () => "guest",
+  windowAllowedForAccount: (_account: string, window: string) => window === "30d",
+}));
 vi.mock("../../../ads/ContentReadyContext", () => ({ useMarkContentReady: vi.fn() }));
 vi.mock("../../../ads/AdInContent", () => ({ default: () => null }));
 vi.mock("react-i18next", () => ({

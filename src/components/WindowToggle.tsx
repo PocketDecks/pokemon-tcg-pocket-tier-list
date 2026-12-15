@@ -1,10 +1,24 @@
 import { useTranslation } from "react-i18next";
+import styled from "styled-components";
 import { WINDOW_IDS } from "../types/meta-windows";
 import { META_WINDOW_LABEL_KEYS } from "../app/meta-window";
 import { useAccountState, windowAllowedForAccount } from "../app/use-is-premium";
 import { useMetaWindow } from "../app/use-meta-window";
 import NavIcon from "./NavIcon";
 import SegmentedControl from "./SegmentedControl";
+
+const Bar = styled.div`
+  width: min(160rem, calc(100% - 6rem));
+  margin: 1.6rem auto 0;
+  display: flex;
+  justify-content: flex-end;
+
+  @media (max-width: 900px) {
+    width: calc(100% - 4.8rem);
+    margin-top: 1.2rem;
+    justify-content: center;
+  }
+`;
 
 /**
  * The meta window picker on the settled ladder: guests get 30d, signed-in
@@ -41,8 +55,15 @@ const WindowToggle = () => {
       onChange={setWindow}
       disabled={loading}
       lockedHintKey={account === "guest" ? "a11y.lockedOptionFree" : "a11y.lockedOption"}
+      compact
     />
   );
 };
+
+export const WindowToggleBar = () => (
+  <Bar>
+    <WindowToggle />
+  </Bar>
+);
 
 export default WindowToggle;

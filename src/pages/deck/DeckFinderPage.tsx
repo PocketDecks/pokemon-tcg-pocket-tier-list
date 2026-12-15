@@ -27,7 +27,7 @@ import { buildShareModel } from "../../app/share-model";
 import ShareDeckCode from "../../components/ShareDeckCode";
 import ShareDeckOverview from "../../components/ShareDeckOverview";
 import PageTitle from "../../components/PageTitle";
-import WindowToggle from "../../components/WindowToggle";
+import { WindowToggleBar } from "../../components/WindowToggle";
 import AdInContent from "../../ads/AdInContent";
 import SeoContent from "../../components/SeoContent";
 import { useMarkContentReady } from "../../ads/ContentReadyContext";
@@ -173,7 +173,7 @@ const DeckFinderPage = () => {
   if (authLoading) {
     return (
       <>
-        <WindowToggle />
+        <WindowToggleBar />
         <DeckPageSkeleton showPanel={false} />
       </>
     );
@@ -203,7 +203,7 @@ const DeckFinderPage = () => {
   if (decksState.status === "loading") {
     return (
       <>
-        <WindowToggle />
+        <WindowToggleBar />
         <DeckPageSkeleton showPanel={false} />
       </>
     );
@@ -211,7 +211,7 @@ const DeckFinderPage = () => {
   if (decksState.status === "error") {
     return (
       <>
-        <WindowToggle />
+        <WindowToggleBar />
         <Overlay>{t("deckPage.loadUnavailable", { window: t(`window.${metaWindow}`) })}</Overlay>
       </>
     );
@@ -220,7 +220,7 @@ const DeckFinderPage = () => {
   if (!deck) {
     return (
       <>
-        <WindowToggle />
+        <WindowToggleBar />
       <DeckEmptyState
         shrug={t("deckPage.notEnoughShrug")}
         message={
@@ -260,7 +260,7 @@ const DeckFinderPage = () => {
   return (
     <>
       <PageTitle>{t("header.deckFinderHeading")}</PageTitle>
-      <WindowToggle />
+      <WindowToggleBar />
       <DeckHero deck={deck} tier={tierForDeck(tiers, deck.id)} stats={heroStats} titleAs="h2">
         {relativeScore !== null && (
           <Strength>

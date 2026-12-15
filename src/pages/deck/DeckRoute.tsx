@@ -12,7 +12,7 @@ import DeckHubPage from "./DeckHubPage";
 import DeckPageSkeleton from "./DeckPageSkeleton";
 import DeckPremiumGate from "./DeckPremiumGate";
 import DeckLoadError from "./DeckLoadError";
-import WindowToggle from "../../components/WindowToggle";
+import { WindowToggleBar } from "../../components/WindowToggle";
 import { resolveDeckRoute } from "./resolve-deck-route";
 import NotFoundPage from "../not-found/NotFoundPage";
 
@@ -50,7 +50,7 @@ const DeckRoute = () => {
     case "skeleton":
       return (
         <>
-          <WindowToggle />
+          <WindowToggleBar />
           <DeckPageSkeleton />
         </>
       );

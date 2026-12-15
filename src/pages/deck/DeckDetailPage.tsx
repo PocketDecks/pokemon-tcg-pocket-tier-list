@@ -19,7 +19,7 @@ import { useMetaWindow } from "../../app/use-meta-window";
 import { buildShareModel } from "../../app/share-model";
 import useWindowSearchParam from "../../app/use-window-search-param";
 import ShareDeckCode from "../../components/ShareDeckCode";
-import WindowToggle from "../../components/WindowToggle";
+import { WindowToggleBar } from "../../components/WindowToggle";
 import ShareDeckOverview from "../../components/ShareDeckOverview";
 import Tooltip from "../../components/Tooltip";
 import type { MetaShareEntry } from "../../types/pipeline-data";
@@ -170,7 +170,7 @@ const DeckDetailPage = () => {
   if (decksState.status === "loading") {
     return (
       <>
-        <WindowToggle />
+        <WindowToggleBar />
         <DeckPageSkeleton />
       </>
     );
@@ -178,7 +178,7 @@ const DeckDetailPage = () => {
   if (decksState.status === "error") {
     return (
       <>
-        <WindowToggle />
+        <WindowToggleBar />
         <Overlay>{t("deckPage.loadUnavailable", { window: t(`window.${metaWindow}`) })}</Overlay>
       </>
     );
@@ -186,7 +186,7 @@ const DeckDetailPage = () => {
   if (!derived || !deck) {
     return (
       <>
-        <WindowToggle />
+        <WindowToggleBar />
         <NotFoundPage />
       </>
     );
@@ -195,7 +195,7 @@ const DeckDetailPage = () => {
   if (extinct) {
     return (
       <>
-        <WindowToggle />
+        <WindowToggleBar />
       <DeckEmptyState
         shrug={t("deckPage.extinctShrug")}
         message={
@@ -239,7 +239,7 @@ const DeckDetailPage = () => {
   return (
     <>
       <DeckHeadTags deck={deck} />
-      <WindowToggle />
+      <WindowToggleBar />
       <DeckHero deck={deck} tier={tierForDeck(tiers, deck.id)} stats={heroStats} />
       <DeckActions>
         {compareAllowed ? (

@@ -2,15 +2,16 @@ import styled from "styled-components";
 import { useEffect, useId, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 
-const Container = styled.div`
+const Container = styled.div<{ $compact?: boolean }>`
   display: flex;
   flex-wrap: wrap;
-  gap: 0.4rem;
-  width: 100%;
+  gap: ${(props) => (props.$compact ? "0.2rem" : "0.4rem")};
+  width: ${(props) => (props.$compact ? "fit-content" : "100%")};
+  max-width: 100%;
   background: var(--bg);
   border: 1px solid var(--line-strong);
-  border-radius: 1rem;
-  padding: 0.4rem;
+  border-radius: ${(props) => (props.$compact ? "999px" : "1rem")};
+  padding: ${(props) => (props.$compact ? "0.3rem" : "0.4rem")};
   box-sizing: border-box;
 
   @media (max-width: 900px) {
@@ -18,12 +19,12 @@ const Container = styled.div`
   }
 `;
 
-const ToggleButton = styled.button<{ $active: boolean; $locked?: boolean }>`
+const ToggleButton = styled.button<{ $active: boolean; $locked?: boolean; $compact?: boolean }>`
   display: inline-flex;
   align-items: center;
-  gap: 0.6rem;
-  padding: 0.8rem 1.6rem;
-  border-radius: 0.4rem;
+  gap: ${(props) => (props.$compact ? "0.4rem" : "0.6rem")};
+  padding: ${(props) => (props.$compact ? "0.7rem 1.15rem" : "0.8rem 1.6rem")};
+  border-radius: ${(props) => (props.$compact ? "999px" : "0.4rem")};
   font-size: 1.4rem;
   font-weight: 500;
   background: ${(props) => (props.$active ? "var(--main)" : "transparent")};
@@ -38,8 +39,8 @@ const ToggleButton = styled.button<{ $active: boolean; $locked?: boolean }>`
   }
   transition: background-color 160ms ease-out, color 160ms ease-out;
 
-  flex: 1 1 0;
-  min-width: 0;
+  flex: ${(props) => (props.$compact ? "0 1 auto" : "1 1 0")};
+  min-width: ${(props) => (props.$compact ? "4.4rem" : "0")};
   justify-content: center;
   white-space: normal;
   text-align: center;
@@ -51,12 +52,12 @@ const ToggleButton = styled.button<{ $active: boolean; $locked?: boolean }>`
 
   @media (max-width: 900px) {
     font-size: 1.3rem;
-    padding: 0.8rem 0.4rem;
+    padding: ${(props) => (props.$compact ? "0.8rem 0.9rem" : "0.8rem 0.4rem")};
     min-height: 4.4rem;
   }
 
   @media (max-width: 380px) {
-    padding: 0.8rem 0.2rem;
+    padding: ${(props) => (props.$compact ? "0.8rem 0.65rem" : "0.8rem 0.2rem")};
     gap: 0.2rem;
     font-size: 1.25rem;
     min-height: 4.4rem;
@@ -84,6 +85,7 @@ interface Props<T extends string> {
   onChange: (value: T) => void;
   disabled?: boolean;
   lockedHintKey?: string;
+  compact?: boolean;
 }
 
 const LockedHint = styled.p`
@@ -95,7 +97,7 @@ const LockedHint = styled.p`
   line-height: 1.4;
 `;
 
-const SegmentedControl = <T extends string>({ label, options, value, onChange, disabled = false, lockedHintKey = "a11y.lockedOption" }: Props<T>) => {
+const SegmentedControl = <T extends string>({ label, options, value, onChange, disabled = false, lockedHintKey = "a11y.lockedOption", compact = false }: Props<T>) => {
   const { t } = useTranslation();
   const hintId = useId();
   const [lockedHintVisible, setLockedHintVisible] = useState(false);
@@ -109,7 +111,7 @@ const SegmentedControl = <T extends string>({ label, options, value, onChange, d
     if (option?.locked) setLockedHintVisible(true);
   };
   return (
-    <Container role="group" aria-label={label}>
+    <Container role="group" aria-label={label} $compact={compact}>
       {options.map((option) => {
         const active = value === option.value;
         const locked = option.locked ?? false;
@@ -119,6 +121,7 @@ const SegmentedControl = <T extends string>({ label, options, value, onChange, d
             type="button"
             $active={active}
             $locked={locked || disabled}
+            $compact={compact}
             disabled={disabled}
             aria-pressed={active && !locked}
             aria-label={locked && !active ? (option.lockLabel ?? (typeof option.label === "string" ? `${option.label} ${t("a11y.premiumOnly")}`.replaceAll(/\s+/g, " ").trim() : undefined)) : undefined}

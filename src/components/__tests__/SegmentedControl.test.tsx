@@ -170,4 +170,23 @@ describe("SegmentedControl", () => {
 
     expect(hint).toHaveProperty("hidden", true);
   });
+
+  it("gives compact options a 44px minimum width", () => {
+    render(
+      <SegmentedControl
+        label="Compact"
+        options={[
+          { value: "a", label: "Alpha" },
+          { value: "b", label: "Beta" },
+        ]}
+        value="a"
+        onChange={() => {}}
+        compact
+      />
+    );
+    const css = stylesheetText();
+    const className = optionClass(screen.getByRole("button", { name: "Alpha" }), css);
+    expect(className).not.toBe("");
+    expect(css).toMatch(new RegExp(`\\.${className}\\s*\\{[^}]*min-width:\\s*4\\.4rem`));
+  });
 });

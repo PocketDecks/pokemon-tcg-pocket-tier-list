@@ -1,6 +1,6 @@
 const test = require("node:test");
 const assert = require("node:assert");
-const expansions = require("pokemon-tcg-pocket-cards/data/v5/expansions.min.json");
+const expansions = require("pokemon-tcg-pocket-cards-core/expansions");
 const { newestCoveredExpansion } = require("../../src/app/expansion-feed.mjs");
 
 const deck = (...cards) => ({ name: "deck", lists: [{ cards }] });

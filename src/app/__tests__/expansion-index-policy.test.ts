@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import expansions from "pokemon-tcg-pocket-cards/data/v5/expansions.min.json";
+import expansions from "pokemon-tcg-pocket-cards-core/expansions";
 import decks from "../../../public/data/best-decks.json";
 import { expansionIndexPolicy, MIN_INDEXED_EXPANSION_CARDS } from "../expansion-index-policy.mjs";
 import { newestCoveredExpansion } from "../expansion-feed.mjs";

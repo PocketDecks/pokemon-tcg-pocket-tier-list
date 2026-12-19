@@ -145,8 +145,8 @@ throw on failure and surface their errors through React Query as usual.
 
 ### Card and expansion data
 
-Cards and expansions come from the `pokemon-tcg-pocket-cards` package and ship
-inside the bundle, so no query loads them. `src/app/cards-api.ts` exports
+Cards and expansions come from the `pokemon-tcg-pocket-cards-core` package and
+ship inside the bundle, so no query loads them. `src/app/cards-api.ts` exports
 `CARDS`, `CARDS_BY_ID` and `ATTACKS_BY_DECK_BUILDER_NR`, each computed once at
 module load. `src/app/constants.ts` exports the raw package data as `RAW_CARDS`
 and `ALL_EXPANSIONS`. `useExpansions()` returns the listed expansions

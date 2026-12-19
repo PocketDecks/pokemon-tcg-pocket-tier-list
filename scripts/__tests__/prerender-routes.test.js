@@ -219,7 +219,7 @@ test("captures the comparison route after its pathname is ready", async () => {
 const { buildRouteMeta, buildJaRouteMeta, JA_ROUTE_META } = require("../prerender-routes");
 const { stampHead } = require("../meta-stamp");
 const { newestCoveredExpansion } = require("../../src/app/expansion-feed.mjs");
-const expansionList = require("pokemon-tcg-pocket-cards/data/v5/expansions.min.json");
+const expansionList = require("pokemon-tcg-pocket-cards-core/expansions");
 
 const STUB = { id: "x9", name: "Test Set", release_date: "2027-01-01" };
 

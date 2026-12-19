@@ -4,7 +4,7 @@ const { ROUTE_LOCALES } = require("../locale-route.mjs");
 const { DELUXE_EXPANSION_IDS, expansionCode, isListedExpansion, newestExpansion, SPECIAL_PACK_EXPANSION_IDS } = require("../../src/app/expansion-policy.mjs");
 const { expansionIndexPolicy } = require("../../src/app/expansion-index-policy.mjs");
 const { hubHtmlIssues } = require("./hubs");
-const { LOCALE_ENTRY_PREFIXES, loadDecks, localeEntryPrefix } = require("./shared");
+const { LOCALE_ENTRY_PREFIXES, loadCardScores, loadDecks, localeEntryPrefix } = require("./shared");
 
 const expansionPageIssues = (dist, expansions = loadExpansions(), decks = loadDecks()) => {
   const policy = expansionIndexPolicy(expansions, decks);
@@ -26,7 +26,7 @@ const expansionPageIssues = (dist, expansions = loadExpansions(), decks = loadDe
 };
 
 const loadExpansions = () =>
-  require("pokemon-tcg-pocket-cards/data/v5/expansions.json");
+  require("pokemon-tcg-pocket-cards-core/expansions");
 
 const EXPANSION_LIST_ENTRY = "expansion-list/index.html";
 
@@ -59,9 +59,17 @@ const findDefaultViewIssues = (entry, html) => {
   return issues;
 };
 
-const expansionListIssues = (dist, list = loadExpansions()) => {
+const scoreSetCode = (row) =>
+  row.name.split(" ").at(-2).toLowerCase().replace(/^p-(?=[a-z]$)/, "p");
+
+const scoredExpansions = (list, scores) => {
+  const sets = new Set(scores.map(scoreSetCode));
+  return list.filter((expansion) => sets.has(expansion.id));
+};
+
+const expansionListIssues = (dist, list = loadExpansions(), scores = loadCardScores()) => {
   const sources = imageSrcs(dist.read(EXPANSION_LIST_ENTRY));
-  const newest = newestExpansion(list);
+  const newest = newestExpansion(scoredExpansions(list, scores));
   const issues = [];
   if (!newest) {
     issues.push(`${EXPANSION_LIST_ENTRY}: no eligible expansion`);

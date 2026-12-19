@@ -1,5 +1,5 @@
-import cardsPayload from "pokemon-tcg-pocket-cards/core";
-import expansionsPayload from "pokemon-tcg-pocket-cards/expansions";
+import cardsPayload from "pokemon-tcg-pocket-cards-core";
+import expansionsPayload from "pokemon-tcg-pocket-cards-core/expansions";
 
 export const FREE_DECK_AMOUNT = 30;
 export const RAW_CARDS = cardsPayload;

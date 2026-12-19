@@ -78,7 +78,7 @@ const main = () => {
   const bestDecks = JSON.parse(fs.readFileSync(bestDecksPath, "utf8"));
   const archivePath = path.join(__dirname, "..", "public", "data", "deck-archive.json");
   const archive = JSON.parse(fs.readFileSync(archivePath, "utf8"));
-  const expansions = require("pokemon-tcg-pocket-cards/data/v5/expansions.min.json");
+  const expansions = require("pokemon-tcg-pocket-cards-core/expansions");
   const today = new Date().toISOString().split("T")[0];
 
   const sitemap = buildSitemap({ decks: bestDecks, archive, expansions, lastmod: today });

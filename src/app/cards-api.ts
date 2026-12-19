@@ -1,6 +1,6 @@
 import attackCosts from "../data/attack-costs.json";
 import { RAW_CARDS } from "./constants";
-import type { PokemonTCGPocketCardsV5CoreSchema } from "pokemon-tcg-pocket-cards/core";
+import type { PokemonTCGPocketCardsV5CoreSchema } from "pokemon-tcg-pocket-cards-core";
 
 export type RawCardType = PokemonTCGPocketCardsV5CoreSchema[number];
 

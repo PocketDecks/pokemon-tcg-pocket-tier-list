@@ -3,7 +3,7 @@ import { isListedExpansion } from "./expansion-policy.mjs";
 import { newestCoveredExpansion } from "./expansion-feed.mjs";
 import { expansionIndexPolicy } from "./expansion-index-policy.mjs";
 import type { FullDeckType } from "./deck-types";
-import type { PokemonTCGPocketExpansionsV5Schema } from "pokemon-tcg-pocket-cards/expansions";
+import type { PokemonTCGPocketExpansionsV5Schema } from "pokemon-tcg-pocket-cards-core/expansions";
 
 export type ExpansionType = PokemonTCGPocketExpansionsV5Schema[number];
 export type PackType = ExpansionType["packs"][number];

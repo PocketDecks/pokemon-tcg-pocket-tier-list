@@ -1,7 +1,7 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const { deckNameToIconIds } = require("../deck-name.mjs");
-const cards = require("pokemon-tcg-pocket-cards/data/v5/cards.core.min.json");
+const cards = require("pokemon-tcg-pocket-cards-core");
 
 const cardsById = new Map(cards.map((card) => [card.id, card]));
 

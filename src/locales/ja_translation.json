@@ -13,7 +13,7 @@
     "switchToLight": "ライトモードに切り替え",
     "switchToDark": "ダークモードに切り替え",
     "lockedOption": "Supporter限定です。10dと現在の拡張以降のウィンドウはSupporterウィンドウです。",
-    "lockedOptionFree": "無料でサインインすると20dが使えます。Supporterは10dと現在の拡張以降のウィンドウを利用できます。"
+    "lockedOptionFree": "サインインするとさらにフィルターを使えます"
   },
   "premium": {
     "title": "サポーター",
@@ -197,7 +197,7 @@
     "builtOnEnergy": "構築エネルギー",
     "builtOnEnergyAny": "すべてのエネルギー",
     "attackingEnergy": "攻撃エネルギー",
-    "supporterExplanation": "このページのフィルターはSupporter向けです：ポケモンのタイプ、構築エネルギー、攻撃エネルギー、EXカード、デッキ数、並び順、最新拡張のカード。Supporterアクセスでサインインすると使えます。"
+    "supporterExplanation": "サインインするとさらにフィルターを使えます"
   },
   "expansionList": {
     "viewLabel": "ランキングの単位",

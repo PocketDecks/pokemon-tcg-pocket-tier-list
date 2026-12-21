@@ -13,7 +13,7 @@
     "switchToLight": "Passa al tema chiaro",
     "switchToDark": "Passa al tema scuro",
     "lockedOption": "Solo per i Supporter. 10d e la finestra dell'espansione attuale sono finestre Supporter.",
-    "lockedOptionFree": "Accedi gratis per 20d. I Supporter ottengono 10d e la finestra dell'espansione attuale."
+    "lockedOptionFree": "Accedi per più filtri"
   },
   "premium": {
     "title": "Sostenitore",
@@ -197,7 +197,7 @@
     "builtOnEnergy": "Costruito su energia",
     "builtOnEnergyAny": "Qualsiasi energia",
     "attackingEnergy": "Energia di attacco",
-    "supporterExplanation": "I filtri di questa pagina sono per i Supporter: tipo di Pokémon, energia di base, energia d’attacco, carte EX, quantità di mazzi, ordinamento e carte dell’espansione più recente. Accedi con l’accesso Supporter per usarli."
+    "supporterExplanation": "Accedi per più filtri"
   },
   "expansionList": {
     "viewLabel": "Ordina per",

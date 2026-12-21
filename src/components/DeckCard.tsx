@@ -1,6 +1,5 @@
 import styled, { keyframes } from "styled-components";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { useTranslation } from "react-i18next";
 import { LocaleLink as Link } from "../app/locale-link";
 import { deckDisplayName } from "../app/deck-display";
 import useDeckHref from "../app/use-deck-href";
@@ -138,26 +137,6 @@ const GuideBadge = styled.div`
   }
 `;
 
-const GamesBadge = styled.div`
-  position: absolute;
-  right: 5cqw;
-  bottom: 5cqw;
-  display: inline-flex;
-  align-items: center;
-  height: 1.9em;
-  padding: 0 0.55em;
-  border-radius: 0.5em;
-  font-size: clamp(1rem, 13cqw, 1.4rem);
-  font-weight: 700;
-  line-height: 1;
-  white-space: nowrap;
-  pointer-events: none;
-  background: var(--badge-bg);
-  color: var(--text);
-  box-shadow: 0 0.1em 0.4em var(--shadow-medium);
-  font-variant-numeric: tabular-nums;
-`;
-
 const GuideIcon = () => (
   <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
     <path
@@ -241,7 +220,6 @@ const formatShare = (share: number): string => `${(share * 100).toFixed(1)}%`;
 
 
 const DeckCard = ({ deck, metaShare, metaShareLabel, guideLabel = null, linkTo, lazy = false, primarySizes = DEFAULT_PRIMARY_SIZES, secondarySizes = DEFAULT_SECONDARY_SIZES }: Props) => {
-    const { t } = useTranslation();
     const deckHref = useDeckHref();
     const target = linkTo ?? deckHref(deck.id);
     const share = metaShare?.share ?? null;
@@ -272,8 +250,6 @@ const DeckCard = ({ deck, metaShare, metaShareLabel, guideLabel = null, linkTo, 
         };
     }, [anchor]);
 
-    const shareGames = metaShare?.windowGames ?? null;
-    const gamesLabel = shareGames !== null ? t("compare.gameCount", { count: shareGames }) : null;
     const shareLabel = metaShare?.isNew
         ? "NEW"
         : metaShare && share !== null
@@ -281,7 +257,7 @@ const DeckCard = ({ deck, metaShare, metaShareLabel, guideLabel = null, linkTo, 
           : null;
     // the guide availability rides the deck link's accessible name: the whole
     // tile is one tab stop, so a focused link announces what it opens
-    const accessibleName = [name, shareLabel, gamesLabel, guideLabel ?? null].filter(Boolean).join(", ");
+    const accessibleName = [name, shareLabel, guideLabel ?? null].filter(Boolean).join(", ");
 
     return (
         <Container
@@ -323,11 +299,6 @@ const DeckCard = ({ deck, metaShare, metaShareLabel, guideLabel = null, linkTo, 
                     <GuideBadge title={guideLabel} data-testid="deck-card-guide-badge">
                         <GuideIcon />
                     </GuideBadge>
-                )}
-                {gamesLabel !== null && (
-                    <GamesBadge data-testid="deck-card-games-badge">
-                        {gamesLabel}
-                    </GamesBadge>
                 )}
             </StyledDeckCard>
             {deck.iconSecondary && (

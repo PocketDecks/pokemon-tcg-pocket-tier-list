@@ -13,7 +13,7 @@
     "switchToLight": "Cambiar al modo claro",
     "switchToDark": "Cambiar al modo oscuro",
     "lockedOption": "Solo para Supporter. 10d y la ventana de la expansión actual son ventanas de Supporter.",
-    "lockedOptionFree": "Inicia sesión gratis para 20d. Los Supporter obtienen 10d y la ventana de la expansión actual."
+    "lockedOptionFree": "Inicia sesión para ver más filtros"
   },
   "premium": {
     "title": "Colaborador",
@@ -197,7 +197,7 @@
     "builtOnEnergy": "Construido sobre energía",
     "builtOnEnergyAny": "Cualquier energía",
     "attackingEnergy": "Energía de ataque",
-    "supporterExplanation": "Los filtros de esta página son para Supporter: tipo de Pokémon, energía de construcción, energía de ataque, cartas EX, cantidad de mazos, orden y cartas de la expansión más reciente. Inicia sesión con acceso Supporter para usarlos."
+    "supporterExplanation": "Inicia sesión para ver más filtros"
   },
   "expansionList": {
     "viewLabel": "Ordenar por",

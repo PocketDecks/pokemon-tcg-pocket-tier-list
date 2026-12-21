@@ -13,7 +13,7 @@
     "switchToLight": "Comută la modul luminos",
     "switchToDark": "Comută la modul întunecat",
     "lockedOption": "Doar pentru Supporter. 10d și fereastra expansiunii curente sunt ferestre pentru Supporter.",
-    "lockedOptionFree": "Conectează-te gratuit pentru 20d. Supporter primesc 10d și fereastra expansiunii curente."
+    "lockedOptionFree": "Conectează-te pentru mai multe filtre"
   },
   "premium": {
     "title": "Susținător",
@@ -197,7 +197,7 @@
     "builtOnEnergy": "Construit pe energie",
     "builtOnEnergyAny": "Orice energie",
     "attackingEnergy": "Energie de atac",
-    "supporterExplanation": "Filtrele de pe această pagină sunt pentru Supporter: tipul de Pokémon, energia de construcție, energia de atac, cărțile EX, numărul de pachete, ordonarea și cărțile celei mai recente expansiuni. Conectează-te cu acces Supporter pentru a le folosi."
+    "supporterExplanation": "Conectează-te pentru mai multe filtre"
   },
   "expansionList": {
     "viewLabel": "Clasament după",

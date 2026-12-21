@@ -13,7 +13,7 @@
     "switchToLight": "Passer au mode clair",
     "switchToDark": "Passer au mode sombre",
     "lockedOption": "Réservé aux Supporter. 10d et la fenêtre de l'extension actuelle sont des fenêtres Supporter.",
-    "lockedOptionFree": "Connectez-vous gratuitement pour 20d. Les Supporter obtiennent 10d et la fenêtre de l'extension actuelle."
+    "lockedOptionFree": "Connectez-vous pour accéder à plus de filtres"
   },
   "premium": {
     "title": "Soutien",
@@ -197,7 +197,7 @@
     "builtOnEnergy": "Construit sur une énergie",
     "builtOnEnergyAny": "Toute énergie",
     "attackingEnergy": "Énergie d'attaque",
-    "supporterExplanation": "Les filtres de cette page sont réservés aux Supporter : type de Pokémon, énergie de base, énergie d’attaque, cartes EX, nombre de decks, tri et cartes de la dernière extension. Connectez-vous avec un accès Supporter pour les utiliser."
+    "supporterExplanation": "Connectez-vous pour accéder à plus de filtres"
   },
   "expansionList": {
     "viewLabel": "Classer par",

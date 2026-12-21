@@ -1,2222 +1,997 @@
 [
   {
     "name": "2 Professor's Research PA 7",
-    "score": 0.7708230747162266,
-    "popularity": 0.9637763638193303
+    "score": 0.9052747166219148,
+    "popularity": 0.9814946142189366
   },
   {
     "name": "2 Poké Ball PA 5",
-    "score": 0.7642297843476816,
-    "popularity": 0.9339126169101658
+    "score": 0.8787720128313657,
+    "popularity": 0.94535804629426
   },
   {
     "name": "1 Copycat B1 225",
-    "score": 0.7276307277256082,
-    "popularity": 0.7976298471585354
-  },
-  {
-    "name": "1 Cyrus A2 150",
-    "score": 0.6757857541154462,
-    "popularity": 0.6002936936093107
+    "score": 0.7057726278888913,
+    "popularity": 0.7084682567170475
   },
   {
     "name": "1 Serena's Choice C1 127",
-    "score": 0.6710718682662642,
-    "popularity": 0.5770957786019051
+    "score": 0.6297530268336897,
+    "popularity": 0.609833700887583
   },
   {
-    "name": "1 Field Blower B3 147",
-    "score": 0.6169870843705144,
-    "popularity": 0.3460476490284505
-  },
-  {
-    "name": "2 Rare Candy A3 144",
-    "score": 0.6123061432859913,
-    "popularity": 0.3529347334160235
-  },
-  {
-    "name": "1 Pokémon Center Lady A2b 70",
-    "score": 0.6057578451258703,
-    "popularity": 0.2953099207963481
+    "name": "1 Cyrus A2 150",
+    "score": 0.6103677920606463,
+    "popularity": 0.582941894086679
   },
   {
     "name": "1 Sabrina A1 225",
-    "score": 0.6007668202305037,
-    "popularity": 0.2957055779762373
+    "score": 0.46912996398289253,
+    "popularity": 0.39408965198022733
+  },
+  {
+    "name": "2 Rare Candy A3 144",
+    "score": 0.4350885711100366,
+    "popularity": 0.35031434281732204
+  },
+  {
+    "name": "1 Pokémon Center Lady A2b 70",
+    "score": 0.36267432804119315,
+    "popularity": 0.24885017390410696
+  },
+  {
+    "name": "1 Lucky Ice Pop B2 145",
+    "score": 0.34626416911114843,
+    "popularity": 0.22371127228623283
   },
   {
     "name": "2 Eviolite C1 123",
-    "score": 0.5838176738651859,
-    "popularity": 0.23139224615423457
+    "score": 0.31760658577688966,
+    "popularity": 0.1934255776600958
   },
   {
-    "name": "2 Lucky Ice Pop B2 145",
-    "score": 0.5830965850807668,
-    "popularity": 0.21743662753576745
-  },
-  {
-    "name": "1 X Speed PA 2",
-    "score": 0.5800206169211803,
-    "popularity": 0.22118351913067094
+    "name": "2 Blue's Provocation C1 126",
+    "score": 0.30073601583675524,
+    "popularity": 0.17442456737512466
   },
   {
     "name": "2 Deceptive Needle B4 148",
-    "score": 0.5712619358330212,
-    "popularity": 0.17843344606031616
+    "score": 0.29619907029996584,
+    "popularity": 0.16071514821305852
   },
   {
-    "name": "1 Mars A2 155",
-    "score": 0.571024573201432,
-    "popularity": 0.18163125982503525
+    "name": "1 Field Blower B3 147",
+    "score": 0.287062668661947,
+    "popularity": 0.1542028538611803
   },
   {
-    "name": "1 Repel A3a 64",
-    "score": 0.5690588276441454,
-    "popularity": 0.14776818620578636
-  },
-  {
-    "name": "2 Flame Patch B1 217",
-    "score": 0.5661117233115522,
-    "popularity": 0.13535452892563607
-  },
-  {
-    "name": "2 Entei ex A4a 10",
-    "score": 0.5646219299255499,
-    "popularity": 0.1256485697299233
-  },
-  {
-    "name": "2 Charmeleon B2b 8",
-    "score": 0.564353020715936,
-    "popularity": 0.12687360114277885
-  },
-  {
-    "name": "1 Charizard C1 18",
-    "score": 0.564344481753912,
-    "popularity": 0.1288339389308305
-  },
-  {
-    "name": "2 Greninja A1 89",
-    "score": 0.5639876104512161,
-    "popularity": 0.17385919817642834
-  },
-  {
-    "name": "1 Rainbow Cave B4 155",
-    "score": 0.5619209821067511,
-    "popularity": 0.1308436462978766
-  },
-  {
-    "name": "1 Small Balloon B3b 64",
-    "score": 0.5616864254889566,
-    "popularity": 0.12608956497040724
-  },
-  {
-    "name": "2 Charmander B2b 7",
-    "score": 0.5610525723918638,
-    "popularity": 0.11409143532681405
-  },
-  {
-    "name": "2 Swablu B1 196",
-    "score": 0.5600290537723654,
-    "popularity": 0.1234438677848817
-  },
-  {
-    "name": "1 Mega Altaria ex B1 102",
-    "score": 0.5600290537723654,
-    "popularity": 0.1234438677848817
+    "name": "2 Canari C2 85",
+    "score": 0.285570886086321,
+    "popularity": 0.15810894592186153
   },
   {
     "name": "1 Mega Absol ex B1 151",
-    "score": 0.5596018524404192,
-    "popularity": 0.1347660531629007
+    "score": 0.27598236946826343,
+    "popularity": 0.13473403051415528
   },
   {
-    "name": "1 Blue's Provocation C1 126",
-    "score": 0.5582258025383432,
-    "popularity": 0.12089679154243951
+    "name": "2 Flame Patch B1 217",
+    "score": 0.2730245774051508,
+    "popularity": 0.1334400018555734
   },
   {
-    "name": "1 Mega Charizard Y ex B1a 14",
-    "score": 0.5560695401674567,
-    "popularity": 0.1015220740152282
-  },
-  {
-    "name": "1 May B1 223",
-    "score": 0.5549992423991662,
-    "popularity": 0.1256485697299233
-  },
-  {
-    "name": "2 Eevee B1 184",
-    "score": 0.5546594099123687,
-    "popularity": 0.1282458007507664
-  },
-  {
-    "name": "2 Suicune ex A4a 20",
-    "score": 0.553095949331925,
-    "popularity": 0.12702061425674935
-  },
-  {
-    "name": "1 Darkrai ex A2 110",
-    "score": 0.5520024663445064,
-    "popularity": 0.09336469066365677
-  },
-  {
-    "name": "2 Hoopa ex B4 103",
-    "score": 0.5506794574339053,
-    "popularity": 0.09053367883007983
-  },
-  {
-    "name": "1 Giant Cape A2 147",
-    "score": 0.5488580165047114,
-    "popularity": 0.11321051665502485
-  },
-  {
-    "name": "1 Training Area B2 153",
-    "score": 0.5485593185700006,
-    "popularity": 0.0926324247972029
-  },
-  {
-    "name": "2 Espeon B3a 20",
-    "score": 0.5462098208012746,
-    "popularity": 0.061908083022415905
-  },
-  {
-    "name": "1 Igglybuff A4a 59",
-    "score": 0.545325958283991,
-    "popularity": 0.06773722327767755
-  },
-  {
-    "name": "2 Darkrai B2b 40",
-    "score": 0.5446242771075451,
-    "popularity": 0.06895256815340614
-  },
-  {
-    "name": "1 Soothing Shore B4 154",
-    "score": 0.544462131211552,
-    "popularity": 0.09971401015701083
-  },
-  {
-    "name": "2 Froakie A1 87",
-    "score": 0.5434986842211725,
-    "popularity": 0.10430825501973322
-  },
-  {
-    "name": "1 Inflatable Boat A4a 67",
-    "score": 0.5422163056268186,
-    "popularity": 0.08828920875479326
-  },
-  {
-    "name": "1 Chien-Pao ex B2a 37",
-    "score": 0.5416357668734817,
-    "popularity": 0.08175532453237205
-  },
-  {
-    "name": "2 Oricorio A3 66",
-    "score": 0.5399478865166616,
-    "popularity": 0.08073197572052686
-  },
-  {
-    "name": "2 Baxcalibur B2a 36",
-    "score": 0.5398155618226173,
-    "popularity": 0.07016821980238269
+    "name": "1 Rainbow Cave B4 155",
+    "score": 0.2720950433160576,
+    "popularity": 0.12891500709725373
   },
   {
     "name": "1 Clemont B1a 68",
-    "score": 0.5396958327688279,
-    "popularity": 0.07610477565633152
-  },
-  {
-    "name": "1 Lisia B1 226",
-    "score": 0.5349104638114145,
-    "popularity": 0.08614302332698433
-  },
-  {
-    "name": "2 Chingling B1 109",
-    "score": 0.5341273200933286,
-    "popularity": 0.06866085713041971
-  },
-  {
-    "name": "1 Wally B4 153",
-    "score": 0.5337363422797425,
-    "popularity": 0.05986976534450938
-  },
-  {
-    "name": "2 Magnemite B1a 24",
-    "score": 0.5334943662190411,
-    "popularity": 0.056571876677582
-  },
-  {
-    "name": "1 Miraidon ex B3a 19",
-    "score": 0.5332249811323819,
-    "popularity": 0.0594331177216718
-  },
-  {
-    "name": "2 Magneton A1 98",
-    "score": 0.5329465634320788,
-    "popularity": 0.057056679649573165
-  },
-  {
-    "name": "2 Magnezone B1a 26",
-    "score": 0.5329465634320788,
-    "popularity": 0.057056679649573165
-  },
-  {
-    "name": "2 Frigibax B2a 34",
-    "score": 0.5325749693466106,
-    "popularity": 0.05773551022092631
-  },
-  {
-    "name": "2 Frogadier C1 41",
-    "score": 0.5325569705083464,
-    "popularity": 0.07255175989622796
-  },
-  {
-    "name": "2 Lucky Egg B3 148",
-    "score": 0.5312257550601854,
-    "popularity": 0.06287906530670392
-  },
-  {
-    "name": "1 Professor Turo B3a 73",
-    "score": 0.528720005428825,
-    "popularity": 0.05177591659143235
-  },
-  {
-    "name": "1 Arena of Antiquity B3 154",
-    "score": 0.5278271754595918,
-    "popularity": 0.06453024306859355
-  },
-  {
-    "name": "1 Hiking Trail B2b 69",
-    "score": 0.5275958908872083,
-    "popularity": 0.06268485091133313
-  },
-  {
-    "name": "1 Mega Greninja ex C1 42",
-    "score": 0.5274329930877527,
-    "popularity": 0.062344997233429116
-  },
-  {
-    "name": "2 Deino B1 155",
-    "score": 0.5264833482971025,
-    "popularity": 0.05986976534450938
-  },
-  {
-    "name": "2 Hydreigon B1 157",
-    "score": 0.5264833482971025,
-    "popularity": 0.05986976534450938
-  },
-  {
-    "name": "1 Mega Sableye ex B3b 41",
-    "score": 0.5264427496013614,
-    "popularity": 0.0494531069139747
+    "score": 0.2706598253382346,
+    "popularity": 0.1353812367396222
   },
   {
     "name": "1 Bombirdier B3 115",
-    "score": 0.5242818798830221,
-    "popularity": 0.037820264702803
+    "score": 0.2695318675545551,
+    "popularity": 0.1250416704325128
   },
   {
-    "name": "1 Korrina B3 149",
-    "score": 0.523592075732842,
-    "popularity": 0.057832496050317254
+    "name": "2 Magneton A1 98",
+    "score": 0.26612691824143175,
+    "popularity": 0.13020720246253317
   },
   {
-    "name": "1 Greninja ex B1 73",
-    "score": 0.5229197076611877,
-    "popularity": 0.05172750733372191
+    "name": "2 Magnezone B1a 26",
+    "score": 0.26612691824143175,
+    "popularity": 0.13020720246253317
   },
   {
-    "name": "2 Froakie C1 40",
-    "score": 0.5224662521089668,
-    "popularity": 0.039217094631231075
+    "name": "2 Miraidon ex B3a 19",
+    "score": 0.26612691824143175,
+    "popularity": 0.13020720246253317
   },
   {
-    "name": "2 Mega Lucario ex B3 81",
-    "score": 0.5217839672036981,
-    "popularity": 0.03200285893821706
+    "name": "1 Hiking Trail B2b 69",
+    "score": 0.2637732273265781,
+    "popularity": 0.125686883410605
   },
   {
-    "name": "1 Teal Mask Ogerpon ex B2 17",
-    "score": 0.5206319025250352,
-    "popularity": 0.04346104959686239
+    "name": "1 Professor Turo B3a 73",
+    "score": 0.2619728781693563,
+    "popularity": 0.12439659661726958
   },
   {
-    "name": "2 Umbreon C1 84",
-    "score": 0.5196476151106303,
-    "popularity": 0.060257936981294696
+    "name": "2 Charmander B2b 7",
+    "score": 0.25614865397738207,
+    "popularity": 0.11345248679391078
   },
   {
-    "name": "2 Peculiar Plaza B2 155",
-    "score": 0.5193856244550025,
-    "popularity": 0.06394740247565704
+    "name": "2 Charizard C1 18",
+    "score": 0.25614865397738207,
+    "popularity": 0.11345248679391078
   },
   {
-    "name": "2 Dragonair B4 117",
-    "score": 0.5172553318968292,
-    "popularity": 0.03214686221577257
+    "name": "2 Charmeleon B2b 8",
+    "score": 0.2535028405857499,
+    "popularity": 0.10960037225616082
   },
   {
-    "name": "1 Drampa B4 124",
-    "score": 0.515798727203798,
-    "popularity": 0.021340958512045517
-  },
-  {
-    "name": "1 Flutter Mane B3b 35",
-    "score": 0.5152387856435313,
-    "popularity": 0.03729067587984055
-  },
-  {
-    "name": "1 Riolu A2 91",
-    "score": 0.5148609847253751,
-    "popularity": 0.020009593770519727
-  },
-  {
-    "name": "1 Lucario A2 92",
-    "score": 0.5147651018464059,
-    "popularity": 0.026636575160556314
-  },
-  {
-    "name": "1 Mega Mewtwo X ex C1 56",
-    "score": 0.5142682922098409,
-    "popularity": 0.04379895684437717
-  },
-  {
-    "name": "2 Fragrant Forest B3 153",
-    "score": 0.5136998921016379,
-    "popularity": 0.04413690877142932
-  },
-  {
-    "name": "1 Indeedee ex B1 121",
-    "score": 0.5119960844080683,
-    "popularity": 0.029940245586423643
-  },
-  {
-    "name": "2 Dratini C1 98",
-    "score": 0.51192994193372,
-    "popularity": 0.02205500073602567
-  },
-  {
-    "name": "2 Leaf Cape A3 147",
-    "score": 0.5112816110826639,
-    "popularity": 0.04660043573981813
-  },
-  {
-    "name": "2 Dedenne ex B3b 24",
-    "score": 0.5107258593835423,
-    "popularity": 0.02148372314287592
-  },
-  {
-    "name": "2 Shuckle ex A4 21",
-    "score": 0.5100399946054245,
-    "popularity": 0.03133101258765176
-  },
-  {
-    "name": "1 Hitmonlee A1 154",
-    "score": 0.5096226973304575,
-    "popularity": 0.023198567150039037
-  },
-  {
-    "name": "1 Elegant Cape B3b 65",
-    "score": 0.5094341869575769,
-    "popularity": 0.027832629198784226
-  },
-  {
-    "name": "1 Starting Plains B2 154",
-    "score": 0.509387248604688,
-    "popularity": 0.02362773711813083
-  },
-  {
-    "name": "2 Vespiquen ex B4 11",
-    "score": 0.5091543696348491,
-    "popularity": 0.03195486065934201
-  },
-  {
-    "name": "1 Riolu B3 79",
-    "score": 0.5089901710761517,
-    "popularity": 0.021626509882793257
-  },
-  {
-    "name": "1 Bonsly B3 78",
-    "score": 0.5089735619397712,
-    "popularity": 0.022531326453269523
-  },
-  {
-    "name": "2 Frigibax PB 37",
-    "score": 0.5079954119960078,
-    "popularity": 0.012075308530816575
-  },
-  {
-    "name": "2 Giratina ex C1 101",
-    "score": 0.5077847182466236,
-    "popularity": 0.020912799359964145
-  },
-  {
-    "name": "1 Mega Diancie ex B3b 32",
-    "score": 0.5070346609184735,
-    "popularity": 0.02577611656612185
-  },
-  {
-    "name": "2 Mega Manectric ex B2b 27",
-    "score": 0.5068014366471719,
-    "popularity": 0.020675022069780002
-  },
-  {
-    "name": "1 Protective Poncho B2 147",
-    "score": 0.5062938480699122,
-    "popularity": 0.030995195540554774
-  },
-  {
-    "name": "2 Helioptile B1a 28",
-    "score": 0.5061381651818597,
-    "popularity": 0.0189650052368946
-  },
-  {
-    "name": "2 Carbink B3b 31",
-    "score": 0.5052053548584174,
-    "popularity": 0.02157891185889451
-  },
-  {
-    "name": "2 Treecko B3 5",
-    "score": 0.5046222283735922,
-    "popularity": 0.02448659543160335
-  },
-  {
-    "name": "1 Grovyle B3 6",
-    "score": 0.5046222283735922,
-    "popularity": 0.02448659543160335
-  },
-  {
-    "name": "2 Mega Sceptile ex B3 8",
-    "score": 0.5046222283735922,
-    "popularity": 0.02448659543160335
-  },
-  {
-    "name": "2 Heliolisk B4 61",
-    "score": 0.5043701819970849,
-    "popularity": 0.019867070350332708
-  },
-  {
-    "name": "2 Clemont's Backpack B1a 66",
-    "score": 0.5043701819970849,
-    "popularity": 0.019867070350332708
-  },
-  {
-    "name": "1 Morpeko B2b 45",
-    "score": 0.5041398370313093,
-    "popularity": 0.0005666941233638328
-  },
-  {
-    "name": "2 Froakie B1 71",
-    "score": 0.5032425168950827,
-    "popularity": 0.03075537034698778
-  },
-  {
-    "name": "2 Combee B4 10",
-    "score": 0.5022288315789135,
-    "popularity": 0.027593330718343426
-  },
-  {
-    "name": "1 Electrike PB 43",
-    "score": 0.49725684872971554,
-    "popularity": 0.011372912727896117
-  },
-  {
-    "name": "1 Pheromosa A3a 7",
-    "score": 0.4969171747079274,
-    "popularity": 0.018822668649781032
-  },
-  {
-    "name": "1 Minior B4 90",
-    "score": 0.49612414061196186,
-    "popularity": 0.007007841657351946
-  },
-  {
-    "name": "1 Irida A2a 72",
-    "score": 0.4960579360197982,
-    "popularity": 0.02034224295954202
-  },
-  {
-    "name": "1 Pokémon Communication A2 146",
-    "score": 0.49552460518311947,
-    "popularity": 0.02501178182381957
-  },
-  {
-    "name": "2 Mew ex C1 57",
-    "score": 0.4954747833750474,
-    "popularity": 0.020437309577545935
+    "name": "2 Entei ex A4a 10",
+    "score": 0.2535028405857499,
+    "popularity": 0.10960037225616082
   },
   {
     "name": "2 Zeraora A3a 21",
-    "score": 0.49539218864418316,
-    "popularity": 0.015085013448856639
+    "score": 0.2517875945108558,
+    "popularity": 0.11345248679391078
   },
   {
-    "name": "1 Serena B1a 69",
-    "score": 0.4945855035068891,
-    "popularity": 0.01777969839778055
+    "name": "2 Deino B1 155",
+    "score": 0.2499221588805181,
+    "popularity": 0.10511364913134875
   },
   {
-    "name": "1 Riolu A2b 42",
-    "score": 0.49444862617492497,
-    "popularity": 0.007699163798147799
+    "name": "2 Hydreigon B1 157",
+    "score": 0.2499221588805181,
+    "popularity": 0.10511364913134875
   },
   {
-    "name": "1 Furfrou B3b 61",
-    "score": 0.4939399186250482,
-    "popularity": 0.014849218791107018
+    "name": "1 Small Balloon B3b 64",
+    "score": 0.24796680916424907,
+    "popularity": 0.10063529452296903
   },
   {
-    "name": "1 Mega Rayquaza ex B4 120",
-    "score": 0.4937538068627558,
-    "popularity": 0.010765252258474887
+    "name": "1 Repel A3a 64",
+    "score": 0.24738583733589853,
+    "popularity": 0.10447336186571418
   },
   {
-    "name": "1 Electric Generator B2a 86",
-    "score": 0.49198096326810703,
-    "popularity": 0.009227835004830232
+    "name": "2 Peculiar Plaza B2 155",
+    "score": 0.24115792681107645,
+    "popularity": 0.09297889854177482
   },
   {
-    "name": "2 Mantyke A4a 23",
-    "score": 0.49008726380915485,
-    "popularity": 0.018727792349684132
+    "name": "1 Giant Cape A2 147",
+    "score": 0.22571313780179292,
+    "popularity": 0.08154875685232063
   },
   {
-    "name": "1 Red Card PA 6",
-    "score": 0.48926302685948914,
-    "popularity": 0.014849218791107018
+    "name": "2 Swablu B1 196",
+    "score": 0.22481064488171854,
+    "popularity": 0.07649214320298495
   },
   {
-    "name": "1 Comfey A3 80",
-    "score": 0.48373828503748556,
-    "popularity": 0.005496757865371814
+    "name": "1 Mega Altaria ex B1 102",
+    "score": 0.22481064488171854,
+    "popularity": 0.07649214320298495
   },
   {
-    "name": "2 Charmander A2b 8",
-    "score": 0.4824041587898021,
-    "popularity": 0.006319147621619931
+    "name": "2 Oricorio A3 66",
+    "score": 0.22428753323811626,
+    "popularity": 0.07019415735440589
   },
   {
-    "name": "1 Rocky Helmet A2 148",
-    "score": 0.48199224520392037,
-    "popularity": 0.017448163211606204
+    "name": "1 Lugia ex C2 79",
+    "score": 0.2221263839652286,
+    "popularity": 0.0859855274766637
   },
   {
-    "name": "1 Clear Veil B4 149",
-    "score": 0.48117131370597804,
-    "popularity": 0.0058616726855540415
+    "name": "2 Silver Feather C2 83",
+    "score": 0.2221263839652286,
+    "popularity": 0.0859855274766637
   },
   {
-    "name": "1 Electrike B2b 26",
-    "score": 0.48100309219164306,
-    "popularity": 0.008531773364804747
+    "name": "1 Flutter Mane B3b 35",
+    "score": 0.22192474011579974,
+    "popularity": 0.06768261739566106
   },
   {
-    "name": "1 Heavy Helmet B1 219",
-    "score": 0.4801964666863523,
-    "popularity": 0.011560091612635067
+    "name": "2 Magnemite B1a 24",
+    "score": 0.22145415691083353,
+    "popularity": 0.08028316499580847
   },
   {
-    "name": "2 Light Ball C1 124",
-    "score": 0.47921167777299634,
-    "popularity": 0.017258786539903506
+    "name": "1 Training Area B2 153",
+    "score": 0.217489669694726,
+    "popularity": 0.05893056402744468
   },
   {
-    "name": "2 Wallace B3b 68",
-    "score": 0.479079063613002,
-    "popularity": 0.011232591086128152
+    "name": "2 Greninja A1 89",
+    "score": 0.21719164782615688,
+    "popularity": 0.06768261739566106
   },
   {
-    "name": "2 Sightseer B2 150",
-    "score": 0.47902543920228835,
-    "popularity": 0.01109232407016724
+    "name": "2 Eevee B1 184",
+    "score": 0.21218305541975407,
+    "popularity": 0.0576855524880373
   },
   {
-    "name": "2 Pawmot C1 50",
-    "score": 0.47858893816143755,
-    "popularity": 0.015179359613235853
+    "name": "1 Mega Charizard Y ex B1a 14",
+    "score": 0.21210437117350664,
+    "popularity": 0.06392414196285151
   },
   {
-    "name": "2 Will A4 156",
-    "score": 0.47842955426372014,
-    "popularity": 0.007330152697203248
+    "name": "1 X Speed PA 2",
+    "score": 0.2119057774237605,
+    "popularity": 0.07082274821258039
   },
   {
-    "name": "2 Quick-Grow Extract B1a 67",
-    "score": 0.47837891352925627,
-    "popularity": 0.013530737992863338
+    "name": "2 Carbink B3b 31",
+    "score": 0.2064967630131714,
+    "popularity": 0.04409428408777222
   },
   {
-    "name": "2 Giratina ex A2b 35",
-    "score": 0.4778006199828504,
-    "popularity": 0.012544265143357153
+    "name": "2 Mega Diancie ex B3b 32",
+    "score": 0.2064967630131714,
+    "popularity": 0.04409428408777222
   },
   {
-    "name": "2 Metal Core Barrier B2 148",
-    "score": 0.477071473381579,
-    "popularity": 0.006456658280740924
+    "name": "1 Hoopa C2 47",
+    "score": 0.2064967630131714,
+    "popularity": 0.04409428408777222
   },
   {
-    "name": "1 Steel Apron A4 153",
-    "score": 0.47665896424924836,
-    "popularity": 0.004634446381197683
+    "name": "1 Arena of Antiquity B3 154",
+    "score": 0.20255492982863105,
+    "popularity": 0.0651757521799963
   },
   {
-    "name": "1 Kid's Room B3b 69",
-    "score": 0.47654448686905543,
-    "popularity": 0.0028023121812055084
-  },
-  {
-    "name": "2 Pikachu ex C1 43",
-    "score": 0.47608998764915145,
-    "popularity": 0.01584022213560847
-  },
-  {
-    "name": "1 Marill C1 58",
-    "score": 0.47576437713283104,
-    "popularity": 0.010811957792877414
-  },
-  {
-    "name": "1 Azumarill C1 59",
-    "score": 0.47576437713283104,
-    "popularity": 0.010811957792877414
-  },
-  {
-    "name": "1 Diantha B2 149",
-    "score": 0.4751986696530083,
-    "popularity": 0.0030672276292061243
-  },
-  {
-    "name": "2 Buneary C1 115",
-    "score": 0.47498655643366955,
-    "popularity": 0.011185829297678132
-  },
-  {
-    "name": "2 Lopunny C1 116",
-    "score": 0.47498655643366955,
-    "popularity": 0.011185829297678132
-  },
-  {
-    "name": "2 Scorbunny C1 22",
-    "score": 0.47498655643366955,
-    "popularity": 0.011185829297678132
-  },
-  {
-    "name": "2 Raboot C1 23",
-    "score": 0.47498655643366955,
-    "popularity": 0.011185829297678132
-  },
-  {
-    "name": "2 Pawmi C1 48",
-    "score": 0.4739899668156368,
-    "popularity": 0.012356618481300615
-  },
-  {
-    "name": "2 Dratini B4 116",
-    "score": 0.47372484422102334,
-    "popularity": 0.006915856112856951
-  },
-  {
-    "name": "1 Mega Skarmory ex C1 91",
-    "score": 0.47365806313176645,
-    "popularity": 0.005679090951155957
-  },
-  {
-    "name": "1 Goomy B1 177",
-    "score": 0.4701711744751283,
-    "popularity": 0.006410808186636756
-  },
-  {
-    "name": "2 Charmander A1 33",
-    "score": 0.47000843786071994,
-    "popularity": 0.006135988702027525
-  },
-  {
-    "name": "1 Absol A4 120",
-    "score": 0.46976811192634416,
-    "popularity": 0.004228465444193214
-  },
-  {
-    "name": "1 Professor Sada B3a 72",
-    "score": 0.4696970880831925,
-    "popularity": 0.0043635951162177555
-  },
-  {
-    "name": "2 Caterpie B3b 1",
-    "score": 0.4696245832840612,
-    "popularity": 0.005178307814923197
-  },
-  {
-    "name": "2 Metapod B3b 2",
-    "score": 0.4696245832840612,
-    "popularity": 0.005178307814923197
-  },
-  {
-    "name": "2 Butterfree B3b 3",
-    "score": 0.4696245832840612,
-    "popularity": 0.005178307814923197
-  },
-  {
-    "name": "2 Gouging Fire B3a 54",
-    "score": 0.46959613004247924,
-    "popularity": 0.004770152330956133
-  },
-  {
-    "name": "2 Pupitar C1 76",
-    "score": 0.4687746521917072,
-    "popularity": 0.006777967053311222
-  },
-  {
-    "name": "2 Mega Tyranitar ex C1 85",
-    "score": 0.4687746521917072,
-    "popularity": 0.006777967053311222
-  },
-  {
-    "name": "2 Pichu A4 66",
-    "score": 0.46408927427807667,
-    "popularity": 0.006915856112856951
-  },
-  {
-    "name": "2 Milotic ex B3b 15",
-    "score": 0.46265247451082725,
-    "popularity": 0.007007841657351946
-  },
-  {
-    "name": "2 Eevee ex A3b 56",
-    "score": 0.4624045851410479,
-    "popularity": 0.006869881082892474
-  },
-  {
-    "name": "2 Fuecoco ex C1 25",
-    "score": 0.46231367345089575,
-    "popularity": 0.0023641036568296213
-  },
-  {
-    "name": "2 Dratini B2b 51",
-    "score": 0.46147467418018356,
-    "popularity": 0.0034224229419902233
-  },
-  {
-    "name": "2 Raikou ex A4a 25",
-    "score": 0.4591914668751783,
-    "popularity": 0.005223749449667013
-  },
-  {
-    "name": "2 Larvitar A4 103",
-    "score": 0.4586795764351041,
-    "popularity": 0.0036454401933654484
-  },
-  {
-    "name": "2 Meloetta B2 70",
-    "score": 0.4585314863634955,
-    "popularity": 0.002060291860501229
-  },
-  {
-    "name": "2 Combee A2 17",
-    "score": 0.4578867678216826,
-    "popularity": 0.002451378747662496
-  },
-  {
-    "name": "1 Vespiquen A2 18",
-    "score": 0.45786170734971876,
-    "popularity": 0.0028463689877153853
-  },
-  {
-    "name": "1 Vaporeon A1a 19",
-    "score": 0.45515897188561444,
-    "popularity": 0.005269208494433693
-  },
-  {
-    "name": "1 Sawk B3 86",
-    "score": 0.4541264912408474,
-    "popularity": 0.0017594391610015819
-  },
-  {
-    "name": "1 Elemental Switch A4 151",
-    "score": 0.45397198306742087,
-    "popularity": 0.004860721876283739
-  },
-  {
-    "name": "1 Zangoose C1 112",
-    "score": 0.45394014992082127,
-    "popularity": 0.0026703861336855547
-  },
-  {
-    "name": "2 Misty A1 220",
-    "score": 0.45382132901258965,
-    "popularity": 0.0018879757203560273
-  },
-  {
-    "name": "1 Ancient Booster Energy Capsule B3a 69",
-    "score": 0.4535756654397903,
-    "popularity": 0.002146817439329904
-  },
-  {
-    "name": "1 Red A2b 71",
-    "score": 0.45258642476783656,
-    "popularity": 0.005724713497762784
-  },
-  {
-    "name": "2 Carvanha B4 34",
-    "score": 0.45137631041657045,
-    "popularity": 0.004048618750748575
-  },
-  {
-    "name": "2 Mega Sharpedo ex B4 35",
-    "score": 0.45137631041657045,
-    "popularity": 0.004048618750748575
-  },
-  {
-    "name": "1 Umbreon ex A4 112",
-    "score": 0.4507153762942244,
-    "popularity": 0.005178307814923197
-  },
-  {
-    "name": "1 Erika A1 219",
-    "score": 0.450519433444376,
-    "popularity": 0.005679090951155957
-  },
-  {
-    "name": "1 Full Heal C1 122",
-    "score": 0.44849209390077505,
-    "popularity": 0.00184506018285062
-  },
-  {
-    "name": "2 Charmander C1 16",
-    "score": 0.4484834609495636,
-    "popularity": 0.0017167380466337286
-  },
-  {
-    "name": "1 Oricorio B4 78",
-    "score": 0.4469168864352179,
-    "popularity": 0.0028463689877153853
-  },
-  {
-    "name": "2 Combee C1 7",
-    "score": 0.4458645796580963,
-    "popularity": 0.002582647956952469
-  },
-  {
-    "name": "2 Feebas A4a 21",
-    "score": 0.4453876161511893,
-    "popularity": 0.0058160045291251695
-  },
-  {
-    "name": "1 Dawn A2 154",
-    "score": 0.4450373418948394,
-    "popularity": 0.0032001762183769497
-  },
-  {
-    "name": "2 Gyarados A4 45",
-    "score": 0.44371642688677865,
-    "popularity": 0.0035561450242235825
-  },
-  {
-    "name": "2 Feebas PB 72",
-    "score": 0.442407600960509,
-    "popularity": 0.0005282743633095427
-  },
-  {
-    "name": "2 Torchic B1 33",
-    "score": 0.44236881455547106,
-    "popularity": 0.0026703861336855547
-  },
-  {
-    "name": "2 Mega Blaziken ex B1 36",
-    "score": 0.44236881455547106,
-    "popularity": 0.0026703861336855547
-  },
-  {
-    "name": "1 Heatmor B1 44",
-    "score": 0.44236881455547106,
-    "popularity": 0.0026703861336855547
-  },
-  {
-    "name": "2 Paldean Wooper C1 73",
-    "score": 0.4415274439081833,
-    "popularity": 0.003155825500364435
-  },
-  {
-    "name": "2 Paldean Clodsire C1 74",
-    "score": 0.4415274439081833,
-    "popularity": 0.003155825500364435
-  },
-  {
-    "name": "2 Rika C1 128",
-    "score": 0.4415274439081833,
-    "popularity": 0.003155825500364435
-  },
-  {
-    "name": "1 Lillie A3 155",
-    "score": 0.4413438304969306,
-    "popularity": 0.006823918026095775
-  },
-  {
-    "name": "2 Alolan Exeggutor ex C1 5",
-    "score": 0.44126184384169836,
-    "popularity": 0.005360178002001467
-  },
-  {
-    "name": "2 Exeggcute A1a 1",
-    "score": 0.4390129438508535,
-    "popularity": 0.004951368224117329
-  },
-  {
-    "name": "2 Larvitar C1 75",
-    "score": 0.43793756058909744,
-    "popularity": 0.0031115090869199787
-  },
-  {
-    "name": "1 Guzma A3 151",
-    "score": 0.4372485920350757,
-    "popularity": 0.0017594391610015819
-  },
-  {
-    "name": "1 Furfrou B4a 64",
-    "score": 0.43653923146453955,
-    "popularity": 0.0016315664234372142
-  },
-  {
-    "name": "2 Magikarp A1a 17",
-    "score": 0.43505013518574054,
-    "popularity": 0.0027143198901208587
-  },
-  {
-    "name": "1 Vaporeon ex B3 37",
-    "score": 0.43435804269602213,
-    "popularity": 0.005223749449667013
-  },
-  {
-    "name": "1 Castform Sunny Form B3 24",
-    "score": 0.43400290282057563,
-    "popularity": 0.002582647956952469
-  },
-  {
-    "name": "1 Nemona B2a 90",
-    "score": 0.43344565882299935,
-    "popularity": 0.0019740067150252234
-  },
-  {
-    "name": "2 Ribombee C1 15",
-    "score": 0.43186919826584014,
-    "popularity": 0.004228465444193214
-  },
-  {
-    "name": "2 Cutiefly C1 14",
-    "score": 0.4316572225952286,
-    "popularity": 0.003869165506407299
-  },
-  {
-    "name": "1 Budding Expeditioner A1a 66",
-    "score": 0.42834604718998665,
-    "popularity": 0.002407716683782969
-  },
-  {
-    "name": "1 Spiritomb A2 104",
-    "score": 0.42692180475824626,
-    "popularity": 0.0012110839199384199
-  },
-  {
-    "name": "1 Jigglypuff C1 51",
-    "score": 0.42560955836827424,
-    "popularity": 0.0043635951162177555
-  },
-  {
-    "name": "2 Super Potion C1 120",
-    "score": 0.4256024569918493,
-    "popularity": 0.0032001762183769497
-  },
-  {
-    "name": "2 Hitmonchan ex B1 124",
-    "score": 0.42514099566490604,
-    "popularity": 0.0006054098676069794
-  },
-  {
-    "name": "1 Mesagoza B2a 93",
-    "score": 0.4250708717653553,
-    "popularity": 0.0009642442825592407
-  },
-  {
-    "name": "1 Gardevoir A1 132",
-    "score": 0.42448526297127803,
-    "popularity": 0.000842850542269125
-  },
-  {
-    "name": "2 Mimikyu ex B2 73",
-    "score": 0.4226941097896722,
-    "popularity": 0.0035115410757843623
-  },
-  {
-    "name": "1 Pikachu ex A2b 22",
-    "score": 0.42203789736949315,
-    "popularity": 0.001420109152294331
-  },
-  {
-    "name": "2 Blastoise C1 31",
-    "score": 0.4220335913813871,
-    "popularity": 0.0022335709277464828
-  },
-  {
-    "name": "1 Magby A4 32",
-    "score": 0.4203775912541058,
-    "popularity": 0.0012943715067777293
-  },
-  {
-    "name": "1 Mega Gardevoir ex B2 66",
-    "score": 0.4203775912541058,
-    "popularity": 0.0012943715067777293
-  },
-  {
-    "name": "2 Gengar C1 83",
-    "score": 0.4192344643208178,
-    "popularity": 0.0034669668775729793
-  },
-  {
-    "name": "1 Team Rocket's Thieving Machine B4a 67",
-    "score": 0.4186582793687705,
-    "popularity": 0.001169615106686251
-  },
-  {
-    "name": "2 Squirtle C1 29",
-    "score": 0.4165000845405096,
-    "popularity": 0.00184506018285062
-  },
-  {
-    "name": "1 Absol B4 100",
-    "score": 0.41438479395987216,
-    "popularity": 0.0017167380466337286
-  },
-  {
-    "name": "2 Sweet Honey C1 119",
-    "score": 0.41262548898894086,
-    "popularity": 0.0027143198901208587
-  },
-  {
-    "name": "1 Kirlia B2 64",
-    "score": 0.41102897513854975,
-    "popularity": 0.0005666941233638328
-  },
-  {
-    "name": "1 Mega Mewtwo Y ex P-C 2",
-    "score": 0.4079304283361005,
-    "popularity": 0.001674112970871285
-  },
-  {
-    "name": "2 Genome Converter Y P-C 9",
-    "score": 0.4079304283361005,
-    "popularity": 0.001674112970871285
-  },
-  {
-    "name": "1 Mega Charizard X ex B2b 9",
-    "score": 0.4079304283361005,
-    "popularity": 0.001674112970871285
-  },
-  {
-    "name": "1 Hitmontop A4 102",
-    "score": 0.40695825141564307,
-    "popularity": 0.001336180823879931
-  },
-  {
-    "name": "1 Zeraora C1 47",
-    "score": 0.40629820267192124,
-    "popularity": 0.002103525404700866
-  },
-  {
-    "name": "1 Indeedee B2 76",
-    "score": 0.40600485921374646,
-    "popularity": 0.0023205408550839883
-  },
-  {
-    "name": "1 Tapu Lele A3 84",
-    "score": 0.4045952602578636,
-    "popularity": 0.0008831436242938619
-  },
-  {
-    "name": "2 Ho-Oh ex A4 34",
-    "score": 0.40086100153760135,
-    "popularity": 0.00227702951573521
-  },
-  {
-    "name": "1 Magnezone ex B3 54",
-    "score": 0.3986323424392682,
-    "popularity": 0.0006443996312633251
-  },
-  {
-    "name": "1 Celebi B3 4",
-    "score": 0.3980307715657432,
-    "popularity": 0.002146817439329904
-  },
-  {
-    "name": "1 Giovanni A1 223",
-    "score": 0.39525399896616314,
-    "popularity": 0.001169615106686251
-  },
-  {
-    "name": "1 Pyukumuku A3 54",
-    "score": 0.39338342341138005,
-    "popularity": 0.000842850542269125
-  },
-  {
-    "name": "1 Mega Pinsir ex B1 2",
-    "score": 0.39233682011989324,
-    "popularity": 0.0003056932143070288
-  },
-  {
-    "name": "1 Flareon A3b 8",
-    "score": 0.39233682011989324,
-    "popularity": 0.0003056932143070288
-  },
-  {
-    "name": "1 Flareon ex A3b 9",
-    "score": 0.39233682011989324,
-    "popularity": 0.0003056932143070288
-  },
-  {
-    "name": "2 Leafeon ex A2a 10",
-    "score": 0.3916237579912105,
-    "popularity": 0.0018879757203560273
-  },
-  {
-    "name": "2 Zorua B3 105",
-    "score": 0.3911905856575416,
-    "popularity": 0.0010459729799721148
-  },
-  {
-    "name": "2 Pawmi B3a 14",
-    "score": 0.39046262865998543,
-    "popularity": 0.0012526710175008358
-  },
-  {
-    "name": "2 Zoroark ex B3 106",
-    "score": 0.38903985373362143,
-    "popularity": 0.0007231259045448239
-  },
-  {
-    "name": "2 Lapras C1 37",
-    "score": 0.3866231524677043,
-    "popularity": 0.0009236112959451798
-  },
-  {
-    "name": "2 Lorelei C1 125",
-    "score": 0.3866231524677043,
-    "popularity": 0.0009236112959451798
-  },
-  {
-    "name": "1 Furfrou B1a 65",
-    "score": 0.3863093089921495,
-    "popularity": 0.001336180823879931
-  },
-  {
-    "name": "2 Gastly A2a 31",
-    "score": 0.3863093089921495,
-    "popularity": 0.001336180823879931
-  },
-  {
-    "name": "2 Charmeleon B1a 12",
-    "score": 0.38602956972305347,
-    "popularity": 0.0011282698331855588
-  },
-  {
-    "name": "2 Pidgeot C1 104",
-    "score": 0.3860285754197053,
-    "popularity": 0.0023641036568296213
-  },
-  {
-    "name": "2 Ralts A2 68",
-    "score": 0.3842115891588718,
-    "popularity": 0.0006054098676069794
-  },
-  {
-    "name": "1 Flutter Mane ex B3a 26",
-    "score": 0.3814402081163508,
-    "popularity": 0.0008027422266941599
-  },
-  {
-    "name": "1 Furfrou B4 142",
-    "score": 0.3788817769435625,
-    "popularity": 0.000490175656209677
-  },
-  {
-    "name": "1 Tyranitar A4 119",
-    "score": 0.37632690513877126,
-    "popularity": 0.0010870537565608302
-  },
-  {
-    "name": "1 Combusken B1 34",
-    "score": 0.37530619954933914,
-    "popularity": 0.0008831436242938619
-  },
-  {
-    "name": "2 Gastly B2b 37",
-    "score": 0.37530619954933914,
-    "popularity": 0.0008831436242938619
-  },
-  {
-    "name": "1 Lugia ex A4 149",
-    "score": 0.3745331108939361,
-    "popularity": 0.0013780947035082103
-  },
-  {
-    "name": "1 Big Malasada A3 142",
-    "score": 0.3745331108939361,
-    "popularity": 0.0013780947035082103
-  },
-  {
-    "name": "1 Pikachu ex A1 96",
-    "score": 0.3741851233323593,
-    "popularity": 0.001674112970871285
-  },
-  {
-    "name": "2 Memory Light A4a 68",
-    "score": 0.37234926727629636,
-    "popularity": 0.001169615106686251
-  },
-  {
-    "name": "2 Pidgey C1 102",
-    "score": 0.37165753255781203,
-    "popularity": 0.0014622204251266428
-  },
-  {
-    "name": "1 Max Repel C1 121",
-    "score": 0.37027984523787366,
-    "popularity": 0.0009642442825592407
-  },
-  {
-    "name": "1 Giratina A2a 61",
-    "score": 0.37027984523787366,
-    "popularity": 0.0009642442825592407
-  },
-  {
-    "name": "2 Ivysaur B1a 2",
-    "score": 0.3691323495479665,
-    "popularity": 0.001546719579484818
-  },
-  {
-    "name": "1 Mega Venusaur ex B1a 4",
-    "score": 0.3691323495479665,
-    "popularity": 0.001546719579484818
-  },
-  {
-    "name": "1 Parasol Lady B3 152",
-    "score": 0.3689505192999006,
-    "popularity": 0.0012526710175008358
-  },
-  {
-    "name": "1 Poké Mart Guy C1 129",
-    "score": 0.3686947395168127,
-    "popularity": 0.0007628298844292054
-  },
-  {
-    "name": "2 Eevee Bag A3b 66",
-    "score": 0.368593591934382,
-    "popularity": 0.0005666941233638328
-  },
-  {
-    "name": "2 Budew B3 13",
-    "score": 0.3660245165877417,
-    "popularity": 0.001336180823879931
-  },
-  {
-    "name": "2 Pawmi B2a 38",
-    "score": 0.3632850656448926,
-    "popularity": 0.000842850542269125
-  },
-  {
-    "name": "2 Vespiquen C1 8",
-    "score": 0.35891405186477743,
-    "popularity": 0.0009236112959451798
-  },
-  {
-    "name": "2 Mega Dragonite ex C1 100",
-    "score": 0.353106755515271,
-    "popularity": 0.0014622204251266428
-  },
-  {
-    "name": "1 Juggler B2 151",
-    "score": 0.3523790487602519,
-    "popularity": 0.0010870537565608302
-  },
-  {
-    "name": "2 Bulbasaur A1 1",
-    "score": 0.3523790487602519,
-    "popularity": 0.0010870537565608302
-  },
-  {
-    "name": "2 Ralts B4 71",
-    "score": 0.35163056864422315,
-    "popularity": 0.0005282743633095427
-  },
-  {
-    "name": "2 Lycanroc ex C1 80",
-    "score": 0.35163056864422315,
-    "popularity": 0.0005282743633095427
-  },
-  {
-    "name": "1 Mega Mawile ex B2 113",
-    "score": 0.35163056864422315,
-    "popularity": 0.0005282743633095427
-  },
-  {
-    "name": "1 Adaman A2a 75",
-    "score": 0.35163056864422315,
-    "popularity": 0.0005282743633095427
-  },
-  {
-    "name": "1 Potion PA 1",
-    "score": 0.35163056864422315,
-    "popularity": 0.0005282743633095427
-  },
-  {
-    "name": "2 Magikarp A4 44",
-    "score": 0.34522642877988646,
-    "popularity": 0.0006054098676069794
-  },
-  {
-    "name": "2 Wigglytuff A2b 61",
-    "score": 0.34522642877988646,
-    "popularity": 0.0006054098676069794
-  },
-  {
-    "name": "1 Pawmo C1 49",
-    "score": 0.34522642877988646,
-    "popularity": 0.0006054098676069794
-  },
-  {
-    "name": "1 Xerneas B1a 37",
-    "score": 0.3404689784392479,
-    "popularity": 0.000683644040682746
-  },
-  {
-    "name": "1 Koraidon ex B3a 36",
-    "score": 0.3404689784392479,
-    "popularity": 0.000683644040682746
-  },
-  {
-    "name": "2 Dratini A3b 51",
-    "score": 0.3404689784392479,
-    "popularity": 0.000683644040682746
-  },
-  {
-    "name": "1 Hitmonchan A1 155",
-    "score": 0.3404689784392479,
-    "popularity": 0.000683644040682746
-  },
-  {
-    "name": "2 Gastly C1 81",
-    "score": 0.3396878218797348,
-    "popularity": 0.0011282698331855588
-  },
-  {
-    "name": "2 Meltan A1 181",
-    "score": 0.33949642000440994,
-    "popularity": 0.00023564899922357108
-  },
-  {
-    "name": "2 Melmetal C1 97",
-    "score": 0.33949642000440994,
-    "popularity": 0.00023564899922357108
-  },
-  {
-    "name": "1 Wigglytuff ex A1 195",
-    "score": 0.33686553427279453,
-    "popularity": 0.0007628298844292054
-  },
-  {
-    "name": "2 Team Rocket's Voltorb B4a 19",
-    "score": 0.334096872143417,
-    "popularity": 0.000842850542269125
-  },
-  {
-    "name": "2 Team Rocket's Electrode B4a 20",
-    "score": 0.334096872143417,
-    "popularity": 0.000842850542269125
-  },
-  {
-    "name": "1 Mega Gengar ex B2b 39",
-    "score": 0.334096872143417,
-    "popularity": 0.000842850542269125
-  },
-  {
-    "name": "1 Wynaut B4 74",
-    "score": 0.33315203291455786,
-    "popularity": 0.000490175656209677
-  },
-  {
-    "name": "1 Ralts B2 63",
-    "score": 0.33315203291455786,
-    "popularity": 0.000490175656209677
-  },
-  {
-    "name": "1 Leafeon A3b 2",
-    "score": 0.3282596936127186,
-    "popularity": 0.0005666941233638328
-  },
-  {
-    "name": "1 Combee A2a 4",
-    "score": 0.3282596936127186,
-    "popularity": 0.0005666941233638328
-  },
-  {
-    "name": "2 Fuecoco B2a 16",
-    "score": 0.32740213452140576,
-    "popularity": 0.00013684777656120816
-  },
-  {
-    "name": "2 Skeledirge B2a 18",
-    "score": 0.32740213452140576,
-    "popularity": 0.00013684777656120816
-  },
-  {
-    "name": "2 Dragonair B2b 52",
-    "score": 0.3223159015540215,
-    "popularity": 0.0007231259045448239
-  },
-  {
-    "name": "1 Dragonite A1 185",
-    "score": 0.3223159015540215,
-    "popularity": 0.0007231259045448239
-  },
-  {
-    "name": "1 Venusaur C1 3",
-    "score": 0.3205228283409765,
-    "popularity": 0.0008027422266941599
-  },
-  {
-    "name": "1 Juliana B3a 71",
-    "score": 0.31786118813902076,
-    "popularity": 0.000378118155953824
-  },
-  {
-    "name": "2 Alolan Vulpix A3 40",
-    "score": 0.3129615453406201,
-    "popularity": 0.00045242682609088187
-  },
-  {
-    "name": "2 Alolan Ninetales ex B2 29",
-    "score": 0.3129615453406201,
-    "popularity": 0.00045242682609088187
-  },
-  {
-    "name": "2 Cleffa A4 77",
-    "score": 0.3129615453406201,
-    "popularity": 0.00045242682609088187
-  },
-  {
-    "name": "2 Growlithe B3b 10",
-    "score": 0.3129615453406201,
-    "popularity": 0.00045242682609088187
-  },
-  {
-    "name": "2 Fidough B3b 34",
-    "score": 0.3129615453406201,
-    "popularity": 0.00045242682609088187
-  },
-  {
-    "name": "2 Rockruff B3b 38",
-    "score": 0.3129615453406201,
-    "popularity": 0.00045242682609088187
-  },
-  {
-    "name": "2 Yamper B3b 25",
-    "score": 0.3129615453406201,
-    "popularity": 0.00045242682609088187
-  },
-  {
-    "name": "2 Puppy-Loving Girl B3b 67",
-    "score": 0.3129615453406201,
-    "popularity": 0.00045242682609088187
-  },
-  {
-    "name": "1 Joltik A1a 28",
-    "score": 0.309881818999916,
-    "popularity": 0.0005282743633095427
-  },
-  {
-    "name": "2 Galvantula A3b 27",
-    "score": 0.309881818999916,
-    "popularity": 0.0005282743633095427
-  },
-  {
-    "name": "2 Iron Jugulis B3a 46",
-    "score": 0.3070028449829149,
-    "popularity": 0.00020174262389216212
-  },
-  {
-    "name": "1 Iron Thorns B3a 18",
-    "score": 0.3070028449829149,
-    "popularity": 0.00020174262389216212
-  },
-  {
-    "name": "2 Meowth B2 124",
-    "score": 0.3070028449829149,
-    "popularity": 0.00020174262389216212
-  },
-  {
-    "name": "2 Gible B4a 52",
-    "score": 0.3070028449829149,
-    "popularity": 0.00020174262389216212
-  },
-  {
-    "name": "2 Pidgey A1a 57",
-    "score": 0.30675812962643206,
-    "popularity": 0.000683644040682746
-  },
-  {
-    "name": "1 Charizard ex A1 36",
-    "score": 0.29764749848480165,
-    "popularity": 0.0002703340005110888
-  },
-  {
-    "name": "1 Lyra A4 157",
-    "score": 0.29764749848480165,
-    "popularity": 0.0002703340005110888
-  },
-  {
-    "name": "1 Poison Barb A3 146",
-    "score": 0.29764749848480165,
-    "popularity": 0.0002703340005110888
-  },
-  {
-    "name": "1 Kirlia A2 69",
-    "score": 0.29764749848480165,
-    "popularity": 0.0002703340005110888
-  },
-  {
-    "name": "2 Rowlet A3 10",
-    "score": 0.29764749848480165,
-    "popularity": 0.0002703340005110888
-  },
-  {
-    "name": "2 Dartrix A3a 4",
-    "score": 0.29764749848480165,
-    "popularity": 0.0002703340005110888
-  },
-  {
-    "name": "2 Decidueye ex A3 12",
-    "score": 0.29764749848480165,
-    "popularity": 0.0002703340005110888
-  },
-  {
-    "name": "1 Decidueye A3a 5",
-    "score": 0.29764749848480165,
-    "popularity": 0.0002703340005110888
-  },
-  {
-    "name": "1 Zweilous B1 156",
-    "score": 0.2908338004386804,
-    "popularity": 0.0004150612905092564
-  },
-  {
-    "name": "1 Team Rocket's Goo-zooka B4a 68",
-    "score": 0.28992739714856347,
-    "popularity": 0.000490175656209677
-  },
-  {
-    "name": "1 Popplio A3 45",
-    "score": 0.28992739714856347,
-    "popularity": 0.000490175656209677
-  },
-  {
-    "name": "1 Primarina A3 48",
-    "score": 0.28992739714856347,
-    "popularity": 0.000490175656209677
-  },
-  {
-    "name": "2 Team Rocket's Koffing B4a 42",
-    "score": 0.28992739714856347,
-    "popularity": 0.000490175656209677
-  },
-  {
-    "name": "2 Team Rocket's Weezing ex B4a 43",
-    "score": 0.28992739714856347,
-    "popularity": 0.000490175656209677
-  },
-  {
-    "name": "1 Zoroark C1 88",
-    "score": 0.28992739714856347,
-    "popularity": 0.000490175656209677
-  },
-  {
-    "name": "1 Cramorant B2 45",
-    "score": 0.28992739714856347,
-    "popularity": 0.000490175656209677
-  },
-  {
-    "name": "2 Garchomp B4a 54",
-    "score": 0.26923900496275893,
-    "popularity": 0.00016874940639766137
-  },
-  {
-    "name": "2 Cynthia A2 152",
-    "score": 0.26923900496275893,
-    "popularity": 0.00016874940639766137
-  },
-  {
-    "name": "1 Mewtwo B4 70",
-    "score": 0.26923900496275893,
-    "popularity": 0.00016874940639766137
-  },
-  {
-    "name": "2 Rockruff A3 99",
-    "score": 0.26923900496275893,
-    "popularity": 0.00016874940639766137
-  },
-  {
-    "name": "2 Rampardos A2 89",
-    "score": 0.26923900496275893,
-    "popularity": 0.00016874940639766137
-  },
-  {
-    "name": "2 Skull Fossil A2 144",
-    "score": 0.26923900496275893,
-    "popularity": 0.00016874940639766137
-  },
-  {
-    "name": "2 Team Rocket's Rattata B4a 58",
-    "score": 0.2665131368310026,
-    "popularity": 0.000378118155953824
-  },
-  {
-    "name": "2 Team Rocket's Raticate ex B4a 59",
-    "score": 0.2665131368310026,
-    "popularity": 0.000378118155953824
-  },
-  {
-    "name": "1 Lusamine A3a 69",
-    "score": 0.2665131368310026,
-    "popularity": 0.000378118155953824
-  },
-  {
-    "name": "2 Pumpkaboo B2 71",
-    "score": 0.2665131368310026,
-    "popularity": 0.000378118155953824
-  },
-  {
-    "name": "2 Gourgeist B2 72",
-    "score": 0.2665131368310026,
-    "popularity": 0.000378118155953824
-  },
-  {
-    "name": "1 Duskull B1 103",
-    "score": 0.26570692287412323,
-    "popularity": 0.00023564899922357108
-  },
-  {
-    "name": "1 Dusknoir B1 105",
-    "score": 0.26570692287412323,
-    "popularity": 0.00023564899922357108
-  },
-  {
-    "name": "1 Zygarde PB 51",
-    "score": 0.26570692287412323,
-    "popularity": 0.00023564899922357108
-  },
-  {
-    "name": "2 Helioptile B4 60",
-    "score": 0.26570692287412323,
-    "popularity": 0.00023564899922357108
-  },
-  {
-    "name": "1 Sudowoodo A2a 36",
-    "score": 0.26570692287412323,
-    "popularity": 0.00023564899922357108
-  },
-  {
-    "name": "2 Mega Gallade ex B4 84",
-    "score": 0.26570692287412323,
-    "popularity": 0.00023564899922357108
-  },
-  {
-    "name": "1 Gallade B3 84",
-    "score": 0.26570692287412323,
-    "popularity": 0.00023564899922357108
-  },
-  {
-    "name": "2 Rockruff A3 98",
-    "score": 0.26570692287412323,
-    "popularity": 0.00023564899922357108
-  },
-  {
-    "name": "2 Squirtle A1 53",
-    "score": 0.26570692287412323,
-    "popularity": 0.00023564899922357108
-  },
-  {
-    "name": "2 Feebas B3b 14",
-    "score": 0.26570692287412323,
-    "popularity": 0.00023564899922357108
-  },
-  {
-    "name": "1 Joltik A3b 26",
-    "score": 0.26570692287412323,
-    "popularity": 0.00023564899922357108
-  },
-  {
-    "name": "1 Exeggcute A3 1",
-    "score": 0.26570692287412323,
-    "popularity": 0.00023564899922357108
-  },
-  {
-    "name": "2 Sprigatito A2b 5",
-    "score": 0.26570692287412323,
-    "popularity": 0.00023564899922357108
-  },
-  {
-    "name": "1 Floragato B2a 2",
-    "score": 0.26570692287412323,
-    "popularity": 0.00023564899922357108
-  },
-  {
-    "name": "2 Meowscarada ex B2a 3",
-    "score": 0.26570692287412323,
-    "popularity": 0.00023564899922357108
-  },
-  {
-    "name": "1 Meowscarada A2b 7",
-    "score": 0.26570692287412323,
-    "popularity": 0.00023564899922357108
-  },
-  {
-    "name": "1 Swablu PB 17",
-    "score": 0.2654240059723047,
-    "popularity": 0.0003056932143070288
-  },
-  {
-    "name": "2 Emolga B3b 23",
-    "score": 0.2654240059723047,
-    "popularity": 0.0003056932143070288
-  },
-  {
-    "name": "2 Electrical Cord A3a 65",
-    "score": 0.2654240059723047,
-    "popularity": 0.0003056932143070288
-  },
-  {
-    "name": "1 Sableye B1 101",
-    "score": 0.2654240059723047,
-    "popularity": 0.0003056932143070288
+    "name": "2 Suicune ex A4a 20",
+    "score": 0.19642847775464758,
+    "popularity": 0.0601769637257144
   },
   {
     "name": "2 Magnemite A1 97",
-    "score": 0.2345697440877675,
-    "popularity": 0.0002703340005110888
+    "score": 0.19625019689018797,
+    "popularity": 0.04286949635900812
   },
   {
-    "name": "2 Helioptile A1 110",
-    "score": 0.2345697440877675,
-    "popularity": 0.0002703340005110888
+    "name": "2 Darkrai B2b 40",
+    "score": 0.19502325373422666,
+    "popularity": 0.041036216269049
   },
   {
-    "name": "2 Guzzlord ex A3a 43",
-    "score": 0.2345697440877675,
-    "popularity": 0.0002703340005110888
+    "name": "1 Igglybuff A4a 59",
+    "score": 0.19502325373422666,
+    "popularity": 0.041036216269049
   },
   {
-    "name": "2 Iron Valiant B3a 27",
-    "score": 0.2293538265938244,
-    "popularity": 0.00020174262389216212
+    "name": "1 Froakie A1 87",
+    "score": 0.19335755141315253,
+    "popularity": 0.04042620187912166
   },
   {
-    "name": "2 Iron Boulder B3a 29",
-    "score": 0.2293538265938244,
-    "popularity": 0.00020174262389216212
+    "name": "1 Elemental Switch A4 151",
+    "score": 0.19324270601723287,
+    "popularity": 0.0576855524880373
   },
   {
-    "name": "1 Iron Crown B3a 30",
-    "score": 0.2293538265938244,
-    "popularity": 0.00020174262389216212
+    "name": "2 Espeon B3a 20",
+    "score": 0.19265448965720572,
+    "popularity": 0.037384697101316165
   },
   {
-    "name": "2 Future Booster Energy Capsule B3a 70",
-    "score": 0.2293538265938244,
-    "popularity": 0.00020174262389216212
+    "name": "1 Darkrai ex A2 110",
+    "score": 0.19089434751139778,
+    "popularity": 0.036778189921667793
   },
   {
-    "name": "2 Cottonee B1 15",
-    "score": 0.2293538265938244,
-    "popularity": 0.00020174262389216212
+    "name": "2 Mega Mewtwo X ex C1 56",
+    "score": 0.18993677070729942,
+    "popularity": 0.03920785327460468
   },
   {
-    "name": "2 Whimsicott ex B1 16",
-    "score": 0.2293538265938244,
-    "popularity": 0.00020174262389216212
+    "name": "1 Mars A2 155",
+    "score": 0.1867828537788822,
+    "popularity": 0.036778189921667793
   },
   {
-    "name": "2 Spinarak B1a 5",
-    "score": 0.2293538265938244,
-    "popularity": 0.00020174262389216212
+    "name": "1 Soothing Shore B4 154",
+    "score": 0.1863129108378891,
+    "popularity": 0.05148269745293365
   },
   {
-    "name": "2 Ariados B1a 6",
-    "score": 0.2293538265938244,
-    "popularity": 0.00020174262389216212
+    "name": "1 Korrina B3 149",
+    "score": 0.18608295589796833,
+    "popularity": 0.050246872040947466
   },
   {
-    "name": "2 Moltres ex A1 47",
-    "score": 0.2293538265938244,
-    "popularity": 0.00020174262389216212
+    "name": "2 Blastoise C1 31",
+    "score": 0.1857365005982139,
+    "popularity": 0.047780358513996715
   },
   {
-    "name": "1 Mega Blastoise ex B1a 20",
-    "score": 0.2293538265938244,
-    "popularity": 0.00020174262389216212
+    "name": "2 Dedenne ex B3b 24",
+    "score": 0.18542849998528346,
+    "popularity": 0.027764190009151528
   },
   {
-    "name": "1 Larvitar A2a 39",
-    "score": 0.2293538265938244,
-    "popularity": 0.00020174262389216212
+    "name": "2 Indeedee ex B1 121",
+    "score": 0.18542849998528346,
+    "popularity": 0.027764190009151528
   },
   {
-    "name": "1 Cover Fossil B1 216",
-    "score": 0.2293538265938244,
-    "popularity": 0.00020174262389216212
+    "name": "1 Lisia B1 226",
+    "score": 0.18493689896410778,
+    "popularity": 0.036172309364663514
+  },
+  {
+    "name": "2 Electric Generator B2a 86",
+    "score": 0.18269813017158804,
+    "popularity": 0.0313495168562067
   },
   {
     "name": "1 Ilima A3 149",
-    "score": 0.2293538265938244,
-    "popularity": 0.00020174262389216212
+    "score": 0.1822371324262111,
+    "popularity": 0.04532106810067842
   },
   {
-    "name": "2 Sobble B3 48",
-    "score": 0.2293538265938244,
-    "popularity": 0.00020174262389216212
+    "name": "2 Pawmot C1 50",
+    "score": 0.18138496943759524,
+    "popularity": 0.029553142148725724
   },
   {
-    "name": "2 Drizzile B3 49",
-    "score": 0.2293538265938244,
-    "popularity": 0.00020174262389216212
+    "name": "2 Pawmi C1 48",
+    "score": 0.18002972569619904,
+    "popularity": 0.024800774603892104
   },
   {
-    "name": "1 Inteleon B3 50",
-    "score": 0.2293538265938244,
-    "popularity": 0.00020174262389216212
+    "name": "2 Pikachu ex C1 43",
+    "score": 0.18002972569619904,
+    "popularity": 0.024800774603892104
   },
   {
-    "name": "1 Team Rocket's Mr. Mime B4a 29",
-    "score": 0.2293538265938244,
-    "popularity": 0.00020174262389216212
+    "name": "2 Light Ball C1 124",
+    "score": 0.18002972569619904,
+    "popularity": 0.024800774603892104
   },
   {
-    "name": "1 Mega Lopunny ex B1a 42",
-    "score": 0.2293538265938244,
-    "popularity": 0.00020174262389216212
+    "name": "1 Starting Plains B2 154",
+    "score": 0.17928519576695714,
+    "popularity": 0.016654877353525943
   },
   {
-    "name": "1 Celestic Town Elder A2a 73",
-    "score": 0.2293538265938244,
-    "popularity": 0.00020174262389216212
+    "name": "1 Piplup ex C2 25",
+    "score": 0.17798569689883192,
+    "popularity": 0.0313495168562067
   },
   {
-    "name": "2 Cutiefly A3 78",
-    "score": 0.2293538265938244,
-    "popularity": 0.00020174262389216212
+    "name": "1 Clear Veil B4 149",
+    "score": 0.17764738224749044,
+    "popularity": 0.01103318017631408
   },
   {
-    "name": "2 Team Rocket's Slowpoke B4a 25",
-    "score": 0.2293538265938244,
-    "popularity": 0.00020174262389216212
+    "name": "1 Minior B4 90",
+    "score": 0.17708204273975475,
+    "popularity": 0.028359647133911495
   },
   {
-    "name": "2 Team Rocket's Slowking ex B4a 26",
-    "score": 0.2293538265938244,
-    "popularity": 0.00020174262389216212
+    "name": "1 Rocky Helmet A2 148",
+    "score": 0.17328630612821314,
+    "popularity": 0.02598326312588366
   },
   {
-    "name": "2 Galarian Zigzagoon B4 95",
-    "score": 0.2293538265938244,
-    "popularity": 0.00020174262389216212
+    "name": "1 Sunken Temple C2 88",
+    "score": 0.17311451799198946,
+    "popularity": 0.01213968831164096
   },
   {
-    "name": "2 Galarian Obstagoon B2 100",
-    "score": 0.2293538265938244,
-    "popularity": 0.00020174262389216212
+    "name": "2 Mantyke A4a 23",
+    "score": 0.17266669985413205,
+    "popularity": 0.037384697101316165
   },
   {
-    "name": "1 Piers B2 152",
-    "score": 0.2293538265938244,
-    "popularity": 0.00020174262389216212
+    "name": "1 Teal Mask Ogerpon ex B2 17",
+    "score": 0.17255317387177616,
+    "popularity": 0.027169623847242714
   },
   {
-    "name": "1 Dragonite B4 118",
-    "score": 0.2293538265938244,
-    "popularity": 0.00020174262389216212
+    "name": "2 Fragrant Forest B3 153",
+    "score": 0.17255317387177616,
+    "popularity": 0.027169623847242714
   },
   {
-    "name": "1 Wigglytuff C1 52",
-    "score": 0.2293538265938244,
-    "popularity": 0.00020174262389216212
+    "name": "2 Zorua B3 105",
+    "score": 0.17178159806421722,
+    "popularity": 0.01837802573352155
   },
   {
-    "name": "2 Elekid A4 70",
-    "score": 0.2293538265938244,
-    "popularity": 0.00020174262389216212
+    "name": "2 Zoroark ex B3 106",
+    "score": 0.17178159806421722,
+    "popularity": 0.01837802573352155
   },
   {
-    "name": "2 Sylveon ex A3b 34",
-    "score": 0.2293538265938244,
-    "popularity": 0.00020174262389216212
+    "name": "2 Dratini C1 98",
+    "score": 0.17112425139636853,
+    "popularity": 0.008318334208417176
   },
   {
-    "name": "1 Skyla B4 152",
-    "score": 0.2293538265938244,
-    "popularity": 0.00020174262389216212
+    "name": "2 Dragonair B4 117",
+    "score": 0.17112425139636853,
+    "popularity": 0.008318334208417176
   },
   {
-    "name": "1 Silver A4 158",
-    "score": 0.2293538265938244,
-    "popularity": 0.00020174262389216212
+    "name": "2 Gouging Fire B3a 54",
+    "score": 0.17112425139636853,
+    "popularity": 0.008318334208417176
   },
   {
-    "name": "2 Sandygast B3b 39",
-    "score": 0.2293538265938244,
-    "popularity": 0.00020174262389216212
+    "name": "1 Mega Rayquaza ex B4 120",
+    "score": 0.17112425139636853,
+    "popularity": 0.008318334208417176
   },
   {
-    "name": "2 Palossand B3b 40",
-    "score": 0.2293538265938244,
-    "popularity": 0.00020174262389216212
+    "name": "1 Professor Sada B3a 72",
+    "score": 0.17112425139636853,
+    "popularity": 0.008318334208417176
   },
   {
-    "name": "2 Acerola A3 148",
-    "score": 0.2293538265938244,
-    "popularity": 0.00020174262389216212
+    "name": "2 Chingling B1 109",
+    "score": 0.16727591879532155,
+    "popularity": 0.027169623847242714
   },
   {
-    "name": "1 Bruxish B4 48",
-    "score": 0.2293538265938244,
-    "popularity": 0.00020174262389216212
+    "name": "1 Protective Poncho B2 147",
+    "score": 0.16720733314203384,
+    "popularity": 0.018955458410132155
   },
   {
-    "name": "2 Ferroseed C1 93",
-    "score": 0.2293538265938244,
-    "popularity": 0.00020174262389216212
+    "name": "1 Zarude B3 114",
+    "score": 0.16591114262214246,
+    "popularity": 0.012696692120739256
   },
   {
-    "name": "2 Ferrothorn A3a 52",
-    "score": 0.2293538265938244,
-    "popularity": 0.00020174262389216212
+    "name": "2 Squirtle C1 29",
+    "score": 0.16587070883194585,
+    "popularity": 0.024211053724540015
   },
   {
-    "name": "2 Cosmog A3 85",
-    "score": 0.2293538265938244,
-    "popularity": 0.00020174262389216212
+    "name": "1 Mega Sableye ex B3b 41",
+    "score": 0.16577635321545525,
+    "popularity": 0.017227674080619145
   },
   {
-    "name": "1 Cosmoem A3 86",
-    "score": 0.2293538265938244,
-    "popularity": 0.00020174262389216212
+    "name": "1 Magnezone ex B3 54",
+    "score": 0.16577635321545525,
+    "popularity": 0.017227674080619145
   },
   {
-    "name": "2 Solgaleo ex A3 122",
-    "score": 0.2293538265938244,
-    "popularity": 0.00020174262389216212
+    "name": "2 Fennekin C2 12",
+    "score": 0.16422071946572733,
+    "popularity": 0.01837802573352155
   },
   {
-    "name": "2 Bulbasaur B1a 1",
-    "score": 0.2293538265938244,
-    "popularity": 0.00020174262389216212
+    "name": "1 Braixen C2 13",
+    "score": 0.16422071946572733,
+    "popularity": 0.01837802573352155
   },
   {
-    "name": "2 Magikarp B1 50",
-    "score": 0.2293538265938244,
-    "popularity": 0.00020174262389216212
+    "name": "1 Mega Delphox ex C2 14",
+    "score": 0.16422071946572733,
+    "popularity": 0.01837802573352155
   },
   {
-    "name": "2 Mega Gyarados ex B1 52",
-    "score": 0.2293538265938244,
-    "popularity": 0.00020174262389216212
+    "name": "1 Castform Sunny Form B3 24",
+    "score": 0.16422071946572733,
+    "popularity": 0.01837802573352155
   },
   {
-    "name": "2 Hisuian Zorua B3b 59",
-    "score": 0.2293538265938244,
-    "popularity": 0.00020174262389216212
+    "name": "2 Quick-Grow Extract B1a 67",
+    "score": 0.16316618637842786,
+    "popularity": 0.01381755741516036
   },
   {
-    "name": "2 Hisuian Zoroark ex B3b 60",
-    "score": 0.2293538265938244,
-    "popularity": 0.00020174262389216212
+    "name": "1 Wally B4 153",
+    "score": 0.16233121401102765,
+    "popularity": 0.02598326312588366
   },
   {
-    "name": "1 Haunter C1 82",
-    "score": 0.2293538265938244,
-    "popularity": 0.00020174262389216212
+    "name": "1 May B1 223",
+    "score": 0.16116291125203658,
+    "popularity": 0.021863072851230594
   },
   {
-    "name": "2 Nihilego A3a 42",
-    "score": 0.2293538265938244,
-    "popularity": 0.00020174262389216212
+    "name": "2 Combee B4 10",
+    "score": 0.15945457721591905,
+    "popularity": 0.01325602086688705
   },
   {
-    "name": "1 Poltchageist B4 17",
-    "score": 0.2293538265938244,
-    "popularity": 0.00020174262389216212
+    "name": "2 Leaf Cape A3 147",
+    "score": 0.15945457721591905,
+    "popularity": 0.01325602086688705
   },
   {
-    "name": "1 Umbreon A3b 43",
-    "score": 0.2293538265938244,
-    "popularity": 0.00020174262389216212
+    "name": "2 Vespiquen ex B4 11",
+    "score": 0.15925721435044407,
+    "popularity": 0.016083755467818355
   },
   {
-    "name": "1 Cryogonal B2 40",
-    "score": 0.2293538265938244,
-    "popularity": 0.00020174262389216212
+    "name": "2 Shuckle ex A4 21",
+    "score": 0.15925721435044407,
+    "popularity": 0.016083755467818355
   },
   {
-    "name": "1 Abandoned Station C1 131",
-    "score": 0.2293538265938244,
-    "popularity": 0.00020174262389216212
+    "name": "2 Umbreon C1 84",
+    "score": 0.15925721435044407,
+    "popularity": 0.016083755467818355
   },
   {
-    "name": "1 Traveling Merchant A4a 70",
-    "score": 0.2293538265938244,
-    "popularity": 0.00020174262389216212
+    "name": "2 Polteageist C2 49",
+    "score": 0.1590184628228258,
+    "popularity": 0.020114560556253998
   },
   {
-    "name": "1 Hitmonlee A2b 40",
-    "score": 0.2293538265938244,
-    "popularity": 0.00020174262389216212
+    "name": "1 Comfey A3 80",
+    "score": 0.1590184628228258,
+    "popularity": 0.020114560556253998
   },
   {
-    "name": "2 Dratini A1 183",
-    "score": 0.2293538265938244,
-    "popularity": 0.00020174262389216212
+    "name": "2 Treecko B3 5",
+    "score": 0.15788577603192835,
+    "popularity": 0.017227674080619145
   },
   {
-    "name": "1 Zorua C1 87",
-    "score": 0.2293538265938244,
-    "popularity": 0.00020174262389216212
+    "name": "1 Mega Sceptile ex B3 8",
+    "score": 0.15788577603192835,
+    "popularity": 0.017227674080619145
   },
   {
-    "name": "1 Ralts PB 28",
-    "score": 0.2293538265938244,
-    "popularity": 0.00020174262389216212
+    "name": "2 Mega Lucario ex B3 81",
+    "score": 0.1568978076846133,
+    "popularity": 0.027169623847242714
   },
   {
-    "name": "1 Gardevoir B2 65",
-    "score": 0.2293538265938244,
-    "popularity": 0.00020174262389216212
+    "name": "2 Sinistea C2 48",
+    "score": 0.15680760112068995,
+    "popularity": 0.01837802573352155
   },
   {
-    "name": "1 Pawmo B2a 39",
-    "score": 0.2293538265938244,
-    "popularity": 0.00020174262389216212
+    "name": "2 Meloetta B2 70",
+    "score": 0.1557806542154578,
+    "popularity": 0.015514381138499551
   },
   {
-    "name": "2 Chimchar A2 27",
-    "score": 0.22502545295028673,
-    "popularity": 0.00013684777656120816
+    "name": "1 Chien-Pao ex B2a 37",
+    "score": 0.15533886880715356,
+    "popularity": 0.020696129375023853
   },
   {
-    "name": "2 Infernape ex A2 29",
-    "score": 0.22502545295028673,
-    "popularity": 0.00013684777656120816
+    "name": "2 Froakie C1 40",
+    "score": 0.15452027708051133,
+    "popularity": 0.016654877353525943
   },
   {
-    "name": "1 Barboach C1 77",
-    "score": 0.22502545295028673,
-    "popularity": 0.00013684777656120816
+    "name": "1 Grovyle B3 6",
+    "score": 0.15362672975943006,
+    "popularity": 0.01381755741516036
   },
   {
-    "name": "1 Whiscash C1 78",
-    "score": 0.22502545295028673,
-    "popularity": 0.00013684777656120816
+    "name": "1 Heatmor B1 44",
+    "score": 0.15362672975943006,
+    "popularity": 0.01381755741516036
   },
   {
-    "name": "1 Pokémon Flute A1a 64",
-    "score": 0.22502545295028673,
-    "popularity": 0.00013684777656120816
+    "name": "2 Hoopa ex B4 103",
+    "score": 0.1521445683937528,
+    "popularity": 0.014946832615683858
+  },
+  {
+    "name": "2 Lucky Egg B3 148",
+    "score": 0.1496664637613778,
+    "popularity": 0.01325602086688705
+  },
+  {
+    "name": "1 Lucario A2 92",
+    "score": 0.1486552708255201,
+    "popularity": 0.02303481447718931
+  },
+  {
+    "name": "1 Pheromosa A3a 7",
+    "score": 0.14471779739441493,
+    "popularity": 0.007257501108850361
+  },
+  {
+    "name": "1 Giovanni A1 223",
+    "score": 0.14245881431741259,
+    "popularity": 0.01103318017631408
+  },
+  {
+    "name": "2 Riolu B3 79",
+    "score": 0.1423833326575247,
+    "popularity": 0.01837802573352155
+  },
+  {
+    "name": "2 Frogadier C1 41",
+    "score": 0.14110429739881045,
+    "popularity": 0.01213968831164096
+  },
+  {
+    "name": "1 Mega Greninja ex C1 42",
+    "score": 0.14110429739881045,
+    "popularity": 0.01213968831164096
+  },
+  {
+    "name": "1 Bonsly B3 78",
+    "score": 0.13513576722051118,
+    "popularity": 0.017227674080619145
+  },
+  {
+    "name": "1 Hitmontop A4 102",
+    "score": 0.13236659682820712,
+    "popularity": 0.009937680837848899
+  },
+  {
+    "name": "1 Inflatable Boat A4a 67",
+    "score": 0.13155444693550086,
+    "popularity": 0.01103318017631408
+  },
+  {
+    "name": "1 Hitmonlee A1 154",
+    "score": 0.13086545851986656,
+    "popularity": 0.01438119429463583
   },
   {
     "name": "1 Leaf A1a 68",
-    "score": 0.17306651995472466,
-    "popularity": 0.00010628319238757539
+    "score": 0.12920082345366032,
+    "popularity": 0.007257501108850361
   },
   {
-    "name": "1 Altaria B1 197",
-    "score": 0.17306651995472466,
-    "popularity": 0.00010628319238757539
+    "name": "2 Riolu A2 91",
+    "score": 0.1268262245306646,
+    "popularity": 0.009394499428400357
   },
   {
-    "name": "1 Jirachi B1 106",
-    "score": 0.17306651995472466,
-    "popularity": 0.00010628319238757539
+    "name": "1 Wallace B3b 68",
+    "score": 0.12230726880824172,
+    "popularity": 0.0067336198297304715
   },
   {
-    "name": "2 Sylveon B3b 30",
-    "score": 0.17306651995472466,
-    "popularity": 0.00010628319238757539
+    "name": "2 Caterpie B3b 1",
+    "score": 0.12135070465230358,
+    "popularity": 0.007785854310192897
   },
   {
-    "name": "2 Charmander B1a 11",
-    "score": 0.15575390952443657,
-    "popularity": 0.00005077271828266715
+    "name": "2 Metapod B3b 2",
+    "score": 0.12135070465230358,
+    "popularity": 0.007785854310192897
   },
   {
-    "name": "2 Buzzwole ex A3a 6",
-    "score": 0.15575390952443657,
-    "popularity": 0.00005077271828266715
+    "name": "2 Butterfree B3b 3",
+    "score": 0.12135070465230358,
+    "popularity": 0.007785854310192897
   },
   {
-    "name": "1 Kartana A3a 8",
-    "score": 0.15575390952443657,
-    "popularity": 0.00005077271828266715
+    "name": "2 Squirtle B1a 17",
+    "score": 0.12099269001561404,
+    "popularity": 0.01103318017631408
   },
   {
-    "name": "1 Celesteela A3a 62",
-    "score": 0.15575390952443657,
-    "popularity": 0.00005077271828266715
+    "name": "2 Paldean Wooper C1 73",
+    "score": 0.1157955602666721,
+    "popularity": 0.005193106275720073
   },
   {
-    "name": "2 Axew B2b 54",
-    "score": 0.15575390952443657,
-    "popularity": 0.00005077271828266715
+    "name": "2 Paldean Clodsire C1 74",
+    "score": 0.1157955602666721,
+    "popularity": 0.005193106275720073
   },
   {
-    "name": "2 Haxorus B2b 56",
-    "score": 0.15575390952443657,
-    "popularity": 0.00005077271828266715
+    "name": "2 Rika C1 128",
+    "score": 0.1157955602666721,
+    "popularity": 0.005193106275720073
   },
   {
-    "name": "1 Happiny B4a 63",
-    "score": 0.15575390952443657,
-    "popularity": 0.00005077271828266715
+    "name": "2 Tynamo A4a 26",
+    "score": 0.11481400612286607,
+    "popularity": 0.0062146072937130726
   },
   {
-    "name": "1 Roaring Moon B3a 47",
-    "score": 0.15575390952443657,
-    "popularity": 0.00005077271828266715
+    "name": "1 Eelektrik C2 35",
+    "score": 0.11481400612286607,
+    "popularity": 0.0062146072937130726
   },
   {
-    "name": "2 Iris B2b 67",
-    "score": 0.15575390952443657,
-    "popularity": 0.00005077271828266715
+    "name": "2 Mega Eelektross ex C2 36",
+    "score": 0.11481400612286607,
+    "popularity": 0.0062146072937130726
   },
   {
-    "name": "1 Bulbasaur C1 1",
-    "score": 0.15575390952443657,
-    "popularity": 0.00005077271828266715
+    "name": "2 Squirtle A1 53",
+    "score": 0.11481400612286607,
+    "popularity": 0.0062146072937130726
   },
   {
-    "name": "2 Gengar ex A1 123",
-    "score": 0.15575390952443657,
-    "popularity": 0.00005077271828266715
+    "name": "2 Frigibax B2a 34",
+    "score": 0.11448935929328542,
+    "popularity": 0.007257501108850361
   },
   {
-    "name": "2 Manaphy A2 50",
-    "score": 0.15575390952443657,
-    "popularity": 0.00005077271828266715
+    "name": "2 Baxcalibur B2a 36",
+    "score": 0.11448935929328542,
+    "popularity": 0.007257501108850361
   },
   {
-    "name": "2 Rockruff C1 79",
-    "score": 0.15490966468777362,
-    "popularity": 0.000008784329415644211
+    "name": "2 Raikou ex A4a 25",
+    "score": 0.11448935929328542,
+    "popularity": 0.007257501108850361
   },
   {
-    "name": "1 Mega Garchomp ex PB 99",
-    "score": 0.15490966468777362,
-    "popularity": 0.000008784329415644211
+    "name": "1 Young Expeditioner C2 87",
+    "score": 0.11448935929328542,
+    "popularity": 0.007257501108850361
   },
   {
-    "name": "1 Garchomp A2 123",
-    "score": 0.15490966468777362,
-    "popularity": 0.000008784329415644211
+    "name": "2 Pidgey C1 102",
+    "score": 0.11020179974162125,
+    "popularity": 0.002769577058555122
+  },
+  {
+    "name": "1 Pidgeotto A1 187",
+    "score": 0.11020179974162125,
+    "popularity": 0.002769577058555122
+  },
+  {
+    "name": "2 Pidgeot C2 78",
+    "score": 0.11020179974162125,
+    "popularity": 0.002769577058555122
+  },
+  {
+    "name": "1 Cranidos A2 88",
+    "score": 0.11020179974162125,
+    "popularity": 0.002769577058555122
+  },
+  {
+    "name": "2 Rampardos A2 89",
+    "score": 0.11020179974162125,
+    "popularity": 0.002769577058555122
+  },
+  {
+    "name": "2 Skull Fossil A2 144",
+    "score": 0.11020179974162125,
+    "popularity": 0.002769577058555122
+  },
+  {
+    "name": "1 Furfrou B3b 61",
+    "score": 0.11020179974162125,
+    "popularity": 0.002769577058555122
+  },
+  {
+    "name": "1 Furfrou B4 142",
+    "score": 0.11020179974162125,
+    "popularity": 0.002769577058555122
+  },
+  {
+    "name": "1 Pokémon Communication A2 146",
+    "score": 0.11020179974162125,
+    "popularity": 0.002769577058555122
+  },
+  {
+    "name": "1 Greninja ex B1 73",
+    "score": 0.11020179974162125,
+    "popularity": 0.002769577058555122
+  },
+  {
+    "name": "2 Helioptile B1a 28",
+    "score": 0.11020179974162125,
+    "popularity": 0.002769577058555122
+  },
+  {
+    "name": "2 Heliolisk B4 61",
+    "score": 0.11020179974162125,
+    "popularity": 0.002769577058555122
+  },
+  {
+    "name": "1 Electrike B2b 26",
+    "score": 0.11020179974162125,
+    "popularity": 0.002769577058555122
+  },
+  {
+    "name": "2 Mega Manectric ex B2b 27",
+    "score": 0.11020179974162125,
+    "popularity": 0.002769577058555122
+  },
+  {
+    "name": "2 Clemont's Backpack B1a 66",
+    "score": 0.11020179974162125,
+    "popularity": 0.002769577058555122
+  },
+  {
+    "name": "2 Feebas A4a 21",
+    "score": 0.11020179974162125,
+    "popularity": 0.002769577058555122
+  },
+  {
+    "name": "2 Milotic ex B3b 15",
+    "score": 0.11020179974162125,
+    "popularity": 0.002769577058555122
+  },
+  {
+    "name": "2 Eevee ex A3b 56",
+    "score": 0.11020179974162125,
+    "popularity": 0.002769577058555122
+  },
+  {
+    "name": "1 Vaporeon A1a 19",
+    "score": 0.11020179974162125,
+    "popularity": 0.002769577058555122
+  },
+  {
+    "name": "1 Vaporeon ex B3 37",
+    "score": 0.11020179974162125,
+    "popularity": 0.002769577058555122
+  },
+  {
+    "name": "1 Memory Light A4a 68",
+    "score": 0.11020179974162125,
+    "popularity": 0.002769577058555122
+  },
+  {
+    "name": "1 Hitmonlee A2b 40",
+    "score": 0.1075923772828251,
+    "popularity": 0.0037118803917631283
+  },
+  {
+    "name": "2 Froakie PB 3",
+    "score": 0.1075923772828251,
+    "popularity": 0.0037118803917631283
+  },
+  {
+    "name": "2 Pyukumuku A3 54",
+    "score": 0.1075923772828251,
+    "popularity": 0.0037118803917631283
+  },
+  {
+    "name": "1 Zangoose C1 112",
+    "score": 0.1075923772828251,
+    "popularity": 0.0037118803917631283
+  },
+  {
+    "name": "2 Giant Bomb C2 84",
+    "score": 0.09659177267654469,
+    "popularity": 0.004197742036171634
+  },
+  {
+    "name": "1 Eelektross B4 58",
+    "score": 0.09656405242266064,
+    "popularity": 0.002316417511540013
+  },
+  {
+    "name": "2 Pichu A4 66",
+    "score": 0.09656405242266064,
+    "popularity": 0.002316417511540013
+  },
+  {
+    "name": "1 Lillie A3 155",
+    "score": 0.09656405242266064,
+    "popularity": 0.002316417511540013
+  },
+  {
+    "name": "1 Team Rocket's Lapras B4a 13",
+    "score": 0.09656405242266064,
+    "popularity": 0.002316417511540013
+  },
+  {
+    "name": "1 Irida A2a 72",
+    "score": 0.09598959017067152,
+    "popularity": 0.003235347246870775
+  },
+  {
+    "name": "2 Togepi A2 63",
+    "score": 0.08283976469022745,
+    "popularity": 0.002769577058555122
+  },
+  {
+    "name": "2 Togekiss C2 41",
+    "score": 0.08283976469022745,
+    "popularity": 0.002769577058555122
+  },
+  {
+    "name": "1 Mega Kangaskhan ex B2 127",
+    "score": 0.08283976469022745,
+    "popularity": 0.002769577058555122
+  },
+  {
+    "name": "2 Pawmi B3a 14",
+    "score": 0.08283976469022745,
+    "popularity": 0.002769577058555122
+  },
+  {
+    "name": "2 Lapras C2 22",
+    "score": 0.08283976469022745,
+    "popularity": 0.002769577058555122
+  },
+  {
+    "name": "2 Lorelei C1 125",
+    "score": 0.08283976469022745,
+    "popularity": 0.002769577058555122
+  },
+  {
+    "name": "2 Alolan Vulpix A3 40",
+    "score": 0.08283976469022745,
+    "popularity": 0.002769577058555122
+  },
+  {
+    "name": "2 Alolan Ninetales ex B2 29",
+    "score": 0.08283976469022745,
+    "popularity": 0.002769577058555122
+  },
+  {
+    "name": "1 Riolu A2b 42",
+    "score": 0.08283976469022745,
+    "popularity": 0.002769577058555122
+  },
+  {
+    "name": "2 Carvanha B4 34",
+    "score": 0.08283976469022745,
+    "popularity": 0.002769577058555122
+  },
+  {
+    "name": "2 Mega Sharpedo ex B4 35",
+    "score": 0.08283976469022745,
+    "popularity": 0.002769577058555122
+  },
+  {
+    "name": "1 Basculin B1a 21",
+    "score": 0.08283976469022745,
+    "popularity": 0.002769577058555122
+  },
+  {
+    "name": "1 Elekid A4 70",
+    "score": 0.08066453351753447,
+    "popularity": 0.001878318473963755
+  },
+  {
+    "name": "1 Future Booster Energy Capsule B3a 70",
+    "score": 0.06204913109798342,
+    "popularity": 0.0014586491455408673
+  },
+  {
+    "name": "2 Combee A2 17",
+    "score": 0.06204913109798342,
+    "popularity": 0.0014586491455408673
+  },
+  {
+    "name": "1 Erika A1 219",
+    "score": 0.06204913109798342,
+    "popularity": 0.0014586491455408673
+  },
+  {
+    "name": "2 Barboach C2 53",
+    "score": 0.06204913109798342,
+    "popularity": 0.0014586491455408673
+  },
+  {
+    "name": "2 Whiscash C2 54",
+    "score": 0.06204913109798342,
+    "popularity": 0.0014586491455408673
+  },
+  {
+    "name": "1 Koraidon ex B3a 36",
+    "score": 0.06204913109798342,
+    "popularity": 0.0014586491455408673
+  },
+  {
+    "name": "2 Sinistea B2 74",
+    "score": 0.05539277860104254,
+    "popularity": 0.000696656936562174
   }
 ]

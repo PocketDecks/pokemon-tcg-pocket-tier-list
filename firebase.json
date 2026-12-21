@@ -178,6 +178,16 @@
         "type": 301
       },
       {
+        "source": "/deck/alolan-exeggutor-ex-c1-005&leafeon-ex-a2a-010{,/**}",
+        "destination": "/deck/alolan-exeggutor-ex/",
+        "type": 301
+      },
+      {
+        "source": "/deck/alolan-exeggutor-ex-c1-005&ribombee-c1-015{,/**}",
+        "destination": "/deck/alolan-exeggutor-ex/",
+        "type": 301
+      },
+      {
         "source": "/deck/alolan-muk-ex-a3-111{,/**}",
         "destination": "/deck/alolan-muk-ex/",
         "type": 301
@@ -443,6 +453,11 @@
         "type": 301
       },
       {
+        "source": "/deck/blastoise-c1-031&lapras-c1-037{,/**}",
+        "destination": "/deck/blastoise/",
+        "type": 301
+      },
+      {
         "source": "/deck/blastoise-ex-a1-056{,/**}",
         "destination": "/deck/blastoise-ex/",
         "type": 301
@@ -474,6 +489,11 @@
       },
       {
         "source": "/deck/butterfree-b3b-003&decidueye-ex-a3-012{,/**}",
+        "destination": "/deck/butterfree/",
+        "type": 301
+      },
+      {
+        "source": "/deck/butterfree-b3b-003&mega-sceptile-ex-b3-008{,/**}",
         "destination": "/deck/butterfree/",
         "type": 301
       },
@@ -634,6 +654,11 @@
       },
       {
         "source": "/deck/chien-pao-ex-b2a-037{,/**}",
+        "destination": "/deck/chien-pao-ex/",
+        "type": 301
+      },
+      {
+        "source": "/deck/chien-pao-ex-b2a-037&baxcalibur-b2a-036{,/**}",
         "destination": "/deck/chien-pao-ex/",
         "type": 301
       },
@@ -943,6 +968,11 @@
         "type": 301
       },
       {
+        "source": "/deck/dragonair-b4-117&mega-rayquaza-ex-b4-120{,/**}",
+        "destination": "/deck/dragonair/",
+        "type": 301
+      },
+      {
         "source": "/deck/dragonite-a1-185{,/**}",
         "destination": "/deck/dragonite/",
         "type": 301
@@ -1060,6 +1090,11 @@
       {
         "source": "/deck/empoleon-a2-037&magnezone-a2-053{,/**}",
         "destination": "/deck/empoleon/",
+        "type": 301
+      },
+      {
+        "source": "/deck/entei-ex-a4a-010{,/**}",
+        "destination": "/deck/entei-ex/",
         "type": 301
       },
       {
@@ -1403,6 +1438,11 @@
         "type": 301
       },
       {
+        "source": "/deck/gengar-c1-083&igglybuff-a4a-059{,/**}",
+        "destination": "/deck/gengar/",
+        "type": 301
+      },
+      {
         "source": "/deck/gengar-ex-a1-123{,/**}",
         "destination": "/deck/gengar-ex/",
         "type": 301
@@ -1453,6 +1493,11 @@
         "type": 301
       },
       {
+        "source": "/deck/giratina-ex-a2b-035&darkrai-ex-a2-110{,/**}",
+        "destination": "/deck/giratina-ex/",
+        "type": 301
+      },
+      {
         "source": "/deck/giratina-ex-a2b-035&gastly-a1-120{,/**}",
         "destination": "/deck/giratina-ex/",
         "type": 301
@@ -1478,12 +1523,27 @@
         "type": 301
       },
       {
+        "source": "/deck/giratina-ex-a2b-035&mega-mewtwo-x-ex-c1-056{,/**}",
+        "destination": "/deck/giratina-ex/",
+        "type": 301
+      },
+      {
+        "source": "/deck/giratina-ex-a2b-035&mega-mewtwo-y-ex-p-c-002{,/**}",
+        "destination": "/deck/giratina-ex/",
+        "type": 301
+      },
+      {
         "source": "/deck/giratina-ex-a2b-035&mewtwo-ex-a1-129{,/**}",
         "destination": "/deck/giratina-ex/",
         "type": 301
       },
       {
         "source": "/deck/giratina-ex-a2b-035&tapu-lele-a3-084{,/**}",
+        "destination": "/deck/giratina-ex/",
+        "type": 301
+      },
+      {
+        "source": "/deck/giratina-ex-c1-101&dragonair-b4-117{,/**}",
         "destination": "/deck/giratina-ex/",
         "type": 301
       },
@@ -1603,7 +1663,22 @@
         "type": 301
       },
       {
+        "source": "/deck/greninja-a1-089&giratina-ex-a2b-035{,/**}",
+        "destination": "/deck/greninja/",
+        "type": 301
+      },
+      {
+        "source": "/deck/greninja-a1-089&mega-absol-ex-b1-151{,/**}",
+        "destination": "/deck/greninja/",
+        "type": 301
+      },
+      {
         "source": "/deck/greninja-a1-089&mega-altaria-ex-b1-102{,/**}",
+        "destination": "/deck/greninja/",
+        "type": 301
+      },
+      {
+        "source": "/deck/greninja-a1-089&mega-mewtwo-x-ex-c1-056{,/**}",
         "destination": "/deck/greninja/",
         "type": 301
       },
@@ -1639,6 +1714,11 @@
       },
       {
         "source": "/deck/greninja-ex-b1-073{,/**}",
+        "destination": "/deck/greninja-ex/",
+        "type": 301
+      },
+      {
+        "source": "/deck/greninja-ex-b1-073&greninja-a1-089{,/**}",
         "destination": "/deck/greninja-ex/",
         "type": 301
       },
@@ -1818,6 +1898,11 @@
         "type": 301
       },
       {
+        "source": "/deck/ho-oh-ex-a4-034&charizard-c1-018{,/**}",
+        "destination": "/deck/ho-oh-ex/",
+        "type": 301
+      },
+      {
         "source": "/deck/ho-oh-ex-a4-034&magby-a4-032{,/**}",
         "destination": "/deck/ho-oh-ex/",
         "type": 301
@@ -1868,6 +1953,16 @@
         "type": 301
       },
       {
+        "source": "/deck/hoopa-ex-b4-103&mega-absol-ex-b1-151{,/**}",
+        "destination": "/deck/hoopa-ex/",
+        "type": 301
+      },
+      {
+        "source": "/deck/hoopa-ex-b4-103&mega-sableye-ex-b3b-041{,/**}",
+        "destination": "/deck/hoopa-ex/",
+        "type": 301
+      },
+      {
         "source": "/deck/hoopa-ex-b4-103&team-rockets-weezing-ex-b4a-043{,/**}",
         "destination": "/deck/hoopa-ex/",
         "type": 301
@@ -1909,6 +2004,11 @@
       },
       {
         "source": "/deck/hydreigon-b1-157&greninja-a1-089{,/**}",
+        "destination": "/deck/hydreigon/",
+        "type": 301
+      },
+      {
+        "source": "/deck/hydreigon-b1-157&mega-sableye-ex-b3b-041{,/**}",
         "destination": "/deck/hydreigon/",
         "type": 301
       },
@@ -2263,6 +2363,11 @@
         "type": 301
       },
       {
+        "source": "/deck/lopunny-c1-116&raboot-c1-023{,/**}",
+        "destination": "/deck/lopunny/",
+        "type": 301
+      },
+      {
         "source": "/deck/lt-surge-a1-226{,/**}",
         "destination": "/deck/lt-surge/",
         "type": 301
@@ -2518,6 +2623,11 @@
         "type": 301
       },
       {
+        "source": "/deck/magnezone-b1a-026&miraidon-ex-b3a-019{,/**}",
+        "destination": "/deck/magnezone/",
+        "type": 301
+      },
+      {
         "source": "/deck/magnezone-b1a-026&oricorio-a3-034{,/**}",
         "destination": "/deck/magnezone/",
         "type": 301
@@ -2534,11 +2644,6 @@
       },
       {
         "source": "/deck/magnezone-ex-b3-054&magnezone-a2-053{,/**}",
-        "destination": "/deck/magnezone-ex/",
-        "type": 301
-      },
-      {
-        "source": "/deck/magnezone-ex-b3-054&magnezone-b1a-026{,/**}",
         "destination": "/deck/magnezone-ex/",
         "type": 301
       },
@@ -2813,12 +2918,22 @@
         "type": 301
       },
       {
+        "source": "/deck/mega-blaziken-ex-b1-036&castform-sunny-form-b3-024{,/**}",
+        "destination": "/deck/mega-blaziken-ex/",
+        "type": 301
+      },
+      {
         "source": "/deck/mega-blaziken-ex-b1-036&cleffa-a4-077{,/**}",
         "destination": "/deck/mega-blaziken-ex/",
         "type": 301
       },
       {
         "source": "/deck/mega-blaziken-ex-b1-036&entei-ex-a4a-010{,/**}",
+        "destination": "/deck/mega-blaziken-ex/",
+        "type": 301
+      },
+      {
+        "source": "/deck/mega-blaziken-ex-b1-036&greninja-a1-089{,/**}",
         "destination": "/deck/mega-blaziken-ex/",
         "type": 301
       },
@@ -2839,6 +2954,11 @@
       },
       {
         "source": "/deck/mega-charizard-x-ex-b2b-009{,/**}",
+        "destination": "/deck/mega-charizard-x-ex/",
+        "type": 301
+      },
+      {
+        "source": "/deck/mega-charizard-x-ex-b2b-009&charizard-c1-018{,/**}",
         "destination": "/deck/mega-charizard-x-ex/",
         "type": 301
       },
@@ -2873,6 +2993,11 @@
         "type": 301
       },
       {
+        "source": "/deck/mega-dragonite-ex-c1-100&dragonite-a1-185{,/**}",
+        "destination": "/deck/mega-dragonite-ex/",
+        "type": 301
+      },
+      {
         "source": "/deck/mega-gallade-ex-b4-084{,/**}",
         "destination": "/deck/mega-gallade-ex/",
         "type": 301
@@ -2884,6 +3009,11 @@
       },
       {
         "source": "/deck/mega-gardevoir-ex-b2-066{,/**}",
+        "destination": "/deck/mega-gardevoir-ex/",
+        "type": 301
+      },
+      {
+        "source": "/deck/mega-gardevoir-ex-b2-066&gardevoir-a1-132{,/**}",
         "destination": "/deck/mega-gardevoir-ex/",
         "type": 301
       },
@@ -2925,6 +3055,11 @@
       {
         "source": "/deck/mega-gardevoir-ex-b2-066&sylveon-ex-a3b-034{,/**}",
         "destination": "/deck/mega-gardevoir-ex/",
+        "type": 301
+      },
+      {
+        "source": "/deck/mega-greninja-ex-c1-042&greninja-ex-b1-073{,/**}",
+        "destination": "/deck/mega-greninja-ex/",
         "type": 301
       },
       {
@@ -3078,6 +3213,11 @@
         "type": 301
       },
       {
+        "source": "/deck/mega-lucario-ex-b3-081&greninja-a1-089{,/**}",
+        "destination": "/deck/mega-lucario-ex/",
+        "type": 301
+      },
+      {
         "source": "/deck/mega-lucario-ex-b3-081&hitmonchan-ex-b1-124{,/**}",
         "destination": "/deck/mega-lucario-ex/",
         "type": 301
@@ -3123,6 +3263,11 @@
         "type": 301
       },
       {
+        "source": "/deck/mega-manectric-ex-b2b-027&heliolisk-b4-061{,/**}",
+        "destination": "/deck/mega-manectric-ex/",
+        "type": 301
+      },
+      {
         "source": "/deck/mega-manectric-ex-b2b-027&team-rockets-electrode-b4a-020{,/**}",
         "destination": "/deck/mega-manectric-ex/",
         "type": 301
@@ -3150,6 +3295,16 @@
       {
         "source": "/deck/mega-metagross-ex-b4-109&dialga-ex-a2-119{,/**}",
         "destination": "/deck/mega-metagross-ex/",
+        "type": 301
+      },
+      {
+        "source": "/deck/mega-mewtwo-x-ex-c1-056&mega-diancie-ex-b3b-032{,/**}",
+        "destination": "/deck/mega-mewtwo-x-ex/",
+        "type": 301
+      },
+      {
+        "source": "/deck/mega-mewtwo-x-ex-c1-056&mew-ex-c1-057{,/**}",
+        "destination": "/deck/mega-mewtwo-x-ex/",
         "type": 301
       },
       {
@@ -3203,6 +3358,11 @@
         "type": 301
       },
       {
+        "source": "/deck/mega-sceptile-ex-b3-008&greninja-a1-089{,/**}",
+        "destination": "/deck/mega-sceptile-ex/",
+        "type": 301
+      },
+      {
         "source": "/deck/mega-sceptile-ex-b3-008&pheromosa-a3a-007{,/**}",
         "destination": "/deck/mega-sceptile-ex/",
         "type": 301
@@ -3238,8 +3398,18 @@
         "type": 301
       },
       {
+        "source": "/deck/mega-sharpedo-ex-b4-035&gyarados-a4-045{,/**}",
+        "destination": "/deck/mega-sharpedo-ex/",
+        "type": 301
+      },
+      {
         "source": "/deck/mega-sharpedo-ex-b4-035&milotic-ex-b3b-015{,/**}",
         "destination": "/deck/mega-sharpedo-ex/",
+        "type": 301
+      },
+      {
+        "source": "/deck/mega-skarmory-ex-c1-091&mantyke-a4a-023{,/**}",
+        "destination": "/deck/mega-skarmory-ex/",
         "type": 301
       },
       {
@@ -3295,6 +3465,21 @@
       {
         "source": "/deck/mega-swampert-ex-b2-036&greninja-a1-089{,/**}",
         "destination": "/deck/mega-swampert-ex/",
+        "type": 301
+      },
+      {
+        "source": "/deck/mega-tyranitar-ex-c1-085{,/**}",
+        "destination": "/deck/mega-tyranitar-ex/",
+        "type": 301
+      },
+      {
+        "source": "/deck/mega-tyranitar-ex-c1-085&chingling-b1-109{,/**}",
+        "destination": "/deck/mega-tyranitar-ex/",
+        "type": 301
+      },
+      {
+        "source": "/deck/mega-tyranitar-ex-c1-085&tyranitar-a4-119{,/**}",
+        "destination": "/deck/mega-tyranitar-ex/",
         "type": 301
       },
       {
@@ -3418,6 +3603,11 @@
         "type": 301
       },
       {
+        "source": "/deck/milotic-ex-b3b-015&eevee-ex-a3b-056{,/**}",
+        "destination": "/deck/milotic-ex/",
+        "type": 301
+      },
+      {
         "source": "/deck/milotic-ex-b3b-015&igglybuff-a4a-059{,/**}",
         "destination": "/deck/milotic-ex/",
         "type": 301
@@ -3458,12 +3648,12 @@
         "type": 301
       },
       {
-        "source": "/deck/miraidon-ex-b3a-019{,/**}",
-        "destination": "/deck/miraidon-ex/",
+        "source": "/deck/mimikyu-ex-b2-073&greninja-a1-089{,/**}",
+        "destination": "/deck/mimikyu-ex/",
         "type": 301
       },
       {
-        "source": "/deck/miraidon-ex-b3a-019&magnezone-b1a-026{,/**}",
+        "source": "/deck/miraidon-ex-b3a-019{,/**}",
         "destination": "/deck/miraidon-ex/",
         "type": 301
       },
@@ -3608,6 +3798,11 @@
         "type": 301
       },
       {
+        "source": "/deck/pidgeot-c1-104&umbreon-c1-084{,/**}",
+        "destination": "/deck/pidgeot/",
+        "type": 301
+      },
+      {
         "source": "/deck/pidgeot-ex-a1a-059{,/**}",
         "destination": "/deck/pidgeot-ex/",
         "type": 301
@@ -3654,6 +3849,11 @@
       },
       {
         "source": "/deck/pikachu-ex-a2b-022{,/**}",
+        "destination": "/deck/pikachu-ex/",
+        "type": 301
+      },
+      {
+        "source": "/deck/pikachu-ex-c1-043&pichu-a4-066{,/**}",
         "destination": "/deck/pikachu-ex/",
         "type": 301
       },
@@ -3759,6 +3959,11 @@
       },
       {
         "source": "/deck/raikou-ex-a4a-025&oricorio-a3-066{,/**}",
+        "destination": "/deck/raikou-ex/",
+        "type": 301
+      },
+      {
+        "source": "/deck/raikou-ex-a4a-025&pawmot-c1-050{,/**}",
         "destination": "/deck/raikou-ex/",
         "type": 301
       },
@@ -4198,6 +4403,11 @@
         "type": 301
       },
       {
+        "source": "/deck/suicune-ex-a4a-020&baxcalibur-b2a-036{,/**}",
+        "destination": "/deck/suicune-ex/",
+        "type": 301
+      },
+      {
         "source": "/deck/suicune-ex-a4a-020&froakie-b1-071{,/**}",
         "destination": "/deck/suicune-ex/",
         "type": 301
@@ -4305,6 +4515,11 @@
       {
         "source": "/deck/team-rocket's-articuno-ex-b4a-014{,/**}",
         "destination": "/deck/team-rockets-articuno-ex/",
+        "type": 301
+      },
+      {
+        "source": "/deck/team-rockets-electrode-b4a-020&dedenne-ex-b3b-024{,/**}",
+        "destination": "/deck/team-rockets-electrode/",
         "type": 301
       },
       {
@@ -4533,6 +4748,26 @@
         "type": 301
       },
       {
+        "source": "/deck/umbreon-c1-084&greninja-a1-089{,/**}",
+        "destination": "/deck/umbreon/",
+        "type": 301
+      },
+      {
+        "source": "/deck/umbreon-c1-084&hydreigon-b1-157{,/**}",
+        "destination": "/deck/umbreon/",
+        "type": 301
+      },
+      {
+        "source": "/deck/umbreon-c1-084&mega-absol-ex-b1-151{,/**}",
+        "destination": "/deck/umbreon/",
+        "type": 301
+      },
+      {
+        "source": "/deck/umbreon-c1-084&mega-sableye-ex-b3b-041{,/**}",
+        "destination": "/deck/umbreon/",
+        "type": 301
+      },
+      {
         "source": "/deck/umbreon-ex-a4-112{,/**}",
         "destination": "/deck/umbreon-ex/",
         "type": 301
@@ -4544,6 +4779,11 @@
       },
       {
         "source": "/deck/umbreon-ex-a4-112&umbreon-a3b-043{,/**}",
+        "destination": "/deck/umbreon-ex/",
+        "type": 301
+      },
+      {
+        "source": "/deck/umbreon-ex-a4-112&umbreon-c1-084{,/**}",
         "destination": "/deck/umbreon-ex/",
         "type": 301
       },
@@ -4783,11 +5023,6 @@
         "type": 301
       },
       {
-        "source": "/deck/zoroark-ex-b3-106&mega-absol-ex-b1-151{,/**}",
-        "destination": "/deck/zoroark-ex/",
-        "type": 301
-      },
-      {
         "source": "/deck/zoroark-ex-b3-106&team-rockets-weezing-ex-b4a-043{,/**}",
         "destination": "/deck/zoroark-ex/",
         "type": 301
@@ -4855,6 +5090,16 @@
       {
         "source": "/ja/deck/alolan-exeggutor-a3-002&pichu-a4-066{,/**}",
         "destination": "/ja/deck/alolan-exeggutor/",
+        "type": 301
+      },
+      {
+        "source": "/ja/deck/alolan-exeggutor-ex-c1-005&leafeon-ex-a2a-010{,/**}",
+        "destination": "/ja/deck/alolan-exeggutor-ex/",
+        "type": 301
+      },
+      {
+        "source": "/ja/deck/alolan-exeggutor-ex-c1-005&ribombee-c1-015{,/**}",
+        "destination": "/ja/deck/alolan-exeggutor-ex/",
         "type": 301
       },
       {
@@ -5123,6 +5368,11 @@
         "type": 301
       },
       {
+        "source": "/ja/deck/blastoise-c1-031&lapras-c1-037{,/**}",
+        "destination": "/ja/deck/blastoise/",
+        "type": 301
+      },
+      {
         "source": "/ja/deck/blastoise-ex-a1-056{,/**}",
         "destination": "/ja/deck/blastoise-ex/",
         "type": 301
@@ -5154,6 +5404,11 @@
       },
       {
         "source": "/ja/deck/butterfree-b3b-003&decidueye-ex-a3-012{,/**}",
+        "destination": "/ja/deck/butterfree/",
+        "type": 301
+      },
+      {
+        "source": "/ja/deck/butterfree-b3b-003&mega-sceptile-ex-b3-008{,/**}",
         "destination": "/ja/deck/butterfree/",
         "type": 301
       },
@@ -5314,6 +5569,11 @@
       },
       {
         "source": "/ja/deck/chien-pao-ex-b2a-037{,/**}",
+        "destination": "/ja/deck/chien-pao-ex/",
+        "type": 301
+      },
+      {
+        "source": "/ja/deck/chien-pao-ex-b2a-037&baxcalibur-b2a-036{,/**}",
         "destination": "/ja/deck/chien-pao-ex/",
         "type": 301
       },
@@ -5623,6 +5883,11 @@
         "type": 301
       },
       {
+        "source": "/ja/deck/dragonair-b4-117&mega-rayquaza-ex-b4-120{,/**}",
+        "destination": "/ja/deck/dragonair/",
+        "type": 301
+      },
+      {
         "source": "/ja/deck/dragonite-a1-185{,/**}",
         "destination": "/ja/deck/dragonite/",
         "type": 301
@@ -5740,6 +6005,11 @@
       {
         "source": "/ja/deck/empoleon-a2-037&magnezone-a2-053{,/**}",
         "destination": "/ja/deck/empoleon/",
+        "type": 301
+      },
+      {
+        "source": "/ja/deck/entei-ex-a4a-010{,/**}",
+        "destination": "/ja/deck/entei-ex/",
         "type": 301
       },
       {
@@ -6083,6 +6353,11 @@
         "type": 301
       },
       {
+        "source": "/ja/deck/gengar-c1-083&igglybuff-a4a-059{,/**}",
+        "destination": "/ja/deck/gengar/",
+        "type": 301
+      },
+      {
         "source": "/ja/deck/gengar-ex-a1-123{,/**}",
         "destination": "/ja/deck/gengar-ex/",
         "type": 301
@@ -6133,6 +6408,11 @@
         "type": 301
       },
       {
+        "source": "/ja/deck/giratina-ex-a2b-035&darkrai-ex-a2-110{,/**}",
+        "destination": "/ja/deck/giratina-ex/",
+        "type": 301
+      },
+      {
         "source": "/ja/deck/giratina-ex-a2b-035&gastly-a1-120{,/**}",
         "destination": "/ja/deck/giratina-ex/",
         "type": 301
@@ -6158,12 +6438,27 @@
         "type": 301
       },
       {
+        "source": "/ja/deck/giratina-ex-a2b-035&mega-mewtwo-x-ex-c1-056{,/**}",
+        "destination": "/ja/deck/giratina-ex/",
+        "type": 301
+      },
+      {
+        "source": "/ja/deck/giratina-ex-a2b-035&mega-mewtwo-y-ex-p-c-002{,/**}",
+        "destination": "/ja/deck/giratina-ex/",
+        "type": 301
+      },
+      {
         "source": "/ja/deck/giratina-ex-a2b-035&mewtwo-ex-a1-129{,/**}",
         "destination": "/ja/deck/giratina-ex/",
         "type": 301
       },
       {
         "source": "/ja/deck/giratina-ex-a2b-035&tapu-lele-a3-084{,/**}",
+        "destination": "/ja/deck/giratina-ex/",
+        "type": 301
+      },
+      {
+        "source": "/ja/deck/giratina-ex-c1-101&dragonair-b4-117{,/**}",
         "destination": "/ja/deck/giratina-ex/",
         "type": 301
       },
@@ -6283,7 +6578,22 @@
         "type": 301
       },
       {
+        "source": "/ja/deck/greninja-a1-089&giratina-ex-a2b-035{,/**}",
+        "destination": "/ja/deck/greninja/",
+        "type": 301
+      },
+      {
+        "source": "/ja/deck/greninja-a1-089&mega-absol-ex-b1-151{,/**}",
+        "destination": "/ja/deck/greninja/",
+        "type": 301
+      },
+      {
         "source": "/ja/deck/greninja-a1-089&mega-altaria-ex-b1-102{,/**}",
+        "destination": "/ja/deck/greninja/",
+        "type": 301
+      },
+      {
+        "source": "/ja/deck/greninja-a1-089&mega-mewtwo-x-ex-c1-056{,/**}",
         "destination": "/ja/deck/greninja/",
         "type": 301
       },
@@ -6319,6 +6629,11 @@
       },
       {
         "source": "/ja/deck/greninja-ex-b1-073{,/**}",
+        "destination": "/ja/deck/greninja-ex/",
+        "type": 301
+      },
+      {
+        "source": "/ja/deck/greninja-ex-b1-073&greninja-a1-089{,/**}",
         "destination": "/ja/deck/greninja-ex/",
         "type": 301
       },
@@ -6498,6 +6813,11 @@
         "type": 301
       },
       {
+        "source": "/ja/deck/ho-oh-ex-a4-034&charizard-c1-018{,/**}",
+        "destination": "/ja/deck/ho-oh-ex/",
+        "type": 301
+      },
+      {
         "source": "/ja/deck/ho-oh-ex-a4-034&magby-a4-032{,/**}",
         "destination": "/ja/deck/ho-oh-ex/",
         "type": 301
@@ -6548,6 +6868,16 @@
         "type": 301
       },
       {
+        "source": "/ja/deck/hoopa-ex-b4-103&mega-absol-ex-b1-151{,/**}",
+        "destination": "/ja/deck/hoopa-ex/",
+        "type": 301
+      },
+      {
+        "source": "/ja/deck/hoopa-ex-b4-103&mega-sableye-ex-b3b-041{,/**}",
+        "destination": "/ja/deck/hoopa-ex/",
+        "type": 301
+      },
+      {
         "source": "/ja/deck/hoopa-ex-b4-103&team-rockets-weezing-ex-b4a-043{,/**}",
         "destination": "/ja/deck/hoopa-ex/",
         "type": 301
@@ -6589,6 +6919,11 @@
       },
       {
         "source": "/ja/deck/hydreigon-b1-157&greninja-a1-089{,/**}",
+        "destination": "/ja/deck/hydreigon/",
+        "type": 301
+      },
+      {
+        "source": "/ja/deck/hydreigon-b1-157&mega-sableye-ex-b3b-041{,/**}",
         "destination": "/ja/deck/hydreigon/",
         "type": 301
       },
@@ -6943,6 +7278,11 @@
         "type": 301
       },
       {
+        "source": "/ja/deck/lopunny-c1-116&raboot-c1-023{,/**}",
+        "destination": "/ja/deck/lopunny/",
+        "type": 301
+      },
+      {
         "source": "/ja/deck/lt-surge-a1-226{,/**}",
         "destination": "/ja/deck/lt-surge/",
         "type": 301
@@ -7198,6 +7538,11 @@
         "type": 301
       },
       {
+        "source": "/ja/deck/magnezone-b1a-026&miraidon-ex-b3a-019{,/**}",
+        "destination": "/ja/deck/magnezone/",
+        "type": 301
+      },
+      {
         "source": "/ja/deck/magnezone-b1a-026&oricorio-a3-034{,/**}",
         "destination": "/ja/deck/magnezone/",
         "type": 301
@@ -7214,11 +7559,6 @@
       },
       {
         "source": "/ja/deck/magnezone-ex-b3-054&magnezone-a2-053{,/**}",
-        "destination": "/ja/deck/magnezone-ex/",
-        "type": 301
-      },
-      {
-        "source": "/ja/deck/magnezone-ex-b3-054&magnezone-b1a-026{,/**}",
         "destination": "/ja/deck/magnezone-ex/",
         "type": 301
       },
@@ -7493,12 +7833,22 @@
         "type": 301
       },
       {
+        "source": "/ja/deck/mega-blaziken-ex-b1-036&castform-sunny-form-b3-024{,/**}",
+        "destination": "/ja/deck/mega-blaziken-ex/",
+        "type": 301
+      },
+      {
         "source": "/ja/deck/mega-blaziken-ex-b1-036&cleffa-a4-077{,/**}",
         "destination": "/ja/deck/mega-blaziken-ex/",
         "type": 301
       },
       {
         "source": "/ja/deck/mega-blaziken-ex-b1-036&entei-ex-a4a-010{,/**}",
+        "destination": "/ja/deck/mega-blaziken-ex/",
+        "type": 301
+      },
+      {
+        "source": "/ja/deck/mega-blaziken-ex-b1-036&greninja-a1-089{,/**}",
         "destination": "/ja/deck/mega-blaziken-ex/",
         "type": 301
       },
@@ -7519,6 +7869,11 @@
       },
       {
         "source": "/ja/deck/mega-charizard-x-ex-b2b-009{,/**}",
+        "destination": "/ja/deck/mega-charizard-x-ex/",
+        "type": 301
+      },
+      {
+        "source": "/ja/deck/mega-charizard-x-ex-b2b-009&charizard-c1-018{,/**}",
         "destination": "/ja/deck/mega-charizard-x-ex/",
         "type": 301
       },
@@ -7553,6 +7908,11 @@
         "type": 301
       },
       {
+        "source": "/ja/deck/mega-dragonite-ex-c1-100&dragonite-a1-185{,/**}",
+        "destination": "/ja/deck/mega-dragonite-ex/",
+        "type": 301
+      },
+      {
         "source": "/ja/deck/mega-gallade-ex-b4-084{,/**}",
         "destination": "/ja/deck/mega-gallade-ex/",
         "type": 301
@@ -7564,6 +7924,11 @@
       },
       {
         "source": "/ja/deck/mega-gardevoir-ex-b2-066{,/**}",
+        "destination": "/ja/deck/mega-gardevoir-ex/",
+        "type": 301
+      },
+      {
+        "source": "/ja/deck/mega-gardevoir-ex-b2-066&gardevoir-a1-132{,/**}",
         "destination": "/ja/deck/mega-gardevoir-ex/",
         "type": 301
       },
@@ -7605,6 +7970,11 @@
       {
         "source": "/ja/deck/mega-gardevoir-ex-b2-066&sylveon-ex-a3b-034{,/**}",
         "destination": "/ja/deck/mega-gardevoir-ex/",
+        "type": 301
+      },
+      {
+        "source": "/ja/deck/mega-greninja-ex-c1-042&greninja-ex-b1-073{,/**}",
+        "destination": "/ja/deck/mega-greninja-ex/",
         "type": 301
       },
       {
@@ -7758,6 +8128,11 @@
         "type": 301
       },
       {
+        "source": "/ja/deck/mega-lucario-ex-b3-081&greninja-a1-089{,/**}",
+        "destination": "/ja/deck/mega-lucario-ex/",
+        "type": 301
+      },
+      {
         "source": "/ja/deck/mega-lucario-ex-b3-081&hitmonchan-ex-b1-124{,/**}",
         "destination": "/ja/deck/mega-lucario-ex/",
         "type": 301
@@ -7803,6 +8178,11 @@
         "type": 301
       },
       {
+        "source": "/ja/deck/mega-manectric-ex-b2b-027&heliolisk-b4-061{,/**}",
+        "destination": "/ja/deck/mega-manectric-ex/",
+        "type": 301
+      },
+      {
         "source": "/ja/deck/mega-manectric-ex-b2b-027&team-rockets-electrode-b4a-020{,/**}",
         "destination": "/ja/deck/mega-manectric-ex/",
         "type": 301
@@ -7830,6 +8210,16 @@
       {
         "source": "/ja/deck/mega-metagross-ex-b4-109&dialga-ex-a2-119{,/**}",
         "destination": "/ja/deck/mega-metagross-ex/",
+        "type": 301
+      },
+      {
+        "source": "/ja/deck/mega-mewtwo-x-ex-c1-056&mega-diancie-ex-b3b-032{,/**}",
+        "destination": "/ja/deck/mega-mewtwo-x-ex/",
+        "type": 301
+      },
+      {
+        "source": "/ja/deck/mega-mewtwo-x-ex-c1-056&mew-ex-c1-057{,/**}",
+        "destination": "/ja/deck/mega-mewtwo-x-ex/",
         "type": 301
       },
       {
@@ -7883,6 +8273,11 @@
         "type": 301
       },
       {
+        "source": "/ja/deck/mega-sceptile-ex-b3-008&greninja-a1-089{,/**}",
+        "destination": "/ja/deck/mega-sceptile-ex/",
+        "type": 301
+      },
+      {
         "source": "/ja/deck/mega-sceptile-ex-b3-008&pheromosa-a3a-007{,/**}",
         "destination": "/ja/deck/mega-sceptile-ex/",
         "type": 301
@@ -7918,8 +8313,18 @@
         "type": 301
       },
       {
+        "source": "/ja/deck/mega-sharpedo-ex-b4-035&gyarados-a4-045{,/**}",
+        "destination": "/ja/deck/mega-sharpedo-ex/",
+        "type": 301
+      },
+      {
         "source": "/ja/deck/mega-sharpedo-ex-b4-035&milotic-ex-b3b-015{,/**}",
         "destination": "/ja/deck/mega-sharpedo-ex/",
+        "type": 301
+      },
+      {
+        "source": "/ja/deck/mega-skarmory-ex-c1-091&mantyke-a4a-023{,/**}",
+        "destination": "/ja/deck/mega-skarmory-ex/",
         "type": 301
       },
       {
@@ -7975,6 +8380,21 @@
       {
         "source": "/ja/deck/mega-swampert-ex-b2-036&greninja-a1-089{,/**}",
         "destination": "/ja/deck/mega-swampert-ex/",
+        "type": 301
+      },
+      {
+        "source": "/ja/deck/mega-tyranitar-ex-c1-085{,/**}",
+        "destination": "/ja/deck/mega-tyranitar-ex/",
+        "type": 301
+      },
+      {
+        "source": "/ja/deck/mega-tyranitar-ex-c1-085&chingling-b1-109{,/**}",
+        "destination": "/ja/deck/mega-tyranitar-ex/",
+        "type": 301
+      },
+      {
+        "source": "/ja/deck/mega-tyranitar-ex-c1-085&tyranitar-a4-119{,/**}",
+        "destination": "/ja/deck/mega-tyranitar-ex/",
         "type": 301
       },
       {
@@ -8098,6 +8518,11 @@
         "type": 301
       },
       {
+        "source": "/ja/deck/milotic-ex-b3b-015&eevee-ex-a3b-056{,/**}",
+        "destination": "/ja/deck/milotic-ex/",
+        "type": 301
+      },
+      {
         "source": "/ja/deck/milotic-ex-b3b-015&igglybuff-a4a-059{,/**}",
         "destination": "/ja/deck/milotic-ex/",
         "type": 301
@@ -8138,12 +8563,12 @@
         "type": 301
       },
       {
-        "source": "/ja/deck/miraidon-ex-b3a-019{,/**}",
-        "destination": "/ja/deck/miraidon-ex/",
+        "source": "/ja/deck/mimikyu-ex-b2-073&greninja-a1-089{,/**}",
+        "destination": "/ja/deck/mimikyu-ex/",
         "type": 301
       },
       {
-        "source": "/ja/deck/miraidon-ex-b3a-019&magnezone-b1a-026{,/**}",
+        "source": "/ja/deck/miraidon-ex-b3a-019{,/**}",
         "destination": "/ja/deck/miraidon-ex/",
         "type": 301
       },
@@ -8288,6 +8713,11 @@
         "type": 301
       },
       {
+        "source": "/ja/deck/pidgeot-c1-104&umbreon-c1-084{,/**}",
+        "destination": "/ja/deck/pidgeot/",
+        "type": 301
+      },
+      {
         "source": "/ja/deck/pidgeot-ex-a1a-059{,/**}",
         "destination": "/ja/deck/pidgeot-ex/",
         "type": 301
@@ -8334,6 +8764,11 @@
       },
       {
         "source": "/ja/deck/pikachu-ex-a2b-022{,/**}",
+        "destination": "/ja/deck/pikachu-ex/",
+        "type": 301
+      },
+      {
+        "source": "/ja/deck/pikachu-ex-c1-043&pichu-a4-066{,/**}",
         "destination": "/ja/deck/pikachu-ex/",
         "type": 301
       },
@@ -8439,6 +8874,11 @@
       },
       {
         "source": "/ja/deck/raikou-ex-a4a-025&oricorio-a3-066{,/**}",
+        "destination": "/ja/deck/raikou-ex/",
+        "type": 301
+      },
+      {
+        "source": "/ja/deck/raikou-ex-a4a-025&pawmot-c1-050{,/**}",
         "destination": "/ja/deck/raikou-ex/",
         "type": 301
       },
@@ -8878,6 +9318,11 @@
         "type": 301
       },
       {
+        "source": "/ja/deck/suicune-ex-a4a-020&baxcalibur-b2a-036{,/**}",
+        "destination": "/ja/deck/suicune-ex/",
+        "type": 301
+      },
+      {
         "source": "/ja/deck/suicune-ex-a4a-020&froakie-b1-071{,/**}",
         "destination": "/ja/deck/suicune-ex/",
         "type": 301
@@ -8985,6 +9430,11 @@
       {
         "source": "/ja/deck/team-rocket's-articuno-ex-b4a-014{,/**}",
         "destination": "/ja/deck/team-rockets-articuno-ex/",
+        "type": 301
+      },
+      {
+        "source": "/ja/deck/team-rockets-electrode-b4a-020&dedenne-ex-b3b-024{,/**}",
+        "destination": "/ja/deck/team-rockets-electrode/",
         "type": 301
       },
       {
@@ -9213,6 +9663,26 @@
         "type": 301
       },
       {
+        "source": "/ja/deck/umbreon-c1-084&greninja-a1-089{,/**}",
+        "destination": "/ja/deck/umbreon/",
+        "type": 301
+      },
+      {
+        "source": "/ja/deck/umbreon-c1-084&hydreigon-b1-157{,/**}",
+        "destination": "/ja/deck/umbreon/",
+        "type": 301
+      },
+      {
+        "source": "/ja/deck/umbreon-c1-084&mega-absol-ex-b1-151{,/**}",
+        "destination": "/ja/deck/umbreon/",
+        "type": 301
+      },
+      {
+        "source": "/ja/deck/umbreon-c1-084&mega-sableye-ex-b3b-041{,/**}",
+        "destination": "/ja/deck/umbreon/",
+        "type": 301
+      },
+      {
         "source": "/ja/deck/umbreon-ex-a4-112{,/**}",
         "destination": "/ja/deck/umbreon-ex/",
         "type": 301
@@ -9224,6 +9694,11 @@
       },
       {
         "source": "/ja/deck/umbreon-ex-a4-112&umbreon-a3b-043{,/**}",
+        "destination": "/ja/deck/umbreon-ex/",
+        "type": 301
+      },
+      {
+        "source": "/ja/deck/umbreon-ex-a4-112&umbreon-c1-084{,/**}",
         "destination": "/ja/deck/umbreon-ex/",
         "type": 301
       },
@@ -9459,11 +9934,6 @@
       },
       {
         "source": "/ja/deck/zoroark-ex-b3-106&hoopa-ex-b4-103{,/**}",
-        "destination": "/ja/deck/zoroark-ex/",
-        "type": 301
-      },
-      {
-        "source": "/ja/deck/zoroark-ex-b3-106&mega-absol-ex-b1-151{,/**}",
         "destination": "/ja/deck/zoroark-ex/",
         "type": 301
       },

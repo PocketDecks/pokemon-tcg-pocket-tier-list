@@ -47,6 +47,27 @@
       ]
     },
     {
+      "variant": "suicune-ex-a4a-020&blastoise-c1-031",
+      "name": "suicune-ex-a4a-020&blastoise-c1-031",
+      "firstSeen": "2026-12-19",
+      "lastSeen": "2026-12-19",
+      "peakShare": 0.04778156996587031,
+      "peakDate": "2026-12-19",
+      "cards": [
+        "2:c1-029",
+        "2:c1-031",
+        "2:a4a-020",
+        "1:c2-079",
+        "2:c1-127",
+        "2:pa-007",
+        "1:c1-126",
+        "2:pa-005",
+        "2:a3-144",
+        "2:c2-083",
+        "2:a4-151"
+      ]
+    },
+    {
       "variant": "suicune-ex-a4a-020&froakie-b1-071",
       "name": "Suicune ex-A4a-020&Froakie-B1-071",
       "firstSeen": "2026-01-31",

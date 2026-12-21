@@ -23,6 +23,14 @@ describe("buildShardWindows", () => {
       "a2",
     ]);
   });
+
+  it("drops dated promo pools by default", () => {
+    const withDatedPromo = [
+      { id: "pa", release_date: "2024-11-01" },
+      { id: "a1", release_date: "2024-10-30" },
+    ];
+    expect(buildShardWindows(withDatedPromo).map((w) => w.id)).toEqual(["a1"]);
+  });
 });
 
 describe("shardIdForDate", () => {

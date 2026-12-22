@@ -122,6 +122,28 @@ describe("refresh scratch worktree", () => {
     expect(fs.existsSync(scratch)).toBe(false);
   });
 
+  it("stages both sides of a renamed generated output", () => {
+    const root = fixture();
+    const scratch = beginRefresh(root);
+    git(scratch, "mv", "public/data/hubs/old.json", "public/data/hubs/renamed.json");
+
+    expect(classifyRefresh(root).sort()).toEqual([
+      "public/data/hubs/old.json",
+      "public/data/hubs/renamed.json",
+    ]);
+    expect(stageRefresh(root).sort()).toEqual([
+      "public/data/hubs/old.json",
+      "public/data/hubs/renamed.json",
+    ]);
+    expect(git(root, "diff", "--cached", "--name-only", "--no-renames").split("\n").sort()).toEqual([
+      "public/data/hubs/old.json",
+      "public/data/hubs/renamed.json",
+    ]);
+    expect(fs.existsSync(path.join(root, "public/data/hubs/old.json"))).toBe(false);
+    expect(read(root, "public/data/hubs/renamed.json")).toBe("old hub");
+    expect(() => beginRefresh(root)).toThrow(/public\/data\/hubs\/old\.json, public\/data\/hubs\/renamed\.json/);
+  });
+
   it("refuses a second refresh while one holds the scratch worktree", () => {
     const root = fixture();
     beginRefresh(root);

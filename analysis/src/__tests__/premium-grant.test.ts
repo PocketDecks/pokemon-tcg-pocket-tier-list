@@ -55,6 +55,16 @@ describe("planPremiumGrant", () => {
     expect(plan.data.expiresAt).toEqual(new Date("2026-11-07T23:59:59.999Z"));
   });
 
+  it("accepts the last dated grant before the lifetime threshold", () => {
+    const plan = planPremiumGrant({ uid, until: "2099-12-31", now });
+
+    expect(plan.data.expiresAt).toEqual(new Date("2099-12-31T23:59:59.999Z"));
+  });
+
+  it.each(["2100-01-01", "2101-01-01"])("rejects the lifetime-boundary date %s", (date) => {
+    expect(() => planPremiumGrant({ uid, until: date, now })).toThrow(/before 2100-01-01/);
+  });
+
   it("builds a revocation that keeps the source and clears the expiry", () => {
     const plan = planPremiumGrant({ uid, revoke: true, source: "refund", now });
 

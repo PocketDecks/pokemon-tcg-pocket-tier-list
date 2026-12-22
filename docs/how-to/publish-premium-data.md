@@ -77,7 +77,7 @@ yarn grant:premium --uid <uid> --revoke
 ```
 
 - `--uid` is required and is the uid shown for the user in the Firebase console under Authentication.
-- `--until YYYY-MM-DD` sets the last day of access, inclusive, in UTC. It must be in the future. Leave it out for access with no expiry.
+- `--until YYYY-MM-DD` sets the last day of access, inclusive, in UTC. It must be in the future and before 2100-01-01, because later dates are treated as lifetime access. Leave it out for access with no expiry.
 - `--source` labels the grant and defaults to `manual`.
 - `--revoke` writes `premium: false` and sets `expiresAt` to null. It cannot be combined with `--until`.
 - `--dry-run` prints the document that would be written without contacting Firebase.

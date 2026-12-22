@@ -3853,6 +3853,11 @@
         "type": 301
       },
       {
+        "source": "/deck/pikachu-ex-c1-043&dedenne-ex-b3b-024{,/**}",
+        "destination": "/deck/pikachu-ex/",
+        "type": 301
+      },
+      {
         "source": "/deck/pikachu-ex-c1-043&pichu-a4-066{,/**}",
         "destination": "/deck/pikachu-ex/",
         "type": 301
@@ -8764,6 +8769,11 @@
       },
       {
         "source": "/ja/deck/pikachu-ex-a2b-022{,/**}",
+        "destination": "/ja/deck/pikachu-ex/",
+        "type": 301
+      },
+      {
+        "source": "/ja/deck/pikachu-ex-c1-043&dedenne-ex-b3b-024{,/**}",
         "destination": "/ja/deck/pikachu-ex/",
         "type": 301
       },

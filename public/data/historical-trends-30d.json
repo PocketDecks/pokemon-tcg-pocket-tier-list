@@ -1,209 +1,38 @@
 [
   {
-    "date": "2026-11-12",
-    "hoopa-ex-b4-103&mega-absol-ex-b1-151": 2.880658436213992,
-    "mega-charizard-y-ex-b1a-014&charizard-c1-018": 22.016460905349795,
-    "mega-altaria-ex-b1-102&espeon-b3a-020": 7.4074074074074066,
-    "suicune-ex-a4a-020&baxcalibur-b2a-036": 12.345679012345679,
-    "mega-altaria-ex-b1-102&greninja-a1-089": 9.465020576131687,
-    "magnezone-b1a-026&miraidon-ex-b3a-019": 0
+    "date": "2026-12-16",
+    "hydreigon-b1-157&mega-absol-ex-b1-151": 0,
+    "mega-diancie-ex-b3b-032&carbink-b3b-031": 0,
+    "pikachu-ex-c1-043&pawmot-c1-050": 0,
+    "miraidon-ex-b3a-019&magnezone-b1a-026": 0,
+    "entei-ex-a4a-010&charizard-c1-018": 0,
+    "mega-altaria-ex-b1-102&polteageist-c2-049": 0
   },
   {
-    "date": "2026-11-13",
-    "hoopa-ex-b4-103&mega-absol-ex-b1-151": 10.217113665389528,
-    "mega-charizard-y-ex-b1a-014&charizard-c1-018": 6.002554278416347,
-    "mega-altaria-ex-b1-102&espeon-b3a-020": 3.065134099616858,
-    "suicune-ex-a4a-020&baxcalibur-b2a-036": 5.108556832694764,
-    "mega-altaria-ex-b1-102&greninja-a1-089": 7.2796934865900385,
-    "magnezone-b1a-026&miraidon-ex-b3a-019": 7.151979565772669
+    "date": "2026-12-17",
+    "hydreigon-b1-157&mega-absol-ex-b1-151": 10,
+    "mega-diancie-ex-b3b-032&carbink-b3b-031": 1.7241379310344827,
+    "pikachu-ex-c1-043&pawmot-c1-050": 4.137931034482759,
+    "miraidon-ex-b3a-019&magnezone-b1a-026": 21.72413793103448,
+    "entei-ex-a4a-010&charizard-c1-018": 2.413793103448276,
+    "mega-altaria-ex-b1-102&polteageist-c2-049": 2.413793103448276
   },
   {
-    "date": "2026-11-14",
-    "hoopa-ex-b4-103&mega-absol-ex-b1-151": 4.5602605863192185,
-    "mega-charizard-y-ex-b1a-014&charizard-c1-018": 14.65798045602606,
-    "mega-altaria-ex-b1-102&espeon-b3a-020": 2.9315960912052117,
-    "suicune-ex-a4a-020&baxcalibur-b2a-036": 7.166123778501629,
-    "mega-altaria-ex-b1-102&greninja-a1-089": 26.058631921824105,
-    "magnezone-b1a-026&miraidon-ex-b3a-019": 2.6058631921824107
+    "date": "2026-12-18",
+    "hydreigon-b1-157&mega-absol-ex-b1-151": 9.94263862332696,
+    "mega-diancie-ex-b3b-032&carbink-b3b-031": 5.544933078393881,
+    "pikachu-ex-c1-043&pawmot-c1-050": 5.162523900573614,
+    "miraidon-ex-b3a-019&magnezone-b1a-026": 12.4282982791587,
+    "entei-ex-a4a-010&charizard-c1-018": 9.177820267686425,
+    "mega-altaria-ex-b1-102&polteageist-c2-049": 3.2504780114722758
   },
   {
-    "date": "2026-11-15",
-    "hoopa-ex-b4-103&mega-absol-ex-b1-151": 13.309352517985612,
-    "mega-charizard-y-ex-b1a-014&charizard-c1-018": 11.870503597122301,
-    "mega-altaria-ex-b1-102&espeon-b3a-020": 12.949640287769784,
-    "suicune-ex-a4a-020&baxcalibur-b2a-036": 0,
-    "mega-altaria-ex-b1-102&greninja-a1-089": 27.33812949640288,
-    "magnezone-b1a-026&miraidon-ex-b3a-019": 5.39568345323741
-  },
-  {
-    "date": "2026-11-16",
-    "hoopa-ex-b4-103&mega-absol-ex-b1-151": 19.57928802588997,
-    "mega-charizard-y-ex-b1a-014&charizard-c1-018": 14.239482200647249,
-    "mega-altaria-ex-b1-102&espeon-b3a-020": 10.841423948220065,
-    "suicune-ex-a4a-020&baxcalibur-b2a-036": 1.6181229773462782,
-    "mega-altaria-ex-b1-102&greninja-a1-089": 13.106796116504855,
-    "magnezone-b1a-026&miraidon-ex-b3a-019": 0.9708737864077669
-  },
-  {
-    "date": "2026-11-17",
-    "hoopa-ex-b4-103&mega-absol-ex-b1-151": 12.373225152129818,
-    "mega-charizard-y-ex-b1a-014&charizard-c1-018": 12.778904665314403,
-    "mega-altaria-ex-b1-102&espeon-b3a-020": 3.0425963488843815,
-    "suicune-ex-a4a-020&baxcalibur-b2a-036": 6.288032454361055,
-    "mega-altaria-ex-b1-102&greninja-a1-089": 5.070993914807302,
-    "magnezone-b1a-026&miraidon-ex-b3a-019": 7.099391480730223
-  },
-  {
-    "date": "2026-11-18",
-    "hoopa-ex-b4-103&mega-absol-ex-b1-151": 9.329829172141919,
-    "mega-charizard-y-ex-b1a-014&charizard-c1-018": 6.964520367936925,
-    "mega-altaria-ex-b1-102&espeon-b3a-020": 9.329829172141919,
-    "suicune-ex-a4a-020&baxcalibur-b2a-036": 7.095926412614981,
-    "mega-altaria-ex-b1-102&greninja-a1-089": 8.672798948751643,
-    "magnezone-b1a-026&miraidon-ex-b3a-019": 14.454664914586072
-  },
-  {
-    "date": "2026-11-20",
-    "hoopa-ex-b4-103&mega-absol-ex-b1-151": 16.69064748201439,
-    "mega-charizard-y-ex-b1a-014&charizard-c1-018": 10.215827338129497,
-    "mega-altaria-ex-b1-102&espeon-b3a-020": 14.244604316546763,
-    "suicune-ex-a4a-020&baxcalibur-b2a-036": 4.748201438848921,
-    "mega-altaria-ex-b1-102&greninja-a1-089": 5.0359712230215825,
-    "magnezone-b1a-026&miraidon-ex-b3a-019": 6.330935251798561
-  },
-  {
-    "date": "2026-11-21",
-    "hoopa-ex-b4-103&mega-absol-ex-b1-151": 4.288164665523156,
-    "mega-charizard-y-ex-b1a-014&charizard-c1-018": 12.864493996569468,
-    "mega-altaria-ex-b1-102&espeon-b3a-020": 8.233276157804461,
-    "suicune-ex-a4a-020&baxcalibur-b2a-036": 2.9159519725557463,
-    "mega-altaria-ex-b1-102&greninja-a1-089": 4.459691252144083,
-    "magnezone-b1a-026&miraidon-ex-b3a-019": 9.433962264150944
-  },
-  {
-    "date": "2026-11-22",
-    "hoopa-ex-b4-103&mega-absol-ex-b1-151": 0,
-    "mega-charizard-y-ex-b1a-014&charizard-c1-018": 11.428571428571429,
-    "mega-altaria-ex-b1-102&espeon-b3a-020": 0,
-    "suicune-ex-a4a-020&baxcalibur-b2a-036": 0,
-    "mega-altaria-ex-b1-102&greninja-a1-089": 0,
-    "magnezone-b1a-026&miraidon-ex-b3a-019": 22.857142857142858
-  },
-  {
-    "date": "2026-11-23",
-    "hoopa-ex-b4-103&mega-absol-ex-b1-151": 7.766990291262135,
-    "mega-charizard-y-ex-b1a-014&charizard-c1-018": 10.922330097087379,
-    "mega-altaria-ex-b1-102&espeon-b3a-020": 7.766990291262135,
-    "suicune-ex-a4a-020&baxcalibur-b2a-036": 0,
-    "mega-altaria-ex-b1-102&greninja-a1-089": 6.310679611650485,
-    "magnezone-b1a-026&miraidon-ex-b3a-019": 5.339805825242718
-  },
-  {
-    "date": "2026-11-24",
-    "hoopa-ex-b4-103&mega-absol-ex-b1-151": 10.368663594470046,
-    "mega-charizard-y-ex-b1a-014&charizard-c1-018": 8.294930875576037,
-    "mega-altaria-ex-b1-102&espeon-b3a-020": 6.682027649769585,
-    "suicune-ex-a4a-020&baxcalibur-b2a-036": 0,
-    "mega-altaria-ex-b1-102&greninja-a1-089": 7.603686635944701,
-    "magnezone-b1a-026&miraidon-ex-b3a-019": 1.8433179723502304
-  },
-  {
-    "date": "2026-11-25",
-    "hoopa-ex-b4-103&mega-absol-ex-b1-151": 15.254237288135593,
-    "mega-charizard-y-ex-b1a-014&charizard-c1-018": 14.915254237288137,
-    "mega-altaria-ex-b1-102&espeon-b3a-020": 8.47457627118644,
-    "suicune-ex-a4a-020&baxcalibur-b2a-036": 0,
-    "mega-altaria-ex-b1-102&greninja-a1-089": 6.779661016949152,
-    "magnezone-b1a-026&miraidon-ex-b3a-019": 1.694915254237288
-  },
-  {
-    "date": "2026-11-26",
-    "hoopa-ex-b4-103&mega-absol-ex-b1-151": 12.385321100917432,
-    "mega-charizard-y-ex-b1a-014&charizard-c1-018": 6.422018348623854,
-    "mega-altaria-ex-b1-102&espeon-b3a-020": 7.79816513761468,
-    "suicune-ex-a4a-020&baxcalibur-b2a-036": 0,
-    "mega-altaria-ex-b1-102&greninja-a1-089": 5.5045871559633035,
-    "magnezone-b1a-026&miraidon-ex-b3a-019": 4.587155963302752
-  },
-  {
-    "date": "2026-11-27",
-    "hoopa-ex-b4-103&mega-absol-ex-b1-151": 5.417814508723599,
-    "mega-charizard-y-ex-b1a-014&charizard-c1-018": 8.080808080808081,
-    "mega-altaria-ex-b1-102&espeon-b3a-020": 11.753902662993571,
-    "suicune-ex-a4a-020&baxcalibur-b2a-036": 7.897153351698806,
-    "mega-altaria-ex-b1-102&greninja-a1-089": 4.132231404958678,
-    "magnezone-b1a-026&miraidon-ex-b3a-019": 2.479338842975207
-  },
-  {
-    "date": "2026-11-28",
-    "hoopa-ex-b4-103&mega-absol-ex-b1-151": 3.125,
-    "mega-charizard-y-ex-b1a-014&charizard-c1-018": 9.151785714285714,
-    "mega-altaria-ex-b1-102&espeon-b3a-020": 5.133928571428571,
-    "suicune-ex-a4a-020&baxcalibur-b2a-036": 16.294642857142858,
-    "mega-altaria-ex-b1-102&greninja-a1-089": 0,
-    "magnezone-b1a-026&miraidon-ex-b3a-019": 3.3482142857142856
-  },
-  {
-    "date": "2026-11-29",
-    "hoopa-ex-b4-103&mega-absol-ex-b1-151": 10.526315789473683,
-    "mega-charizard-y-ex-b1a-014&charizard-c1-018": 13.533834586466165,
-    "mega-altaria-ex-b1-102&espeon-b3a-020": 0,
-    "suicune-ex-a4a-020&baxcalibur-b2a-036": 9.774436090225564,
-    "mega-altaria-ex-b1-102&greninja-a1-089": 11.278195488721805,
-    "magnezone-b1a-026&miraidon-ex-b3a-019": 0
-  },
-  {
-    "date": "2026-11-30",
-    "hoopa-ex-b4-103&mega-absol-ex-b1-151": 6.790123456790123,
-    "mega-charizard-y-ex-b1a-014&charizard-c1-018": 13.271604938271606,
-    "mega-altaria-ex-b1-102&espeon-b3a-020": 10.339506172839506,
-    "suicune-ex-a4a-020&baxcalibur-b2a-036": 4.166666666666666,
-    "mega-altaria-ex-b1-102&greninja-a1-089": 3.8580246913580245,
-    "magnezone-b1a-026&miraidon-ex-b3a-019": 5.246913580246913
-  },
-  {
-    "date": "2026-12-01",
-    "hoopa-ex-b4-103&mega-absol-ex-b1-151": 13.28125,
-    "mega-charizard-y-ex-b1a-014&charizard-c1-018": 11.71875,
-    "mega-altaria-ex-b1-102&espeon-b3a-020": 0,
-    "suicune-ex-a4a-020&baxcalibur-b2a-036": 11.71875,
-    "mega-altaria-ex-b1-102&greninja-a1-089": 4.6875,
-    "magnezone-b1a-026&miraidon-ex-b3a-019": 10.15625
-  },
-  {
-    "date": "2026-12-04",
-    "hoopa-ex-b4-103&mega-absol-ex-b1-151": 6.58682634730539,
-    "mega-charizard-y-ex-b1a-014&charizard-c1-018": 6.58682634730539,
-    "mega-altaria-ex-b1-102&espeon-b3a-020": 11.976047904191617,
-    "suicune-ex-a4a-020&baxcalibur-b2a-036": 7.784431137724551,
-    "mega-altaria-ex-b1-102&greninja-a1-089": 9.880239520958083,
-    "magnezone-b1a-026&miraidon-ex-b3a-019": 8.383233532934131
-  },
-  {
-    "date": "2026-12-05",
-    "hoopa-ex-b4-103&mega-absol-ex-b1-151": 5.757575757575758,
-    "mega-charizard-y-ex-b1a-014&charizard-c1-018": 10,
-    "mega-altaria-ex-b1-102&espeon-b3a-020": 12.424242424242424,
-    "suicune-ex-a4a-020&baxcalibur-b2a-036": 0,
-    "mega-altaria-ex-b1-102&greninja-a1-089": 4.848484848484849,
-    "magnezone-b1a-026&miraidon-ex-b3a-019": 12.727272727272727
-  },
-  {
-    "date": "2026-12-06",
-    "hoopa-ex-b4-103&mega-absol-ex-b1-151": 0,
-    "mega-charizard-y-ex-b1a-014&charizard-c1-018": 0,
-    "mega-altaria-ex-b1-102&espeon-b3a-020": 11.29032258064516,
-    "suicune-ex-a4a-020&baxcalibur-b2a-036": 14.516129032258066,
-    "mega-altaria-ex-b1-102&greninja-a1-089": 0,
-    "magnezone-b1a-026&miraidon-ex-b3a-019": 0
-  },
-  {
-    "date": "2026-12-11",
-    "hoopa-ex-b4-103&mega-absol-ex-b1-151": 3.7209302325581395,
-    "mega-charizard-y-ex-b1a-014&charizard-c1-018": 4.651162790697675,
-    "mega-altaria-ex-b1-102&espeon-b3a-020": 8.372093023255815,
-    "suicune-ex-a4a-020&baxcalibur-b2a-036": 18.13953488372093,
-    "mega-altaria-ex-b1-102&greninja-a1-089": 5.116279069767442,
-    "magnezone-b1a-026&miraidon-ex-b3a-019": 13.023255813953488
+    "date": "2026-12-19",
+    "hydreigon-b1-157&mega-absol-ex-b1-151": 11.388455538221528,
+    "mega-diancie-ex-b3b-032&carbink-b3b-031": 7.17628705148206,
+    "pikachu-ex-c1-043&pawmot-c1-050": 1.40405616224649,
+    "miraidon-ex-b3a-019&magnezone-b1a-026": 8.268330733229329,
+    "entei-ex-a4a-010&charizard-c1-018": 2.65210608424337,
+    "mega-altaria-ex-b1-102&polteageist-c2-049": 2.02808112324493
   }
 ]

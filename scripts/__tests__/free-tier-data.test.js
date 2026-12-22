@@ -63,3 +63,9 @@ test("the default files match the 30d files", () => {
     assert.deepStrictEqual(readJson(`${base}.json`), readJson(`${base}-30d.json`));
   }
 });
+
+test("the default 30d card scores and trends have no separate -30d copies", () => {
+  for (const base of ["card-scores", "historical-trends"]) {
+    assert.equal(fs.existsSync(path.join(PUBLIC_DATA, `${base}-30d.json`)), false);
+  }
+});

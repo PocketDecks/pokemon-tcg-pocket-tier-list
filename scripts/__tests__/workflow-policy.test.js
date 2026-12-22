@@ -876,17 +876,24 @@ test("CI verifies the committed premium version before merge", () => {
   assert.ok(job, "ci.yml must contain the premium job");
   const condition = job.if;
   const repository = "PocketDecks/pokemon-tcg-pocket-tier-list";
-  const terms = condition.split(" || ");
-  assert.strictEqual(terms.length, 2, "the condition must have exactly two terms");
+  const groups = condition.split(" && ");
+  assert.strictEqual(groups.length, 2, "the condition must have an actor guard and a repository guard");
+  const actorGuard = groups[0].match(/^([a-zA-Z0-9_.]+) != '([^']+)'$/);
+  assert.ok(actorGuard, `Unsupported actor guard: ${groups[0]}`);
+  assert.strictEqual(groups[1].startsWith("(") && groups[1].endsWith(")"), true);
+  const terms = groups[1].slice(1, -1).split(" || ");
+  assert.strictEqual(terms.length, 2, "the repository guard must have exactly two terms");
   const notPr = terms[0].trim().match(/^([a-zA-Z0-9_.]+) != '([^']+)'$/);
   const sameRepo = terms[1].trim().match(/^([a-zA-Z0-9_.]+) == ([a-zA-Z0-9_.]+)$/);
   assert.ok(notPr, `Unsupported condition term: ${terms[0]}`);
   assert.ok(sameRepo, `Unsupported condition term: ${terms[1]}`);
   const evaluate = (context) =>
-    (context[notPr[1]] ?? "") !== notPr[2] ||
-    (context[sameRepo[1]] ?? "") === (context[sameRepo[2]] ?? sameRepo[2]);
+    (context[actorGuard[1]] ?? "") !== actorGuard[2] &&
+    ((context[notPr[1]] ?? "") !== notPr[2] ||
+      (context[sameRepo[1]] ?? "") === (context[sameRepo[2]] ?? sameRepo[2]));
   assert.strictEqual(
     evaluate({
+      "github.actor": "leonid-dalin",
       "github.event_name": "pull_request",
       "github.event.pull_request.head.repo.full_name": repository,
       "github.repository": repository,
@@ -895,14 +902,30 @@ test("CI verifies the committed premium version before merge", () => {
   );
   assert.strictEqual(
     evaluate({
+      "github.actor": "leonid-dalin",
       "github.event_name": "pull_request",
       "github.event.pull_request.head.repo.full_name": "fork/repo",
       "github.repository": repository,
     }),
     false
   );
-  assert.strictEqual(evaluate({ "github.event_name": "push" }), true);
-  assert.strictEqual(evaluate({ "github.event_name": "workflow_dispatch" }), true);
+  assert.strictEqual(
+    evaluate({
+      "github.actor": "dependabot[bot]",
+      "github.event_name": "pull_request",
+      "github.event.pull_request.head.repo.full_name": repository,
+      "github.repository": repository,
+    }),
+    false
+  );
+  assert.strictEqual(
+    evaluate({ "github.actor": "leonid-dalin", "github.event_name": "push" }),
+    true
+  );
+  assert.strictEqual(
+    evaluate({ "github.actor": "leonid-dalin", "github.event_name": "workflow_dispatch" }),
+    true
+  );
   const auth = job.steps.find((step) => step.uses?.startsWith("google-github-actions/auth@"));
   assert.strictEqual(auth?.with?.credentials_json, "${{ secrets.FIREBASE_PREMIUM_VERIFIER }}");
   const verify = job.steps.find((step) => step.run?.includes("yarn verify:premium"));

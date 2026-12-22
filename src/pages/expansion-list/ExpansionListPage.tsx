@@ -14,6 +14,8 @@ import { QueryErrorNotice, QueryRetryLine } from "../../components/ErrorBoundary
 import { buildExpansionData, buildExpansionPackData } from "../../app/expansion-scores";
 import { packSlug } from "../../app/expansion-page-data";
 import { useLocaleHref, LocaleLink } from "../../app/locale-link";
+import useWindowSearchParam from "../../app/use-window-search-param";
+import WindowToggle from "../../components/WindowToggle";
 
 type ExpansionView = "expansions" | "packs";
 
@@ -32,6 +34,7 @@ const ExpansionListPage = () => {
   const expansions = useExpansions();
   const [searchParams, setSearchParams] = useSearchParams();
   const view: ExpansionView = searchParams.get("view") === "packs" ? "packs" : "expansions";
+  useWindowSearchParam();
 
   const loaded = !!cards;
 
@@ -49,16 +52,19 @@ const ExpansionListPage = () => {
 
   const errorNotice = error && !cards ? <QueryErrorNotice onRetry={() => { void retryAndFocus(); }} /> : undefined;
   const viewToggle = (
-    <SegmentedControl<ExpansionView>
-      disabled={!!errorNotice}
-      label={t("expansionList.viewLabel")}
-      value={view}
-      options={[
-        { value: "expansions", label: t("expansionList.viewExpansions") },
-        { value: "packs", label: t("expansionList.viewPacks") },
-      ]}
-      onChange={selectView}
-    />
+    <>
+      <WindowToggle />
+      <SegmentedControl<ExpansionView>
+        disabled={!!errorNotice}
+        label={t("expansionList.viewLabel")}
+        value={view}
+        options={[
+          { value: "expansions", label: t("expansionList.viewExpansions") },
+          { value: "packs", label: t("expansionList.viewPacks") },
+        ]}
+        onChange={selectView}
+      />
+    </>
   );
 
   return (

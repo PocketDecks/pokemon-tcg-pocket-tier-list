@@ -13,6 +13,8 @@ import LastUpdated from "../../components/LastUpdated";
 import { QueryErrorNotice, QueryRetryLine } from "../../components/ErrorBoundary";
 import { useLocaleHref } from "../../app/locale-link";
 import { useMetaWindow } from "../../app/use-meta-window";
+import useWindowSearchParam from "../../app/use-window-search-param";
+import WindowToggle from "../../components/WindowToggle";
 import useMissing from "../../app/use-missing";
 import { CARDS_BY_ID } from "../../app/cards-api";
 import styled from "styled-components";
@@ -61,6 +63,7 @@ const CardsListPage = () => {
   const tierListHref = useLocaleHref("/tier-list");
   const { cards, error, retry } = useCards(30);
   const { window: metaWindow } = useMetaWindow();
+  useWindowSearchParam();
   const heading = useRef<HTMLHeadingElement>(null);
   const retryAndFocus = async () => {
     await retry();
@@ -84,6 +87,7 @@ const CardsListPage = () => {
 
   const filters = (
     <>
+      <WindowToggle />
       <Dropdown
         value={expansion ?? ""}
         onChange={(e: ChangeEvent<HTMLSelectElement>) => {

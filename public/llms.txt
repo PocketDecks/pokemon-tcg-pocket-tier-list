@@ -2,30 +2,48 @@
 
 > Top Pocket Decks ranks Pokemon TCG Pocket decks and cards from Limitless tournament results. It publishes deck profiles, win rates, matchups and meta statistics, refreshed four times a week as new results come in.
 
-## Tier list
+## What the site covers
+
+Top Pocket Decks is a free, fan-made tournament data site for Pokemon TCG Pocket. It is not affiliated with Nintendo, The Pokémon Company, Creatures Inc., GAME FREAK Inc. or DeNA. Rankings use qualified results from [Limitless](https://limitlesstcg.com/) and card data from the open-source [pokemon-tcg-pocket-cards](https://github.com/PocketDecks/pokemon-tcg-pocket-cards) project.
+
+## Rankings and tools
 
 - [Deck tier list](https://pocketdecks.top/tier-list/): every archetype ranked from tournament data, with win rates and matchups.
-
-## Card rankings
-
 - [Card tier list](https://pocketdecks.top/cards-list/): which cards win games, scored from tournament deck lists.
-
-## Statistics
-
 - [Meta statistics and trends](https://pocketdecks.top/statistics/): meta share, weekly deck movement and matchup statistics.
+- [Best Deck Finder](https://pocketdecks.top/deck/): find the strongest deck you can build from the cards you own.
+- [Deck comparison](https://pocketdecks.top/compare/): compare two decks on rank, power score, meta share, head-to-head win rate and card lists.
 
 ## Expansions
 
 - [Expansion list](https://pocketdecks.top/expansion-list/): every expansion with its card count and meta impact.
 - [Dual Fusion (C1)](https://pocketdecks.top/expansion-list/c1/): cards from the set in current top decks, and the decks that play them.
+- [Legend of the Silver Ocean (C2)](https://pocketdecks.top/expansion-list/c2/): cards from the newest set in current top decks, and the decks that play them.
 
 ## About and methodology
 
 - [About and methodology](https://pocketdecks.top/about/): how decks are ranked from Limitless tournament data, and who maintains the project.
 
-## Sitemap
+The tier list ranks decks by Power Score from qualified tournament matchups in the selected window. A deck qualifies with at least one game and a 60% win rate, and an archetype needs at least 25 qualified games before it is ranked. Decks without enough coverage stay unranked. Bands are six equal bands over the observed score range, S strongest to F weakest. Card scores use a Wilson lower bound on the win and game counts of qualified decks. Matchup win rates count all recorded games for the deck, including games from unqualified decks. The current data timestamp is published in [last-updated.ts](https://github.com/PocketDecks/pokemon-tcg-pocket-tier-list/blob/main/src/app/last-updated.ts).
 
-- [Sitemap](https://pocketdecks.top/sitemap.xml): every page on the site.
+## Machine-readable data
+
+The published datasets are also served as JSON under `https://pocketdecks.top/data/`. The un-suffixed files hold the default 30-day window; some datasets also publish a `-20d` copy. Supporter-only 10-day and since-expansion windows have no public JSON files.
+
+- [best-decks.json](https://pocketdecks.top/data/best-decks.json): ranked archetypes with deck lists, Power Score, frequency score, meta score and field coverage.
+- [card-scores.json](https://pocketdecks.top/data/card-scores.json): card identities with scores and the modal copy count.
+- [meta-share.json](https://pocketdecks.top/data/meta-share.json): field share, previous-window share, movement and qualified game counts.
+- [matchup-data.json](https://pocketdecks.top/data/matchup-data.json): head-to-head game counts and observed win rates by archetype.
+- [historical-trends.json](https://pocketdecks.top/data/historical-trends.json): daily archetype counts and shares.
+
+## Localisation and discovery
+
+- [Japanese site](https://pocketdecks.top/ja/): the same interface with Japanese navigation and explanatory copy. Card and deck names stay in English because the card dataset has no Japanese names.
+- [Sitemap](https://pocketdecks.top/sitemap.xml): every indexable page, with language alternates and last-modified dates.
+
+## Citation and attribution
+
+When quoting rankings, win rates or card scores, credit Top Pocket Decks and link to the relevant page on https://pocketdecks.top. Prefer the JSON endpoints above over copied tables, so an answer carries the current window and can be checked against the published data.
 
 ## Use and security policy
 

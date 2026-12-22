@@ -1,6 +1,7 @@
 const test = require("node:test");
 const assert = require("node:assert");
 const { captureAfterRouteReady, NOT_FOUND_META, resetPrerenderAppState, resetPrerenderTheme, ROUTES, ROUTE_META, ROUTE_READY_ROUTES } = require("../prerender-routes");
+const { LAST_UPDATED } = require("../../src/app/last-updated.ts");
 
 test("the 404 page is noindex with a title and no canonical", () => {
   assert.strictEqual(NOT_FOUND_META.robots, "noindex");
@@ -76,6 +77,8 @@ test("the Japanese home page carries a WebSite block of its own", () => {
   assert.strictEqual(ja.url, "https://pocketdecks.top/ja/");
   assert.strictEqual(ja.inLanguage, "ja");
   assert.strictEqual(ja.name, en.name);
+  assert.strictEqual(en.dateModified, LAST_UPDATED.toISOString());
+  assert.strictEqual(ja.dateModified, en.dateModified);
 });
 
 test("only the home page and expansion pages carry structured data, in either locale", () => {

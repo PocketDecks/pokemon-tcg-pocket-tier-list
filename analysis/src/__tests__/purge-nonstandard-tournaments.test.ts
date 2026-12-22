@@ -10,9 +10,9 @@ import { byCodeUnit } from "../utils/compare";
 // The script loads the root .env on import; these tests stub fetch instead.
 vi.mock("../load-env-side-effect", () => ({}));
 
-const STANDARD_DATE = "2026-11-01T10:00:00.000Z";
-const CUSTOM_DATE = "2026-11-02T10:00:00.000Z";
-const SHARD_FILE = "c1.ndjson";
+const STANDARD_DATE = "2026-12-16T10:00:00.000Z";
+const CUSTOM_DATE = "2026-12-17T10:00:00.000Z";
+const SHARD_FILE = "c2.ndjson";
 
 const makeDeck = (id: string, date: string): Deck => ({
   id,
@@ -184,8 +184,8 @@ describe("purge-nonstandard-tournaments", () => {
     expect(remaining.sort(byCodeUnit)).toEqual(["std-alice", "std-bob"]);
 
     const manifest = JSON.parse(fs.readFileSync(path.join(dir, "manifest.json"), "utf8"));
-    expect(manifest.shards.c1).toEqual({
-      file: "c1.ndjson",
+    expect(manifest.shards.c2).toEqual({
+      file: "c2.ndjson",
       count: 2,
       minDate: STANDARD_DATE,
       maxDate: STANDARD_DATE,
@@ -255,7 +255,7 @@ describe("purge-nonstandard-tournaments", () => {
     );
 
     await expect(purgeNonStandardTournaments({ dir, apply: true })).rejects.toThrow(
-      /c1\.ndjson changed.*nothing written/
+      /c2\.ndjson changed.*nothing written/
     );
     expect(fs.readFileSync(shard, "utf8")).toBe(tampered);
     expect(fs.readFileSync(manifestFile, "utf8")).toBe(manifestBefore);

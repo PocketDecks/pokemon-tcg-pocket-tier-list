@@ -1511,6 +1511,7 @@ const interactions = async (surface, route) => {
     }
     const dismissed = await panelBox(touchPage);
     check(label("outside-tap-dismisses"), !dismissed, { panel: dismissed ? "open" : "closed" });
+    await touchPage.close();
     // one panel at a time across two real, owned activations: both eyes must
     // exist, both presses must land on the eye itself, and the second activation
     // must move the single panel to the second eye's card while the first eye
@@ -1679,6 +1680,9 @@ const interactions = async (surface, route) => {
     // the interception event rather than inferred from a dead connection.
     const EXPECTED_HREF = surface === "guide" ? "https://pocket.limitlesstcg.com/cards/B2b/7" : `${origin}/deck/lucario/`;
     const EXPECTED_DESTINATION = surface === "guide" ? "https://pocket.limitlesstcg.com/cards/B2b/7" : "/deck/lucario/";
+    // a fresh page keeps the navigation claim independent of the earlier
+    // outside tap, which can land on a link after a data refresh.
+    const linkPage = await openPage(route, 390, 300, { touch: true });
     const interception = { attemptedUrl: null, intercepted: false, blocked: false };
     const browserSession = await browser.target().createCDPSession();
     await browserSession.send("Target.setAutoAttach", { autoAttach: true, waitForDebuggerOnStart: true, flatten: true });
@@ -1698,12 +1702,11 @@ const interactions = async (surface, route) => {
       });
       await session.send("Runtime.runIfWaitingForDebugger").catch(() => {});
     });
-    // the link must be reachable, not overlapped: the previous case leaves its
-    // panel open, and a panel over the link would send the press at the link
-    // through the panel instead. Escape closes either state.
-    await touchPage.keyboard.press("Escape");
+    // the pointer can still sit over the link from the earlier page, so close
+    // any panel its arrival opened before the press
+    await linkPage.keyboard.press("Escape");
     await wait(300);
-    const linkInfo = await touchPage.evaluate((forExpansion) => {
+    const linkInfo = await linkPage.evaluate((forExpansion) => {
       const scope = document.querySelector('[data-testid="expansion-decks"], main');
       if (!scope) return null;
       // the expansion expectation is the lucario deck route, so the tile under
@@ -1750,7 +1753,7 @@ const interactions = async (surface, route) => {
           const popupPromise = browser
             .waitForTarget((target) => target.url() === expected, { timeout: 8000 })
             .catch(() => null);
-          await touchPage.mouse.click(at.x, at.y);
+          await linkPage.mouse.click(at.x, at.y);
           const target = await popupPromise;
           navigated = target ? target.url() : null;
           if (target) {
@@ -1771,9 +1774,9 @@ const interactions = async (surface, route) => {
         } else {
           // an internal destination: the real press drives the SPA route and
           // the address must land exactly on the expected deck route
-          await touchPage.mouse.click(at.x, at.y);
+          await linkPage.mouse.click(at.x, at.y);
           await wait(600);
-          navigated = touchPage.url();
+          navigated = linkPage.url();
         }
       }
       const landed = navigated ? (external ? navigated : new URL(navigated).pathname) : null;
@@ -1795,14 +1798,14 @@ const interactions = async (surface, route) => {
       );
       await browserSession.send("Target.setAutoAttach", { autoAttach: false }).catch(() => {});
       await browserSession.detach().catch(() => {});
-      await touchPage.close();
+      await linkPage.close();
       await page.close();
       return;
     }
     check(label("link-href-resolves"), false, { href, expected: EXPECTED_HREF, navigated });
     await browserSession.send("Target.setAutoAttach", { autoAttach: false }).catch(() => {});
     await browserSession.detach().catch(() => {});
-    await touchPage.close();
+    await linkPage.close();
     await page.close();
   }
 };

@@ -13,7 +13,7 @@
     "switchToLight": "Passa al tema chiaro",
     "switchToDark": "Passa al tema scuro",
     "lockedOption": "Solo per i Supporter. 10d e la finestra dell'espansione attuale sono finestre Supporter.",
-    "lockedOptionFree": "Accedi per più filtri e per sbloccare la finestra 20d."
+    "lockedOptionFree": "Accedi per la finestra 20d o diventa Supporter per 10d e dalla espansione corrente."
   },
   "premium": {
     "title": "Sostenitore",
@@ -197,7 +197,8 @@
     "builtOnEnergy": "Costruito su energia",
     "builtOnEnergyAny": "Qualsiasi energia",
     "attackingEnergy": "Energia di attacco",
-    "supporterExplanation": "Accedi per più filtri e per sbloccare la finestra 20d."
+    "supporterExplanation": "Accedi per la finestra 20d o diventa Supporter per altri filtri e le finestre 10d e dall'espansione corrente.",
+    "freeAccountExplanation": "Diventa Supporter per altri filtri e le finestre 10d e dall'espansione corrente."
   },
   "expansionList": {
     "viewLabel": "Ordina per",

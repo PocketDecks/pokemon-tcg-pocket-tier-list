@@ -118,7 +118,7 @@ slug.
 Every query that carries pipeline data is keyed by the meta window
 (`10d`, `20d`, `30d` or `all`) so that switching windows reads a separate cache
 entry. The `tier` part of a key is `full` for a premium viewer and `public`
-otherwise. The `30d` and `all` windows are premium, and their queries stay
+otherwise. The `10d` and `all` windows are premium, and their queries stay
 disabled until `useIsPremium` reports `true`.
 
 | Key | Owner | Source |
@@ -126,15 +126,15 @@ disabled until `useIsPremium` reports `true`.
 | `["decks", window]` | `DecksProvider`, `useDeckDetail` | `best-decks.json` |
 | `["meta-share", window, tier]` | `DecksProvider` | `meta-share.json` |
 | `["matchups", window, tier]` | `useMatchups` | `matchup-data.json` |
-| `["card-scores"]` | `useCards` | `card-scores.json` |
-| `["historical-trends"]` | `usePipelineTrends` | `historical-trends.json` |
+| `["card-scores", window]` | `useCards` | `card-scores.json` |
+| `["historical-trends", window]` | `usePipelineTrends` | `historical-trends.json` |
 | `["hub-file", hub]` | `useHubFile` | `hubs/{hub}.json` |
 | `["premium", uid]`, `["entitlement", uid]` | `useIsPremium` | Firestore |
 
-For the default window the file names have no suffix (`best-decks.json`). The
-other windows add one (`best-decks-10d.json`). Premium windows load through
+For the default `30d` window the file names have no suffix (`best-decks.json`). The
+other public windows add one (`best-decks-20d.json`). Premium windows load through
 `src/app/premium-data.ts`. For meta share and matchups, a premium viewer on the
-10-day or 20-day window reads the full artefact and falls back to the public one
+20-day or 30-day window reads the full artefact and falls back to the public one
 when access is denied.
 
 `DecksProvider` fetches only best decks and meta share. Matchup data is fetched

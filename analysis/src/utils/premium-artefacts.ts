@@ -68,10 +68,6 @@ const serialiseTrimmed = (artefacts: WindowArtefacts, full: Payloads): Payloads 
   "meta-share": render(trimMetaShare(artefacts.metaShare, freeDeckNames(artefacts.bestDecks))),
 });
 
-// Public files hold the free tier. 30d and all-time exist only as premium
-// files; 10d and 20d are public, with meta share movement kept for the free
-// decks and the full meta share premium. The default window is also written un-suffixed for readers that
-// predate the selector.
 export const splitWindowArtefacts = (
   artefacts: Record<WindowId, WindowArtefacts>
 ): { publicFiles: Record<string, string>; premiumFiles: Record<string, string> } => {

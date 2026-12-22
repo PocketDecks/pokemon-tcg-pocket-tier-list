@@ -13,7 +13,7 @@
     "switchToLight": "라이트 모드로 전환",
     "switchToDark": "다크 모드로 전환",
     "lockedOption": "Supporter 전용입니다. 10d와 현재 확장 이후 윈도우는 Supporter 윈도우입니다.",
-    "lockedOptionFree": "로그인하면 더 많은 필터를 사용하고 20d 윈도우를 해제할 수 있습니다."
+    "lockedOptionFree": "로그인하면 20d 윈도우를, 서포터가 되면 10d와 현재 확장 이후 윈도우를 사용할 수 있습니다."
   },
   "premium": {
     "title": "서포터",
@@ -197,7 +197,8 @@
     "builtOnEnergy": "덱 에너지",
     "builtOnEnergyAny": "모든 에너지",
     "attackingEnergy": "공격 에너지",
-    "supporterExplanation": "로그인하면 더 많은 필터를 사용하고 20d 윈도우를 해제할 수 있습니다."
+    "supporterExplanation": "로그인하면 20d 윈도우를, 서포터가 되면 더 많은 필터와 10d·현재 확장 이후 윈도우를 사용할 수 있습니다.",
+    "freeAccountExplanation": "서포터가 되면 더 많은 필터와 10d·현재 확장 이후 윈도우를 사용할 수 있습니다."
   },
   "expansionList": {
     "viewLabel": "순위 기준",

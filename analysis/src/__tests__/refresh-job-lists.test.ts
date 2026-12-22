@@ -237,6 +237,15 @@ describe("refresh job file lists", () => {
     expect(premiumGuide).toContain("can fail after JSON publication");
   });
 
+  it("describes the current window ladder in the premium guide", () => {
+    expect(premiumGuide).toContain("twelve premium artefacts");
+    expect(premiumGuide).toContain("The 10-day and All Time windows have no public files at all");
+    expect(premiumGuide).toContain("For the 20-day and 30-day windows only the meta share file is trimmed");
+    for (const name of PREMIUM_ARTEFACT_NAMES) {
+      expect(premiumGuide).toContain(name);
+    }
+  });
+
   it("names the publishability guard beside the generation command", () => {
     const generation = step("7. From", "8. Run");
     expect(generation).toContain("yarn start");

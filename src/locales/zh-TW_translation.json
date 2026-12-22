@@ -13,7 +13,7 @@
     "switchToLight": "切換到淺色模式",
     "switchToDark": "切換到深色模式",
     "lockedOption": "僅限Supporter。10d 與目前擴充視窗是 Supporter 視窗。",
-    "lockedOptionFree": "登入後可使用更多篩選並解鎖 20d 視窗。"
+    "lockedOptionFree": "登入可使用 20d 視窗，成為支持者可使用 10d 和當前擴展以來的視窗。"
   },
   "premium": {
     "title": "支持者",
@@ -197,7 +197,8 @@
     "builtOnEnergy": "構築能量",
     "builtOnEnergyAny": "任意能量",
     "attackingEnergy": "攻擊能量",
-    "supporterExplanation": "登入後可使用更多篩選並解鎖 20d 視窗。"
+    "supporterExplanation": "登入可使用 20d 視窗，成為支持者還可使用更多篩選以及 10d 和當前擴展以來的視窗。",
+    "freeAccountExplanation": "成為支持者可使用更多篩選以及 10d 和當前擴展以來的視窗。"
   },
   "expansionList": {
     "viewLabel": "排名方式",

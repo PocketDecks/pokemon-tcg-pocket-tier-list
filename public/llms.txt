@@ -24,7 +24,7 @@ Top Pocket Decks is a free, fan-made tournament data site for Pokemon TCG Pocket
 
 - [About and methodology](https://pocketdecks.top/about/): how decks are ranked from Limitless tournament data, and who maintains the project.
 
-The tier list ranks decks by Power Score from qualified tournament matchups in the selected window. A deck qualifies with at least one game and a 60% win rate, and an archetype needs at least 25 qualified games before it is ranked. Decks without enough coverage stay unranked. Bands are six equal bands over the observed score range, S strongest to F weakest. Card scores use a Wilson lower bound on the win and game counts of qualified decks. Matchup win rates count all recorded games for the deck, including games from unqualified decks. The current data timestamp is published in [last-updated.ts](https://github.com/PocketDecks/pokemon-tcg-pocket-tier-list/blob/main/src/app/last-updated.ts).
+The tier list ranks decks by Power Score from qualified tournament matchups in the selected window. A deck qualifies with at least one game and a 60% win rate, and an archetype needs at least 25 qualified games before it is ranked. Decks without enough coverage stay unranked. Bands are six equal bands over the observed score range, S strongest to F weakest. Card scores blend Wilson lower bounds on win rate and popularity (play rate) with the scoring weights. Matchup win rates count all recorded games for the deck, including games from unqualified decks. The current data timestamp is published in [last-updated.ts](https://github.com/PocketDecks/pokemon-tcg-pocket-tier-list/blob/main/src/app/last-updated.ts).
 
 ## Machine-readable data
 

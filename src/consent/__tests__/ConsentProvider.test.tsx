@@ -1,8 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act, cleanup, render, screen, waitFor } from "@testing-library/react";
-import { useConsentManager } from "@c15t/react";
+import { useActiveUI, usePolicyResolution, useSaveConsents } from "@c15t/react";
 import type { ClassNameStyle } from "@c15t/ui/theme";
-import { clearConsentRuntimeCache } from "c15t";
 import type { ReactNode } from "react";
 import { ThemeProvider, useTheme } from "../../contexts/ThemeContext";
 import { themeTokens } from "../../styles/theme-tokens";
@@ -10,8 +9,8 @@ import { consentTheme } from "../consent-theme";
 import ConsentProvider from "../ConsentProvider";
 import { rows } from "./region-matrix";
 
-vi.mock("@c15t/scripts/google-tag", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("@c15t/scripts/google-tag")>();
+vi.mock("@c15t/integrations/google-tag", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("@c15t/integrations/google-tag")>();
   return {
     ...actual,
     gtag: (options: Parameters<typeof actual.gtag>[0]) => ({
@@ -21,7 +20,6 @@ vi.mock("@c15t/scripts/google-tag", async (importOriginal) => {
   };
 });
 
-type ConsentStore = ReturnType<typeof useConsentManager>;
 type DataLayerEntry = ArrayLike<unknown>;
 
 const originalResolvedOptions = Intl.DateTimeFormat.prototype.resolvedOptions;
@@ -87,7 +85,6 @@ const loadProvider = async () => {
 
 describe("ConsentProvider region policy", () => {
   beforeEach(() => {
-    clearConsentRuntimeCache();
     Object.defineProperty(window, "matchMedia", {
       writable: true,
       value: (query: string) => ({
@@ -110,7 +107,6 @@ describe("ConsentProvider region policy", () => {
     restoreGpc();
     clearCookies();
     localStorage.clear();
-    clearConsentRuntimeCache();
     document.documentElement.removeAttribute("data-consent-pending");
   });
 
@@ -122,9 +118,12 @@ describe("ConsentProvider region policy", () => {
     const ads = row.gpc ? "denied" : row.ads;
     const RegionProvider = await loadProvider();
 
-    let store: ConsentStore | undefined;
+    let policyId: string | undefined;
+    let activeUI: string | undefined;
     const Probe = () => {
-      store = useConsentManager();
+      const resolution = usePolicyResolution();
+      policyId = resolution.status === "matched" ? resolution.policyId : undefined;
+      activeUI = useActiveUI() ?? "none";
       return null;
     };
 
@@ -135,11 +134,11 @@ describe("ConsentProvider region policy", () => {
     );
 
     await waitFor(() => {
-      expect(store?.lastBannerFetchData).toBeTruthy();
+      expect(policyId).toBeTruthy();
     });
 
-    expect(store?.lastBannerFetchData?.policyDecision?.policyId).toBe(row.policyId);
-    expect(store?.activeUI === "banner").toBe(row.banner);
+    expect(policyId).toBe(row.policyId);
+    expect(activeUI === "banner").toBe(row.banner);
 
     await waitFor(() => {
       expect(firstDefaultParams()?.analytics_storage).toBe(analytics);
@@ -158,9 +157,10 @@ describe("ConsentProvider region policy", () => {
     document.documentElement.setAttribute("data-consent-pending", "");
     const RegionProvider = await loadProvider();
 
-    let store: ConsentStore | undefined;
+    let policyId: string | undefined;
     const Probe = () => {
-      store = useConsentManager();
+      const resolution = usePolicyResolution();
+      policyId = resolution.status === "matched" ? resolution.policyId : undefined;
       return null;
     };
 
@@ -171,7 +171,7 @@ describe("ConsentProvider region policy", () => {
     );
 
     await waitFor(() => {
-      expect(store?.lastBannerFetchData).toBeTruthy();
+      expect(policyId).toBeTruthy();
     });
 
     if (row.banner) {
@@ -188,9 +188,11 @@ describe("ConsentProvider region policy", () => {
     document.documentElement.setAttribute("data-consent-pending", "");
     const RegionProvider = await loadProvider();
 
-    let store: ConsentStore | undefined;
+    let activeUI: string | undefined;
+    let save: ReturnType<typeof useSaveConsents> | undefined;
     const Probe = () => {
-      store = useConsentManager();
+      activeUI = useActiveUI() ?? "none";
+      save = useSaveConsents();
       return null;
     };
 
@@ -201,12 +203,12 @@ describe("ConsentProvider region policy", () => {
     );
 
     await waitFor(() => {
-      expect(store?.activeUI).toBe("banner");
+      expect(activeUI).toBe("banner");
     });
     expect(document.documentElement.hasAttribute("data-consent-pending")).toBe(true);
 
     await act(async () => {
-      await store?.saveConsents("necessary");
+      await save?.("none");
     });
 
     await waitFor(() => {

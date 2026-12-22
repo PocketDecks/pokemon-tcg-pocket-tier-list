@@ -7,7 +7,7 @@ const consent: { has: (name: string) => boolean } = {
 };
 
 vi.mock("@c15t/react", () => ({
-  useConsentManager: () => consent,
+  useConsent: (name: string) => consent.has(name),
 }));
 
 vi.mock("../../app/use-is-premium", () => ({

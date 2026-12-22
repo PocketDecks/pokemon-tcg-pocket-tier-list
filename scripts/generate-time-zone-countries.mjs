@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import { fileURLToPath } from "node:url";
 import { isMainModule } from "./is-main-module.mjs";
-import { policyPackPresets } from "c15t";
+import { policyRulePresets } from "c15t";
 import { EUROPE_OPT_IN_EXTRA_COUNTRIES } from "../src/consent/policy-countries.mjs";
 
 const ISO_COUNTRY_CODES = [
@@ -24,7 +24,7 @@ const ISO_COUNTRY_CODES = [
 ];
 
 const EUROPE_OPT_IN_COUNTRIES = new Set([
-  ...policyPackPresets.europeOptIn().match.countries,
+  ...policyRulePresets.europeOptIn().match.countries,
   ...EUROPE_OPT_IN_EXTRA_COUNTRIES,
 ]);
 

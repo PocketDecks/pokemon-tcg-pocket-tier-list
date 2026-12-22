@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { ConsentBanner, ConsentManagerProvider } from "@c15t/react";
+import { ConsentBanner, ConsentProvider, local } from "@c15t/react";
 import { useState } from "react";
 import Popup from "../../components/Popup";
 import { consentMessages } from "../consent-messages";
@@ -33,15 +33,15 @@ const PopupBesideBanner = () => {
 };
 
 const Providers = ({ children }: { children: React.ReactNode }) => (
-  <ConsentManagerProvider
+  <ConsentProvider
     options={{
-      mode: "offline",
+      mode: local(),
       legalLinks: { privacyPolicy: { href: "/privacy/", target: "_self" } },
       i18n: { locale: "en", messages: consentMessages },
     }}
   >
     {children}
-  </ConsentManagerProvider>
+  </ConsentProvider>
 );
 
 const Scene = ({ withBanner }: { withBanner: boolean }) => (

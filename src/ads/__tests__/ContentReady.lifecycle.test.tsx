@@ -22,7 +22,7 @@ default: () => false }));
 vi.mock("../../app/use-app-visible", () => ({ useAppVisible: () => true }));
 vi.mock("../../app/prerender", () => ({ isPrerender: false }));
 vi.mock("../adsConfig", () => ({ ADS_ENABLED: true, IS_DEV: false }));
-vi.mock("@c15t/react", () => ({ useConsentManager: () => ({ has: () => true }) }));
+vi.mock("@c15t/react", () => ({ useConsent: () => true }));
 vi.mock("../../app/use-document-language", () => ({ useDocumentLanguage: vi.fn() }));
 vi.mock("../../components/Header", () => ({ default: () => <header />, RAIL_WIDTH: "9.2rem" }));
 vi.mock("../../components/HomeBanner", () => ({ default: () => null }));

@@ -1,7 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act, cleanup, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { clearConsentRuntimeCache } from "c15t";
 import { baseTranslations } from "@c15t/translations/all";
 import { createInstance, type i18n as I18nInstance } from "i18next";
 import { I18nextProvider } from "react-i18next";
@@ -9,10 +8,9 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import type { ReactNode } from "react";
 import { consentTheme } from "../consent-theme";
-import { consentMessages } from "../consent-messages";
 
-vi.mock("@c15t/scripts/google-tag", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("@c15t/scripts/google-tag")>();
+vi.mock("@c15t/integrations/google-tag", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("@c15t/integrations/google-tag")>();
   return {
     ...actual,
     gtag: (options: Parameters<typeof actual.gtag>[0]) => ({
@@ -61,7 +59,6 @@ const openDialog = async (user: ReturnType<typeof userEvent.setup>) => {
 
 describe("ConsentProvider presentation", () => {
   beforeEach(() => {
-    clearConsentRuntimeCache();
     document.documentElement.dataset.appVisible = "true";
     Object.defineProperty(window, "matchMedia", {
       writable: true,
@@ -191,11 +188,11 @@ describe("ConsentProvider presentation", () => {
     });
   });
 
-  it("shows the bundled Japanese copy for app language ja", async () => {
+  it("shows the upstream Japanese copy for app language ja", async () => {
     await renderWithLanguage("ja", null);
 
     await waitFor(() => {
-      expect(screen.getByText(consentMessages.ja.cookieBanner.title)).toBeInTheDocument();
+      expect(screen.getByText(baseTranslations.ja.cookieBanner.title)).toBeInTheDocument();
     });
   });
 

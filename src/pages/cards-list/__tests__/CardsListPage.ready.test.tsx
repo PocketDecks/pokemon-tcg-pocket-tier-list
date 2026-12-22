@@ -8,7 +8,7 @@ vi.mock("../../../app/use-is-premium", () => ({ useAccountState: () => "guest", 
 vi.mock("../../../app/use-app-visible", () => ({ useAppVisible: () => true }));
 vi.mock("../../../app/prerender", () => ({ isPrerender: false }));
 vi.mock("../../../ads/adsConfig", () => ({ ADS_ENABLED: true, IS_DEV: false }));
-vi.mock("@c15t/react", () => ({ useConsentManager: () => ({ has: () => true }) }));
+vi.mock("@c15t/react", () => ({ useConsent: () => true }));
 const Ads = () => <output data-testid="ads">{String(useAdsState().showAds)}</output>;
 
 import CardsListPage from "../CardsListPage";

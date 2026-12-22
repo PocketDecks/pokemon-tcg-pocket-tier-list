@@ -1,5 +1,5 @@
-import { OfflineClient } from "c15t";
-import { policyPacks } from "./policy-packs.mjs";
+import { resolvePolicyRules } from "c15t";
+import { policyRules } from "./policy-rules.mjs";
 import { COUNTRY_PATTERN, REGION_PATTERN, UNKNOWN_COUNTRIES, regionFromTimeZone } from "./visitor-region.mjs";
 import { timeZoneCountries } from "./time-zone-countries.mjs";
 
@@ -8,27 +8,23 @@ const byCodeUnit = (left, right) => (left < right ? -1 : left > right ? 1 : 0);
 import { CONSENT_PENDING_ATTRIBUTE, CONSENT_STORAGE_KEY, REGION_COOKIE } from "./consent-pending-keys.mjs";
 
 
-const showsBanner = async (policies, { country, region }) => {
-  const headers = {};
-  if (country) headers["x-c15t-country"] = country;
-  if (region) headers["x-c15t-region"] = region;
-  const response = await new OfflineClient(undefined, undefined, undefined, {
-    policyPacks: policies,
-  }).init({ headers });
-  const policy = response.data?.policy;
-  if (!policy) return 0;
-  const mode = policy.ui?.mode;
-  return (mode === undefined ? policy.model !== "none" : mode !== "none") ? 1 : 0;
+const showsBanner = (rules, { country, region }) => {
+  const { policy } = resolvePolicyRules({
+    rules,
+    countryCode: country ?? null,
+    regionCode: region ?? null,
+  });
+  return policy?.prompt !== undefined && policy.prompt !== "none" ? 1 : 0;
 };
 
 export const buildConsentPendingData = async (
-  policies = policyPacks,
+  rules = policyRules,
   table = timeZoneCountries
 ) => {
   const lookups = new Map();
   const bannerFor = (geo) => {
     const key = JSON.stringify([geo.country ?? null, geo.region ?? null]);
-    if (!lookups.has(key)) lookups.set(key, showsBanner(policies, geo));
+    if (!lookups.has(key)) lookups.set(key, showsBanner(rules, geo));
     return lookups.get(key);
   };
 
@@ -47,9 +43,9 @@ export const buildConsentPendingData = async (
 
   const countries = new Set();
   const regionKeys = new Set();
-  for (const policy of policies) {
-    for (const country of policy.match.countries ?? []) countries.add(country);
-    for (const { country, region } of policy.match.regions ?? []) {
+  for (const rule of rules) {
+    for (const country of rule.match.countries ?? []) countries.add(country);
+    for (const { country, region } of rule.match.regions ?? []) {
       regionKeys.add(`${country}-${region}`);
     }
   }

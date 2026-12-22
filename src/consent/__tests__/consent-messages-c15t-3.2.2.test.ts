@@ -4,7 +4,7 @@ import { resolve } from "node:path";
 import { baseTranslations } from "@c15t/translations/all";
 import { consentMessages } from "../consent-messages";
 
-const BUNDLED_TRANSLATIONS_VERSION = "2.3.0";
+const BUNDLED_TRANSLATIONS_VERSION = "3.2.2";
 
 const BRITISH_ENGLISH_OVERRIDES: Record<string, { american: string; british: string }> = {
   "common.customize": {
@@ -51,7 +51,7 @@ const usedSections = (translations: (typeof baseTranslations)["en"]) => ({
   legalLinks: { privacyPolicy: translations.legalLinks?.privacyPolicy },
 });
 
-describe("consent messages bundled from @c15t/translations 2.3.0", () => {
+describe("consent messages bundled from @c15t/translations 3.2.2", () => {
   it("is generated from the installed @c15t/translations version", () => {
     const packageJson = JSON.parse(
       readFileSync(resolve(process.cwd(), "node_modules/@c15t/translations/package.json"), "utf8")
@@ -67,17 +67,15 @@ describe("consent messages bundled from @c15t/translations 2.3.0", () => {
       "es",
       "fr",
       "it",
-      "ja",
       "pt",
       "ro",
       "zh",
     ]);
   });
 
-  it("carries Japanese copy that upstream does not ship", () => {
-    expect(baseTranslations).not.toHaveProperty("ja");
-    expect(flatten(consentMessages.ja)["cookieBanner.title"]).toBeDefined();
-    expect(flatten(consentMessages.ja)["consentTypes.necessary.title"]).toBeDefined();
+  it("uses upstream Japanese copy without a local override", () => {
+    expect(baseTranslations).toHaveProperty("ja");
+    expect(consentMessages).not.toHaveProperty("ja");
   });
 
   it("carries only the British English overrides for en", () => {

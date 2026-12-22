@@ -5,9 +5,19 @@ export const ALLOW_GROUP = [
   "Perplexity-User",
   "Claude-SearchBot",
   "Claude-User",
+  "ClarityBot",
+  "Claude-Agent",
   "DuckAssistBot",
-  "MistralAI-Index",
+  "FreeSerpAIBot",
+  "GeneralRetrievalBot",
+  "Google-GeminiNotebook",
+  "Haiku-SearchBot",
   "Kimi-SearchBot",
+  "Liner-User",
+  "MiniMaxAgent",
+  "MistralAI-Index",
+  "Sofya-User",
+  "SofyaBot",
 ];
 
 export const NEVER_LISTED = ["Applebot", "facebookexternalhit", "Bravebot", "OAI-AdsBot"];

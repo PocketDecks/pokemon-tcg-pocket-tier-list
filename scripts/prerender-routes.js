@@ -34,6 +34,7 @@ const { expansionCode, isListedExpansion } = require("../src/app/expansion-polic
 const { expansionIndexPolicy } = require("../src/app/expansion-index-policy.mjs");
 const EXPANSIONS = require("pokemon-tcg-pocket-cards-core/expansions");
 const BEST_DECKS = require("../public/data/best-decks.json");
+const { LAST_UPDATED } = require("../src/app/last-updated.ts");
 const LATEST_EXPANSION = newestCoveredExpansion(EXPANSIONS, BEST_DECKS);
 const EXPANSION_ROUTES = EXPANSIONS
   .filter((expansion) => isListedExpansion(expansion))
@@ -67,6 +68,7 @@ const buildRouteMeta = (latest) => ({
       "@type": "WebSite",
       name: "Top Pocket Decks",
       url: "https://pocketdecks.top/",
+      dateModified: LAST_UPDATED.toISOString(),
     },
   },
   "/tier-list": {

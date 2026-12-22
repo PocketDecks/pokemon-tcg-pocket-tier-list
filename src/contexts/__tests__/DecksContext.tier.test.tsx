@@ -11,10 +11,15 @@ const premium = vi.hoisted(() => ({
   loadPremiumArtefact: vi.fn(),
 }));
 
-vi.mock("../../app/use-is-premium", () => ({
-  __esModule: true,
-  default: () => premium.isPremium,
-}));
+vi.mock("../../app/use-is-premium", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("../../app/use-is-premium")>();
+  return {
+    ...actual,
+    default: () => premium.isPremium,
+    useAccountState: () =>
+      premium.isPremium === null ? "loading" : premium.isPremium ? "supporter" : "free",
+  };
+});
 
 vi.mock("../../app/use-expansions", () => ({
   __esModule: true,
@@ -70,7 +75,7 @@ const Probe = () => {
 let requestedUrls: string[];
 let client: QueryClient;
 
-const tree = (initialWindow: "10d" | "20d") => (
+const tree = (initialWindow: "20d" | "30d") => (
   <QueryClientProvider client={client}>
     <MetaWindowProvider initialWindow={initialWindow}>
       <DecksProvider>
@@ -110,8 +115,8 @@ describe("matchup and meta share tiers", () => {
     await waitFor(() => expect(screen.getByTestId("rows")).toHaveTextContent("2"));
     await waitFor(() => expect(screen.getByTestId("delta")).toHaveTextContent("undefined"));
 
-    expect(requestedUrls).toContain("/data/matchup-data.json");
-    expect(requestedUrls).toContain("/data/meta-share.json");
+    expect(requestedUrls).toContain("/data/matchup-data-20d.json");
+    expect(requestedUrls).toContain("/data/meta-share-20d.json");
     expect(premium.loadPremiumArtefact).not.toHaveBeenCalled();
     expect(queryKeys()).toContainEqual(["matchups", "20d"]);
     expect(queryKeys()).toContainEqual(["meta-share", "20d", "public"]);
@@ -126,8 +131,8 @@ describe("matchup and meta share tiers", () => {
 
     expect(premium.loadPremiumArtefact).toHaveBeenCalledWith("meta-share-20d");
     expect(premium.loadPremiumArtefact).not.toHaveBeenCalledWith("matchup-data-20d");
-    expect(requestedUrls).toContain("/data/best-decks.json");
-    expect(requestedUrls).toContain("/data/matchup-data.json");
+    expect(requestedUrls).toContain("/data/best-decks-20d.json");
+    expect(requestedUrls).toContain("/data/matchup-data-20d.json");
     expect(requestedUrls).not.toContain("/data/meta-share.json");
     expect(queryKeys()).toContainEqual(["matchups", "20d"]);
     expect(queryKeys()).toContainEqual(["supporter", "meta-share", "20d", "full"]);
@@ -135,19 +140,19 @@ describe("matchup and meta share tiers", () => {
 
   it("loads the matchups while premium is unknown and the full meta share once it is known", async () => {
     premium.isPremium = null;
-    const view = render(tree("20d"));
+    const view = render(tree("30d"));
 
     await waitFor(() => expect(screen.getByTestId("rows")).toHaveTextContent("2"));
     expect(premium.loadPremiumArtefact).not.toHaveBeenCalled();
 
     premium.isPremium = true;
-    view.rerender(tree("20d"));
+    view.rerender(tree("30d"));
 
     await waitFor(() => expect(screen.getByTestId("delta")).toHaveTextContent("0.1"));
-    expect(premium.loadPremiumArtefact).toHaveBeenCalledWith("meta-share-20d");
+    expect(premium.loadPremiumArtefact).toHaveBeenCalledWith("meta-share-30d");
   });
 
-  it.each(["10d", "20d"] as const)(
+  it.each(["20d", "30d"] as const)(
     "falls back to the public meta share without leaving the %s window when the full artefact is denied",
     async (window) => {
       premium.isPremium = true;

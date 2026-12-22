@@ -340,7 +340,7 @@ const ComparePage = () => {
   };
 
   const headToHeadBody = matchupsError ? (
-    <Notice>{t("compare.matchupsUnavailable")}</Notice>
+    <Notice>{t("compare.matchupsUnavailable", { window: t(`window.${window}`) })}</Notice>
   ) : matchupsLoading ? (
     <Notice role="status">{t("compare.matchupsLoading")}</Notice>
   ) : aBeatsB === null && bBeatsA === null ? (

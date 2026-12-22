@@ -402,6 +402,25 @@ export const MatchupUnavailable = styled.p`
   line-height: 1.5;
 `;
 
+export const DataNotice = styled.p`
+  width: min(160rem, calc(100% - 6rem));
+  margin: 1.6rem auto 0;
+  padding: 1.2rem 1.6rem;
+  border: 1px solid var(--line-strong);
+  border-radius: 1rem;
+  background: var(--surface-sunk);
+  color: var(--text-muted);
+  font-size: 1.4rem;
+  line-height: 1.5;
+  box-sizing: border-box;
+
+  @media (max-width: 900px) {
+    width: calc(100% - 4.8rem);
+    margin-top: 1.2rem;
+    padding: 1rem 1.2rem;
+  }
+`;
+
 export const MatchupContainer = styled.div`
   display: flex;
   flex-direction: column;

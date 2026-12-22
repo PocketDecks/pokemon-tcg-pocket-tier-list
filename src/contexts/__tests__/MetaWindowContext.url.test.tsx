@@ -6,7 +6,10 @@ import { MetaWindowProvider, useMetaWindow } from "../MetaWindowContext";
 const premium = vi.hoisted(() => ({ value: true as boolean | null }));
 
 vi.mock("../../app/use-is-premium", () => ({
-  __esModule: true,
+  
+  useAccountState: () => "guest",
+  windowAllowedForAccount: (_a: string, w: string) => w === "30d",
+__esModule: true,
   default: () => premium.value,
 }));
 
@@ -51,13 +54,13 @@ describe("MetaWindowProvider initial window from the URL", () => {
   it("ignores a window id it does not know", () => {
     renderAt("/deck/x-a1-001?window=40d");
 
-    expect(screen.getByTestId("window")).toHaveTextContent("20d");
+    expect(screen.getByTestId("window")).toHaveTextContent("30d");
   });
 
   it("uses the default window when the URL names none", () => {
     renderAt("/deck/x-a1-001");
 
-    expect(screen.getByTestId("window")).toHaveTextContent("20d");
+    expect(screen.getByTestId("window")).toHaveTextContent("30d");
   });
 
   it("lets an explicit initial window override the URL", () => {

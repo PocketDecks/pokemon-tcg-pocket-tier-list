@@ -44,7 +44,10 @@ vi.mock("../../contexts/AuthContext", () => ({
 }));
 
 vi.mock("../../app/use-is-premium", () => ({
-  default: vi.fn(),
+  
+  useAccountState: () => "guest",
+  windowAllowedForAccount: (_a: string, w: string) => w === "30d",
+default: vi.fn(),
   usePremiumExpiry: vi.fn(() => null),
 }));
 

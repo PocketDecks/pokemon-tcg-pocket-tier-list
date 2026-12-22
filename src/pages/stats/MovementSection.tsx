@@ -3,6 +3,7 @@ import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { LocaleLink as Link } from "../../app/locale-link";
 import useDeckHref from "../../app/use-deck-href";
+import { useMetaWindow } from "../../app/use-meta-window";
 import type { FullDeckType } from "../../app/deck-types";
 import type { PipelineMetaShare } from "../../types/pipeline-data";
 import { hasMovement } from "../../app/meta-share-window";
@@ -83,6 +84,12 @@ const MovementTable = styled.table`
         width: 24rem;
     }
 
+    th:nth-child(4),
+    td:nth-child(4) {
+        text-align: right;
+        white-space: nowrap;
+    }
+
     th:last-child,
     td:last-child {
         width: 11rem;
@@ -112,6 +119,8 @@ const MovementTable = styled.table`
 
         th:nth-child(3),
         td:nth-child(3),
+        th:nth-child(4),
+        td:nth-child(4),
         th:last-child,
         td:last-child {
             width: auto;
@@ -236,6 +245,7 @@ const MovementTableRow = ({ row }: { row: MovementRow }) => {
                     <ShareValue>{row.shareLabel}</ShareValue>
                 </ShareCell>
             </td>
+            <td>{row.gamesLabel}</td>
             <Delta $rising={row.rising}>
                 <NavIcon name={row.rising ? "arrowUp" : "arrowDown"} size={14} />
                 {row.deltaLabel}
@@ -246,13 +256,15 @@ const MovementTableRow = ({ row }: { row: MovementRow }) => {
 
 interface Props {
     metaShare: PipelineMetaShare | null;
+    metaShareUnavailable?: boolean;
     decksById: ReadonlyMap<string, FullDeckType>;
     view: MovementView;
     onViewChange: (view: MovementView) => void;
 }
 
-const MovementSection = ({ metaShare, decksById, view, onViewChange }: Props) => {
+const MovementSection = ({ metaShare, metaShareUnavailable = false, decksById, view, onViewChange }: Props) => {
     const { t } = useTranslation();
+    const { window: metaWindow } = useMetaWindow();
     const deckHref = useDeckHref();
 
     const limited = !!metaShare && metaShare.decks.some((entry) => !hasMovement(entry));
@@ -293,6 +305,7 @@ const MovementSection = ({ metaShare, decksById, view, onViewChange }: Props) =>
                             <th>#</th>
                             <th>{t("statistics.deckColumn")}</th>
                             <th>{t("statistics.shareColumn")}</th>
+                            <th>{t("statistics.gamesColumn")}</th>
                             <th>{t("statistics.deltaColumn")}</th>
                         </tr>
                     </thead>
@@ -302,6 +315,10 @@ const MovementSection = ({ metaShare, decksById, view, onViewChange }: Props) =>
                         ))}
                     </tbody>
                 </MovementTable>
+            ) : metaShareUnavailable ? (
+                <MovementNote role="status">
+                    {t("common.metaShareUnavailable", { window: t(`window.${metaWindow}`) })}
+                </MovementNote>
             ) : metaShare !== null ? (
                 <Loading>{t("statistics.noMovement")}</Loading>
             ) : null}

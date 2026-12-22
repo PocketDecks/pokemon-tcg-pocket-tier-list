@@ -12,7 +12,11 @@ import { EntitlementProvider } from "../EntitlementContext";
 import { MetaWindowProvider, useMetaWindow } from "../MetaWindowContext";
 
 // `premium` stands in for the entitlement until a test sets it to "real".
-const access = vi.hoisted(() => ({ premium: true as boolean | null | "real" }));
+// `signedIn` stands in for auth presence so the ladder's guest rung is reachable.
+const access = vi.hoisted(() => ({
+  premium: true as boolean | null | "real",
+  signedIn: true,
+}));
 const firestore = vi.hoisted(() => ({
   getDoc: vi.fn(),
   doc: vi.fn(() => ({})),
@@ -22,7 +26,8 @@ const firestore = vi.hoisted(() => ({
 vi.mock("firebase/firestore/lite", () => firestore);
 vi.mock("../../config/firebase", () => ({ default: { name: "app" } }));
 vi.mock("../AuthContext", () => ({
-  useAuth: () => ({ user: { uid: "u1" }, loading: false }),
+  useAuth: () => ({ user: access.signedIn ? { uid: "u1" } : null, loading: false }),
+  useAuthOptional: () => ({ user: access.signedIn ? { uid: "u1" } : null, loading: false }),
 }));
 vi.mock("../../app/use-is-premium", async (importOriginal) => {
   const actual = await importOriginal<typeof import("../../app/use-is-premium")>();
@@ -79,6 +84,7 @@ const defaults = JSON.stringify({
 beforeEach(() => {
   client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   access.premium = true;
+  access.signedIn = true;
   firestore.getDoc.mockResolvedValue({ exists: () => false });
   window.history.pushState({}, "", "/");
 });
@@ -93,10 +99,28 @@ afterEach(() => {
 describe("when Supporter access ends", () => {
   it("moves a free viewer off a Supporter window named in the URL", () => {
     access.premium = false;
-    window.history.pushState({}, "", "/deck/x-a1-001?window=30d");
+    window.history.pushState({}, "", "/deck/x-a1-001?window=10d");
     render(tree());
 
-    expect(screen.getByTestId("window")).toHaveTextContent("20d");
+    expect(screen.getByTestId("window")).toHaveTextContent("30d");
+  });
+
+  it("moves a guest off the free 20-day window named in the URL", () => {
+    access.signedIn = false;
+    access.premium = false;
+    window.history.pushState({}, "", "/deck/x-a1-001?window=20d");
+    render(tree());
+
+    expect(screen.getByTestId("window")).toHaveTextContent("30d");
+  });
+
+  it("moves a guest off a Supporter window named in the URL", () => {
+    access.signedIn = false;
+    access.premium = false;
+    window.history.pushState({}, "", "/deck/x-a1-001?window=all");
+    render(tree());
+
+    expect(screen.getByTestId("window")).toHaveTextContent("30d");
   });
 
   it("keeps a Supporter window while access is unknown or granted", () => {
@@ -111,8 +135,8 @@ describe("when Supporter access ends", () => {
   });
 
   it("resets the window, the Supporter-only tier list filters and Supporter queries", async () => {
-    window.history.pushState({}, "", "/?window=30d");
-    client.setQueryData(decksKey("30d"), "supporter decks");
+    window.history.pushState({}, "", "/?window=10d");
+    client.setQueryData(decksKey("10d"), "supporter decks");
     client.setQueryData(matchupsKey("20d"), "public matchups");
     const view = render(tree());
     await userEvent.click(screen.getByText("filter"));
@@ -121,9 +145,9 @@ describe("when Supporter access ends", () => {
     access.premium = false;
     view.rerender(tree());
 
-    expect(screen.getByTestId("window")).toHaveTextContent("20d");
+    expect(screen.getByTestId("window")).toHaveTextContent("30d");
     expect(screen.getByTestId("filters")).toHaveTextContent(defaults);
-    expect(client.getQueryData(decksKey("30d"))).toBeUndefined();
+    expect(client.getQueryData(decksKey("10d"))).toBeUndefined();
     expect(client.getQueryData(matchupsKey("20d"))).toBe("public matchups");
   });
 
@@ -140,7 +164,7 @@ describe("when Supporter access ends", () => {
 
     await act(async () => vi.advanceTimersByTimeAsync(1000));
 
-    expect(screen.getByTestId("window")).toHaveTextContent("20d");
+    expect(screen.getByTestId("window")).toHaveTextContent("30d");
     expect(screen.getByTestId("filters")).toHaveTextContent(defaults);
   });
 });

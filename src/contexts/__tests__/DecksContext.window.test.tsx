@@ -8,7 +8,10 @@ import { useDecks } from "../../app/use-decks";
 import rawCards from "../../app/__fixtures__/cards.json";
 
 vi.mock("../../app/use-is-premium", () => ({
-  __esModule: true,
+  
+  useAccountState: () => "supporter",
+  windowAllowedForAccount: () => true,
+__esModule: true,
   default: () => false,
 }));
 
@@ -18,7 +21,7 @@ vi.mock("../../app/use-expansions", () => ({
 }));
 
 const GOOD_DECK = "venusaur-a1-004&bulbasaur-a1-001";
-const TEN_DAY_DECK = "altaria-b1-102&swablu-a4-064";
+const OTHER_WINDOW_DECK = "altaria-b1-102&swablu-a4-064";
 
 const deck = (name: string) => ({
   name,
@@ -28,7 +31,7 @@ const deck = (name: string) => ({
 });
 
 const decks = [deck(GOOD_DECK)];
-const tenDayDecks = [deck(TEN_DAY_DECK)];
+const otherWindowDecks = [deck(OTHER_WINDOW_DECK)];
 
 const matchups = {
   [GOOD_DECK]: [{ name: "Total", winRate: 0.5, totalGames: 10 }],
@@ -59,6 +62,7 @@ const WindowSwitch = () => {
       <p data-testid="window">{window}</p>
       <button type="button" onClick={() => setWindow("10d")}>to-10d</button>
       <button type="button" onClick={() => setWindow("20d")}>to-20d</button>
+      <button type="button" onClick={() => setWindow("30d")}>to-30d</button>
     </div>
   );
 };
@@ -89,7 +93,7 @@ beforeEach(() => {
   vi.spyOn(global, "fetch").mockImplementation((input) => {
     const url = String(input);
     requestedUrls.push(url);
-    if (url.includes("best-decks-10d")) return jsonResponse(tenDayDecks);
+    if (url.includes("best-decks-20d")) return jsonResponse(otherWindowDecks);
     if (url.includes("best-decks")) return jsonResponse(decks);
     if (url.includes("meta-share")) return jsonResponse({ decks: [] });
     if (url.includes("matchup-data")) return jsonResponse(matchups);
@@ -102,7 +106,7 @@ afterEach(() => {
 });
 
 describe("window-aware deck fetching", () => {
-  it("opens on the 20-day window and reads the un-suffixed artefacts", async () => {
+  it("opens on the 30-day window and reads the un-suffixed artefacts", async () => {
     renderWithWindow(
       <>
         <WindowSwitch />
@@ -111,7 +115,7 @@ describe("window-aware deck fetching", () => {
     );
 
     expect(await screen.findByText(GOOD_DECK)).toBeInTheDocument();
-    expect(screen.getByTestId("window")).toHaveTextContent("20d");
+    expect(screen.getByTestId("window")).toHaveTextContent("30d");
     expect(requestedUrls).toContain("/data/best-decks.json");
     expect(requestedUrls).toContain("/data/meta-share.json");
   });
@@ -126,15 +130,15 @@ describe("window-aware deck fetching", () => {
     );
 
     await screen.findByText(GOOD_DECK);
-    await user.click(screen.getByRole("button", { name: "to-10d" }));
+    await user.click(screen.getByRole("button", { name: "to-20d" }));
 
-    expect(await screen.findByTestId("window")).toHaveTextContent("10d");
-    expect(await screen.findByText(TEN_DAY_DECK)).toBeInTheDocument();
-    expect(requestedUrls).toContain("/data/best-decks-10d.json");
-    expect(requestedUrls).toContain("/data/meta-share-10d.json");
+    expect(await screen.findByTestId("window")).toHaveTextContent("20d");
+    expect(await screen.findByText(OTHER_WINDOW_DECK)).toBeInTheDocument();
+    expect(requestedUrls).toContain("/data/best-decks-20d.json");
+    expect(requestedUrls).toContain("/data/meta-share-20d.json");
   });
 
-  it("reuses the cached 20-day artefacts when the window returns", async () => {
+  it("reuses the cached 30-day artefacts when the window returns", async () => {
     const user = userEvent.setup();
     renderWithWindow(
       <>
@@ -144,9 +148,9 @@ describe("window-aware deck fetching", () => {
     );
 
     await screen.findByText(GOOD_DECK);
-    await user.click(screen.getByRole("button", { name: "to-10d" }));
-    await screen.findByText(TEN_DAY_DECK);
     await user.click(screen.getByRole("button", { name: "to-20d" }));
+    await screen.findByText(OTHER_WINDOW_DECK);
+    await user.click(screen.getByRole("button", { name: "to-30d" }));
     await screen.findByText(GOOD_DECK);
 
     expect(
@@ -172,9 +176,9 @@ describe("window-aware matchup fetching", () => {
       </>
     );
 
-    await user.click(screen.getByRole("button", { name: "to-10d" }));
+    await user.click(screen.getByRole("button", { name: "to-20d" }));
 
     expect(await screen.findByText(GOOD_DECK)).toBeInTheDocument();
-    expect(requestedUrls).toContain("/data/matchup-data-10d.json");
+    expect(requestedUrls).toContain("/data/matchup-data-20d.json");
   });
 });

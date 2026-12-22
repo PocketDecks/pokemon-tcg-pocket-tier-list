@@ -2,11 +2,16 @@ import { Trans, useTranslation } from "react-i18next";
 import { useDecks } from "../../app/use-decks";
 import { usePublishedGuideLookup } from "../../app/pilot-guide-store";
 import { rankedDecks } from "../../app/ranked-deck";
+import {
+  attackingEnergiesForLists,
+  builtOnEnergiesForLists,
+  pokemonTypesForLists,
+} from "../../app/deck-filters";
 import useFilters from "../../app/use-filters";
 import { latestBestListExpansion, latestCoveredExpansion } from "../../app/use-expansions";
 import { expansionCode } from "../../app/expansion-policy.mjs";
 import { LocaleLink } from "../../app/locale-link";
-import useIsPremium from "../../app/use-is-premium";
+import { useAccountState } from "../../app/use-is-premium";
 
 import { SortBy } from "../../components/FilterContext";
 import LastUpdated from "../../components/LastUpdated";
@@ -14,8 +19,9 @@ import Dropdown from "../../components/Dropdown";
 import SeoContent from "../../components/SeoContent";
 import AdInContent from "../../ads/AdInContent";
 import { useMarkContentReady } from "../../ads/ContentReadyContext";
-import React, { type ChangeEvent } from "react";
+import React, { useEffect, type ChangeEvent } from "react";
 import { useMetaWindow } from "../../app/use-meta-window";
+import useWindowSearchParam from "../../app/use-window-search-param";
 import { queryClient } from "../../app/query-client";
 import { decksKey } from "../../app/query-keys";
 import TierGrid from "../../components/TierGrid";
@@ -33,16 +39,20 @@ const DeckAmountContainer = styled.label`
 `;
 
 const WindowToggleCorner = styled.div`
-  position: fixed;
-  bottom: 5.4rem;
-  right: 2rem;
+  position: sticky;
+  top: 1.2rem;
   z-index: 10;
+  display: flex;
+  justify-content: flex-end;
+  pointer-events: none;
+
+  & > * {
+    pointer-events: auto;
+  }
 
   @media (max-width: 900px) {
     position: static;
-    margin: 0 0 2.4rem;
-    display: flex;
-    justify-content: flex-end;
+    justify-content: center;
   }
 `;
 
@@ -89,6 +99,27 @@ const DeckAmountSelect = styled(Dropdown)`
   min-width: 8rem;
 `;
 
+const LockedFilters = styled.div`
+  display: grid;
+  gap: 0.8rem;
+  max-width: 52ch;
+  color: var(--text-muted);
+  font-size: 1.4rem;
+  line-height: 1.5;
+
+  p {
+    margin: 0;
+  }
+`;
+
+const MetaShareNotice = styled.p`
+  max-width: 68ch;
+  margin: 0 0 1.6rem;
+  color: var(--text-muted);
+  font-size: 1.4rem;
+  line-height: 1.5;
+`;
+
 const IncludeExContainer = styled.label`
   display: flex;
   align-items: center;
@@ -110,25 +141,18 @@ const IncludeExCheckbox = styled.input.attrs({ type: "checkbox" })`
   cursor: pointer;
 `;
 
-const ENERGY_TYPES = [
-  "Grass",
-  "Fire",
-  "Water",
-  "Lightning",
-  "Psychic",
-  "Fighting",
-  "Darkness",
-  "Metal",
-  "Dragon",
-  "Colorless",
-];
-
 const TierListPage = () => {
   const decksState = useDecks();
-  const { decks, rawDecks, metaShareBySlug } = decksState;
+  const { decks, rawDecks, metaShareBySlug, metaShareUnavailable } = decksState;
   const {
     energy,
     setEnergy,
+    pokemonType,
+    setPokemonType,
+    pokemonTypeMode,
+    setPokemonTypeMode,
+    builtOnEnergy,
+    setBuiltOnEnergy,
     includeEx,
     setIncludeEx,
     deckAmount,
@@ -144,12 +168,26 @@ const TierListPage = () => {
   // pilot guide section applies
   const guideFor = usePublishedGuideLookup(i18n.language.split("-")[0]);
   const { window: metaWindow } = useMetaWindow();
+  useWindowSearchParam();
   const newest = latestCoveredExpansion(decks);
   const bestListNewest = latestBestListExpansion(rawDecks);
-  const isPremium = useIsPremium();
+  const account = useAccountState();
 
   const ready = decksState.status === "ready" && decksState.decks.length > 0;
   useMarkContentReady(ready);
+
+  const windowLists = (rawDecks ?? []).flatMap((deck) =>
+    (deck.lists ?? []).map((list) => list.cards)
+  );
+  const attackingEnergies = attackingEnergiesForLists(windowLists);
+  const builtOnEnergies = builtOnEnergiesForLists(windowLists);
+  const pokemonTypes = pokemonTypesForLists(windowLists);
+
+  useEffect(() => {
+    if (energy !== null && windowLists.length > 0 && !attackingEnergies.includes(energy)) setEnergy?.(null);
+    if (pokemonType !== null && windowLists.length > 0 && !pokemonTypes.includes(pokemonType)) setPokemonType?.(null);
+    if (builtOnEnergy !== null && windowLists.length > 0 && !builtOnEnergies.includes(builtOnEnergy)) setBuiltOnEnergy?.(null);
+  }, [attackingEnergies, pokemonTypes, builtOnEnergies, energy, pokemonType, builtOnEnergy, windowLists.length, setEnergy, setPokemonType, setBuiltOnEnergy]);
 
   if (decksState.status === "error") {
     return (
@@ -160,7 +198,7 @@ const TierListPage = () => {
             <WindowToggle />
           </WindowToggleCorner>
         </MobileMeta>
-        <div role="alert">{t("common.loadError", { message: decksState.error.message })}</div>
+        <div role="alert">{t("common.loadErrorWindow", { window: t(`window.${metaWindow}`), message: decksState.error.message })}</div>
         <RetryButton
           type="button"
           onClick={() => {
@@ -173,21 +211,68 @@ const TierListPage = () => {
     );
   }
 
-  const filters = isPremium ? (
+  const energyOptions = (
+    <>
+      <option value="">{t("energyDropdown.all")}</option>
+      {attackingEnergies.map((type) => (
+        <option key={type} value={type}>
+          {t(`energyDropdown.${type}`)}
+        </option>
+      ))}
+    </>
+  );
+
+  const supporterFilters = account === "supporter" ? (
         <>
           <Dropdown
+            aria-label={t("filter.pokemonType")}
+            value={pokemonType ?? ""}
+            onChange={(e: ChangeEvent<HTMLSelectElement>) => {
+              const value = e.target.value;
+              setPokemonType(value === "" ? null : value);
+            }}
+          >
+            <option value="">{t("filter.pokemonTypeAny")}</option>
+            {pokemonTypes.map((type) => (
+              <option key={type} value={type}>
+                {t(`energyDropdown.${type}`)}
+              </option>
+            ))}
+          </Dropdown>
+          <Dropdown
+            aria-label={t("filter.pokemonTypeMode")}
+            value={pokemonTypeMode}
+            onChange={(e: ChangeEvent<HTMLSelectElement>) =>
+              setPokemonTypeMode(e.target.value as "include" | "exclude")
+            }
+          >
+            <option value="include">{t("filter.includeType")}</option>
+            <option value="exclude">{t("filter.excludeType")}</option>
+          </Dropdown>
+          <Dropdown
+            aria-label={t("filter.builtOnEnergy")}
+            value={builtOnEnergy ?? ""}
+            onChange={(e: ChangeEvent<HTMLSelectElement>) => {
+              const value = e.target.value;
+              setBuiltOnEnergy(value === "" ? null : value);
+            }}
+          >
+            <option value="">{t("filter.builtOnEnergyAny")}</option>
+            {builtOnEnergies.map((type) => (
+              <option key={type} value={type}>
+                {t(`energyDropdown.${type}`)}
+              </option>
+            ))}
+          </Dropdown>
+          <Dropdown
+            aria-label={t("filter.attackingEnergy")}
             value={energy ?? ""}
             onChange={(e: ChangeEvent<HTMLSelectElement>) => {
               const value = e.target.value;
               setEnergy(value === "" ? null : value);
             }}
           >
-            <option value="">{t("energyDropdown.all")}</option>
-            {ENERGY_TYPES.map((type) => (
-              <option key={type} value={type}>
-                {t(`energyDropdown.${type}`)}
-              </option>
-            ))}
+            {energyOptions}
           </Dropdown>
           <IncludeExContainer>
             {t("filter.includeEx")}
@@ -243,7 +328,11 @@ const TierListPage = () => {
             </DeckAmountSelect>
           </DeckAmountContainer>
         </>
-  ) : null;
+  ) : (
+    <LockedFilters>
+      <p>{t("filter.supporterExplanation")}</p>
+    </LockedFilters>
+  );
 
   return (
     <>
@@ -252,6 +341,14 @@ const TierListPage = () => {
           ? t("header.tierListHeading", { name: newest.name, id: expansionCode(newest.id) })
           : t("header.tierListGeneric")}
       </PageTitle>
+      {metaShareUnavailable && (
+        <MetaShareNotice role="status">
+          {t("common.metaShareUnavailable", { window: t(`window.${metaWindow}`) })}
+        </MetaShareNotice>
+      )}
+      <WindowToggleCorner>
+        <WindowToggle />
+      </WindowToggleCorner>
       <TierGrid
         items={decks ? rankedDecks(decks) : null}
         getScore={(d) => d.powerScore}
@@ -264,24 +361,15 @@ const TierListPage = () => {
             guideLabel={guideFor(deck.id) ? t("tierList.guideAvailable") : null}
           />
         )}
-        filters={filters}
+        filters={supporterFilters}
         footer={<AdInContent placement="tierList" mobileOnly />}
       />
       <MobileMeta>
         <LastUpdated />
-        <WindowToggleCorner>
-          <WindowToggle />
-        </WindowToggleCorner>
       </MobileMeta>
       <SeoContent>
         <h2>{t("tierList.heading", { ns: "seo" })}</h2>
-        <p>
-          {t("tierList.intro", { ns: "seo" })}{" "}
-          <a href="https://limitlesstcg.com/" target="_blank" rel="noopener noreferrer">
-            {t("tierList.limitless", { ns: "seo" })}
-          </a>{" "}
-          {t("tierList.introAfter", { ns: "seo" })}
-        </p>
+        <p>{t("tierList.intro", { ns: "seo" })}</p>
         {bestListNewest && (
           <p>
             <Trans
@@ -292,18 +380,7 @@ const TierListPage = () => {
             />
           </p>
         )}
-
-        <h3>{t("tierList.calcHeading", { ns: "seo" })}</h3>
         <p>{t("tierList.calcBody", { ns: "seo" })}</p>
-
-        <h3>{t("tierList.tiersHeading", { ns: "seo" })}</h3>
-        <p>{t("tierList.tiersBody", { ns: "seo" })}</p>
-
-        <h3>{t("tierList.buildHeading", { ns: "seo" })}</h3>
-        <p>{t("tierList.buildBody", { ns: "seo" })}</p>
-
-        <h3>{t("tierList.updatesHeading", { ns: "seo" })}</h3>
-        <p>{t("tierList.updatesBody", { ns: "seo" })}</p>
       </SeoContent>
     </>
   );

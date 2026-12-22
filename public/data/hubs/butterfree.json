@@ -24,6 +24,16 @@
         "2:b1a-067",
         "1:a3-147",
         "2:b3-153"
+      ],
+      "eras": [
+        {
+          "era": "b3b",
+          "date": "2026-07-06"
+        },
+        {
+          "era": "b4",
+          "date": "2026-08-25"
+        }
       ]
     },
     {
@@ -53,7 +63,7 @@
       "variant": "butterfree-b3b-003&mega-sceptile-ex-b3-008",
       "name": "butterfree-b3b-003&mega-sceptile-ex-b3-008",
       "firstSeen": "2026-09-08",
-      "lastSeen": "2026-12-06",
+      "lastSeen": "2026-12-11",
       "peakShare": 0.0672241825639949,
       "peakDate": "2026-09-09",
       "cards": [
@@ -71,6 +81,12 @@
         "2:b1a-067",
         "1:a3-147",
         "2:b3-153"
+      ],
+      "eras": [
+        {
+          "era": "b4a",
+          "date": "2026-10-27"
+        }
       ]
     }
   ]

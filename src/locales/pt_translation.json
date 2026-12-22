@@ -11,7 +11,9 @@
     "primaryNav": "Navegação principal",
     "selectLanguage": "Selecionar idioma",
     "switchToLight": "Mudar para o modo claro",
-    "switchToDark": "Mudar para o modo escuro"
+    "switchToDark": "Mudar para o modo escuro",
+    "lockedOption": "Apenas para Supporter. 10d e a janela da expansão atual são janelas Supporter.",
+    "lockedOptionFree": "Inicie sessão para ver mais filtros e desbloquear a janela de 20d."
   },
   "premium": {
     "title": "Apoiante",
@@ -19,7 +21,7 @@
     "perksLead": "Os apoiantes têm:",
     "perks": {
       "noAds": "Sem anúncios",
-      "windows": "Janelas de 30 dias e de todo o período",
+      "windows": "Vistas de 10 dias e desde a expansão atual",
       "filters": "Filtros de deck por energia e sem EX",
       "rankings": "Classificações por popularidade ou força",
       "decks": "Até 100 decks na Tier List",
@@ -113,9 +115,10 @@
     "metaShareTooltip": "Proporção de partidas qualificadas ± mudança semanal",
     "showTooltip": "Mostrar explicação",
     "energyUsed": "Energia usada",
-    "matchupsUnavailable": "Os dados do deck não carregaram. Recarregue a página para tentar novamente.",
+    "matchupsUnavailable": "Os dados de confrontos para a janela {{window}} não carregaram. Recarregue a página para tentar novamente.",
     "matchupsLoading": "A carregar confrontos",
     "loading": "A carregar deck",
+    "loadUnavailable": "Os dados do deck estão indisponíveis para a janela {{window}} agora. Tente outra janela acima.",
     "shareQrPanel": "Código do deck e código QR",
     "shareQrTitle": "partilhar QR",
     "shareQrHeading": "Digitalize para importar este deck",
@@ -124,7 +127,7 @@
     "shareQrCopied": "Copiado!",
     "shareQrDownload": "Transferir QR",
     "premiumGateTitle": "Este deck só aparece num período para apoiantes",
-    "premiumGateBody": "Consta das vistas de 30 dias e de todo o período, reservadas a apoiantes.",
+    "premiumGateBody": "Consta das vistas de 10 dias e desde a expansão atual, reservadas a apoiantes.",
     "premiumGateAction": "Torne-se apoiante!",
     "missingHeading": "Ausentes da sua coleção",
     "missingOtherMarks": "{{count}} outras marcações em cartas fora desta lista",
@@ -156,7 +159,10 @@
     "shareOnTwitter": "Publicar no Twitter",
     "shareOnBluesky": "Publicar no Bluesky",
     "shareOverviewAction": "Resumo do deck",
-    "cardRemovedStatus": "Removida: {{card}}. A lista abaixo foi atualizada."
+    "cardRemovedStatus": "Removida: {{card}}. A lista abaixo foi atualizada.",
+    "finderGateShrug": "Entre para criar o seu deck",
+    "finderGateBody": "O Best Deck Finder precisa de um login gratuito do Google. As classificações ficam abertas para todos; criar e comparar a sua própria lista é o recurso da conta.",
+    "finderGateAction": "Entrar com o Google"
   },
   "energyDropdown": {
     "all": "Todos os Tipos de Energia",
@@ -182,7 +188,16 @@
     "meta": "Pontuação meta",
     "winRate": "Taxa de Vitória",
     "latestExpansionCards": "Cartas da expansão mais recente",
-    "latestExpansionCardsAny": "Qualquer"
+    "latestExpansionCardsAny": "Qualquer",
+    "pokemonType": "Tipo de Pokémon",
+    "pokemonTypeAny": "Qualquer tipo",
+    "pokemonTypeMode": "Modo de tipo",
+    "includeType": "Incluir este tipo",
+    "excludeType": "Excluir este tipo",
+    "builtOnEnergy": "Construído sobre energia",
+    "builtOnEnergyAny": "Qualquer energia",
+    "attackingEnergy": "Energia de ataque",
+    "supporterExplanation": "Inicie sessão para ver mais filtros e desbloquear a janela de 20d."
   },
   "expansionList": {
     "viewLabel": "Classificar por",
@@ -191,10 +206,10 @@
   },
   "window": {
     "label": "Período",
-    "10d": "10 dias",
-    "20d": "20 dias",
-    "30d": "30 dias",
-    "all": "Todo o período"
+    "10d": "10d",
+    "20d": "20d",
+    "30d": "30d",
+    "all": "Desde {{id}}"
   },
   "statistics": {
     "trends": "Tendências do Meta",
@@ -211,7 +226,10 @@
     "noTrends": "Os dados de tendências não estão disponíveis neste momento.",
     "noMovement": "Sem movimento de baralhos neste período.",
     "movementPremium": "O movimento é mostrado para os 10 melhores decks. Os apoiantes veem-no para todos os decks.",
-    "introGeneric": "Analise o metajogo atual de Pokémon TCG Pocket com dados históricos ao vivo e mapas de calor de confrontos entre arquétipos. Estes dados mostram como a popularidade dos decks e as taxas de vitória mudam ao longo do tempo."
+    "introGeneric": "Analise o metajogo atual de Pokémon TCG Pocket com dados históricos ao vivo e mapas de calor de confrontos entre arquétipos. Estes dados mostram como a popularidade dos decks e as taxas de vitória mudam ao longo do tempo.",
+    "windowUnavailable": "As estatísticas estão indisponíveis para o período {{window}} no momento.",
+    "gamesColumn": "Jogos",
+    "windowLocked": "A janela {{window}} é apenas para Supporter. Inicie sessão com acesso Supporter para ver as suas estatísticas."
   },
   "bestDeckFinder": {
     "title": "Encontre o Seu Melhor Deck",
@@ -237,7 +255,8 @@
     "privacy": "Política de Privacidade",
     "privacySettings": "Configurações de privacidade",
     "feedback": "Feedback",
-    "build": "Versão"
+    "build": "Versão",
+    "preview": "Pré-visualização"
   },
   "feedback": {
     "title": "Enviar feedback",
@@ -406,13 +425,13 @@
   },
   "gameCounts": {
     "title": "Partidas de torneio efetivas",
-    "body": "As contagens de partidas são estimativas dos totais exatos. Cada artefato cobre uma janela fixa, atualmente 20 dias na vista predefinida, e cada partida dentro de uma janela tem o mesmo peso. Mudar de janela muda quais partidas contam, não quanto cada uma pesa."
+    "body": "As contagens de partidas são estimativas dos totais exatos. Cada artefato cobre uma janela fixa, atualmente 30 dias na vista predefinida, e cada partida dentro de uma janela tem o mesmo peso. Mudar de janela muda quais partidas contam, não quanto cada uma pesa."
   },
   "windowDays": {
     "10d": "10 dias",
     "20d": "20 dias",
     "30d": "30 dias",
-    "all": "todo o período"
+    "all": "desde a expansão atual"
   },
   "deckHub": {
     "title": "Deck {{name}}",
@@ -420,7 +439,8 @@
     "liveSummary_other": "{{count}} variantes ativas no meta atual, com as listas mais fortes em primeiro",
     "notInMeta": "Fora do meta {{expansion}} atual. Veja a lista de tiers para os rankings atuais de decks",
     "expansionFallback": "expansão",
-    "unavailable": "As estatísticas de decks ao vivo estão indisponíveis agora. O arquivo abaixo continua atualizado",
+    "unavailable": "As estatísticas de decks ao vivo estão indisponíveis para a janela {{window}} agora.",
+    "cardBreakdownUnavailable": "Os dados do arquivo de decks estão indisponíveis para a janela {{window}} agora.",
     "seenFrom": "Visto de {{from}} a {{to}}",
     "winRate": "{{value}}% de vitórias",
     "metaShare": "{{value}}% do meta",
@@ -457,7 +477,31 @@
     "variantWinRate": "Taxa de vitórias da variante",
     "variantShare": "Quota do meta da variante",
     "coreScope_one": "Este arquétipo tem {{count}} variante registada.",
-    "coreScope_other": "Este arquétipo tem {{count}} variantes registadas."
+    "coreScope_other": "Este arquétipo tem {{count}} variantes registadas.",
+    "cardBreakdown": "Distribuição de cartas",
+    "cardBreakdownScope": "Em {{total}} listas publicadas ({{window}}).",
+    "noPublishedLists": "Ainda não há listas publicadas para este arquétipo no período selecionado.",
+    "inclusionLine": "em {{inclusions}} de {{total}} listas · {{percent}}%",
+    "showRareCards_one": "Mostrar {{count}} carta mais rara (abaixo de 10%)",
+    "showRareCards_other": "Mostrar {{count}} cartas mais raras (abaixo de 10%)",
+    "hideRareCards": "Ocultar cartas mais raras",
+    "group": {
+      "Pokemon": "Pokémon",
+      "Supporter": "Apoiadores",
+      "Item": "Itens",
+      "Tool": "Ferramentas",
+      "Stadium": "Estádios",
+      "Other": "Outras cartas"
+    },
+    "copiesLine_one": "1 cópia em {{listsPhrase}}",
+    "copiesLine_other": "{{count}} cópias em {{listsPhrase}}",
+    "listsLine_one": "{{count}} lista",
+    "listsLine_other": "{{count}} listas",
+    "archiveEra": "Era do arquivo",
+    "archiveEraAll": "Todas as eras",
+    "archiveEraScope": "Associações de arquivo congeladas para esta era de expansão. As datas e a quota máxima cobrem o histórico completo de cada variante.",
+    "archiveEraLocked": "Este filtro de arquivo é apenas para apoiantes.",
+    "archiveEraEmpty": "Nenhuma variante arquivada foi vista nesta era."
   },
   "expansionPage": {
     "home": "Início",
@@ -478,6 +522,7 @@
   "loadError": {
     "title": "Falha ao carregar",
     "message": "As pontuações das cartas não puderam ser carregadas. Tente novamente.",
+    "windowUnavailable": "As pontuações das cartas estão indisponíveis para a janela {{window}} agora.",
     "retry": "Tentar novamente",
     "errorTitle": "Algo correu mal",
     "errorMessage": "Esta parte do site não foi carregada. Recarregar normalmente resolve. Normalmente.",
@@ -496,7 +541,7 @@
     "statLabel": "Estatística",
     "statsCaption": "Estatísticas do deck",
     "headToHead": "Frente a frente",
-    "matchupsUnavailable": "Os dados de confronto não estão disponíveis de momento.",
+    "matchupsUnavailable": "Os dados de confronto para a janela {{window}} não estão disponíveis de momento.",
     "matchupsLoading": "A carregar confrontos",
     "noGames": "Não há jogos registados entre estes decks neste período.",
     "cardsHeading": "Listas de cartas",
@@ -522,9 +567,11 @@
   "common": {
     "loading": "A carregar...",
     "loadError": "Erro ao carregar os dados: {{message}}",
+    "loadErrorWindow": "Os dados do deck estão indisponíveis para a janela {{window}} agora. {{message}}",
     "all": "Todas",
     "noCards": "Nenhuma carta encontrada",
-    "noDecks": "Nenhum deck encontrado"
+    "noDecks": "Nenhum deck encontrado",
+    "metaShareUnavailable": "A quota meta e as contagens de jogos estão indisponíveis para a janela {{window}} agora."
   },
   "pilotGuide": {
     "reviewed": "Revisado {{date}}",

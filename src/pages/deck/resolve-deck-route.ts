@@ -22,7 +22,7 @@ export interface DeckRouteInput {
   hasResolvableDetail?: boolean;
 }
 
-export type DeckRouteKind = "skeleton" | "gate" | "detail" | "hub" | "redirect" | "not-found";
+export type DeckRouteKind = "skeleton" | "gate" | "detail" | "hub" | "redirect" | "not-found" | "error";
 
 export interface DeckRouteDecision {
   kind: DeckRouteKind;
@@ -48,7 +48,7 @@ export const resolveDeckRoute = (input: DeckRouteInput): DeckRouteDecision => {
   }
 
   if (input.decks === null) {
-    if (input.entryHub !== null) return decide("detail");
+    if (input.entryHub !== null) return decide("error");
     if (input.hubHasDecks) return decide("hub");
     return decide("not-found");
   }

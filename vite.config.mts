@@ -10,13 +10,20 @@ import react from "@vitejs/plugin-react";
 const MANROPE_PRELOAD = "__MANROPE_LATIN_PRELOAD__";
 
 const buildSha = (): string => {
-  const fromEnv = process.env.VITE_BUILD_SHA ?? process.env.GITHUB_SHA;
+  const fromEnv = process.env.VITE_BUILD_SHA || process.env.GITHUB_SHA;
   if (fromEnv) return fromEnv.slice(0, 7);
   try {
-    return execFileSync("git", ["rev-parse", "--short=7", "HEAD"], { encoding: "utf8" }).trim();
+    return execFileSync("git", ["rev-parse", "--short=7", "HEAD"], { encoding: "utf8" }).trim().slice(0, 7);
   } catch {
     return "dev";
   }
+};
+
+const buildKind = (): string => {
+  if (process.env.VITE_BUILD_KIND) return process.env.VITE_BUILD_KIND;
+  if (process.env.GITHUB_EVENT_NAME === "pull_request") return "preview";
+  if (process.env.GITHUB_REF === "refs/heads/main") return "live";
+  return "dev";
 };
 
 const manropePreload = (): Plugin => {
@@ -117,6 +124,7 @@ const cspBootstrap = (): Plugin => ({
 export default defineConfig({
   define: {
     "import.meta.env.VITE_BUILD_SHA": JSON.stringify(buildSha()),
+    "import.meta.env.VITE_BUILD_KIND": JSON.stringify(buildKind()),
   },
   plugins: [react(), manropePreload(), consentPending(), cspBootstrap()],
   envPrefix: "VITE_",
@@ -138,5 +146,13 @@ export default defineConfig({
     environment: "jsdom",
     setupFiles: ["./src/setupTests.ts"],
     include: ["src/**/__tests__/**/*.test.{ts,tsx}"],
+    env: {
+      VITE_FIREBASE_APIKEY: "test-api-key",
+      VITE_FIREBASE_AUTHDOMAIN: "test.firebaseapp.com",
+      VITE_FIREBASE_PROJECTID: "test-project",
+      VITE_FIREBASE_STORAGEBUCKET: "test.appspot.com",
+      VITE_FIREBASE_MESSAGINGSENDERID: "1234567890",
+      VITE_FIREBASE_APPID: "1:1234567890:web:test",
+    },
   },
 });

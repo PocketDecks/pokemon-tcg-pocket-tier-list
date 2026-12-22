@@ -3,25 +3,25 @@ import { DEFAULT_WINDOW, WINDOW_IDS, isPremiumWindow } from "../../types/meta-wi
 import { META_WINDOW_LABEL_KEYS, metaWindowDataPath, parseMetaWindow } from "../meta-window";
 
 describe("meta windows", () => {
-  it("defaults to the 20-day window", () => {
-    expect(DEFAULT_WINDOW).toBe("20d");
+  it("defaults to the 30-day window", () => {
+    expect(DEFAULT_WINDOW).toBe("30d");
   });
 
   it("lists the four windows shortest first", () => {
     expect(WINDOW_IDS).toEqual(["10d", "20d", "30d", "all"]);
   });
 
-  it("gates 30d and All Time behind Premium", () => {
-    expect(WINDOW_IDS.filter(isPremiumWindow)).toEqual(["30d", "all"]);
+  it("gates 10d and Since current expansion behind Premium", () => {
+    expect(WINDOW_IDS.filter(isPremiumWindow)).toEqual(["10d", "all"]);
   });
 
   it("reads the un-suffixed artefact set for the default window", () => {
-    expect(metaWindowDataPath("best-decks", "20d")).toBe("/data/best-decks.json");
+    expect(metaWindowDataPath("best-decks", "30d")).toBe("/data/best-decks.json");
   });
 
   it("derives every other window's path from the base name", () => {
     expect(metaWindowDataPath("best-decks", "10d")).toBe("/data/best-decks-10d.json");
-    expect(metaWindowDataPath("meta-share", "30d")).toBe("/data/meta-share-30d.json");
+    expect(metaWindowDataPath("meta-share", "20d")).toBe("/data/meta-share-20d.json");
     expect(metaWindowDataPath("matchup-data", "all")).toBe(
       "/data/matchup-data-all.json"
     );

@@ -1,4 +1,5 @@
 import { useTranslation } from "react-i18next";
+import { useMetaWindow } from "../../app/use-meta-window";
 import DeckCard, { MATCHUP_SECONDARY_SIZES } from "../../components/DeckCard";
 import type { FullDeckType, MatchupType } from "../../app/deck-types";
 import {
@@ -25,6 +26,7 @@ interface Props {
 
 const MatchupListSection = ({ title, headerColour, pending, failed, matchups, decksByName }: Props) => {
   const { t } = useTranslation();
+  const { window: metaWindow } = useMetaWindow();
   return (
     <MatchupSection>
       <SubHeader $backgroundColor={headerColour}>{title}</SubHeader>
@@ -36,7 +38,9 @@ const MatchupListSection = ({ title, headerColour, pending, failed, matchups, de
           <VisuallyHidden role="status">{t("deckPage.matchupsLoading")}</VisuallyHidden>
         </MatchupList>
       ) : failed ? (
-        <MatchupUnavailable>{t("deckPage.matchupsUnavailable")}</MatchupUnavailable>
+        <MatchupUnavailable>
+          {t("deckPage.matchupsUnavailable", { window: t(`window.${metaWindow}`) })}
+        </MatchupUnavailable>
       ) : (
         <MatchupList>
           {matchups.map((matchup) => (

@@ -5,11 +5,20 @@ const os = require("node:os");
 const path = require("node:path");
 const {
   applyLive,
+  applyRoutineEras,
+  closedEraMismatches,
   deckShare,
+  eraBoundaries,
+  eraHashes,
+  eraPublishDates,
   hubFileIssues,
   hubFileText,
   hubFilesFromState,
   listCardIds,
+  missingStoredEras,
+  replaceEraSightings,
+  routineEraId,
+  variantErasFromSnapshots,
   variantStateFromHubs,
   variantStateFromSnapshots,
 } = require("../build-deck-archive.mjs");
@@ -142,7 +151,7 @@ test("hub files list every variant with its name, dates, peak and cards", () => 
 test("state read back from hub files matches the state that wrote them", () => {
   const restored = variantStateFromHubs([...hubFilesFromState(archive, state).values()]);
   for (const [variant, expected] of state) {
-    assert.deepEqual(restored.get(variant), expected, variant);
+    assert.deepEqual(restored.get(variant), { ...expected, eras: [] }, variant);
   }
 });
 
@@ -207,4 +216,168 @@ test("lists without scores keep the first list with cards", () => {
     lists: [{ cards: [] }, { cards: ["1:a1-001"] }, { cards: ["2:b1-002"] }],
   };
   assert.deepEqual(listCardIds(deck), ["1:a1-001"]);
+});
+
+test("era boundaries skip Deluxe packs and chain end dates", () => {
+  const eras = eraBoundaries([
+    { id: "a4b", release_date: "2025-09-30" },
+    { id: "c1", release_date: "2026-10-29" },
+    { id: "b1", release_date: "2025-10-30" },
+  ]);
+  assert.deepEqual(eras, [
+    { id: "b1", start: "2025-10-30", end: "2026-10-29" },
+    { id: "c1", start: "2026-10-29", end: null },
+  ]);
+});
+
+test("era boundaries skip special packs sharing a release date", () => {
+  const eras = eraBoundaries([
+    { id: "sp1", release_date: "2026-10-29" },
+    { id: "c1", release_date: "2026-10-29" },
+  ]);
+  assert.deepEqual(eras, [{ id: "c1", start: "2026-10-29", end: null }]);
+});
+
+test("era boundaries skip promo sets sharing the published field", () => {
+  const eras = eraBoundaries([
+    { id: "pb", release_date: "2025-10-30" },
+    { id: "c1", release_date: "2026-10-29" },
+    { id: "pc", release_date: "2026-11-01" },
+  ]);
+  assert.deepEqual(eras, [{ id: "c1", start: "2026-10-29", end: null }]);
+});
+
+test("one publish per era keeps the last deck file inside the era", () => {
+  const eras = [
+    { id: "b4a", start: "2026-08-27", end: "2026-10-29" },
+    { id: "c1", start: "2026-10-29", end: null },
+  ];
+  const picks = eraPublishDates(
+    [{ date: "2026-10-27" }, { date: "2026-09-01" }, { date: "2026-12-11" }, { date: "2026-08-01" }],
+    eras
+  );
+  assert.equal(picks.get("b4a"), "2026-10-27");
+  assert.equal(picks.get("c1"), "2026-12-11");
+  const sightings = variantErasFromSnapshots(
+    [
+      { date: "2026-10-27", decks: [{ name: "Alpha-B1-001" }, { name: "Alpha-B1-001" }] },
+      { date: "2026-12-11", decks: [{ name: "Alpha-B1-001" }] },
+    ],
+    eras,
+    [{ name: "Alpha-B1-001" }],
+    "2026-12-12"
+  );
+  assert.deepEqual(sightings.get("alpha-b1-001"), [
+    { era: "b4a", date: "2026-10-27" },
+    { era: "c1", date: "2026-12-12" },
+  ]);
+});
+
+test("routine era selection rejects an era whose stored markers are missing", () => {
+  const eras = [
+    { id: "b4a", start: "2026-08-27", end: "2026-10-29" },
+    { id: "c1", start: "2026-10-29", end: null },
+  ];
+  const archive = [{ variant: "alpha-b1-001", lastSeen: "2026-10-27" }];
+  const state = new Map([
+    ["alpha-b1-001", { eras: [{ era: "b4a", date: "2026-10-27" }] }],
+  ]);
+  assert.deepEqual(missingStoredEras(state, archive, eras), []);
+  assert.equal(routineEraId(state, eras, "2026-12-11", archive), "c1");
+  const stripped = new Map([["alpha-b1-001", { eras: [] }]]);
+  assert.deepEqual(missingStoredEras(stripped, archive, eras), ["b4a"]);
+  assert.throws(
+    () => routineEraId(stripped, eras, "2026-12-11", archive),
+    /missing era b4a/
+  );
+});
+
+test("routine era selection without expansion data rejects a missing latest publication", () => {
+  const archive = [{ variant: "alpha-b1-001", lastSeen: "2026-12-11" }];
+  const healthy = new Map([
+    ["alpha-b1-001", { eras: [{ era: "c1", date: "2026-12-11" }] }],
+  ]);
+  assert.equal(routineEraId(healthy, [], "2026-12-12", archive), "c1");
+  const stripped = new Map([
+    ["alpha-b1-001", { eras: [{ era: "b4a", date: "2026-10-27" }] }],
+  ]);
+  assert.throws(
+    () => routineEraId(stripped, [], "2026-12-11", archive),
+    /missing era for 2026-12-11/
+  );
+});
+
+test("full era rebuild clears memberships absent from every retained publication", () => {
+  const state = new Map([
+    ["alpha-b1-001", { eras: [{ era: "c1", date: "2026-12-11" }] }],
+    ["ghost-b1-002", { eras: [{ era: "c1", date: "2026-12-11" }] }],
+  ]);
+  replaceEraSightings(
+    state,
+    new Map([["alpha-b1-001", [{ era: "c1", date: "2026-12-13" }]]])
+  );
+  assert.deepEqual(state.get("alpha-b1-001").eras, [{ era: "c1", date: "2026-12-13" }]);
+  assert.deepEqual(state.get("ghost-b1-002").eras, []);
+
+  const archive = [...state.keys()].map((variant) => ({
+    variant,
+    hub: "alpha",
+    name: variant,
+    firstSeen: "2026-12-11",
+    lastSeen: "2026-12-13",
+  }));
+  const hub = hubFilesFromState(archive, state).get("alpha");
+  assert.equal(hub.variants.find((entry) => entry.variant === "ghost-b1-002").eras, undefined);
+  assert.deepEqual(Object.keys(eraHashes(state)), ["c1"]);
+});
+
+test("routine era update replaces current membership and retains closed eras", () => {
+  const state = new Map([
+    ["alpha-b1-001", { eras: [{ era: "b4a", date: "2026-10-27" }, { era: "c1", date: "2026-12-11" }] }],
+    ["removed-b1-002", { eras: [{ era: "b4a", date: "2026-10-27" }, { era: "c1", date: "2026-12-11" }] }],
+    ["beta-b1-003", { eras: [{ era: "b4a", date: "2026-10-27" }] }],
+  ]);
+  applyRoutineEras(
+    state,
+    [{ name: "Alpha-B1-001" }, { name: "Beta-B1-003" }],
+    "c1",
+    "2026-12-12"
+  );
+  assert.deepEqual(state.get("alpha-b1-001").eras, [
+    { era: "b4a", date: "2026-10-27" },
+    { era: "c1", date: "2026-12-12" },
+  ]);
+  assert.deepEqual(state.get("removed-b1-002").eras, [{ era: "b4a", date: "2026-10-27" }]);
+  assert.deepEqual(state.get("beta-b1-003").eras, [
+    { era: "b4a", date: "2026-10-27" },
+    { era: "c1", date: "2026-12-12" },
+  ]);
+});
+
+test("closed era membership hashes catch a removed or added marker but ignore the current era", () => {
+  const state = new Map([
+    ["alpha-b1-001", { eras: [{ era: "b4a", date: "2026-10-27" }, { era: "c1", date: "2026-12-11" }] }],
+    ["beta-b1-003", { eras: [{ era: "b4a", date: "2026-10-27" }] }],
+  ]);
+  const manifest = eraHashes(state);
+  assert.deepEqual(closedEraMismatches(state, "c1", manifest), []);
+
+  const missing = new Map([
+    ["alpha-b1-001", { eras: [{ era: "c1", date: "2026-12-11" }] }],
+    ["beta-b1-003", { eras: [{ era: "b4a", date: "2026-10-27" }] }],
+  ]);
+  assert.deepEqual(closedEraMismatches(missing, "c1", manifest), ["b4a"]);
+
+  const extra = new Map([
+    ["alpha-b1-001", { eras: [{ era: "b4a", date: "2026-10-27" }, { era: "c1", date: "2026-12-11" }] }],
+    ["beta-b1-003", { eras: [{ era: "b4a", date: "2026-10-27" }] }],
+    ["gamma-b1-004", { eras: [{ era: "b4a", date: "2026-10-27" }] }],
+  ]);
+  assert.deepEqual(closedEraMismatches(extra, "c1", manifest), ["b4a"]);
+
+  const currentChanged = new Map([
+    ["alpha-b1-001", { eras: [{ era: "b4a", date: "2026-10-27" }, { era: "c1", date: "2026-12-12" }] }],
+    ["beta-b1-003", { eras: [{ era: "b4a", date: "2026-10-27" }] }],
+  ]);
+  assert.deepEqual(closedEraMismatches(currentChanged, "c1", manifest), []);
 });

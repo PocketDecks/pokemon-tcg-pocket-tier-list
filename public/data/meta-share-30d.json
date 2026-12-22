@@ -1,6 +1,6 @@
 {
   "generatedAt": "2026-12-19T00:00:00.000Z",
-  "windowDays": 10,
+  "windowDays": 30,
   "decks": [
     {
       "name": "miraidon-ex-b3a-019&magnezone-b1a-026",

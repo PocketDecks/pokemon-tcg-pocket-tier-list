@@ -11,7 +11,9 @@
     "primaryNav": "主導覽",
     "selectLanguage": "選擇語言",
     "switchToLight": "切換到淺色模式",
-    "switchToDark": "切換到深色模式"
+    "switchToDark": "切換到深色模式",
+    "lockedOption": "僅限Supporter。10d 與目前擴充視窗是 Supporter 視窗。",
+    "lockedOptionFree": "登入後可使用更多篩選並解鎖 20d 視窗。"
   },
   "premium": {
     "title": "支持者",
@@ -19,7 +21,7 @@
     "perksLead": "支持者可獲得：",
     "perks": {
       "noAds": "無廣告",
-      "windows": "30 天與全部時間檢視",
+      "windows": "10 天與目前擴充之後的檢視",
       "filters": "依能量與排除 EX 篩選牌組",
       "rankings": "依熱度或強度排名",
       "decks": "排行榜最多顯示 100 套牌組",
@@ -113,9 +115,10 @@
     "metaShareTooltip": "合格對局占比 ± 每週變化",
     "showTooltip": "顯示說明",
     "energyUsed": "使用能量",
-    "matchupsUnavailable": "牌組資料未能載入。請重新整理頁面再試一次。",
+    "matchupsUnavailable": "{{window}} 時間段的對戰資料未能載入。請重新整理頁面再試一次。",
     "matchupsLoading": "正在載入對戰組合",
     "loading": "正在載入牌組",
+    "loadUnavailable": "{{window}}窗口的牌組資料目前無法取得。請在上方嘗試其他視窗。",
     "shareQrPanel": "牌組代碼和 QR 碼",
     "shareQrTitle": "分享 QR 碼",
     "shareQrHeading": "掃描以匯入此牌組",
@@ -124,7 +127,7 @@
     "shareQrCopied": "已複製！",
     "shareQrDownload": "下載 QR 碼",
     "premiumGateTitle": "此牌組僅出現在支持者時間範圍內",
-    "premiumGateBody": "它列在 30 天與全部時間的檢視中，這些檢視屬於支持者。",
+    "premiumGateBody": "它列在 10 天與目前擴充之後的檢視中，這些檢視屬於支持者。",
     "premiumGateAction": "成為支持者！",
     "missingHeading": "收藏中缺少",
     "missingOtherMarks": "此清單之外的卡牌還有 {{count}} 個標記",
@@ -156,7 +159,10 @@
     "shareOnTwitter": "發布到 Twitter",
     "shareOnBluesky": "發布到 Bluesky",
     "shareOverviewAction": "卡組概覽",
-    "cardRemovedStatus": "已移除：{{card}}。下方列表已更新。"
+    "cardRemovedStatus": "已移除：{{card}}。下方列表已更新。",
+    "finderGateShrug": "登入後建立你的卡組",
+    "finderGateBody": "最佳卡組查找器需要免費的 Google 登入。排名對所有人開放；建立和比較你自己的列表是帳號功能。",
+    "finderGateAction": "使用 Google 登入"
   },
   "energyDropdown": {
     "all": "所有能量屬性",
@@ -182,7 +188,16 @@
     "meta": "環境評分",
     "winRate": "勝率",
     "latestExpansionCards": "最新擴充包的卡牌",
-    "latestExpansionCardsAny": "任何"
+    "latestExpansionCardsAny": "任何",
+    "pokemonType": "寶可夢屬性",
+    "pokemonTypeAny": "任意屬性",
+    "pokemonTypeMode": "屬性模式",
+    "includeType": "包含此屬性",
+    "excludeType": "排除此屬性",
+    "builtOnEnergy": "構築能量",
+    "builtOnEnergyAny": "任意能量",
+    "attackingEnergy": "攻擊能量",
+    "supporterExplanation": "登入後可使用更多篩選並解鎖 20d 視窗。"
   },
   "expansionList": {
     "viewLabel": "排名方式",
@@ -191,10 +206,10 @@
   },
   "window": {
     "label": "時間範圍",
-    "10d": "10 天",
-    "20d": "20 天",
-    "30d": "30 天",
-    "all": "全部時間"
+    "10d": "10d",
+    "20d": "20d",
+    "30d": "30d",
+    "all": "自{{id}}起"
   },
   "statistics": {
     "trends": "環境趨勢",
@@ -211,7 +226,10 @@
     "noTrends": "暫時無法取得趨勢資料。",
     "noMovement": "此時間範圍內沒有卡組變動。",
     "movementPremium": "變動僅顯示前 10 名牌組。支持者可查看所有牌組。",
-    "introGeneric": "借助即時歷史資料與原型對戰熱力圖，分析目前的寶可夢卡牌 Pocket 環境。這些追蹤資料呈現卡組人氣與勝率如何隨時間變化。"
+    "introGeneric": "借助即時歷史資料與原型對戰熱力圖，分析目前的寶可夢卡牌 Pocket 環境。這些追蹤資料呈現卡組人氣與勝率如何隨時間變化。",
+    "windowUnavailable": "{{window}} 時間段的統計目前無法使用。",
+    "gamesColumn": "對局",
+    "windowLocked": "{{window}}視窗僅限Supporter。使用Supporter權限登入後可查看其統計資料。"
   },
   "bestDeckFinder": {
     "title": "尋找你的最佳牌組",
@@ -237,7 +255,8 @@
     "privacy": "隱私權政策",
     "privacySettings": "隱私設定",
     "feedback": "意見回饋",
-    "build": "建置"
+    "build": "建置",
+    "preview": "預覽"
   },
   "feedback": {
     "title": "傳送意見回饋",
@@ -405,13 +424,13 @@
   },
   "gameCounts": {
     "title": "有效比賽對局數",
-    "body": "對局數是精確總數的估計值。每個資料工件涵蓋一個固定的時間範圍，預設檢視為20天，範圍內的每一局權重相同。切換範圍改變的是哪些對局被計入，而不是每局權重。"
+    "body": "對局數是精確總數的估計值。每個資料工件涵蓋一個固定的時間範圍，預設檢視為30天，範圍內的每一局權重相同。切換範圍改變的是哪些對局被計入，而不是每局權重。"
   },
   "windowDays": {
     "10d": "10天",
     "20d": "20天",
     "30d": "30天",
-    "all": "全部時間"
+    "all": "自目前擴充起"
   },
   "deckHub": {
     "title": "{{name}} 牌組",
@@ -419,7 +438,8 @@
     "liveSummary_other": "目前環境中有 {{count}} 個即時變體，最強的列表優先顯示",
     "notInMeta": "不在目前的{{expansion}}環境中。請瀏覽強度榜查看目前牌組排名",
     "expansionFallback": "擴充包",
-    "unavailable": "目前無法取得即時牌組數據。下方的存檔仍是最新的",
+    "unavailable": "{{window}}視窗的即時牌組數據目前無法取得。",
+    "cardBreakdownUnavailable": "{{window}}視窗的牌組存檔資料目前無法取得。",
     "seenFrom": "出現於 {{from}} 至 {{to}}",
     "winRate": "勝率 {{value}}%",
     "metaShare": "環境佔比 {{value}}%",
@@ -456,7 +476,31 @@
     "variantWinRate": "變體勝率",
     "variantShare": "變體環境佔比",
     "coreScope_one": "該原型共有 {{count}} 個已記錄變體。",
-    "coreScope_other": "該原型共有 {{count}} 個已記錄變體。"
+    "coreScope_other": "該原型共有 {{count}} 個已記錄變體。",
+    "cardBreakdown": "卡牌分佈",
+    "cardBreakdownScope": "共 {{total}} 份已發佈列表（{{window}}）。",
+    "noPublishedLists": "所選時間段內該原型尚無已發佈列表。",
+    "inclusionLine": "{{total}} 份列表中的 {{inclusions}} 份 · {{percent}}%",
+    "showRareCards_one": "顯示 {{count}} 張較少見的卡牌（低於 10%）",
+    "showRareCards_other": "顯示 {{count}} 張較少見的卡牌（低於 10%）",
+    "hideRareCards": "隱藏較少見的卡牌",
+    "group": {
+      "Pokemon": "寶可夢",
+      "Supporter": "支持者",
+      "Item": "物品",
+      "Tool": "工具",
+      "Stadium": "場地",
+      "Other": "其他卡牌"
+    },
+    "copiesLine_one": "{{listsPhrase}}中 1 張",
+    "copiesLine_other": "{{listsPhrase}}中 {{count}} 張",
+    "listsLine_one": "{{count}} 份列表",
+    "listsLine_other": "{{count}} 份列表",
+    "archiveEra": "存檔時代",
+    "archiveEraAll": "所有時代",
+    "archiveEraScope": "此擴充時代的凍結檔案成員資格。日期與最高份額涵蓋每個變體的完整歷史。",
+    "archiveEraLocked": "此存檔篩選器僅供支持者使用。",
+    "archiveEraEmpty": "此時代未記錄任何存檔變體。"
   },
   "expansionPage": {
     "home": "首頁",
@@ -477,6 +521,7 @@
   "loadError": {
     "title": "載入失敗",
     "message": "無法載入卡牌評分。請重試。",
+    "windowUnavailable": "{{window}}視窗的卡牌評分目前無法使用。",
     "retry": "重試",
     "errorTitle": "發生問題",
     "errorMessage": "此頁面部分載入失敗。重新載入通常可以解決。通常。",
@@ -495,7 +540,7 @@
     "statLabel": "項目",
     "statsCaption": "牌組數據",
     "headToHead": "對局勝率",
-    "matchupsUnavailable": "暫時無法取得對局資料。",
+    "matchupsUnavailable": "{{window}} 時間段的對局資料暫時無法取得。",
     "matchupsLoading": "正在載入對局資料",
     "noGames": "這段時間內這兩個牌組沒有對局紀錄。",
     "cardsHeading": "牌表",
@@ -520,9 +565,11 @@
   "common": {
     "loading": "載入中...",
     "loadError": "資料載入失敗：{{message}}",
+    "loadErrorWindow": "{{window}}窗口的牌組資料目前無法取得。{{message}}",
     "all": "全部",
     "noCards": "找不到卡牌",
-    "noDecks": "找不到牌組"
+    "noDecks": "找不到牌組",
+    "metaShareUnavailable": "{{window}} 時間段的環境占比與對局數目前無法取得。"
   },
   "pilotGuide": {
     "reviewed": "審核日期 {{date}}",

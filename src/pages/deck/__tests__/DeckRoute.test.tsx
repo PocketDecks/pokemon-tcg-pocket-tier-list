@@ -15,12 +15,13 @@ vi.mock("../../../app/use-decks", () => ({
   useDecks: () => decksState.value,
 }));
 
-vi.mock("../../../app/use-is-premium", () => ({ __esModule: true, default: () => false }));
+vi.mock("../../../app/use-is-premium", () => ({ 
+  useAccountState: () => "guest",
+  windowAllowedForAccount: (_a: string, w: string) => w === "30d",
+__esModule: true, default: () => false }));
 
-vi.mock("../DeckDetailPage", () => ({
-  __esModule: true,
-  default: () => <p>live deck page</p>,
-}));
+vi.mock("../DeckDetailPage", () => ({ __esModule: true, default: () => <p>live deck page</p> }));
+vi.mock("../DeckLoadError", () => ({ __esModule: true, default: () => <p>deck load error</p> }));
 
 vi.mock("../DeckHubPage", () => ({
   __esModule: true,
@@ -92,10 +93,10 @@ describe("DeckRoute", () => {
     expect(screen.getByTestId("path").textContent).toBe("/deck/garchomp");
   });
 
-  it("renders the detail page for a known variant when decks fail to load", () => {
+  it("renders the error page for a known variant when decks fail to load", () => {
     decksState.value = { decks: null, status: "error", error: new Error("offline") };
     renderAt("/deck/garchomp-a2-123");
-    expect(screen.getByText("live deck page")).toBeTruthy();
+    expect(screen.getByText("deck load error")).toBeTruthy();
     expect(screen.getByTestId("path").textContent).toBe("/deck/garchomp-a2-123");
   });
 });

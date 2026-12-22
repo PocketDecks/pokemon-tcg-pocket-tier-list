@@ -10,6 +10,7 @@ export interface CardType {
   rarity: string;
   pack: string;
   type: string;
+  type2?: string | null;
   supertype: string;
   health: number | null;
   stage: string | null;
@@ -25,6 +26,7 @@ export const normaliseCard = (card: RawCardType): CardType => ({
   rarity: card.rarity ?? "Unknown",
   pack: card.pack,
   type: card.subtype,
+  type2: card.subtype_2 ?? null,
   supertype: card.type,
   health: card.health ?? null,
   stage: card.stage ?? null,
@@ -51,3 +53,12 @@ export const CARDS_BY_ID: ReadonlyMap<string, CardType> = new Map(
 export const ATTACKS_BY_DECK_BUILDER_NR: AttacksByDeckBuilderNr = new Map(
   Object.entries(attackCosts).map(([nr, costs]) => [Number(nr), costs])
 );
+
+export const attackCostsOf = (card: CardType): string[] => {
+  if (card.deckBuilderNr === null) return [];
+  const attacks = ATTACKS_BY_DECK_BUILDER_NR.get(card.deckBuilderNr);
+  if (!attacks) return [];
+  return Object.values(attacks)
+    .map((attack) => attack?.cost)
+    .filter((cost): cost is string => Boolean(cost) && cost !== "0");
+};

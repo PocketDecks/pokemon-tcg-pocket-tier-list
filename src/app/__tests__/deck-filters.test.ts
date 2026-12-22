@@ -1,13 +1,18 @@
 import { describe, expect, it } from "vitest";
 import {
+  attackingEnergiesForLists,
+  builtOnEnergiesForLists,
   cardToCount,
   cardToId,
   deckNameToIconIds,
   findUnresolvedCardIds,
   hasEnoughLatestExpansionCards,
   isAffordable,
+  matchesBuiltOnEnergy,
   matchesEnergy,
   matchesExFilter,
+  matchesTypeFilter,
+  pokemonTypesForLists,
 } from "../deck-filters";
 
 // a1-001 Bulbasaur (Grass, not ex), a1-219 Erika (Trainer),
@@ -91,6 +96,105 @@ describe("matchesEnergy", () => {
       matchesEnergy(["2:a1-001", "1:a1-219"], "Grass")
     ).toBe(true);
   });
+
+  it("lets colourless-only basics on an evolution line through", () => {
+    expect(matchesEnergy(["2:b1-196", "1:b1-102"], "Psychic")).toBe(true);
+    expect(matchesEnergy(["2:b1-184", "2:b3a-020"], "Psychic")).toBe(true);
+  });
+
+  it("passes the published Mega Altaria lists under Psychic", () => {
+    expect(
+      matchesEnergy(
+        ["2:b1-196", "1:b1-102", "2:b1-184", "2:b3a-020", "2:b2b-040", "1:a4a-059", "2:pa-007", "2:b1-225"],
+        "Psychic"
+      )
+    ).toBe(true);
+    expect(
+      matchesEnergy(
+        ["2:b1-196", "1:b1-102", "2:a1-087", "2:a1-089", "2:b1-109", "2:pa-007"],
+        "Psychic"
+      )
+    ).toBe(true);
+  });
+
+  it("still rejects a genuinely off-type attacker", () => {
+    expect(matchesEnergy(["1:c1-042"], "Psychic")).toBe(false);
+    expect(matchesEnergy(["2:a1-001", "1:c1-042"], "Grass")).toBe(false);
+    expect(matchesEnergy(["1:b1-071"], "Psychic")).toBe(false);
+  });
+
+  it("exempts the tested tech printings by id", () => {
+    expect(matchesEnergy(["1:a1-089"], "Psychic")).toBe(true);
+    expect(matchesEnergy(["1:a3-066"], "Psychic")).toBe(true);
+    expect(matchesEnergy(["1:b1-177"], "Psychic")).toBe(true);
+    expect(matchesEnergy(["1:b3b-048"], "Fire")).toBe(true);
+  });
+
+  it("does not exempt ex attackers", () => {
+    expect(matchesEnergy(["1:b1-073"], "Psychic")).toBe(false);
+    expect(matchesEnergy(["1:c1-042"], "Psychic")).toBe(false);
+  });
+
+  it("requires dual-type attackers to pay in the selected energy", () => {
+    expect(matchesEnergy(["1:c1-042"], "Water")).toBe(true);
+    expect(matchesEnergy(["1:c1-042"], "Darkness")).toBe(false);
+    expect(matchesEnergy(["1:c1-056"], "Psychic")).toBe(true);
+    expect(matchesEnergy(["1:c1-056"], "Fighting")).toBe(false);
+  });
+});
+
+describe("matchesTypeFilter", () => {
+  it("passes everything through when no type is selected", () => {
+    expect(matchesTypeFilter(["2:a1-001"], null, "include")).toBe(true);
+    expect(matchesTypeFilter(["2:a1-001"], null, "exclude")).toBe(true);
+  });
+
+  it("includes when at least one listed Pokémon has the printed type", () => {
+    expect(matchesTypeFilter(["2:a1-001", "1:a1-219"], "Grass", "include")).toBe(true);
+    expect(matchesTypeFilter(["2:a1-001"], "Fire", "include")).toBe(false);
+  });
+
+  it("excludes when no listed Pokémon has the printed type", () => {
+    expect(matchesTypeFilter(["2:a1-001"], "Fire", "exclude")).toBe(true);
+    expect(matchesTypeFilter(["2:a1-001"], "Grass", "exclude")).toBe(false);
+  });
+
+  it("preserves dual-type handling on either subtype", () => {
+    expect(matchesTypeFilter(["1:c1-042"], "Water", "include")).toBe(true);
+    expect(matchesTypeFilter(["1:c1-042"], "Darkness", "include")).toBe(true);
+    expect(matchesTypeFilter(["1:c1-056"], "Fighting", "include")).toBe(true);
+  });
+
+  it("lets trainer-only lists through in exclude mode and rejects them in include mode", () => {
+    expect(matchesTypeFilter(["1:a1-219"], "Grass", "exclude")).toBe(true);
+    expect(matchesTypeFilter(["1:a1-219"], "Grass", "include")).toBe(false);
+  });
+});
+
+describe("matchesBuiltOnEnergy", () => {
+  it("passes everything through when no energy is selected", () => {
+    expect(matchesBuiltOnEnergy(["2:a1-001"], null)).toBe(true);
+  });
+
+  it("requires every Pokémon to carry the selected printed type and pay in it", () => {
+    expect(matchesBuiltOnEnergy(["2:a1-001", "1:a1-219"], "Grass")).toBe(true);
+    expect(matchesBuiltOnEnergy(["2:a1-001"], "Fire")).toBe(false);
+    expect(matchesBuiltOnEnergy(["1:c1-042"], "Darkness")).toBe(false);
+    expect(matchesBuiltOnEnergy(["1:c1-042"], "Water")).toBe(true);
+    expect(matchesBuiltOnEnergy(["1:c1-042"], "Psychic")).toBe(false);
+  });
+
+  it("is stricter than the attacking-cost filter on colourless lines", () => {
+    expect(matchesEnergy(["2:b1-196", "1:b1-102"], "Psychic")).toBe(true);
+    expect(matchesBuiltOnEnergy(["2:b1-196", "1:b1-102"], "Psychic")).toBe(false);
+  });
+
+  it("admits exempt tech printings only when their attacks pay in the energy", () => {
+    expect(matchesBuiltOnEnergy(["1:a1-089", "1:b1-102"], "Psychic")).toBe(false);
+    expect(matchesBuiltOnEnergy(["1:a1-089"], "Water")).toBe(true);
+    expect(matchesBuiltOnEnergy(["1:b3b-048"], "Fire")).toBe(true);
+    expect(matchesBuiltOnEnergy(["1:b1-177"], "Psychic")).toBe(false);
+  });
 });
 
 describe("matchesExFilter", () => {
@@ -106,6 +210,23 @@ describe("matchesExFilter", () => {
     expect(
       matchesExFilter(["2:a1-001", "1:a1-219"], false)
     ).toBe(true);
+  });
+});
+
+describe("choice lists over unresolved card ids", () => {
+  it("derives every dropdown option from resolvable lists only", () => {
+    const valid = [["2:a1-001", "1:a1-219"]];
+    const withUnresolved = [...valid, ["2:c99-001"]];
+
+    expect(attackingEnergiesForLists(withUnresolved)).toEqual(
+      attackingEnergiesForLists(valid)
+    );
+    expect(builtOnEnergiesForLists(withUnresolved)).toEqual(
+      builtOnEnergiesForLists(valid)
+    );
+    expect(pokemonTypesForLists(withUnresolved)).toEqual(
+      pokemonTypesForLists(valid)
+    );
   });
 });
 

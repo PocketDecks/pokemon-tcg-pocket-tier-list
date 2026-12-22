@@ -12,7 +12,7 @@ export interface SimilarDeck {
   shared: number;
 }
 
-const CARD_ENTRY = /^(\d+):([a-z0-9-]+)$/;
+const CARD_ENTRY = /^([1-9]\d*):([a-z0-9-]+)$/;
 
 const byText = (a: string, b: string) => a.localeCompare(b);
 
@@ -20,6 +20,9 @@ export const parseCardEntry = (entry: string): CoreCard | null => {
   const match = CARD_ENTRY.exec(entry);
   return match ? { count: Number(match[1]), id: match[2] } : null;
 };
+
+export const isFoldedCard = (percent: number): boolean =>
+  Number(percent.toFixed(1)) < 10;
 
 export const coreCardsOf = (entries: string[]): CoreCard[] =>
   entries.flatMap((entry) => {
@@ -46,6 +49,75 @@ export const sharedCoreCards = (lists: string[][]): CoreCard[] => {
     if (minimum > 0) shared.push({ id, count: minimum });
   }
   return shared.sort((a, b) => b.count - a.count || byText(a.id, b.id));
+};
+
+export type CardGroup = "Pokemon" | "Supporter" | "Item" | "Tool" | "Stadium" | "Other";
+
+export interface AggregatedCard {
+  id: string;
+  count: number;
+  copies: Record<number, number>;
+  group: CardGroup;
+  inclusions: number;
+  percent: number;
+}
+
+export const cardGroupOf = (supertype: string, subtype: string): CardGroup => {
+  if (supertype !== "Trainer") return "Pokemon";
+  if (subtype === "Supporter" || subtype === "Item" || subtype === "Tool" || subtype === "Stadium") {
+    return subtype;
+  }
+  return "Other";
+};
+
+export const resolvableListCount = (
+  lists: string[][],
+  resolve: (id: string) => { supertype: string; subtype: string } | undefined
+): number =>
+  lists.filter((entries) => coreCardsOf(entries).every((card) => resolve(card.id) !== undefined)).length;
+
+export const aggregateCards = (
+  lists: string[][],
+  resolve: (id: string) => { supertype: string; subtype: string } | undefined
+): AggregatedCard[] => {
+  const resolvableLists = lists.filter((entries) =>
+    coreCardsOf(entries).every((card) => resolve(card.id) !== undefined)
+  );
+  const total = resolvableLists.length;
+  if (total === 0) return [];
+  const byId = new Map<string, { inclusions: number; copies: Map<number, number> }>();
+  for (const entries of resolvableLists) {
+    const perList = new Map<string, number>();
+    for (const card of coreCardsOf(entries)) {
+      perList.set(card.id, (perList.get(card.id) ?? 0) + card.count);
+    }
+    for (const [id, count] of perList) {
+      const row = byId.get(id) ?? { inclusions: 0, copies: new Map<number, number>() };
+      row.inclusions += 1;
+      row.copies.set(count, (row.copies.get(count) ?? 0) + 1);
+      byId.set(id, row);
+    }
+  }
+  const rows: AggregatedCard[] = [];
+  for (const [id, row] of byId) {
+    const card = resolve(id);
+    if (!card) continue;
+    const copies: Record<number, number> = {};
+    for (const [count, listsWithCount] of [...row.copies.entries()].sort((a, b) => a[0] - b[0])) {
+      copies[count] = listsWithCount;
+    }
+    rows.push({
+      id,
+      count: row.inclusions,
+      copies,
+      group: cardGroupOf(card.supertype, card.subtype),
+      inclusions: row.inclusions,
+      percent: (row.inclusions / total) * 100,
+    });
+  }
+  return rows.sort(
+    (a, b) => b.inclusions - a.inclusions || byText(a.id, b.id)
+  );
 };
 
 export const mostIncluded = <T extends { count: number }>(cards: T[], limit: number): T[] =>
@@ -90,6 +162,29 @@ export const similarDecks = (
 
 export const newestFirst = <T extends HubVariantRecord>(variants: T[]): T[] =>
   [...variants].sort((a, b) => b.lastSeen.localeCompare(a.lastSeen) || byText(a.variant, b.variant));
+
+export interface ArchiveEra {
+  id: string;
+  name: string;
+  start: string;
+  end: string | null;
+}
+
+export const archiveErasForRecord = (
+  record: Pick<HubVariantRecord, "eras">,
+  eras: readonly ArchiveEra[]
+): string[] => {
+  if (record.eras === undefined || record.eras.length === 0) return [];
+  const known = new Set(eras.map((era) => era.id));
+  return [...new Set(record.eras.map((sighting) => sighting.era).filter((id) => known.has(id)))];
+};
+
+export const visibleArchiveRecords = (
+  records: HubVariantRecord[],
+  era: string,
+  eras: readonly ArchiveEra[]
+): HubVariantRecord[] =>
+  records.filter((record) => archiveErasForRecord(record, eras).includes(era));
 
 export interface ArchetypeTotals {
   winRate: number | null;

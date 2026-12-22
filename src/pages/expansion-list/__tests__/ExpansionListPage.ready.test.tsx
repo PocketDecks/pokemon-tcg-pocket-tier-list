@@ -4,7 +4,10 @@ import { MemoryRouter, Route, Routes } from "react-router";
 import { ContentReadyProvider } from "../../../ads/ContentReadyContext";
 import useAdsState from "../../../ads/useAdsState";
 
-vi.mock("../../../app/use-is-premium", () => ({ default: () => false }));
+vi.mock("../../../app/use-is-premium", () => ({ 
+  useAccountState: () => "guest",
+  windowAllowedForAccount: (_a: string, w: string) => w === "30d",
+default: () => false }));
 vi.mock("../../../app/use-app-visible", () => ({ useAppVisible: () => true }));
 vi.mock("../../../app/prerender", () => ({ isPrerender: false }));
 vi.mock("../../../ads/adsConfig", () => ({ ADS_ENABLED: true, IS_DEV: false }));

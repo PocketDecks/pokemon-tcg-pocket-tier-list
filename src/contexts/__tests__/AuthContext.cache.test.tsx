@@ -26,7 +26,7 @@ const loads = vi.fn(async (uid: string) => `premium data for ${uid}`);
 const Probe = () => {
   const { user } = useAuth();
   const premium = useQuery({
-    queryKey: decksKey("30d"),
+    queryKey: decksKey("all"),
     queryFn: () => loads(user!.uid),
     enabled: !!user,
     retry: false,
@@ -54,10 +54,10 @@ afterEach(() => {
 
 describe("auth cache isolation", () => {
   it("purges premium data synchronously on sign-out and fetches it again on sign-in", async () => {
-    client.setQueryData(decksKey("20d"), "public data");
+    client.setQueryData(decksKey("30d"), "public data");
     client.setQueryData(decksKey("all"), "supporter decks all");
     client.setQueryData(matchupsKey("all"), "supporter matchups all");
-    client.setQueryData(metaShareKey("20d", "full"), "full meta share");
+    client.setQueryData(metaShareKey("30d", "full"), "full meta share");
     client.setQueryData(entitlementKey("user-a"), { premium: true });
     render(tree());
 
@@ -66,41 +66,41 @@ describe("auth cache isolation", () => {
     expect(loads).toHaveBeenCalledTimes(1);
 
     act(() => authState.callback?.(null));
-    await waitFor(() => expect(client.getQueryData(decksKey("30d"))).toBeUndefined());
-    expect(keys()).toContainEqual(decksKey("20d"));
-    expect(keys()).not.toContainEqual(decksKey("all"));
+    await waitFor(() => expect(client.getQueryData(decksKey("all"))).toBeUndefined());
+    expect(keys()).toContainEqual(decksKey("30d"));
+    expect(client.getQueryData(matchupsKey("all"))).toBeUndefined();
     expect(keys()).not.toContainEqual(matchupsKey("all"));
-    expect(keys()).not.toContainEqual(metaShareKey("20d", "full"));
+    expect(keys()).not.toContainEqual(metaShareKey("10d", "full"));
     expect(keys()).not.toContainEqual(entitlementKey("user-a"));
 
     act(() => authState.callback?.({ uid: "user-b" }));
     await waitFor(() => expect(screen.getByTestId("premium")).toHaveTextContent("premium data for user-b"));
     expect(loads).toHaveBeenCalledTimes(2);
-    expect(client.getQueryData(decksKey("20d"))).toBe("public data");
+    expect(client.getQueryData(decksKey("30d"))).toBe("public data");
   });
 
-  it("purges cached Supporter matchups on sign-out and keeps the public 20-day matchups", async () => {
+  it("purges cached Supporter matchups on sign-out and keeps the public 30-day matchups", async () => {
     render(tree());
 
     act(() => authState.callback?.({ uid: "user-a" }));
     await waitFor(() => expect(screen.getByTestId("premium")).toHaveTextContent("premium data for user-a"));
 
-    client.setQueryData(matchupsKey("30d"), "supporter matchups 30d");
+    client.setQueryData(matchupsKey("10d"), "supporter matchups 10d");
     client.setQueryData(matchupsKey("all"), "supporter matchups all");
-    client.setQueryData(matchupsKey("20d"), "public matchups 20d");
-    client.setQueryData(metaShareKey("30d", "full"), "supporter meta share 30d");
-    client.setQueryData(metaShareKey("20d", "public"), "public meta share 20d");
+    client.setQueryData(matchupsKey("30d"), "public matchups 30d");
+    client.setQueryData(metaShareKey("10d", "full"), "supporter meta share 10d");
+    client.setQueryData(metaShareKey("30d", "public"), "public meta share 30d");
     client.setQueryData(dataVersionKey, "abcdef0123456789");
-    expect(keys()).toContainEqual(matchupsKey("30d"));
+    expect(keys()).toContainEqual(matchupsKey("10d"));
     expect(keys()).toContainEqual(matchupsKey("all"));
 
     act(() => authState.callback?.(null));
-    await waitFor(() => expect(keys()).not.toContainEqual(matchupsKey("30d")));
+    await waitFor(() => expect(keys()).not.toContainEqual(matchupsKey("10d")));
     expect(keys()).not.toContainEqual(matchupsKey("all"));
-    expect(keys()).not.toContainEqual(metaShareKey("30d", "full"));
-    expect(keys()).toContainEqual(matchupsKey("20d"));
-    expect(client.getQueryData(matchupsKey("20d"))).toBe("public matchups 20d");
-    expect(client.getQueryData(metaShareKey("20d", "public"))).toBe("public meta share 20d");
+    expect(keys()).not.toContainEqual(metaShareKey("10d", "full"));
+    expect(keys()).toContainEqual(matchupsKey("30d"));
+    expect(client.getQueryData(matchupsKey("30d"))).toBe("public matchups 30d");
+    expect(client.getQueryData(metaShareKey("30d", "public"))).toBe("public meta share 30d");
     expect(client.getQueryData(dataVersionKey)).toBe("abcdef0123456789");
   });
 

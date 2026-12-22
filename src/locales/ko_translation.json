@@ -11,7 +11,9 @@
     "primaryNav": "주 메뉴",
     "selectLanguage": "언어 선택",
     "switchToLight": "라이트 모드로 전환",
-    "switchToDark": "다크 모드로 전환"
+    "switchToDark": "다크 모드로 전환",
+    "lockedOption": "Supporter 전용입니다. 10d와 현재 확장 이후 윈도우는 Supporter 윈도우입니다.",
+    "lockedOptionFree": "로그인하면 더 많은 필터를 사용하고 20d 윈도우를 해제할 수 있습니다."
   },
   "premium": {
     "title": "서포터",
@@ -19,7 +21,7 @@
     "perksLead": "서포터 혜택:",
     "perks": {
       "noAds": "광고 없음",
-      "windows": "30일 및 전체 기간 보기",
+      "windows": "10일과 현재 확장 이후 보기",
       "filters": "에너지·EX 제외 덱 필터",
       "rankings": "인기순·강함순 순위",
       "decks": "티어 리스트에 최대 100개 덱",
@@ -113,9 +115,10 @@
     "metaShareTooltip": "유효 게임 점유율 ± 주간 변화",
     "showTooltip": "설명 보기",
     "energyUsed": "사용 에너지",
-    "matchupsUnavailable": "덱 데이터를 불러오지 못했습니다. 페이지를 새로고침하여 다시 시도하세요.",
+    "matchupsUnavailable": "{{window}} 기간의 매치업 데이터를 불러오지 못했습니다. 페이지를 새로고침하여 다시 시도하세요.",
     "matchupsLoading": "매치업 불러오는 중",
     "loading": "덱 불러오는 중",
+    "loadUnavailable": "{{window}} 기간의 덱 데이터를 지금은 사용할 수 없습니다. 위에서 다른 기간을 선택해 보세요.",
     "shareQrPanel": "덱 코드 및 QR 코드",
     "shareQrTitle": "QR 공유",
     "shareQrHeading": "이 덱을 가져오려면 스캔하세요",
@@ -124,7 +127,7 @@
     "shareQrCopied": "복사했습니다",
     "shareQrDownload": "QR 다운로드",
     "premiumGateTitle": "이 덱은 서포터 집계 기간에서만 볼 수 있습니다",
-    "premiumGateBody": "30일과 전체 기간 보기에 포함되어 있으며, 이 보기들은 서포터에 속합니다.",
+    "premiumGateBody": "10일과 현재 확장 이후 보기에 포함되어 있으며, 이 보기들은 서포터용입니다.",
     "premiumGateAction": "서포터가 되어 주세요!",
     "missingHeading": "컬렉션에 없는 카드",
     "missingOtherMarks": "이 목록 외의 카드에 표시 {{count}}건 더 있음",
@@ -156,7 +159,10 @@
     "shareOnTwitter": "Twitter에 게시",
     "shareOnBluesky": "Bluesky에 게시",
     "shareOverviewAction": "덱 개요",
-    "cardRemovedStatus": "제거됨: {{card}}. 아래 목록이 업데이트되었습니다."
+    "cardRemovedStatus": "제거됨: {{card}}. 아래 목록이 업데이트되었습니다.",
+    "finderGateShrug": "덱을 만들려면 로그인하세요",
+    "finderGateBody": "Best Deck Finder에는 무료 Google 로그인이 필요합니다. 순위는 누구나 볼 수 있지만, 나만의 목록을 만들고 비교하는 것은 계정 기능입니다.",
+    "finderGateAction": "Google로 로그인"
   },
   "energyDropdown": {
     "all": "모든 에너지 타입",
@@ -182,7 +188,16 @@
     "meta": "메타 스코어",
     "winRate": "승률",
     "latestExpansionCards": "최신 확장팩 카드",
-    "latestExpansionCardsAny": "모두"
+    "latestExpansionCardsAny": "모두",
+    "pokemonType": "포켓몬 타입",
+    "pokemonTypeAny": "모든 타입",
+    "pokemonTypeMode": "타입 모드",
+    "includeType": "이 타입 포함",
+    "excludeType": "이 타입 제외",
+    "builtOnEnergy": "덱 에너지",
+    "builtOnEnergyAny": "모든 에너지",
+    "attackingEnergy": "공격 에너지",
+    "supporterExplanation": "로그인하면 더 많은 필터를 사용하고 20d 윈도우를 해제할 수 있습니다."
   },
   "expansionList": {
     "viewLabel": "순위 기준",
@@ -191,10 +206,10 @@
   },
   "window": {
     "label": "집계 기간",
-    "10d": "10일",
-    "20d": "20일",
-    "30d": "30일",
-    "all": "전체 기간"
+    "10d": "10d",
+    "20d": "20d",
+    "30d": "30d",
+    "all": "{{id}} 이후"
   },
   "statistics": {
     "trends": "메타 트렌드",
@@ -211,7 +226,10 @@
     "noTrends": "트렌드 데이터를 현재 사용할 수 없습니다.",
     "noMovement": "이 기간에 덱 변동이 없습니다.",
     "movementPremium": "동향은 상위 10개 덱에 대해서만 표시됩니다. 서포터에서는 모든 덱에 대해 표시됩니다.",
-    "introGeneric": "실시간 과거 데이터와 아키타입 상성 히트맵으로 현재 포켓몬 TCG 포켓 메타를 분석하세요. 이 데이터는 덱 인기와 승률이 시간에 따라 어떻게 변하는지 보여줍니다."
+    "introGeneric": "실시간 과거 데이터와 아키타입 상성 히트맵으로 현재 포켓몬 TCG 포켓 메타를 분석하세요. 이 데이터는 덱 인기와 승률이 시간에 따라 어떻게 변하는지 보여줍니다.",
+    "windowUnavailable": "{{window}} 기간의 통계는 현재 사용할 수 없습니다.",
+    "gamesColumn": "게임",
+    "windowLocked": "{{window}} 윈도우는 Supporter 전용입니다. Supporter 접속으로 로그인하면 통계를 볼 수 있습니다."
   },
   "bestDeckFinder": {
     "title": "최고의 덱 찾기",
@@ -237,7 +255,8 @@
     "privacy": "개인정보 처리방침",
     "privacySettings": "개인정보 설정",
     "feedback": "피드백",
-    "build": "빌드"
+    "build": "빌드",
+    "preview": "미리보기"
   },
   "feedback": {
     "title": "피드백 보내기",
@@ -405,13 +424,13 @@
   },
   "gameCounts": {
     "title": "유효 토너먼트 게임 수",
-    "body": "게임 수는 정확한 총계의 추정치입니다. 각 아티팩트는 고정된 기간(기본 보기에서는 20일)을 다루며, 기간 내의 모든 게임은 동일한 가중치를 가집니다. 기간을 전환하면 어떤 게임이 계산되는지가 바뀌지, 개별 게임의 가중치가 바뀌지는 않습니다."
+    "body": "게임 수는 정확한 총계의 추정치입니다. 각 아티팩트는 고정된 기간(기본 보기에서는 30일)을 다루며, 기간 내의 모든 게임은 동일한 가중치를 가집니다. 기간을 전환하면 어떤 게임이 계산되는지가 바뀌지, 개별 게임의 가중치가 바뀌지는 않습니다."
   },
   "windowDays": {
     "10d": "10일",
     "20d": "20일",
     "30d": "30일",
-    "all": "전체 기간"
+    "all": "현재 확장 이후"
   },
   "deckHub": {
     "title": "{{name}} 덱",
@@ -419,7 +438,8 @@
     "liveSummary_other": "현재 메타에서 활성 변형 {{count}}개, 가장 강한 리스트를 먼저 표시합니다",
     "notInMeta": "현재 {{expansion}} 메타에 없습니다. 현재 덱 순위는 티어 리스트에서 확인하세요",
     "expansionFallback": "확장팩",
-    "unavailable": "실시간 덱 통계를 지금은 사용할 수 없습니다. 아래 아카이브는 여전히 최신입니다",
+    "unavailable": "{{window}} 기간의 실시간 덱 통계를 지금은 사용할 수 없습니다.",
+    "cardBreakdownUnavailable": "{{window}} 기간의 덱 아카이브 데이터를 지금은 사용할 수 없습니다.",
     "seenFrom": "{{from}}부터 {{to}}까지 확인됨",
     "winRate": "승률 {{value}}%",
     "metaShare": "메타 점유율 {{value}}%",
@@ -456,7 +476,31 @@
     "variantWinRate": "변형 승률",
     "variantShare": "변형 메타 점유율",
     "coreScope_one": "이 아키타입에는 기록된 변형이 {{count}}개 있습니다.",
-    "coreScope_other": "이 아키타입에는 기록된 변형이 {{count}}개 있습니다."
+    "coreScope_other": "이 아키타입에는 기록된 변형이 {{count}}개 있습니다.",
+    "cardBreakdown": "카드 분석",
+    "cardBreakdownScope": "게시된 목록 {{total}}개 중 ({{window}}).",
+    "noPublishedLists": "선택한 기간에 이 아키타입의 게시된 목록이 아직 없습니다.",
+    "inclusionLine": "{{total}}개 중 {{inclusions}}개 · {{percent}}%",
+    "showRareCards_one": "더 희귀한 카드 {{count}}개 표시 (10% 미만)",
+    "showRareCards_other": "더 희귀한 카드 {{count}}개 표시 (10% 미만)",
+    "hideRareCards": "희귀한 카드 숨기기",
+    "group": {
+      "Pokemon": "포켓몬",
+      "Supporter": "서포터",
+      "Item": "아이템",
+      "Tool": "도구",
+      "Stadium": "스타디움",
+      "Other": "기타 카드"
+    },
+    "copiesLine_one": "{{listsPhrase}}에서 1장",
+    "copiesLine_other": "{{listsPhrase}}에서 {{count}}장",
+    "listsLine_one": "{{count}}개 목록",
+    "listsLine_other": "{{count}}개 목록",
+    "archiveEra": "보관 시대",
+    "archiveEraAll": "모든 시대",
+    "archiveEraScope": "이 확장 시대의 아카이브 소속을 고정 표시합니다. 날짜와 최대 점유율은 각 변형의 전체 기록을 기준으로 합니다.",
+    "archiveEraLocked": "이 보관 필터는 서포터 전용입니다.",
+    "archiveEraEmpty": "이 시대에는 보관된 변형이 기록되지 않았습니다."
   },
   "expansionPage": {
     "home": "홈",
@@ -477,6 +521,7 @@
   "loadError": {
     "title": "불러오지 못했습니다",
     "message": "카드 점수를 불러오지 못했습니다. 다시 시도해 주세요.",
+    "windowUnavailable": "{{window}} 기간의 카드 점수는 지금 사용할 수 없습니다.",
     "retry": "다시 시도",
     "errorTitle": "문제가 발생했습니다",
     "errorMessage": "이 페이지 부분을 불러오지 못했습니다. 다시 로드하면 보통 해결됩니다. 보통.",
@@ -495,7 +540,7 @@
     "statLabel": "항목",
     "statsCaption": "덱 통계",
     "headToHead": "상성",
-    "matchupsUnavailable": "상성 데이터를 불러올 수 없습니다.",
+    "matchupsUnavailable": "{{window}} 기간의 상성 데이터를 불러올 수 없습니다.",
     "matchupsLoading": "상성 데이터 불러오는 중",
     "noGames": "이 기간에 두 덱의 대전 기록이 없습니다.",
     "cardsHeading": "덱리스트",
@@ -520,9 +565,11 @@
   "common": {
     "loading": "불러오는 중...",
     "loadError": "데이터를 불러오지 못했습니다: {{message}}",
+    "loadErrorWindow": "{{window}} 기간의 덱 데이터를 지금은 사용할 수 없습니다. {{message}}",
     "all": "전체",
     "noCards": "카드를 찾을 수 없습니다",
-    "noDecks": "덱을 찾을 수 없습니다"
+    "noDecks": "덱을 찾을 수 없습니다",
+    "metaShareUnavailable": "{{window}} 기간의 메타 점유율과 게임 수는 현재 사용할 수 없습니다."
   },
   "pilotGuide": {
     "reviewed": "검토일 {{date}}",

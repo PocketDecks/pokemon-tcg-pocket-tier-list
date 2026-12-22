@@ -15,10 +15,19 @@ import { uniqueCardsById } from "../../app/unique-cards";
 import DeckPageSkeleton from "./DeckPageSkeleton";
 import useDeckTiers, { tierForDeck } from "../../app/use-deck-tiers";
 import { useMetaWindow } from "../../app/use-meta-window";
+import useWindowSearchParam from "../../app/use-window-search-param";
+import { useAuth } from "../../app/use-auth";
+import {
+  EmptyActions,
+  EmptyMessage,
+  Overlay as FinderOverlay,
+  Shrug,
+} from "./deck-page.styles";
 import { buildShareModel } from "../../app/share-model";
 import ShareDeckCode from "../../components/ShareDeckCode";
 import ShareDeckOverview from "../../components/ShareDeckOverview";
 import PageTitle from "../../components/PageTitle";
+import { WindowToggleBar } from "../../components/WindowToggle";
 import AdInContent from "../../ads/AdInContent";
 import SeoContent from "../../components/SeoContent";
 import { useMarkContentReady } from "../../ads/ContentReadyContext";
@@ -38,6 +47,7 @@ import {
   StrengthTrack,
   StyledDeckPage,
   MatchupUnavailable,
+  DataNotice,
 } from "./deck-page.styles";
 
 const Shelf = styled.section`
@@ -138,12 +148,15 @@ const UndoButton = styled.button`
 
 const DeckFinderPage = () => {
   const decksState = useDecks();
-  const { decks, scoreBaseline, metaShareBySlug } = decksState;
-  const { matchupsByName, loading: matchupsLoading, error: matchupsError } = useMatchups();
-  const tiers = useDeckTiers(decks);
-  const { undoMissing, canUndo, lastRemovedId } = useMissing();
+  const { decks, scoreBaseline, metaShareBySlug, metaShareUnavailable } = decksState;
   const { t, i18n } = useTranslation();
   const { window: metaWindow } = useMetaWindow();
+  useWindowSearchParam();
+  const { user, loading: authLoading, signInWithGoogle } = useAuth();
+  const needsSignIn = !authLoading && user === null;
+  const { matchupsByName, loading: matchupsLoading, error: matchupsError } = useMatchups(!authLoading && user !== null);
+  const tiers = useDeckTiers(decks);
+  const { undoMissing, canUndo, lastRemovedId } = useMissing();
 
   const lastCutName = lastRemovedId
     ? (CARDS_BY_ID.get(lastRemovedId)?.name ?? null)
@@ -158,11 +171,57 @@ const DeckFinderPage = () => {
   // loading or "not enough cards" screens.
   useMarkContentReady(!!deck);
 
-  if (decksState.status === "loading") return <DeckPageSkeleton showPanel={false} />;
-  if (decksState.status === "error") return <Overlay>{t("common.loadError", { message: decksState.error.message })}</Overlay>;
+  if (authLoading) {
+    return (
+      <>
+        <WindowToggleBar />
+        <DeckPageSkeleton showPanel={false} />
+      </>
+    );
+  }
+
+  if (needsSignIn) {
+    return (
+      <>
+        <FinderOverlay>
+          <Shrug>{t("deckPage.finderGateShrug")}</Shrug>
+          <EmptyMessage>{t("deckPage.finderGateBody")}</EmptyMessage>
+          <EmptyActions>
+            <UndoButton type="button" onClick={() => void signInWithGoogle()}>
+              {t("deckPage.finderGateAction")}
+            </UndoButton>
+          </EmptyActions>
+        </FinderOverlay>
+        <SeoContent>
+          <h2>{t("deckFinder.heading", { ns: "seo" })}</h2>
+          <p>{t("deckFinder.intro", { ns: "seo" })}</p>
+          <p>{t("deckFinder.body", { ns: "seo" })}</p>
+        </SeoContent>
+      </>
+    );
+  }
+
+  if (decksState.status === "loading") {
+    return (
+      <>
+        <WindowToggleBar />
+        <DeckPageSkeleton showPanel={false} />
+      </>
+    );
+  }
+  if (decksState.status === "error") {
+    return (
+      <>
+        <WindowToggleBar />
+        <Overlay>{t("deckPage.loadUnavailable", { window: t(`window.${metaWindow}`) })}</Overlay>
+      </>
+    );
+  }
 
   if (!deck) {
     return (
+      <>
+        <WindowToggleBar />
       <DeckEmptyState
         shrug={t("deckPage.notEnoughShrug")}
         message={
@@ -173,6 +232,7 @@ const DeckFinderPage = () => {
         onUndo={undoMissing}
         undoDisabled={!canUndo}
       />
+      </>
     );
   }
 
@@ -194,12 +254,14 @@ const DeckFinderPage = () => {
         ? Math.round(totalMatchup.winRate * 100)
         : null,
     metaShare: share,
+    windowGames: metaShareBySlug?.[deck.name]?.windowGames ?? metaShareBySlug?.[deck.id]?.windowGames ?? null,
     energyIds: deck.bestList.energyIds,
   });
 
   return (
     <>
       <PageTitle>{t("header.deckFinderHeading")}</PageTitle>
+      <WindowToggleBar />
       <DeckHero deck={deck} tier={tierForDeck(tiers, deck.id)} stats={heroStats} titleAs="h2">
         {relativeScore !== null && (
           <Strength>
@@ -219,6 +281,11 @@ const DeckFinderPage = () => {
           </Strength>
         )}
       </DeckHero>
+      {metaShareUnavailable && (
+        <DataNotice role="status">
+          {t("common.metaShareUnavailable", { window: t(`window.${metaWindow}`) })}
+        </DataNotice>
+      )}
       <StyledDeckPage>
         <CardSection>
           <FinderHelper>{t("deckPage.deckFinderHeader")}</FinderHelper>
@@ -230,7 +297,11 @@ const DeckFinderPage = () => {
               </UndoButton>
             </CutStatus>
           )}
-          {matchupsError && <MatchupUnavailable>{t("deckPage.matchupsUnavailable")}</MatchupUnavailable>}
+          {matchupsError && (
+            <MatchupUnavailable>
+              {t("deckPage.matchupsUnavailable", { window: t(`window.${metaWindow}`) })}
+            </MatchupUnavailable>
+          )}
           <DeckCardGrid cards={uniqueCards} counts={cardCounts} />
           <AdInContent placement="deck" />
           <ShareDeckCode

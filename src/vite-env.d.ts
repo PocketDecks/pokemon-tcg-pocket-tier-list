@@ -8,6 +8,7 @@ interface ImportMetaEnv {
   readonly VITE_FIREBASE_MESSAGINGSENDERID: string;
   readonly VITE_FIREBASE_APPID: string;
   readonly VITE_BUILD_SHA: string;
+  readonly VITE_BUILD_KIND: string;
 }
 
 interface ImportMeta {

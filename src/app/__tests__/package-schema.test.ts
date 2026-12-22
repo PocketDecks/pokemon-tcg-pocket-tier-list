@@ -41,6 +41,7 @@ describe("frontend card payload", () => {
       pack: "Mewtwo",
       type: "Grass",
       supertype: "Pokémon",
+      type2: null,
       health: 70,
       stage: "Basic",
       image:
@@ -57,6 +58,7 @@ describe("frontend card payload", () => {
       pack: "Mewtwo",
       type: "Grass",
       supertype: "Pokémon",
+      type2: null,
       health: 190,
       stage: "Stage 2",
       image:
@@ -73,6 +75,7 @@ describe("frontend card payload", () => {
       pack: "Charizard",
       type: "Supporter",
       supertype: "Trainer",
+      type2: null,
       health: null,
       stage: null,
       image:
@@ -89,6 +92,7 @@ describe("frontend card payload", () => {
       pack: "Promo-C",
       type: "Dragon",
       supertype: "Pokémon",
+      type2: null,
       health: 240,
       stage: "Stage 2",
       image:

@@ -30,7 +30,7 @@ const isCancelledSignIn = (error: unknown) =>
   typeof error.code === "string" &&
   CANCELLED_SIGN_IN_CODES.has(error.code);
 
-const AuthContext = createContext<AuthContextType | undefined>(undefined);
+export const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
   children,
@@ -113,3 +113,6 @@ export const useAuth = () => {
   }
   return context;
 };
+
+export const useAuthOptional = (): AuthContextType | undefined =>
+  useContext(AuthContext);

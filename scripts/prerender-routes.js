@@ -108,7 +108,7 @@ const buildRouteMeta = (latest) => ({
   },
   "/premium": {
     title: "Become a Supporter | Top Pocket Decks",
-    description: "Support Top Pocket Decks with a £1 monthly Ko-fi tip. Supporters get no ads, the 30-day and all-time windows, deck filters and up to 100 decks.",
+    description: "Support Top Pocket Decks with a £1 monthly Ko-fi tip. Supporters get no ads, the 10-day and since-expansion windows, deck filters and up to 100 decks.",
     canonical: "https://pocketdecks.top/premium/",
   },
   "/privacy": {
@@ -179,7 +179,7 @@ const buildJaRouteMeta = (latest) => ({
   },
   "/premium": {
     title: "サポーターになる | Top Pocket Decks",
-    description: "月1ポンドのKo-fiチップでTop Pocket Decksを支援できます。サポーターは広告なし、30日間と全期間の集計、デッキフィルター、最大100デッキを利用できます。",
+    description: "月1ポンドのKo-fiチップでTop Pocket Decksを支援できます。サポーターは広告なし、10日間とC1以降の集計、デッキフィルター、最大100デッキを利用できます。",
   },
   "/privacy": {
     title: "プライバシーポリシー | Top Pocket Decks",

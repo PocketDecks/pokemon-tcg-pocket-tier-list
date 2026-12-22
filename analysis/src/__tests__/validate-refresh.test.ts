@@ -24,7 +24,7 @@ afterEach(() => {
   }
 });
 
-const PREMIUM: readonly string[] = ["30d", "all"];
+const PREMIUM: readonly string[] = ["10d", "all"];
 
 const writeWindows = (
   dir: string,
@@ -45,7 +45,7 @@ const writeWindows = (
     const body = JSON.stringify(decks);
     const target = PREMIUM.includes(window) ? premiumDir : dir;
     fs.writeFileSync(path.join(target, `best-decks-${window}.json`), body);
-    if (window === "20d") {
+    if (window === "30d") {
       fs.writeFileSync(path.join(dir, "best-decks.json"), body);
     }
   }
@@ -234,8 +234,8 @@ describe("validateRefresh", () => {
     const premium = tmp();
     const images = tmp();
     const names = writeWindows(data, { ...healthy, "10d": 1 }, {}, premium);
-    writeMetaShareDate(data, "10d", releaseDay(4));
-    writeMetaShareDate(premium, "30d", releaseDay(2));
+    writeMetaShareDate(premium, "10d", releaseDay(4));
+    writeMetaShareDate(data, "30d", releaseDay(2));
     writeMetaShareDate(premium, "all", releaseDay(3));
     writeImages(images, names);
 
@@ -248,7 +248,7 @@ describe("validateRefresh", () => {
   it("caps missing-previous floors at each published minimum after the ramp", () => {
     const data = tmp(); const premium = tmp(); const images = tmp();
     const names = writeWindows(data, healthy, {}, premium);
-    writeMetaShareDate(data, "10d", releaseDay(120));
+    writeMetaShareDate(premium, "10d", releaseDay(120));
     writeImages(images, names);
     const report = validateRefresh(data, images, null, premium);
     expect(report.windows.map(({ floor }) => floor)).toEqual([12, 25, 32, 32]);
@@ -257,14 +257,14 @@ describe("validateRefresh", () => {
   it("uses metadata generatedAt ahead of a later legacy trend date", () => {
     const data = tmp(); const premium = tmp(); const images = tmp();
     const names = writeWindows(data, { ...healthy, "10d": 1 }, {}, premium);
-    writeMetaShareDate(data, "10d", releaseDay(4));
+    writeMetaShareDate(premium, "10d", releaseDay(4));
     writeTrendDate(data, releaseDay(120));
     writeImages(images, names);
     const report = validateRefresh(data, images, null, premium);
     expect(report.windows.find((row) => row.window === "10d")?.floor).toBe(5);
   });
 
-  it("fails when the default file is not the 20d copy", () => {
+  it("fails when the default file is not the 30d copy", () => {
     const data = tmp();
     const premium = tmp();
     const images = tmp();
@@ -273,7 +273,7 @@ describe("validateRefresh", () => {
 
     const report = validateRefresh(data, images, null, premium);
 
-    expect(report.failures).toEqual(["best-decks.json differs from best-decks-20d.json"]);
+    expect(report.failures).toEqual(["best-decks.json differs from best-decks-30d.json"]);
   });
 
   it.each([
@@ -321,10 +321,10 @@ describe("validateRefresh", () => {
     const previous = tmp();
     writeImages(images, writeWindows(data, healthy, {}, premium));
     writeWindows(previous, healthy);
-    fs.rmSync(path.join(previous, "best-decks-10d.json"));
+    fs.rmSync(path.join(previous, "best-decks-20d.json"));
 
     expect(() => validateRefresh(data, images, previous, premium)).toThrow(
-      /best-decks-10d\.json/
+      /best-decks-20d\.json/
     );
   });
 
@@ -335,14 +335,14 @@ describe("validateRefresh", () => {
     const previous = tmp();
     writeImages(images, writeWindows(data, healthy, {}, premium));
     writeWindows(previous, healthy);
-    fs.rmSync(path.join(previous, "best-decks-30d.json"));
+    fs.rmSync(path.join(previous, "best-decks-10d.json"));
 
     const report = validateRefresh(data, images, previous, premium);
 
-    expect(report.windows.find((row) => row.window === "30d")).toEqual({
-      window: "30d",
-      archetypes: 32,
-      floor: 32,
+    expect(report.windows.find((row) => row.window === "10d")).toEqual({
+      window: "10d",
+      archetypes: 12,
+      floor: 12,
       previous: null,
     });
     expect(report.failures).toEqual([]);
@@ -354,8 +354,8 @@ describe("validateRefresh", () => {
     const images = tmp();
     writeImages(images, writeWindows(data, healthy, {}, premium));
 
-    expect(fs.existsSync(path.join(data, "best-decks-30d.json"))).toBe(false);
-    expect(fs.existsSync(path.join(premium, "best-decks-10d.json"))).toBe(false);
+    expect(fs.existsSync(path.join(data, "best-decks-10d.json"))).toBe(false);
+    expect(fs.existsSync(path.join(premium, "best-decks-30d.json"))).toBe(false);
     const report = validateRefresh(data, images, null, premium);
 
     expect(report.windows.map((row) => row.archetypes)).toEqual([12, 25, 32, 32]);
@@ -381,9 +381,9 @@ describe("validateRefresh", () => {
     const premium = tmp();
     const images = tmp();
     writeWindows(data, healthy, {}, premium);
-    fs.rmSync(path.join(premium, "best-decks-30d.json"));
+    fs.rmSync(path.join(premium, "best-decks-10d.json"));
 
-    expect(() => validateRefresh(data, images, null, premium)).toThrow(/best-decks-30d\.json/);
+    expect(() => validateRefresh(data, images, null, premium)).toThrow(/best-decks-10d\.json/);
   });
 });
 
@@ -489,13 +489,13 @@ describe("gate and validate baseline parity", () => {
     const previous = tmp();
     const names = writeWindows(data, healthy, {}, premium);
     writeImages(images, names);
-    for (const window of ["10d", "20d"]) {
+    for (const window of ["20d", "30d"]) {
       fs.writeFileSync(path.join(previous, `best-decks-${window}.json`), JSON.stringify([{ name: `old-${window}` }]));
       writeMetaShareDate(previous, window, EXPANSION_RELEASE_DATE.toISOString());
     }
 
     const report = validateRefresh(data, images, previous, premium);
-    expect(report.notCompared).toContain("30d");
+    expect(report.notCompared).toContain("10d");
     expect(report.notCompared).toContain("all");
     for (const window of PREMIUM) {
       expect(report.windows.find((row) => row.window === window)?.previous).toBeNull();

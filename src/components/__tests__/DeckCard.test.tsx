@@ -1,11 +1,16 @@
 import userEvent from "@testing-library/user-event";
 import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { MemoryRouter } from "react-router";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import i18n from "../../i18n";
 import DeckCard from "../DeckCard";
 import type { FullDeckType } from "../../contexts/DecksContext";
 import type { MetaShareEntry } from "../../types/pipeline-data";
 import { settleAllNewShares } from "../../app/meta-share-window";
+
+beforeAll(async () => {
+  await i18n.changeLanguage("en");
+});
 
 const card = {
   id: "card-1",
@@ -67,6 +72,20 @@ describe("DeckCard", () => {
     expect(images[0].getAttribute("srcset")).toContain("183w");
     expect(images[1]).toHaveAttribute("sizes", "(max-width: 900px) calc((100vw - 88px) / 6), 25vw");
     expect(images[1].getAttribute("srcset")).toContain("96w");
+  });
+
+  it("shows no game count on the tile or in its accessible name", () => {
+    render(
+      <MemoryRouter>
+        <DeckCard deck={deck} metaShare={metaShare} metaShareLabel="Meta share" />
+      </MemoryRouter>
+    );
+
+    expect(screen.queryByTestId("deck-card-games-badge")).not.toBeInTheDocument();
+    expect(screen.queryByText(/100 games/)).not.toBeInTheDocument();
+    expect(
+      screen.getByRole("link", { name: "Card One, Meta share 10.0%" })
+    ).toBeInTheDocument();
   });
 
   it("uses the neutral share style and no trend arrow inside the dead-band", () => {

@@ -44,6 +44,8 @@ vi.mock("../../../app/use-decks", () => ({
 }));
 
 vi.mock("../../../app/use-filters", () => ({
+  useAccountState: () => "guest",
+  windowAllowedForAccount: (_a: string, w: string) => w === "30d",
   default: () => ({
     energy: null,
     setEnergy: vi.fn(),
@@ -58,14 +60,14 @@ vi.mock("../../../app/use-filters", () => ({
   }),
 }));
 
-vi.mock("../../../app/use-is-premium", () => ({ default: () => false }));
+vi.mock("../../../app/use-is-premium", () => ({ default: () => false, useAccountState: () => "guest" as const, windowAllowedForAccount: (_a: string, w: string) => w === "30d" }));
 vi.mock("../../../ads/ContentReadyContext", () => ({ useMarkContentReady: vi.fn() }));
 vi.mock("../../../ads/AdInContent", () => ({ default: () => null }));
 vi.mock("react-i18next", () => ({ useTranslation: () => ({ t: (key: string) => key, i18n: { language: "en" } }) }));
 vi.mock("../../../components/LastUpdated", () => ({ default: () => null }));
 
 describe("TierListPage meta window selector", () => {
-  it("shows the window toggle with the 20-day default selected", () => {
+  it("shows the window toggle with the 30-day default selected", () => {
     decks.value = [deck("ranked-deck", "Ranked Icon", 80)];
 
     render(
@@ -77,7 +79,7 @@ describe("TierListPage meta window selector", () => {
     const group = screen.getByRole("group", { name: "window.label" });
     expect(group).toBeInTheDocument();
     expect(
-      screen.getByRole("button", { name: /window\.20d/ })
+      screen.getByRole("button", { name: /window\.30d/ })
     ).toHaveAttribute("aria-pressed", "true");
   });
 });

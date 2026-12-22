@@ -6,6 +6,12 @@ export { SortBy };
 interface FilterContextType {
   energy: string | null;
   setEnergy: (energy: string | null) => void;
+  pokemonType: string | null;
+  setPokemonType: (type: string | null) => void;
+  pokemonTypeMode: "include" | "exclude";
+  setPokemonTypeMode: (mode: "include" | "exclude") => void;
+  builtOnEnergy: string | null;
+  setBuiltOnEnergy: (energy: string | null) => void;
   includeEx: boolean;
   setIncludeEx: (include: boolean) => void;
   deckAmount: number;
@@ -23,6 +29,12 @@ interface FilterContextType {
 export const FilterContext = createContext<FilterContextType>({
   energy: null,
   setEnergy: () => { },
+  pokemonType: null,
+  setPokemonType: () => { },
+  pokemonTypeMode: "include",
+  setPokemonTypeMode: () => { },
+  builtOnEnergy: null,
+  setBuiltOnEnergy: () => { },
   includeEx: true,
   setIncludeEx: () => { },
   deckAmount: FREE_DECK_AMOUNT,
@@ -42,6 +54,9 @@ interface Props {
 
 const FilterContextProvider = ({ children }: Props) => {
   const [energy, setEnergy] = useState<string | null>(null);
+  const [pokemonType, setPokemonType] = useState<string | null>(null);
+  const [pokemonTypeMode, setPokemonTypeMode] = useState<"include" | "exclude">("include");
+  const [builtOnEnergy, setBuiltOnEnergy] = useState<string | null>(null);
   const [includeEx, setIncludeEx] = useState<boolean>(true);
   const [deckAmount, setDeckAmount] = useState<number>(FREE_DECK_AMOUNT);
   const [sortBy, setSortBy] = useState<SortBy>(SortBy.POWER);
@@ -50,6 +65,9 @@ const FilterContextProvider = ({ children }: Props) => {
 
   const resetTierListFilters = useCallback(() => {
     setEnergy(null);
+    setPokemonType(null);
+    setPokemonTypeMode("include");
+    setBuiltOnEnergy(null);
     setIncludeEx(true);
     setDeckAmount(FREE_DECK_AMOUNT);
     setSortBy(SortBy.POWER);
@@ -60,6 +78,12 @@ const FilterContextProvider = ({ children }: Props) => {
     () => ({
       energy,
       setEnergy,
+      pokemonType,
+      setPokemonType,
+      pokemonTypeMode,
+      setPokemonTypeMode,
+      builtOnEnergy,
+      setBuiltOnEnergy,
       includeEx,
       setIncludeEx,
       deckAmount,
@@ -75,6 +99,12 @@ const FilterContextProvider = ({ children }: Props) => {
     [
       energy,
       setEnergy,
+      pokemonType,
+      setPokemonType,
+      pokemonTypeMode,
+      setPokemonTypeMode,
+      builtOnEnergy,
+      setBuiltOnEnergy,
       includeEx,
       setIncludeEx,
       deckAmount,

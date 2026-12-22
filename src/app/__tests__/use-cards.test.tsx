@@ -4,6 +4,8 @@ import type { ReactNode } from "react";
 import { describe, expect, it } from "vitest";
 import useCards from "../use-cards";
 import { MissingContext } from "../../components/MissingContext";
+import { AuthContext } from "../../contexts/AuthContext";
+import { EntitlementContext } from "../../contexts/entitlement-state";
 
 const scores = [{ name: "2 b4a 001", score: 0.8, popularity: 0.5, count: 2 }];
 
@@ -15,15 +17,19 @@ const selectionScores = [
 
 const wrapperWithSelection = () => {
   const queryClient = new QueryClient({ defaultOptions: { queries: { staleTime: Infinity } } });
-  queryClient.setQueryData(["card-scores"], selectionScores);
+  queryClient.setQueryData(["card-scores", "30d"], selectionScores);
   return function SelectionWrapper({ children }: { children: ReactNode }) {
     return (
       <QueryClientProvider client={queryClient}>
+        <AuthContext.Provider value={{ user: null, loading: false, signInFailed: false, signInWithGoogle: async () => {}, signOut: async () => {} }}>
+          <EntitlementContext.Provider value={{ status: "free", expiresAt: null }}>
         <MissingContext.Provider
           value={{ missing: [], missingCounts: {}, addMissing: () => {}, canUndo: false, undoMissing: () => {}, lastRemovedId: null }}
         >
           {children}
         </MissingContext.Provider>
+          </EntitlementContext.Provider>
+        </AuthContext.Provider>
       </QueryClientProvider>
     );
   };
@@ -31,15 +37,19 @@ const wrapperWithSelection = () => {
 
 const wrapperWith = (marks: string[], rows: typeof scores = scores) => {
   const queryClient = new QueryClient({ defaultOptions: { queries: { staleTime: Infinity } } });
-  queryClient.setQueryData(["card-scores"], rows);
+  queryClient.setQueryData(["card-scores", "30d"], rows);
   return function MarksWrapper({ children }: { children: ReactNode }) {
     return (
       <QueryClientProvider client={queryClient}>
+        <AuthContext.Provider value={{ user: null, loading: false, signInFailed: false, signInWithGoogle: async () => {}, signOut: async () => {} }}>
+          <EntitlementContext.Provider value={{ status: "free", expiresAt: null }}>
         <MissingContext.Provider
           value={{ missing: marks, missingCounts: {}, addMissing: () => {}, canUndo: false, undoMissing: () => {}, lastRemovedId: null }}
         >
           {children}
         </MissingContext.Provider>
+          </EntitlementContext.Provider>
+        </AuthContext.Provider>
       </QueryClientProvider>
     );
   };

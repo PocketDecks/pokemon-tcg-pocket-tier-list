@@ -11,7 +11,10 @@ vi.mock("@c15t/react", () => ({
 }));
 
 vi.mock("../../app/use-is-premium", () => ({
-  default: () => false,
+  
+  useAccountState: () => "guest",
+  windowAllowedForAccount: (_a: string, w: string) => w === "30d",
+default: () => false,
 }));
 
 const environment = { appVisible: true, prerender: false };

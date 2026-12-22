@@ -226,6 +226,7 @@ const Header = ({ footer }: Props) => {
           </FooterTools>
           <BuildStamp data-testid="build-stamp">
             {t("footer.build")} {import.meta.env.VITE_BUILD_SHA}
+            {import.meta.env.VITE_BUILD_KIND === "preview" ? ` · ${t("footer.preview")}` : ""}
           </BuildStamp>
         </FooterBarInner>
       </FooterBar>

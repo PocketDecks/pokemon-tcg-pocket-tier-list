@@ -19,6 +19,7 @@ import { useMetaWindow } from "../../app/use-meta-window";
 import { buildShareModel } from "../../app/share-model";
 import useWindowSearchParam from "../../app/use-window-search-param";
 import ShareDeckCode from "../../components/ShareDeckCode";
+import { WindowToggleBar } from "../../components/WindowToggle";
 import ShareDeckOverview from "../../components/ShareDeckOverview";
 import Tooltip from "../../components/Tooltip";
 import type { MetaShareEntry } from "../../types/pipeline-data";
@@ -51,6 +52,7 @@ import {
   CompareDeckLink,
   CompareDeckDisabled,
   CardSection,
+  DataNotice,
   DeckActions,
   KeyStats,
   KeyStatRow,
@@ -88,7 +90,7 @@ const SwapThumb = ({ card }: { card: CardType }) => (
 const DeckDetailPage = () => {
   const deckId = useParams().deckId;
   const decksState = useDecks();
-  const { decks, metaShareBySlug } = decksState;
+  const { decks, metaShareBySlug, metaShareUnavailable } = decksState;
   const { matchupsByName, loading: matchupsLoading, error: matchupsError } = useMatchups();
   const tiers = useDeckTiers(decks);
   const { missingCounts, canUndo, undoMissing, lastRemovedId } = useMissing();
@@ -166,12 +168,35 @@ const DeckDetailPage = () => {
     };
   }, [deck, deckMap, deckMatchups, extinct]);
 
-  if (decksState.status === "loading") return <DeckPageSkeleton />;
-  if (decksState.status === "error") return <Overlay>{t("common.loadError", { message: decksState.error.message })}</Overlay>;
-  if (!derived || !deck) return <NotFoundPage />;
+  if (decksState.status === "loading") {
+    return (
+      <>
+        <WindowToggleBar />
+        <DeckPageSkeleton />
+      </>
+    );
+  }
+  if (decksState.status === "error") {
+    return (
+      <>
+        <WindowToggleBar />
+        <Overlay>{t("deckPage.loadUnavailable", { window: t(`window.${metaWindow}`) })}</Overlay>
+      </>
+    );
+  }
+  if (!derived || !deck) {
+    return (
+      <>
+        <WindowToggleBar />
+        <NotFoundPage />
+      </>
+    );
+  }
 
   if (extinct) {
     return (
+      <>
+        <WindowToggleBar />
       <DeckEmptyState
         shrug={t("deckPage.extinctShrug")}
         message={
@@ -187,6 +212,7 @@ const DeckDetailPage = () => {
         }
         onUndo={undoMissing}
       />
+      </>
     );
   }
 
@@ -207,13 +233,20 @@ const DeckDetailPage = () => {
     t,
     winRatePct: matchupsLoading ? "loading" : winRatePct,
     metaShare: shareEntry?.share,
+    windowGames: shareEntry ? shareEntry.windowGames : null,
     energyIds: deck.bestList.energyIds,
   });
 
   return (
     <>
       <DeckHeadTags deck={deck} />
+      <WindowToggleBar />
       <DeckHero deck={deck} tier={tierForDeck(tiers, deck.id)} stats={heroStats} />
+      {metaShareUnavailable && (
+        <DataNotice role="status">
+          {t("common.metaShareUnavailable", { window: t(`window.${metaWindow}`) })}
+        </DataNotice>
+      )}
       <DeckActions>
         {compareAllowed ? (
           <CompareDeckLink to={compareTo}>{t("compare.compareThis")}</CompareDeckLink>

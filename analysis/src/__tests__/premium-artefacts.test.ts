@@ -55,7 +55,7 @@ const artefacts = (): Record<WindowId, WindowArtefacts> =>
     WINDOW_IDS.map((window) => [
       window,
       {
-        bestDecks: bestDecks(window === "10d"),
+        bestDecks: bestDecks(window === "20d"),
         matchupData: matchupData(),
         metaShare: metaShare(window),
       },
@@ -64,71 +64,84 @@ const artefacts = (): Record<WindowId, WindowArtefacts> =>
 
 const render = (value: unknown): string => JSON.stringify(value, null, 2);
 
-const freeIn = (window: "10d" | "20d"): string[] =>
-  window === "10d" ? DECKS.slice(2) : DECKS.slice(0, 10);
+const freeIn = (window: "20d" | "30d"): string[] =>
+  window === "20d" ? DECKS.slice(2) : DECKS.slice(0, 10);
 
 describe("premium artefact names", () => {
-  it("lists the eight artefacts", () => {
+  it("lists the twelve artefacts", () => {
     expect([...PREMIUM_ARTEFACT_NAMES].sort()).toEqual([
-      "best-decks-30d",
+      "best-decks-10d",
       "best-decks-all",
-      "matchup-data-30d",
+      "card-scores-10d",
+      "card-scores-all",
+      "historical-trends-10d",
+      "historical-trends-all",
+      "matchup-data-10d",
       "matchup-data-all",
       "meta-share-10d",
       "meta-share-20d",
       "meta-share-30d",
       "meta-share-all",
     ]);
-    expect(PREMIUM_WINDOWS).toEqual(["30d", "all"]);
+    expect(PREMIUM_WINDOWS).toEqual(["10d", "all"]);
   });
 
   it("resolves the premium directory inside the gitignored analysis out folder", () => {
     expect(PREMIUM_DIR.split(path.sep).slice(-3)).toEqual(["analysis", "out", "premium"]);
-    expect(premiumFilePath("best-decks-30d")).toBe(path.join(PREMIUM_DIR, "best-decks-30d.json"));
+    expect(premiumFilePath("best-decks-10d")).toBe(path.join(PREMIUM_DIR, "best-decks-10d.json"));
   });
 });
 
 describe("splitWindowArtefacts", () => {
-  it("puts the eight full artefacts in the premium files", () => {
+  it("puts the eight full deck artefacts in the premium files", () => {
     const { premiumFiles } = splitWindowArtefacts(artefacts());
 
-    expect(Object.keys(premiumFiles).sort()).toEqual([...PREMIUM_ARTEFACT_NAMES].sort());
+    expect(Object.keys(premiumFiles).sort()).toEqual([
+      "best-decks-10d",
+      "best-decks-all",
+      "matchup-data-10d",
+      "matchup-data-all",
+      "meta-share-10d",
+      "meta-share-20d",
+      "meta-share-30d",
+      "meta-share-all",
+    ]);
   });
 
-  it("keeps the 30d and all-time files out of the public files", () => {
+  it("keeps the 10d and since-expansion files out of the public files", () => {
     const { publicFiles } = splitWindowArtefacts(artefacts());
 
-    expect(Object.keys(publicFiles).some((key) => /-(30d|all).json$/.test(key))).toBe(false);
+    expect(Object.keys(publicFiles).some((key) => /-(10d|all).json$/.test(key))).toBe(false);
   });
 
-  it("carries the full 10d and 20d meta share and the 30d matchups into the premium files unchanged", () => {
+  it("carries the full meta share and the premium matchups into the premium files unchanged", () => {
     const input = artefacts();
     const { premiumFiles } = splitWindowArtefacts(input);
 
     expect(premiumFiles["meta-share-20d"]).toBe(render(input["20d"].metaShare));
-    expect(premiumFiles).not.toHaveProperty("matchup-data-20d");
+    expect(premiumFiles).not.toHaveProperty("matchup-data-30d");
     expect(premiumFiles["meta-share-10d"]).toBe(render(input["10d"].metaShare));
-    expect(premiumFiles["matchup-data-30d"]).toBe(render(input["30d"].matchupData));
+    expect(premiumFiles["matchup-data-10d"]).toBe(render(input["10d"].matchupData));
   });
 
-  it("leaves best-decks public and whole for 10d, 20d and the default", () => {
+  it("leaves best-decks public and whole for 20d, 30d and the default", () => {
     const input = artefacts();
     const { publicFiles } = splitWindowArtefacts(input);
 
-    expect(publicFiles[`${DIR}best-decks-10d.json`]).toBe(render(input["10d"].bestDecks));
+    expect(publicFiles[`${DIR}best-decks-30d.json`]).toBe(render(input["30d"].bestDecks));
     expect(publicFiles[`${DIR}best-decks-20d.json`]).toBe(render(input["20d"].bestDecks));
-    expect(publicFiles[`${DIR}best-decks.json`]).toBe(render(input["20d"].bestDecks));
+    expect(publicFiles[`${DIR}best-decks.json`]).toBe(render(input["30d"].bestDecks));
   });
 
-  it("publishes every deck's matchup rows in the 10d and 20d files", () => {
+  it("publishes every deck's matchup rows in the 20d and 30d files", () => {
     const input = artefacts();
-    const firstDeck = Object.keys(input["10d"].matchupData)[0];
-    (input["10d"].matchupData[firstDeck] as { winRate: number }[])[0].winRate = 0.61;
+    const firstDeck = Object.keys(input["20d"].matchupData)[0];
+    (input["20d"].matchupData[firstDeck] as { winRate: number }[])[0].winRate = 0.61;
     const { publicFiles } = splitWindowArtefacts(input);
 
-    expect(publicFiles[`${DIR}matchup-data-10d.json`]).toBe(render(input["10d"].matchupData));
+    expect(publicFiles[`${DIR}matchup-data-30d.json`]).toBe(render(input["30d"].matchupData));
     expect(publicFiles[`${DIR}matchup-data-20d.json`]).toBe(render(input["20d"].matchupData));
-    expect(publicFiles[`${DIR}matchup-data-10d.json`]).not.toBe(publicFiles[`${DIR}matchup-data-20d.json`]);
+    expect(publicFiles[`${DIR}matchup-data-30d.json`]).not.toBe(publicFiles[`${DIR}matchup-data-20d.json`]);
   });
 
   it("trims the public meta share to name, share and window games for the other decks", () => {
@@ -146,26 +159,26 @@ describe("splitWindowArtefacts", () => {
 
   it("chooses the free meta share decks from each window's own ranking", () => {
     const { publicFiles } = splitWindowArtefacts(artefacts());
-    const tenDay = JSON.parse(publicFiles[`${DIR}meta-share-10d.json`]);
+    const thirtyDay = JSON.parse(publicFiles[`${DIR}meta-share-30d.json`]);
     const twentyDay = JSON.parse(publicFiles[`${DIR}meta-share-20d.json`]);
     const keys = (shared: { decks: { name: string }[] }, name: string) =>
       Object.keys(shared.decks.find((entry) => entry.name === name) ?? {});
 
-    expect(keys(tenDay, "deck-0")).toEqual(["name", "share", "windowGames"]);
-    expect(keys(twentyDay, "deck-0")).toContain("delta");
-    expect(keys(tenDay, "deck-11")).toContain("delta");
-    expect(keys(twentyDay, "deck-11")).toEqual(["name", "share", "windowGames"]);
+    expect(keys(thirtyDay, "deck-0")).toContain("delta");
+    expect(keys(twentyDay, "deck-0")).toEqual(["name", "share", "windowGames"]);
+    expect(keys(thirtyDay, "deck-11")).toEqual(["name", "share", "windowGames"]);
+    expect(keys(twentyDay, "deck-11")).toContain("delta");
   });
 
   it("writes un-suffixed files that match the default window", () => {
     const { publicFiles } = splitWindowArtefacts(artefacts());
 
     for (const base of ["best-decks", "matchup-data", "meta-share"]) {
-      expect(publicFiles[`${DIR}${base}.json`]).toBe(publicFiles[`${DIR}${base}-20d.json`]);
+      expect(publicFiles[`${DIR}${base}.json`]).toBe(publicFiles[`${DIR}${base}-30d.json`]);
     }
   });
 
-  it("writes a suffixed public file for the 10d and 20d windows and no others", () => {
+  it("writes a suffixed public file for the 20d and 30d windows and no others", () => {
     const { publicFiles } = splitWindowArtefacts(artefacts());
 
     expect(Object.keys(publicFiles)).toHaveLength(9);

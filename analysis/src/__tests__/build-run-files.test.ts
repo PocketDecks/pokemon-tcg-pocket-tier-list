@@ -83,8 +83,8 @@ describe("buildRunFiles characterisation", () => {
   it("produces the recorded files byte for byte, in the recorded order", () => {
     const files = buildRunFiles({
       artefacts,
-      trends: [{ date: "2026-10-01", counts: { a: 1 } }],
-      cardScoresList: [{ name: "2 Mon 0", score: 1, popularity: 0.5 }],
+      trendsByWindow: { "10d": [], "20d": [], "30d": [{ date: "2026-10-01", counts: { a: 1 } }], all: [] },
+      cardScoresByWindow: { "10d": [], "20d": [], "30d": [{ name: "2 Mon 0", score: 1, popularity: 0.5 }], all: [] },
       today: TODAY,
       premiumDir: "/premium",
     });

@@ -13,7 +13,10 @@ vi.mock("../../../ads/ContentReadyContext", () => ({
   __esModule: true,
   useMarkContentReady: vi.fn(),
 }));
-vi.mock("../../../app/use-is-premium", () => ({ default: vi.fn(), usePremiumExpiry: vi.fn() }));
+vi.mock("../../../app/use-is-premium", () => ({ 
+  useAccountState: () => "guest",
+  windowAllowedForAccount: (_a: string, w: string) => w === "30d",
+default: vi.fn(), usePremiumExpiry: vi.fn() }));
 vi.mock("../../../app/premium-code", () => ({ loadPremiumCode: vi.fn() }));
 vi.mock("../../../contexts/AuthContext", () => ({ useAuth: vi.fn() }));
 

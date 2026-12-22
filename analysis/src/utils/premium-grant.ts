@@ -1,6 +1,6 @@
 import { parseArgs } from "node:util";
 
-import { ENTITLEMENT_COLLECTION, UID_PATTERN } from "../../../scripts/entitlement-contract.mjs";
+import { ENTITLEMENT_COLLECTION, LIFETIME_THRESHOLD_MS, UID_PATTERN } from "../../../scripts/entitlement-contract.mjs";
 
 export { ENTITLEMENT_COLLECTION };
 export const DEFAULT_GRANT_SOURCE = "manual";
@@ -41,6 +41,9 @@ const endOfDay = (value: string): Date => {
     date.getUTCMonth() + 1 === Number(month) &&
     date.getUTCDate() === Number(day);
   if (!valid) throw new Error(`--until must be YYYY-MM-DD, received "${value}"`);
+  if (date.getTime() >= LIFETIME_THRESHOLD_MS) {
+    throw new Error(`--until must be before 2100-01-01, received "${value}"; later grants count as lifetime access`);
+  }
   return date;
 };
 

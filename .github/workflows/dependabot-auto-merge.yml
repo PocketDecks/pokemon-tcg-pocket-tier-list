@@ -1,0 +1,76 @@
+name: Dependabot auto-merge
+
+on:
+  pull_request_target:
+    types:
+      - opened
+      - reopened
+      - synchronize
+      - ready_for_review
+
+permissions:
+  checks: read
+  contents: write
+  pull-requests: write
+
+jobs:
+  auto-merge:
+    if: github.event.pull_request.user.login == 'dependabot[bot]' && github.event.pull_request.draft == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+
+    steps:
+      - uses: dependabot/fetch-metadata@25dd0e34f4fe68f24cc83900b1fe3fe149efef98 # v3.1.0
+        id: metadata
+        with:
+          compat-lookup: true
+
+      - name: Decide eligibility
+        id: eligible
+        env:
+          UPDATE_TYPE: ${{ steps.metadata.outputs.update-type }}
+          DEPENDENCY_NAMES: ${{ steps.metadata.outputs.dependency-names }}
+          COMPATIBILITY_SCORE: ${{ steps.metadata.outputs.compatibility-score }}
+        run: |
+          case "$UPDATE_TYPE" in
+            *semver-major|"") echo "merge=false" >> "$GITHUB_OUTPUT"; exit 0 ;;
+          esac
+          if grep -qx 'pokemon-tcg-pocket-cards' <<< "$DEPENDENCY_NAMES"; then
+            echo "merge=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          score="${COMPATIBILITY_SCORE:-0}"
+          if [ -n "$score" ] && [ "$score" -gt 0 ] && [ "$score" -lt 80 ]; then
+            echo "merge=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          echo "merge=true" >> "$GITHUB_OUTPUT"
+
+      - name: Merge after required checks pass
+        if: steps.eligible.outputs.merge == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: |
+          required='["frontend","analysis","kofi","actionlint","premium","preview"]'
+          attempt=0
+          while [ "$attempt" -lt 45 ]; do
+            attempt=$((attempt + 1))
+            verdict=$(gh pr checks "$PR_NUMBER" --repo "$GITHUB_REPOSITORY" --json name,state | jq -r --argjson required "$required" '
+              map(select(.name as $name | $required | index($name))) as $checks |
+              if ($checks | length) < ($required | length) then "pending"
+              elif any($checks[]; .state == "IN_PROGRESS" or .state == "PENDING" or .state == "QUEUED") then "pending"
+              elif any($checks[]; .state != "SUCCESS") then "failed"
+              else "success" end
+            ')
+            if [ "$verdict" = "success" ]; then
+              gh pr merge "$PR_NUMBER" --repo "$GITHUB_REPOSITORY" --squash
+              exit 0
+            fi
+            if [ "$verdict" = "failed" ]; then
+              echo "Required checks failed; leaving pull request #$PR_NUMBER for human review."
+              exit 0
+            fi
+            sleep 30
+          done
+          echo "Required checks did not finish; leaving pull request #$PR_NUMBER for human review."

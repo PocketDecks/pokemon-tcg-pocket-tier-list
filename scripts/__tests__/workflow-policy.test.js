@@ -151,6 +151,7 @@ test("every job uses shared setup after checkout", () => {
     "preview.yml": { preview: ["root"] },
     "deploy.yml": { deploy: ["root", "analysis"] },
     "sync-pairings.yml": { sync: ["analysis"] },
+    "dependabot-auto-merge.yml": { "auto-merge": [] },
   };
   for (const [file, jobs] of Object.entries(expected)) {
     const workflow = loadYaml(".github", "workflows", file);
@@ -164,6 +165,10 @@ test("every job uses shared setup after checkout", () => {
           step.uses === "./.github/actions/setup" ? index : -1
         )
         .filter((index) => index >= 0);
+      if (workspaces.length === 0) {
+        assert.strictEqual(setupIndexes.length, 0, `${file}/${jobId} setup`);
+        continue;
+      }
       assert.ok(checkoutIndex >= 0, `${file}/${jobId} checkout`);
       assert.deepStrictEqual(
         setupIndexes.map((index) => steps[index].with?.workspace),
@@ -192,6 +197,7 @@ test("workflow names and job IDs match the layout", () => {
     { file: "preview.yml", name: "Preview", jobs: ["preview"] },
     { file: "deploy.yml", name: "Deploy", jobs: ["deploy"] },
     { file: "sync-pairings.yml", name: "Sync pairings", jobs: ["sync"] },
+    { file: "dependabot-auto-merge.yml", name: "Dependabot auto-merge", jobs: ["auto-merge"] },
   ];
   for (const { file, name, jobs } of workflows) {
     const workflow = loadYaml(".github", "workflows", file);
@@ -825,6 +831,7 @@ test("every job and the Firestore rules step set timeout-minutes", () => {
     "preview.yml": { preview: 25 },
     "deploy.yml": { deploy: 25 },
     "sync-pairings.yml": { sync: 15 },
+    "dependabot-auto-merge.yml": { "auto-merge": 25 },
   };
   for (const [file, jobs] of Object.entries(expected)) {
     const workflow = loadYaml(".github", "workflows", file);
@@ -854,6 +861,87 @@ test("build runs typecheck and lint before build:site", () => {
   assert.match(scripts["prebuild:site"], /generate-sitemap\.js/);
   assert.match(scripts["postbuild:site"], /verify-dist-html\.js/);
 });
+test("Dependabot auto-merge waits for green CI and excludes major or card-data updates", () => {
+  const workflow = loadYaml(".github", "workflows", "dependabot-auto-merge.yml");
+  assert.strictEqual(workflow.name, "Dependabot auto-merge");
+  assert.deepEqual(Object.keys(workflow.jobs), ["auto-merge"]);
+  const job = workflow.jobs["auto-merge"];
+  assert.strictEqual(
+    job.if,
+    "github.event.pull_request.user.login == 'dependabot[bot]' && github.event.pull_request.draft == false"
+  );
+  assert.deepEqual(
+    { ...workflow.permissions },
+    {
+      checks: "read",
+      contents: "write",
+      "pull-requests": "write",
+    }
+  );
+  const metadata = job.steps.find((step) =>
+    step.uses?.startsWith("dependabot/fetch-metadata@")
+  );
+  assert.strictEqual(
+    metadata.uses,
+    "dependabot/fetch-metadata@25dd0e34f4fe68f24cc83900b1fe3fe149efef98"
+  );
+  assert.strictEqual(metadata.with["compat-lookup"], true);
+
+  const eligibility = job.steps.find((step) => step.id === "eligible");
+  const decide = ({ updateType, dependencies = "semver", score = "0" }) =>
+    runWorkflowCommand({
+      command: eligibility.run,
+      env: {
+        UPDATE_TYPE: updateType,
+        DEPENDENCY_NAMES: dependencies,
+        COMPATIBILITY_SCORE: score,
+      },
+    });
+  assert.strictEqual(decide({ updateType: "version-update:semver-patch" }).workflowOutput.trim(), "merge=true");
+  assert.strictEqual(decide({ updateType: "version-update:semver-minor", score: "95" }).workflowOutput.trim(), "merge=true");
+  assert.strictEqual(decide({ updateType: "version-update:semver-major", score: "100" }).workflowOutput.trim(), "merge=false");
+  assert.strictEqual(decide({ updateType: "" }).workflowOutput.trim(), "merge=false");
+  assert.strictEqual(
+    decide({ updateType: "version-update:semver-patch", dependencies: "pokemon-tcg-pocket-cards" }).workflowOutput.trim(),
+    "merge=false"
+  );
+  assert.strictEqual(
+    decide({ updateType: "security-update:semver-patch", score: "79" }).workflowOutput.trim(),
+    "merge=false"
+  );
+
+  const merge = job.steps.find((step) => step.name === "Merge after required checks pass");
+  const runMerge = (conclusion) =>
+    runWorkflowCommand({
+      command: merge.run,
+      commandShims: {
+        gh: `printf '%s\\n' "gh $*" >> "$GH_LOG"\nif [ "$1" = pr ] && [ "$2" = checks ]; then printf '%s\\n' "$MOCK_CHECKS"; fi`,
+        jq: `exec "$JQ_BIN" "$@"`,
+        sleep: `printf '%s\\n' "sleep $*" >> "$GH_LOG"`,
+      },
+      env: {
+        PR_NUMBER: "42",
+        GITHUB_REPOSITORY: "PocketDecks/pokemon-tcg-pocket-tier-list",
+        JQ_BIN: jqBinary,
+        MOCK_CHECKS: JSON.stringify([
+          { name: "CI / frontend", state: "COMPLETED", conclusion },
+          { name: "CI / analysis", state: "COMPLETED", conclusion },
+          { name: "CI / kofi", state: "COMPLETED", conclusion },
+          { name: "CI / actionlint", state: "COMPLETED", conclusion },
+          { name: "CI / premium", state: "COMPLETED", conclusion },
+          { name: "Preview / preview", state: "COMPLETED", conclusion },
+          { name: "CodeRabbit", state: "COMPLETED", conclusion: "SKIPPING" },
+        ]),
+      },
+    });
+  const green = runMerge("SUCCESS");
+  assert.strictEqual(green.status, 0, green.stderr);
+  assert.match(green.ghLog, /gh pr merge 42 --repo PocketDecks\/pokemon-tcg-pocket-tier-list --squash/);
+  const failed = runMerge("FAILURE");
+  assert.strictEqual(failed.status, 0, failed.stderr);
+  assert.doesNotMatch(failed.ghLog, /gh pr merge/);
+});
+
 test("actionlint install checks the pinned archive hash with sha256sum", () => {
   const workflow = loadYaml(".github", "workflows", "ci.yml");
   const job = workflow.jobs.actionlint;

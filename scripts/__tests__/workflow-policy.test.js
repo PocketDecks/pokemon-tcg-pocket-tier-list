@@ -876,15 +876,15 @@ test("CI verifies the committed premium version before merge", () => {
   assert.ok(job, "ci.yml must contain the premium job");
   const condition = job.if;
   const repository = "PocketDecks/pokemon-tcg-pocket-tier-list";
-  const evaluate = (context) => {
-    const [first, second] = condition.split(" || ");
-    const [left, right] = first.trim().split(" != ");
-    const [repoKey, canonical] = second.trim().split(" == ");
-    return (
-      (context[left] ?? "") !== right.replaceAll("'", "") ||
-      (context[repoKey] ?? "") === (context[canonical] ?? canonical)
-    );
-  };
+  const terms = condition.split(" || ");
+  assert.strictEqual(terms.length, 2, "the condition must have exactly two terms");
+  const notPr = terms[0].trim().match(/^([a-zA-Z0-9_.]+) != '([^']+)'$/);
+  const sameRepo = terms[1].trim().match(/^([a-zA-Z0-9_.]+) == ([a-zA-Z0-9_.]+)$/);
+  assert.ok(notPr, `Unsupported condition term: ${terms[0]}`);
+  assert.ok(sameRepo, `Unsupported condition term: ${terms[1]}`);
+  const evaluate = (context) =>
+    (context[notPr[1]] ?? "") !== notPr[2] ||
+    (context[sameRepo[1]] ?? "") === (context[sameRepo[2]] ?? sameRepo[2]);
   assert.strictEqual(
     evaluate({
       "github.event_name": "pull_request",
@@ -907,4 +907,16 @@ test("CI verifies the committed premium version before merge", () => {
   assert.strictEqual(auth?.with?.credentials_json, "${{ secrets.FIREBASE_PREMIUM_VERIFIER }}");
   const verify = job.steps.find((step) => step.run?.includes("yarn verify:premium"));
   assert.strictEqual(verify?.["working-directory"], "analysis");
+  const ok = runWorkflowCommand({
+    command: verify.run,
+    commandShims: { yarn: `printf '%s\\n' "$*" >> "$GH_LOG"` },
+  });
+  assert.strictEqual(ok.status, 0, ok.stderr);
+  assert.strictEqual(ok.ghLog.trim(), "verify:premium");
+  const fail = runWorkflowCommand({
+    command: verify.run,
+    commandShims: { yarn: `printf '%s\\n' "$*" >> "$GH_LOG"\nexit 7` },
+  });
+  assert.notStrictEqual(fail.status, 0);
+  assert.strictEqual(fail.ghLog.trim(), "verify:premium");
 });

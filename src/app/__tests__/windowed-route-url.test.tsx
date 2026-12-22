@@ -90,32 +90,30 @@ describe("windowed route URLs", () => {
     expect(screen.getByRole("button", { name: "10d" })).toHaveAttribute("aria-pressed", "true");
   });
 
-  it("keeps the view query alongside the window on the expansion list", () => {
-    renderRoute(<ExpansionListPage />, "/expansion-list/?view=packs&window=20d", "20d");
+  it("adds the selected window beside the view query on the expansion list", () => {
+    renderRoute(<ExpansionListPage />, "/expansion-list/?view=packs", "20d");
 
-    expect(screen.getByTestId("search")).toHaveTextContent("view=packs");
-    expect(screen.getByTestId("search")).toHaveTextContent("window=20d");
+    expect(screen.getByTestId("search").textContent).toBe("?view=packs&window=20d");
     expect(screen.getByRole("group", { name: "Time window" })).toBeInTheDocument();
   });
 
-  it("keeps the pack query alongside the window on an expansion page", () => {
+  it("adds the selected window beside the pack query on an expansion page", () => {
     renderRoute(
       <Routes>
         <Route path="/expansion-list/:expansionId" element={<ExpansionPage />} />
       </Routes>,
-      "/expansion-list/c1?pack=mewtwo&window=20d",
+      "/expansion-list/c1?pack=mewtwo",
       "20d"
     );
 
-    expect(screen.getByTestId("search")).toHaveTextContent("pack=mewtwo");
-    expect(screen.getByTestId("search")).toHaveTextContent("window=20d");
+    expect(screen.getByTestId("search").textContent).toBe("?pack=mewtwo&window=20d");
     expect(screen.getByRole("group", { name: "Time window" })).toBeInTheDocument();
   });
 
   it("syncs a non-default window on the landing page", () => {
-    renderRoute(<LandingPage />, "/?window=20d", "20d");
+    renderRoute(<LandingPage />, "/", "20d");
 
-    expect(screen.getByTestId("search")).toHaveTextContent("?window=20d");
+    expect(screen.getByTestId("search").textContent).toBe("?window=20d");
   });
 
   it("removes the window parameter when the default window is selected", () => {

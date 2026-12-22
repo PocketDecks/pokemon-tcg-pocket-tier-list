@@ -14,7 +14,7 @@ To pick up new listings, run the scraper from `analysis/`:
 yarn sync-pairings
 ```
 
-The sync covers sets with Limitless deck pages from A1 through B4a. Promo packs `PA` and `PB` have no deck page. The scraper maps `A4b` to `A4a`. It rejects a set page that matches another set's page, because two sets never share a page.
+The sync covers sets with Limitless deck pages, from A1 through the newest standard set. Promo packs have no deck page. The scraper maps `A4b` to `A4a`. It rejects a set page that matches another set's page, because two sets never share a page.
 
 A few archetypes never appear on Limitless. Those are seeded in `SEEDED_ARCHETYPES` in the matcher so a rebuild does not lose them. Add to that list if a real deck has no listing anywhere on the site.
 
@@ -38,7 +38,7 @@ When a row could resolve to more than one printing, the one in the set the slug 
 
 ## Preparing for a new expansion
 
-`EXPANSION_RELEASE_DATE` in `settings.ts` is derived, not hand-edited. It reads the newest dated expansion from the `pokemon-tcg-pocket-cards` package, skipping reprint sets and promo sets with no date. Bumping the package version is what moves the window.
+`EXPANSION_RELEASE_DATE` in `settings.ts` is derived, not hand-edited. It reads the newest dated expansion from the `pokemon-tcg-pocket-cards` package, skipping deluxe reprint sets, special packs and promo pools. Bumping the package version is what moves the window.
 
 Four things ride on that date. It filters out decks played before the set launched, sets the score weights that ramp over the first four weeks after the release, skips any shard whose newest deck predates it, and ramps the per-window archetype floors. Windows anchor on the newest deck date, so stale raw data still fills them; the release date narrows the field to the new format.
 

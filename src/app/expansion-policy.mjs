@@ -4,12 +4,19 @@ export const DELUXE_EXPANSION_IDS = new Set(["a4b", "b4b"]);
 // is not listed as its own expansion and never counts as the newest set.
 export const SPECIAL_PACK_EXPANSION_IDS = new Set(["sp1"]);
 
+const PROMO_EXPANSION_ID = /^p[a-z]$/;
+
 export const isListedExpansion = (expansion) =>
   !DELUXE_EXPANSION_IDS.has(expansion.id) && !SPECIAL_PACK_EXPANSION_IDS.has(expansion.id);
 
 export const newestExpansion = (list) =>
   list
-    .filter((expansion) => isListedExpansion(expansion) && expansion.release_date)
+    .filter(
+      (expansion) =>
+        isListedExpansion(expansion) &&
+        expansion.release_date &&
+        !PROMO_EXPANSION_ID.test(expansion.id)
+    )
     .reduce(
       (newest, expansion) =>
         !newest ||
@@ -21,4 +28,4 @@ export const newestExpansion = (list) =>
     );
 
 export const expansionCode = (id) =>
-  /^p[a-z]$/.test(id) ? id.toUpperCase() : id.charAt(0).toUpperCase() + id.slice(1);
+  PROMO_EXPANSION_ID.test(id) ? id.toUpperCase() : id.charAt(0).toUpperCase() + id.slice(1);

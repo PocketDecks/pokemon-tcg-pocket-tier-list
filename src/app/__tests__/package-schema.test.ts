@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import rawCards from "pokemon-tcg-pocket-cards/data/v5/cards.core.min.json";
-import rawExpansions from "pokemon-tcg-pocket-cards/data/v5/expansions.min.json";
+import rawCards from "pokemon-tcg-pocket-cards-core";
+import rawExpansions from "pokemon-tcg-pocket-cards-core/expansions";
 import { CARDS } from "../cards-api";
 import type { ExpansionType } from "../use-expansions";
 import { RAW_CARDS, ALL_EXPANSIONS } from "../constants";
@@ -146,7 +146,7 @@ describe("frontend expansion payload", () => {
     expect(summariseExpansion(expansionById("pc"))).toEqual({
       id: "pc",
       name: "Promo-C",
-      release_date: null,
+      release_date: "2026-11-01",
       total_cards: 13,
       packs: [{ id: "pc-booster", name: "Booster" }],
     });

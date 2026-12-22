@@ -1,6 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { randomUUID } from "node:crypto";
+import { createRequire } from "node:module";
 import { isMainModule } from "./is-main-module.mjs";
 import sharp from "sharp";
 import { deckNameToIconIds } from "./deck-name.mjs";
@@ -150,13 +151,9 @@ export const generateThumbnails = async ({ decks, imageById, outDir }) => {
 
 const main = async () => {
   const cwd = process.cwd();
+  const require = createRequire(import.meta.url);
   const decks = loadThumbDecks(path.join(cwd, "public", "data"));
-  const cards = JSON.parse(
-    fs.readFileSync(
-      path.join(cwd, "node_modules", "pokemon-tcg-pocket-cards", "data", "v5", "cards.core.min.json"),
-      "utf8"
-    )
-  );
+  const cards = require("pokemon-tcg-pocket-cards-core");
   const imageById = new Map(cards.map((card) => [card.id.toLowerCase(), card.image]));
   const outDir = path.join(cwd, "public", "thumbs", `v${DECK_THUMB_VERSION}`);
   const generated = await generateThumbnails({ decks, imageById, outDir });

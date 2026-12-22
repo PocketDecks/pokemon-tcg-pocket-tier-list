@@ -99,6 +99,9 @@ const loadDecks = (dataDir = DATA_DIR) => {
 const loadArchive = (dataDir = DATA_DIR) =>
   JSON.parse(fs.readFileSync(path.join(dataDir, "deck-archive.json"), "utf8"));
 
+const loadCardScores = (dataDir = DATA_DIR) =>
+  JSON.parse(fs.readFileSync(path.join(dataDir, "card-scores.json"), "utf8"));
+
 const cardlessDeckSlugs = (decks = loadDecks()) =>
   new Set(decks.filter((deck) => firstBestListCardId(deck) === null).map((deck) => deckSlug(deck.name)));
 
@@ -121,5 +124,6 @@ module.exports = {
   deckDetailEntries,
   loadDecks,
   loadArchive,
+  loadCardScores,
   cardlessDeckSlugs,
 };

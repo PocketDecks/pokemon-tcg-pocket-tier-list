@@ -514,6 +514,30 @@ test("findExpansionListIssues needs the newest set and rejects deluxe packs", ()
   ]);
 });
 
+test("findExpansionListIssues checks the newest scored expansion", () => {
+  const list = [
+    { id: "b4a", name: "Team Rocket's Ambition", release_date: "2026-08-27", packs: [{ id: "b4a-booster", image: "https://example.test/packs/b4a-booster.webp" }] },
+    { id: "c2", name: "Legend of the Silver Ocean", release_date: "2026-12-16", packs: [{ id: "c2-booster", image: "https://example.test/packs/c2-booster.webp" }] },
+  ];
+  const scores = [{ name: "1 Card B4a 001" }];
+  const enToggle = '<button type="button" aria-pressed="true">Expansions</button><button type="button" aria-pressed="false">Packs</button>';
+  const jaToggle = '<button type="button" aria-pressed="true">拡張パック</button><button type="button" aria-pressed="false">ブースターパック</button>';
+  const b4a = '<img src="https://example.test/packs/b4a-booster.webp">';
+  const c2 = '<img src="https://example.test/packs/c2-booster.webp">';
+  const good = makeDist({
+    "expansion-list/index.html": `${enToggle}${b4a}`,
+    "ja/expansion-list/index.html": `${jaToggle}${b4a}`,
+  });
+  const unscoredOnly = makeDist({
+    "expansion-list/index.html": `${enToggle}${c2}`,
+    "ja/expansion-list/index.html": `${jaToggle}${c2}`,
+  });
+  assert.deepEqual(findExpansionListIssues(good, list, scores), []);
+  assert.deepEqual(findExpansionListIssues(unscoredOnly, list, scores), [
+    "expansion-list/index.html: missing the newest set /packs/b4a-",
+  ]);
+});
+
 test("findExpansionListIssues requires the Expansions option pressed on both list pages", () => {
   const list = [
     { id: "b4a", name: "Team Rocket's Ambition", release_date: "2026-08-27", packs: [{ id: "b4a-booster", image: "https://example.test/packs/b4a-booster.webp" }] },

@@ -1,6 +1,6 @@
 import { expectTypeOf } from "vitest";
-import type { PokemonTCGPocketCardsV5CoreSchema } from "pokemon-tcg-pocket-cards/core";
-import type { PokemonTCGPocketExpansionsV5Schema } from "pokemon-tcg-pocket-cards/expansions";
+import type { PokemonTCGPocketCardsV5CoreSchema } from "pokemon-tcg-pocket-cards-core";
+import type { PokemonTCGPocketExpansionsV5Schema } from "pokemon-tcg-pocket-cards-core/expansions";
 import type { RawCardType } from "../cards-api";
 import type { ExpansionType, PackType } from "../use-expansions";
 import type { RAW_CARDS, ALL_EXPANSIONS } from "../constants";

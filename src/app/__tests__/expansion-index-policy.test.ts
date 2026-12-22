@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import expansions from "pokemon-tcg-pocket-cards/data/v5/expansions.min.json";
+import expansions from "pokemon-tcg-pocket-cards-core/expansions";
 import decks from "../../../public/data/best-decks.json";
 import { expansionIndexPolicy, MIN_INDEXED_EXPANSION_CARDS } from "../expansion-index-policy.mjs";
 import { newestCoveredExpansion } from "../expansion-feed.mjs";
@@ -90,14 +90,15 @@ describe("expansion index policy", () => {
     expect(result.isIndexable("c1")).toBe(false);
   });
 
-  it("indexes C1 and B4 in the shipped data, and not B4a", () => {
+  it("indexes C2 and C1 in the shipped data, and not B4a", () => {
     const result = expansionIndexPolicy(expansions, decks);
-    expect(result.newest?.id).toBe("c1");
-    expect(result.previous?.id).toBe("b4");
+    expect(result.newest?.id).toBe("c2");
+    expect(result.previous?.id).toBe("c1");
+    expect(result.isIndexable("c2")).toBe(true);
     expect(result.isIndexable("c1")).toBe(true);
     expect(result.isIndexable("b4a")).toBe(false);
     const indexable = expansions.map((expansion) => expansion.id).filter((id) => result.isIndexable(id));
-    expect(indexable).toEqual(["b4", "c1"]);
+    expect(indexable).toEqual(["c1", "c2"]);
   });
 });
 

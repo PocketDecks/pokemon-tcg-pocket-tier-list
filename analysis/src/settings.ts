@@ -9,7 +9,14 @@ export const DELUXE_SET_IDS = new Set(["a4b", "b4b"]);
 // deck shards treat it as the current expansion.
 export const SPECIAL_PACK_SET_IDS = new Set(["sp1"]);
 
-export const EXCLUDED_SET_IDS = new Set([...DELUXE_SET_IDS, ...SPECIAL_PACK_SET_IDS]);
+// Promo pools carry dates in the package but do not open a format window.
+export const PROMO_SET_IDS = new Set(["pa", "pb", "pc"]);
+
+export const EXCLUDED_SET_IDS = new Set([
+  ...DELUXE_SET_IDS,
+  ...SPECIAL_PACK_SET_IDS,
+  ...PROMO_SET_IDS,
+]);
 
 const FALLBACK_RELEASE_DATE = new Date("2026-08-27");
 

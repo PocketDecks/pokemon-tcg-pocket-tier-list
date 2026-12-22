@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import expansions from "pokemon-tcg-pocket-cards/data/v5/expansions.json";
+import expansions from "pokemon-tcg-pocket-cards-core/expansions";
 import {
   DELUXE_EXPANSION_IDS,
   expansionCode,

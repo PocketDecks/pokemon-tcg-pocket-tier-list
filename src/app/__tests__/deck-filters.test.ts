@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
+  attackingEnergiesForLists,
+  builtOnEnergiesForLists,
   cardToCount,
   cardToId,
   deckNameToIconIds,
@@ -10,6 +12,7 @@ import {
   matchesEnergy,
   matchesExFilter,
   matchesTypeFilter,
+  pokemonTypesForLists,
 } from "../deck-filters";
 
 // a1-001 Bulbasaur (Grass, not ex), a1-219 Erika (Trainer),
@@ -207,6 +210,23 @@ describe("matchesExFilter", () => {
     expect(
       matchesExFilter(["2:a1-001", "1:a1-219"], false)
     ).toBe(true);
+  });
+});
+
+describe("choice lists over unresolved card ids", () => {
+  it("derives every dropdown option from resolvable lists only", () => {
+    const valid = [["2:a1-001", "1:a1-219"]];
+    const withUnresolved = [...valid, ["2:c99-001"]];
+
+    expect(attackingEnergiesForLists(withUnresolved)).toEqual(
+      attackingEnergiesForLists(valid)
+    );
+    expect(builtOnEnergiesForLists(withUnresolved)).toEqual(
+      builtOnEnergiesForLists(valid)
+    );
+    expect(pokemonTypesForLists(withUnresolved)).toEqual(
+      pokemonTypesForLists(valid)
+    );
   });
 });
 

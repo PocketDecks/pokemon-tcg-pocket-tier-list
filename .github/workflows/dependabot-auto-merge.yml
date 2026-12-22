@@ -52,15 +52,15 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           PR_NUMBER: ${{ github.event.pull_request.number }}
         run: |
-          required='["CI / frontend","CI / analysis","CI / kofi","CI / actionlint","CI / premium","Preview / preview"]'
+          required='["frontend","analysis","kofi","actionlint","premium","preview"]'
           attempt=0
           while [ "$attempt" -lt 45 ]; do
             attempt=$((attempt + 1))
-            verdict=$(gh pr checks "$PR_NUMBER" --repo "$GITHUB_REPOSITORY" --json name,state,conclusion | jq -r --argjson required "$required" '
+            verdict=$(gh pr checks "$PR_NUMBER" --repo "$GITHUB_REPOSITORY" --json name,state | jq -r --argjson required "$required" '
               map(select(.name as $name | $required | index($name))) as $checks |
               if ($checks | length) < ($required | length) then "pending"
-              elif any($checks[]; .state != "COMPLETED") then "pending"
-              elif any($checks[]; .conclusion != "SUCCESS") then "failed"
+              elif any($checks[]; .state == "IN_PROGRESS" or .state == "PENDING" or .state == "QUEUED") then "pending"
+              elif any($checks[]; .state != "SUCCESS") then "failed"
               else "success" end
             ')
             if [ "$verdict" = "success" ]; then

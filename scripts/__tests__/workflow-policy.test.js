@@ -911,11 +911,29 @@ test("Dependabot auto-merge waits for green CI and excludes major or card-data u
   );
 
   const merge = job.steps.find((step) => step.name === "Merge after required checks pass");
-  const runMerge = (conclusion) =>
+  const ghChecksShim = [
+    String.raw`printf '%s\n' "gh $*" >> "$GH_LOG"`,
+    'if [ "$1" = pr ] && [ "$2" = checks ]; then',
+    '  json_fields=""',
+    '  while [ "$#" -gt 0 ]; do',
+    '    if [ "$1" = --json ]; then json_fields="$2"; fi',
+    '    shift',
+    '  done',
+    '  for field in ${json_fields//,/ }; do',
+    '    case " $VALID_FIELDS " in',
+    '      *" $field "*) ;;',
+    String.raw`      *) echo "Unknown JSON field: \"$field\"" >&2; exit 1 ;;`,
+    '    esac',
+    '  done',
+    String.raw`  printf '%s\n' "$MOCK_CHECKS"`,
+    "fi",
+  ].join("\n");
+  const requiredNames = ["frontend", "analysis", "kofi", "actionlint", "premium", "preview"];
+  const runMerge = (state, requiredState = state) =>
     runWorkflowCommand({
       command: merge.run,
       commandShims: {
-        gh: `printf '%s\\n' "gh $*" >> "$GH_LOG"\nif [ "$1" = pr ] && [ "$2" = checks ]; then printf '%s\\n' "$MOCK_CHECKS"; fi`,
+        gh: ghChecksShim,
         jq: `exec "$JQ_BIN" "$@"`,
         sleep: `printf '%s\\n' "sleep $*" >> "$GH_LOG"`,
       },
@@ -923,23 +941,30 @@ test("Dependabot auto-merge waits for green CI and excludes major or card-data u
         PR_NUMBER: "42",
         GITHUB_REPOSITORY: "PocketDecks/pokemon-tcg-pocket-tier-list",
         JQ_BIN: jqBinary,
+        VALID_FIELDS: "bucket completedAt description event link name startedAt state workflow",
         MOCK_CHECKS: JSON.stringify([
-          { name: "CI / frontend", state: "COMPLETED", conclusion },
-          { name: "CI / analysis", state: "COMPLETED", conclusion },
-          { name: "CI / kofi", state: "COMPLETED", conclusion },
-          { name: "CI / actionlint", state: "COMPLETED", conclusion },
-          { name: "CI / premium", state: "COMPLETED", conclusion },
-          { name: "Preview / preview", state: "COMPLETED", conclusion },
-          { name: "CodeRabbit", state: "COMPLETED", conclusion: "SKIPPING" },
+          ...requiredNames.map((name) => ({
+            name,
+            state: name === "frontend" ? requiredState : state,
+          })),
+          { name: "Deploy Preview", state: "SUCCESS" },
+          { name: "CodeRabbit", state: "SKIPPED" },
         ]),
       },
     });
   const green = runMerge("SUCCESS");
   assert.strictEqual(green.status, 0, green.stderr);
+  assert.match(green.ghLog, /gh pr checks 42 --repo PocketDecks\/pokemon-tcg-pocket-tier-list --json name,state/);
   assert.match(green.ghLog, /gh pr merge 42 --repo PocketDecks\/pokemon-tcg-pocket-tier-list --squash/);
+  const pending = runMerge("SUCCESS", "IN_PROGRESS");
+  assert.strictEqual(pending.status, 0, pending.stderr);
+  assert.doesNotMatch(pending.ghLog, /gh pr merge/);
   const failed = runMerge("FAILURE");
   assert.strictEqual(failed.status, 0, failed.stderr);
   assert.doesNotMatch(failed.ghLog, /gh pr merge/);
+  const skippedRequired = runMerge("SUCCESS", "SKIPPED");
+  assert.strictEqual(skippedRequired.status, 0, skippedRequired.stderr);
+  assert.doesNotMatch(skippedRequired.ghLog, /gh pr merge/);
 });
 
 test("actionlint install checks the pinned archive hash with sha256sum", () => {

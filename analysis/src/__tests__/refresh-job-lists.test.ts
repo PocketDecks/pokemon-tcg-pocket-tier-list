@@ -52,6 +52,7 @@ describe("refresh job file lists", () => {
       "src/data/deck-hub-slugs.json",
       "src/app/last-updated.ts",
       "public/data/deck-archive.json",
+      "scripts/data/era-memberships.json",
       "firebase.json",
       "public/data/data-version.json",
       "public/data/historical-trends.json",

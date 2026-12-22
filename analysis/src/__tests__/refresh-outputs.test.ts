@@ -33,6 +33,7 @@ const fixture = (): string => {
   put(root, "public/og/deck/kept.png", "kept image");
   put(root, "public/data/hubs/old.json", "old hub");
   put(root, "public/data/data-version.json", "old version");
+  put(root, "scripts/data/era-memberships.json", "base manifest");
   put(root, "src/app/last-updated.ts", "old timestamp");
   put(root, "notes.txt", "human");
   put(root, "analysis/data/decks/canary", "raw");
@@ -47,6 +48,7 @@ const generate = (scratch: string): void => {
   put(scratch, "public/og/deck/new.png", "new image");
   fs.rmSync(path.join(scratch, "public/og/deck/old.png"));
   put(scratch, "public/data/hubs/new.json", "new hub");
+  put(scratch, "scripts/data/era-memberships.json", "generated manifest");
   put(scratch, "src/app/last-updated.ts", "new timestamp");
   put(scratch, "analysis/out/premium/best-decks-10d.json", "new premium");
 };
@@ -107,10 +109,12 @@ describe("refresh scratch worktree", () => {
       "public/data/hubs/new.json",
       "public/og/deck/new.png",
       "public/og/deck/old.png",
+      "scripts/data/era-memberships.json",
       "src/app/last-updated.ts",
     ]);
     expect(git(root, "diff", "--cached", "--name-only").split("\n").sort()).toEqual(staged);
     expect(read(root, "analysis/src/data/limitless-decks.json")).toBe("generated");
+    expect(read(root, "scripts/data/era-memberships.json")).toBe("generated manifest");
     expect(fs.existsSync(path.join(root, "public/og/deck/old.png"))).toBe(false);
     expect(read(root, "public/og/deck/kept.png")).toBe("kept image");
     expect(read(root, "notes.txt")).toBe("human");
@@ -170,6 +174,7 @@ describe("refresh scratch worktree", () => {
       "public/data/hubs/new.json",
       "public/og/deck/new.png",
       "public/og/deck/old.png",
+      "scripts/data/era-memberships.json",
     ]);
   });
 

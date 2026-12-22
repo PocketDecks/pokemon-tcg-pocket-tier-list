@@ -237,6 +237,15 @@ test("era boundaries skip special packs sharing a release date", () => {
   assert.deepEqual(eras, [{ id: "c1", start: "2026-10-29", end: null }]);
 });
 
+test("era boundaries skip promo sets sharing the published field", () => {
+  const eras = eraBoundaries([
+    { id: "pb", release_date: "2025-10-30" },
+    { id: "c1", release_date: "2026-10-29" },
+    { id: "pc", release_date: "2026-11-01" },
+  ]);
+  assert.deepEqual(eras, [{ id: "c1", start: "2026-10-29", end: null }]);
+});
+
 test("one publish per era keeps the last deck file inside the era", () => {
   const eras = [
     { id: "b4a", start: "2026-08-27", end: "2026-10-29" },

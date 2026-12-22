@@ -1,4 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
+import { ALL_EXPANSIONS } from "../constants";
+import { expansionCode, newestExpansion } from "../expansion-policy.mjs";
 import { buildShareContextLine } from "../share-context";
 
 vi.mock("../last-updated", () => ({
@@ -19,8 +21,10 @@ describe("buildShareContextLine", () => {
   });
 
   it("passes the newest expansion code to the all-time window label", () => {
+    const newest = newestExpansion(ALL_EXPANSIONS);
+    const expected = newest ? expansionCode(newest.id) : "";
     const t = vi.fn((key: string) => key);
     buildShareContextLine(t, "en", "all");
-    expect(t).toHaveBeenCalledWith("window.all", { id: "C1" });
+    expect(t).toHaveBeenCalledWith("window.all", { id: expected });
   });
 });

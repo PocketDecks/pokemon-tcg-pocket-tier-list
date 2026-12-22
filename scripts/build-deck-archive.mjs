@@ -196,9 +196,14 @@ export const variantStateFromHubs = (hubs) => {
   return state;
 };
 
+const PROMO_EXPANSION_ID = /^p[a-z]$/;
+
 export const eraBoundaries = (expansions) =>
   expansions
-    .filter((expansion) => expansion.release_date && isListedExpansion(expansion))
+    .filter(
+      (expansion) =>
+        expansion.release_date && isListedExpansion(expansion) && !PROMO_EXPANSION_ID.test(expansion.id)
+    )
     .sort((a, b) => a.release_date.localeCompare(b.release_date))
     .map((expansion, index, list) => ({
       id: expansion.id,

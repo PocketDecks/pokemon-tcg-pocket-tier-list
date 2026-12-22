@@ -26,6 +26,10 @@ test("hub display names come from the latest variant's lead card in every archiv
     "Mega Altaria ex"
   );
   assert.equal(hubDisplayName([entry("Abomasnow-A2a-021&Arceus ex-A2a-071", "2025-05-12", "2026-01-31")]), "Abomasnow");
+  assert.equal(
+    hubDisplayName([entry("mega-mewtwo-y-ex-p-c-002&giratina-ex-a2b-035", "2026-01-01", "2026-09-01")]),
+    "Mega Mewtwo Y ex"
+  );
 });
 
 test("hub display name is empty when there are no variants", () => {
@@ -49,6 +53,8 @@ test("archetype keys remove the lead card id only", () => {
   );
   assert.equal(deckArchetypeSlug("umbreon-c1-084&hydreigon-b1-157"), "umbreon");
   assert.equal(deckArchetypeSlug("garchomp"), "garchomp");
+  assert.equal(deckArchetypeSlug("mega-mewtwo-y-ex-p-c-002&giratina-ex-a2b-035"), "mega-mewtwo-y-ex");
+  assert.equal(deckArchetypeSlug("malamar-p-c-005"), "malamar");
 });
 
 test("variant slugs retain every card id", () => {

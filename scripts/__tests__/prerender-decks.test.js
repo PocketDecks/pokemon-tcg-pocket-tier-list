@@ -18,6 +18,10 @@ test("friendlyName orders ex card first, joining with ' & '", () => {
     friendlyName("venusaur-a1-004&bulbasaur-a1-001"),
     "Venusaur & Bulbasaur"
   );
+  assert.strictEqual(
+    friendlyName("mega-mewtwo-y-ex-p-c-002&giratina-ex-a2b-035"),
+    "Mega Mewtwo Y ex & Giratina ex"
+  );
 });
 
 test("slugFor matches the DecksContext route id formula", () => {

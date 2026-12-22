@@ -109,7 +109,7 @@ describe("TierListPage with an unresolved card id", () => {
 
     stubFeed(healthy);
     const { unmount } = renderWithProvider();
-    await waitFor(() => expect(screen.getAllByTestId("deck-card-tile")).toHaveLength(30));
+    await waitFor(() => expect(screen.getAllByTestId("deck-card-tile")).toHaveLength(healthy.length));
     const healthyHrefs = tileHrefs();
     const healthyOptions = optionValues();
     expect(healthyOptions.some((values) => values.length > 0)).toBe(true);
@@ -131,7 +131,7 @@ describe("TierListPage with an unresolved card id", () => {
     stubFeed(corrupted);
     renderWithProvider();
 
-    await waitFor(() => expect(screen.getAllByTestId("deck-card-tile")).toHaveLength(30));
+    await waitFor(() => expect(screen.getAllByTestId("deck-card-tile")).toHaveLength(healthy.length));
     expect(tileHrefs()).toEqual(healthyHrefs);
     expect(screen.queryByRole("alert")).toBeNull();
     const faultOptions = optionValues();

@@ -17,6 +17,7 @@ import {
 } from "../hub-content";
 import type { FullDeckType } from "../../../app/deck-types";
 import type { HubVariantRecord } from "../../../app/use-hub-file";
+import umbreonHub from "../../../../public/data/hubs/umbreon.json";
 
 const record = (overrides: Partial<HubVariantRecord> & { variant: string }): HubVariantRecord => ({
   name: overrides.variant,
@@ -321,6 +322,15 @@ describe("frozen era publishes", () => {
     expect(archiveErasForRecord(legacy, eras)).toEqual([]);
     expect(visibleArchiveRecords([legacy], "b4a", eras)).toEqual([]);
     expect(visibleArchiveRecords([legacy], "c1", eras)).toEqual([]);
+  });
+
+  it("shows only the retained C1 Umbreon variant from the published hub", () => {
+    const visible = visibleArchiveRecords(
+      umbreonHub.variants,
+      "c1",
+      eras
+    );
+    expect(visible.map((entry) => entry.variant)).toEqual(["umbreon-c1-084&greninja-a1-089"]);
   });
 
   it("ignores era markers that are absent from the current era list", () => {

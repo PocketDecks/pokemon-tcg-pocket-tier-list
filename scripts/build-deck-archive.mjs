@@ -268,6 +268,13 @@ const storedEraIds = (state) => {
   return ids;
 };
 
+export const replaceEraSightings = (state, sightings) => {
+  for (const [variant, record] of state) {
+    record.eras = sightings.get(variant) ?? [];
+  }
+  return state;
+};
+
 export const missingStoredEras = (state, archive, eras) => {
   if (eras.length === 0) return [];
   const marked = storedEraIds(state);
@@ -487,10 +494,7 @@ const main = () => {
         liveDecks,
         calendarEnd
       );
-      for (const [variant, record] of state) {
-        const eraSightings = sightings.get(variant);
-        if (eraSightings !== undefined && eraSightings.length > 0) record.eras = eraSightings;
-      }
+      replaceEraSightings(state, sightings);
     }
   } else {
     const eras = eraBoundaries(readExpansions());

@@ -16,6 +16,7 @@ const {
   hubFilesFromState,
   listCardIds,
   missingStoredEras,
+  replaceEraSightings,
   routineEraId,
   variantErasFromSnapshots,
   variantStateFromHubs,
@@ -304,6 +305,30 @@ test("routine era selection without expansion data rejects a missing latest publ
     () => routineEraId(stripped, [], "2026-12-11", archive),
     /missing era for 2026-12-11/
   );
+});
+
+test("full era rebuild clears memberships absent from every retained publication", () => {
+  const state = new Map([
+    ["alpha-b1-001", { eras: [{ era: "c1", date: "2026-12-11" }] }],
+    ["ghost-b1-002", { eras: [{ era: "c1", date: "2026-12-11" }] }],
+  ]);
+  replaceEraSightings(
+    state,
+    new Map([["alpha-b1-001", [{ era: "c1", date: "2026-12-13" }]]])
+  );
+  assert.deepEqual(state.get("alpha-b1-001").eras, [{ era: "c1", date: "2026-12-13" }]);
+  assert.deepEqual(state.get("ghost-b1-002").eras, []);
+
+  const archive = [...state.keys()].map((variant) => ({
+    variant,
+    hub: "alpha",
+    name: variant,
+    firstSeen: "2026-12-11",
+    lastSeen: "2026-12-13",
+  }));
+  const hub = hubFilesFromState(archive, state).get("alpha");
+  assert.equal(hub.variants.find((entry) => entry.variant === "ghost-b1-002").eras, undefined);
+  assert.deepEqual(Object.keys(eraHashes(state)), ["c1"]);
 });
 
 test("routine era update replaces current membership and retains closed eras", () => {

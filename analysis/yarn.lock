@@ -1584,10 +1584,10 @@ picomatch@^4.0.3, picomatch@^4.0.4, picomatch@^4.0.7:
   resolved "https://registry.yarnpkg.com/picomatch/-/picomatch-4.0.7.tgz#6313360034ccb36b3dc61ecbdff78121f90fe21f"
   integrity sha512-qcJu88Q2IWqJsDD529JKMdwGm/dvInW4HvQnRwiH9JtihJvzGOscDtHE3x1pBKeUOTysQ8kVmLnJ2kJu7yhcGA==
 
-pokemon-tcg-pocket-cards@^5.6.1:
-  version "5.6.1"
-  resolved "https://registry.yarnpkg.com/pokemon-tcg-pocket-cards/-/pokemon-tcg-pocket-cards-5.6.1.tgz#0cd2d5befb0f7b7bd2b133cf14c46c21486cad6a"
-  integrity sha512-BMA5U8JzVRkC0+hlk3UDGT6y9+oFttELxPFhzC0GcjISEyFZDJ7XfA+So9Fzd21TMFswtxTqnDGsq+BW0vFggQ==
+pokemon-tcg-pocket-cards@^5.7.0:
+  version "5.7.0"
+  resolved "https://registry.yarnpkg.com/pokemon-tcg-pocket-cards/-/pokemon-tcg-pocket-cards-5.7.0.tgz#ac8fcb182ba19b2daf964d1d8f1bdc96ba6ed8bd"
+  integrity sha512-KGJ/3EAyVDWCVwPWG/SwbIlbG7k55Vn8BWwLklTVEenyKYmWonRwiYBLP1nRPvJ4ssmEt1r0Uc1drfFe15AjuQ==
 
 postcss@^8.5.6:
   version "8.5.28"

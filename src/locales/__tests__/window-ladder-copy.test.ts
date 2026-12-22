@@ -14,8 +14,12 @@ describe("window ladder copy", () => {
     expect(en.a11y.lockedOptionFree).not.toMatch(/more filters/);
     expect(en.filter.supporterExplanation).toContain("Sign in for the 20d window");
     expect(en.filter.supporterExplanation).toContain("become a Supporter for more filters");
+    expect(en.filter.supporterExplanation).toContain("10d");
+    expect(en.filter.supporterExplanation).toContain("since-expansion");
     expect(en.filter.freeAccountExplanation).not.toMatch(/Sign in/);
     expect(en.filter.freeAccountExplanation).toContain("Become a Supporter for more filters");
+    expect(en.filter.freeAccountExplanation).toContain("10d");
+    expect(en.filter.freeAccountExplanation).toContain("since-expansion");
   });
 
   it("carries the free-account explanation in every locale", () => {
@@ -24,6 +28,8 @@ describe("window ladder copy", () => {
       expect(locale.filter.freeAccountExplanation?.trim(), path).toBeTruthy();
       expect(locale.filter.supporterExplanation?.trim(), path).toBeTruthy();
       expect(locale.a11y.lockedOptionFree?.trim(), path).toBeTruthy();
+      expect(locale.filter.freeAccountExplanation, path).toContain("10d");
+      expect(locale.filter.supporterExplanation, path).toContain("10d");
       if (!path.endsWith("/en_translation.json")) {
         expect(locale.filter.freeAccountExplanation, path).not.toBe(en.filter.freeAccountExplanation);
       }

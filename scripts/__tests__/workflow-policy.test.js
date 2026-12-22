@@ -919,7 +919,7 @@ test("Dependabot auto-merge waits for green CI and excludes major or card-data u
     '    if [ "$1" = --json ]; then json_fields="$2"; fi',
     '    shift',
     '  done',
-    '  for field in ${json_fields//,/ }; do',
+    '  for field in $(printf "%s" "$json_fields" | tr "," " "); do',
     '    case " $VALID_FIELDS " in',
     '      *" $field "*) ;;',
     String.raw`      *) echo "Unknown JSON field: \"$field\"" >&2; exit 1 ;;`,

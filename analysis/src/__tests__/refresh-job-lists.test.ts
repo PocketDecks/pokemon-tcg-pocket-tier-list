@@ -241,6 +241,8 @@ describe("refresh job file lists", () => {
     expect(premiumGuide).toContain("twelve premium artefacts");
     expect(premiumGuide).toContain("The 10-day and All Time windows have no public files at all");
     expect(premiumGuide).toContain("For the 20-day and 30-day windows only the meta share file is trimmed");
+    expect(premiumGuide).toMatch(/skips? only the previous-archetype-count ratio for the 10d and all windows/);
+    expect(job).toMatch(/skips? only the previous-archetype-count ratio for the 10d and all windows/);
     for (const name of PREMIUM_ARTEFACT_NAMES) {
       expect(premiumGuide).toContain(name);
     }

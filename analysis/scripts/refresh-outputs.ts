@@ -30,9 +30,7 @@ export const REFRESH_OUTPUT_FILES = [
   "public/data/historical-trends.json",
   "public/data/card-scores.json",
   "public/data/historical-trends-20d.json",
-  "public/data/historical-trends-30d.json",
   "public/data/card-scores-20d.json",
-  "public/data/card-scores-30d.json",
   ...ARTEFACT_BASES.flatMap((base) => [
     `public/data/${windowDataFile(base, DEFAULT_WINDOW)}`,
     ...TRIMMED_WINDOWS.map((window) => `public/data/${windowArtefactName(base, window)}.json`),

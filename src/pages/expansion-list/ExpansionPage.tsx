@@ -10,6 +10,8 @@ import { CARDS } from "../../app/cards-api";
 import { expansionPageData, packNameForSlug } from "../../app/expansion-page-data";
 import { cardThumbUrl, onDeckThumbError } from "../../app/deck-thumb";
 import { LocaleLink } from "../../app/locale-link";
+import useWindowSearchParam from "../../app/use-window-search-param";
+import { WindowToggleBar } from "../../components/WindowToggle";
 import { expansionCode, isListedExpansion } from "../../app/expansion-policy.mjs";
 import { cardHubFor } from "../../app/card-hub";
 import DeckCard, { EXPANSION_SECONDARY_SIZES } from "../../components/DeckCard";
@@ -172,6 +174,7 @@ const HubCardItem = ({ card, hub }: { card: CardType; hub: string }) => {
 const ExpansionPage = () => {
   const { expansionId } = useParams();
   const [searchParams] = useSearchParams();
+  useWindowSearchParam();
   const decksState = useDecks();
   const { decks, rawDecks, metaShareBySlug } = decksState;
   const decksLoading = decksState.status === "loading";
@@ -211,6 +214,7 @@ const ExpansionPage = () => {
         {releaseDate && <Meta>{t("expansionPage.released", { date: releaseDate })}</Meta>}
         {!(data && data.cards.length === 0) && <Meta>{t("expansionPage.intro", { name: expansion.name })}</Meta>}
       </Header>
+      <WindowToggleBar />
       {decksError ? (
         <Meta>{t("expansionPage.loadError")}</Meta>
       ) : data && data.cards.length === 0 ? (

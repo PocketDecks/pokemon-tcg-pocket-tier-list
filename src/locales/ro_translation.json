@@ -13,7 +13,7 @@
     "switchToLight": "Comută la modul luminos",
     "switchToDark": "Comută la modul întunecat",
     "lockedOption": "Doar pentru Supporter. 10d și fereastra expansiunii curente sunt ferestre pentru Supporter.",
-    "lockedOptionFree": "Conectează-te pentru mai multe filtre și pentru a debloca fereastra de 20d."
+    "lockedOptionFree": "Conectează-te pentru fereastra de 20d sau devino Supporter pentru 10d și fereastra de la expansiunea curentă."
   },
   "premium": {
     "title": "Susținător",
@@ -197,7 +197,8 @@
     "builtOnEnergy": "Construit pe energie",
     "builtOnEnergyAny": "Orice energie",
     "attackingEnergy": "Energie de atac",
-    "supporterExplanation": "Conectează-te pentru mai multe filtre și pentru a debloca fereastra de 20d."
+    "supporterExplanation": "Conectează-te pentru fereastra de 20d sau devino Supporter pentru mai multe filtre și ferestrele de 10d și de la expansiunea curentă.",
+    "freeAccountExplanation": "Devino Supporter pentru mai multe filtre și ferestrele de 10d și de la expansiunea curentă."
   },
   "expansionList": {
     "viewLabel": "Clasament după",

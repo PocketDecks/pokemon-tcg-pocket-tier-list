@@ -13,7 +13,7 @@
     "switchToLight": "Switch to light mode",
     "switchToDark": "Switch to dark mode",
     "lockedOption": "Supporters only. 10d and the current-expansion window are Supporter windows.",
-    "lockedOptionFree": "Sign in for more filters and unlock the 20d window."
+    "lockedOptionFree": "Sign in for the 20d window, or become a Supporter for the 10d and since-expansion windows."
   },
   "premium": {
     "title": "Supporter",
@@ -197,7 +197,8 @@
     "builtOnEnergy": "Built on energy",
     "builtOnEnergyAny": "Any energy",
     "attackingEnergy": "Attacking energy",
-    "supporterExplanation": "Sign in for more filters and unlock the 20d window."
+    "supporterExplanation": "Sign in for the 20d window, or become a Supporter for more filters and the 10d and since-expansion windows.",
+    "freeAccountExplanation": "Become a Supporter for more filters and the 10d and since-expansion windows."
   },
   "expansionList": {
     "viewLabel": "Rank by",

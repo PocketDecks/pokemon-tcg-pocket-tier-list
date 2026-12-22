@@ -58,9 +58,7 @@ describe("refresh job file lists", () => {
       "public/data/historical-trends.json",
       "public/data/card-scores.json",
       "public/data/historical-trends-20d.json",
-      "public/data/historical-trends-30d.json",
       "public/data/card-scores-20d.json",
-      "public/data/card-scores-30d.json",
       "public/data/best-decks.json",
       "public/data/best-decks-20d.json",
       "public/data/best-decks-30d.json",
@@ -237,6 +235,17 @@ describe("refresh job file lists", () => {
     expect(premiumGuide).toContain("step 10");
     expect(premiumGuide).not.toContain("step 9");
     expect(premiumGuide).toContain("can fail after JSON publication");
+  });
+
+  it("describes the current window ladder in the premium guide", () => {
+    expect(premiumGuide).toContain("twelve premium artefacts");
+    expect(premiumGuide).toContain("The 10-day and All Time windows have no public files at all");
+    expect(premiumGuide).toContain("For the 20-day and 30-day windows only the meta share file is trimmed");
+    expect(premiumGuide).toMatch(/skips? only the previous-archetype-count ratio for the 10d and all windows/);
+    expect(job).toMatch(/skips? only the previous-archetype-count ratio for the 10d and all windows/);
+    for (const name of PREMIUM_ARTEFACT_NAMES) {
+      expect(premiumGuide).toContain(name);
+    }
   });
 
   it("names the publishability guard beside the generation command", () => {

@@ -13,7 +13,7 @@
     "switchToLight": "Zum hellen Modus wechseln",
     "switchToDark": "Zum dunklen Modus wechseln",
     "lockedOption": "Nur für Supporter. 10d und das Fenster der aktuellen Erweiterung sind Supporter-Fenster.",
-    "lockedOptionFree": "Melde dich für weitere Filter an und schalte das 20d-Fenster frei."
+    "lockedOptionFree": "Melde dich für das 20d-Fenster an oder werde Supporter für 10d und das Fenster seit der aktuellen Erweiterung."
   },
   "premium": {
     "title": "Unterstützer",
@@ -197,7 +197,8 @@
     "builtOnEnergy": "Auf Energie aufgebaut",
     "builtOnEnergyAny": "Beliebige Energie",
     "attackingEnergy": "Angriffsenergie",
-    "supporterExplanation": "Melde dich für weitere Filter an und schalte das 20d-Fenster frei."
+    "supporterExplanation": "Melde dich für das 20d-Fenster an oder werde Supporter für weitere Filter sowie die 10d- und Seit-der-Erweiterung-Fenster.",
+    "freeAccountExplanation": "Werde Supporter für weitere Filter sowie die 10d- und Seit-der-Erweiterung-Fenster."
   },
   "expansionList": {
     "viewLabel": "Rangliste nach",

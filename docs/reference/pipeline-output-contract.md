@@ -1,6 +1,6 @@
 # Pipeline output contract reference
 
-The five JSON files in `public/data/` carry everything the analysis pipeline
+The JSON files in `public/data/` carry everything the analysis pipeline
 computes to the frontend. `analysis/src/get-best-decks.ts` writes all of them
 on every run, with helpers in `analysis/src/utils/`. Their TypeScript shapes
 live in `src/types/pipeline-data.ts`, which both `analysis/` and `src/`
@@ -85,7 +85,7 @@ Callers never split these strings themselves.
 
 Produced by `get-best-decks.ts`, which sorts the array by score descending
 before writing it. Consumed by `DecksContext`, which fetches it together with
-`matchup-data.json` under the query key `["decks"]`.
+`matchup-data.json` under the query key `decksKey(window)` in `src/app/query-keys.ts`.
 
 Top-level shape: `PipelinePartialDeck[]`, one entry per ranked archetype.
 
@@ -113,7 +113,7 @@ printings of a card share a single row. The row's `name`
 prefixes that identity with the copy count the most qualified decks ran, which
 `modalCopies` in `analysis/src/utils/tally-cards.ts` picks. Consumed by the
 `useCards` hook in `src/app/use-cards.ts` under the query key
-`["card-scores"]`.
+`cardScoresKey(window)`.
 
 Top-level shape: `PipelineCardScore[]`, sorted by `score` descending.
 
@@ -164,8 +164,8 @@ the `name` values in best-decks.json, and only ranked archetypes have keys.
 | `winRate` | number | Wins divided by games against that opponent, 0 when no games were recorded. |
 | `totalGames` | number | Games recorded against that opponent. |
 
-The public 10d and 20d files and the un-suffixed file carry every row for
-every deck. The 30d and all-time files exist only as premium artefacts.
+The public 20d, 30d and un-suffixed files carry every row for
+every deck. The 10d and all-time files exist only as premium artefacts.
 
 `DecksContext` attaches each archetype's rows to its deck as `matchups`.
 Consumers read aggregate numbers from the `Total` row: `sorting-helper.ts`'s
@@ -190,7 +190,7 @@ Top-level shape: `PipelineMetaShare`.
 | `windowDays` | number \| null | Length of the ranking window the artefact scores, 10, 20 or 30; `null` for the all-time view. The share comparison windows use the same length. |
 | `decks` | `MetaShareEntry[]` | One entry per tracked archetype, sorted by `share` descending. |
 
-In the public 10d and 20d files and the un-suffixed file, only the ten free decks
+In the public 20d, 30d and un-suffixed files, only the ten free decks
 keep the full entry; every other entry is `{ name, share, windowGames }`, so
 `sharePrev`, `delta`, `firstSeen` and `isNew` are optional on the client. The
 full file is the premium artefact of the same name.

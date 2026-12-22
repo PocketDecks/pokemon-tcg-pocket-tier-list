@@ -13,7 +13,7 @@
     "switchToLight": "Mudar para o modo claro",
     "switchToDark": "Mudar para o modo escuro",
     "lockedOption": "Apenas para Supporter. 10d e a janela da expansão atual são janelas Supporter.",
-    "lockedOptionFree": "Inicie sessão para ver mais filtros e desbloquear a janela de 20d."
+    "lockedOptionFree": "Inicie sessão para a janela de 20d ou torne-se Supporter para 10d e desde a expansão atual."
   },
   "premium": {
     "title": "Apoiante",
@@ -197,7 +197,8 @@
     "builtOnEnergy": "Construído sobre energia",
     "builtOnEnergyAny": "Qualquer energia",
     "attackingEnergy": "Energia de ataque",
-    "supporterExplanation": "Inicie sessão para ver mais filtros e desbloquear a janela de 20d."
+    "supporterExplanation": "Inicie sessão para a janela de 20d ou torne-se Supporter para mais filtros e as janelas de 10d e desde a expansão atual.",
+    "freeAccountExplanation": "Torne-se Supporter para mais filtros e as janelas de 10d e desde a expansão atual."
   },
   "expansionList": {
     "viewLabel": "Classificar por",

@@ -13,7 +13,7 @@
     "switchToLight": "ライトモードに切り替え",
     "switchToDark": "ダークモードに切り替え",
     "lockedOption": "Supporter限定です。10dと現在の拡張以降のウィンドウはSupporterウィンドウです。",
-    "lockedOptionFree": "サインインするとさらにフィルターを使え、20dウィンドウも解放されます。"
+    "lockedOptionFree": "サインインで20dウィンドウ、サポーターになると10dと現在の拡張以降のウィンドウが使えます。"
   },
   "premium": {
     "title": "サポーター",
@@ -197,7 +197,8 @@
     "builtOnEnergy": "構築エネルギー",
     "builtOnEnergyAny": "すべてのエネルギー",
     "attackingEnergy": "攻撃エネルギー",
-    "supporterExplanation": "サインインするとさらにフィルターを使え、20dウィンドウも解放されます。"
+    "supporterExplanation": "サインインで20dウィンドウ、サポーターになるとさらにフィルターと10d・現在の拡張以降のウィンドウが使えます。",
+    "freeAccountExplanation": "サポーターになるとさらにフィルターと10d・現在の拡張以降のウィンドウが使えます。"
   },
   "expansionList": {
     "viewLabel": "ランキングの単位",

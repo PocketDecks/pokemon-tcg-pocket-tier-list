@@ -330,7 +330,7 @@ const TierListPage = () => {
         </>
   ) : (
     <LockedFilters>
-      <p>{t("filter.supporterExplanation")}</p>
+      <p>{t(account === "free" ? "filter.freeAccountExplanation" : "filter.supporterExplanation")}</p>
     </LockedFilters>
   );
 

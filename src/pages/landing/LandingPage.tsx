@@ -6,6 +6,7 @@ import BestDeckFinder from "./BestDeckFinder";
 import AdInContent from "../../ads/AdInContent";
 import { useMarkContentReady } from "../../ads/ContentReadyContext";
 import { useDecks } from "../../app/use-decks";
+import useWindowSearchParam from "../../app/use-window-search-param";
 
 const StyledLandingPage = styled.div`
   width: 100%;
@@ -19,6 +20,7 @@ const StyledLandingPage = styled.div`
 
 const LandingPage = () => {
   const { status } = useDecks();
+  useWindowSearchParam();
   useMarkContentReady(status === "ready");
 
   return (

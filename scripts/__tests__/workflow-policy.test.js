@@ -146,6 +146,7 @@ test("every job uses shared setup after checkout", () => {
       frontend: ["root"],
       analysis: ["analysis"],
       kofi: ["kofi"],
+      premium: ["analysis"],
     },
     "preview.yml": { preview: ["root"] },
     "deploy.yml": { deploy: ["root", "analysis"] },
@@ -187,7 +188,7 @@ test("every job uses shared setup after checkout", () => {
 
 test("workflow names and job IDs match the layout", () => {
   const workflows = [
-    { file: "ci.yml", name: "CI", jobs: ["actionlint", "analysis", "frontend", "kofi"] },
+    { file: "ci.yml", name: "CI", jobs: ["actionlint", "analysis", "frontend", "kofi", "premium"] },
     { file: "preview.yml", name: "Preview", jobs: ["preview"] },
     { file: "deploy.yml", name: "Deploy", jobs: ["deploy"] },
     { file: "sync-pairings.yml", name: "Sync pairings", jobs: ["sync"] },
@@ -820,7 +821,7 @@ test("pairings job can dispatch workflows", () => {
 
 test("every job and the Firestore rules step set timeout-minutes", () => {
   const expected = {
-    "ci.yml": { frontend: 15, analysis: 10, kofi: 10, actionlint: 5 },
+    "ci.yml": { frontend: 15, analysis: 10, kofi: 10, actionlint: 5, premium: 5 },
     "preview.yml": { preview: 25 },
     "deploy.yml": { deploy: 25 },
     "sync-pairings.yml": { sync: 15 },
@@ -867,4 +868,78 @@ test("actionlint install checks the pinned archive hash with sha256sum", () => {
   assert.match(hashLine, /actionlint_1\.7\.12_linux_amd64\.tar\.gz/);
   assert.match(hashLine, /\| sha256sum -c -$/);
   assert.doesNotMatch(install.run, /checksums\.txt/);
+});
+
+test("CI verifies the committed premium version before merge", () => {
+  const ci = loadYaml(".github", "workflows", "ci.yml");
+  const job = ci.jobs.premium;
+  assert.ok(job, "ci.yml must contain the premium job");
+  const condition = job.if;
+  const repository = "PocketDecks/pokemon-tcg-pocket-tier-list";
+  const groups = condition.split(" && ");
+  assert.strictEqual(groups.length, 2, "the condition must have an actor guard and a repository guard");
+  const actorGuard = groups[0].match(/^([a-zA-Z0-9_.]+) != '([^']+)'$/);
+  assert.ok(actorGuard, `Unsupported actor guard: ${groups[0]}`);
+  assert.strictEqual(groups[1].startsWith("(") && groups[1].endsWith(")"), true);
+  const terms = groups[1].slice(1, -1).split(" || ");
+  assert.strictEqual(terms.length, 2, "the repository guard must have exactly two terms");
+  const notPr = terms[0].trim().match(/^([a-zA-Z0-9_.]+) != '([^']+)'$/);
+  const sameRepo = terms[1].trim().match(/^([a-zA-Z0-9_.]+) == ([a-zA-Z0-9_.]+)$/);
+  assert.ok(notPr, `Unsupported condition term: ${terms[0]}`);
+  assert.ok(sameRepo, `Unsupported condition term: ${terms[1]}`);
+  const evaluate = (context) =>
+    (context[actorGuard[1]] ?? "") !== actorGuard[2] &&
+    ((context[notPr[1]] ?? "") !== notPr[2] ||
+      (context[sameRepo[1]] ?? "") === (context[sameRepo[2]] ?? sameRepo[2]));
+  assert.strictEqual(
+    evaluate({
+      "github.actor": "leonid-dalin",
+      "github.event_name": "pull_request",
+      "github.event.pull_request.head.repo.full_name": repository,
+      "github.repository": repository,
+    }),
+    true
+  );
+  assert.strictEqual(
+    evaluate({
+      "github.actor": "leonid-dalin",
+      "github.event_name": "pull_request",
+      "github.event.pull_request.head.repo.full_name": "fork/repo",
+      "github.repository": repository,
+    }),
+    false
+  );
+  assert.strictEqual(
+    evaluate({
+      "github.actor": "dependabot[bot]",
+      "github.event_name": "pull_request",
+      "github.event.pull_request.head.repo.full_name": repository,
+      "github.repository": repository,
+    }),
+    false
+  );
+  assert.strictEqual(
+    evaluate({ "github.actor": "leonid-dalin", "github.event_name": "push" }),
+    true
+  );
+  assert.strictEqual(
+    evaluate({ "github.actor": "leonid-dalin", "github.event_name": "workflow_dispatch" }),
+    true
+  );
+  const auth = job.steps.find((step) => step.uses?.startsWith("google-github-actions/auth@"));
+  assert.strictEqual(auth?.with?.credentials_json, "${{ secrets.FIREBASE_PREMIUM_VERIFIER }}");
+  const verify = job.steps.find((step) => step.run?.includes("yarn verify:premium"));
+  assert.strictEqual(verify?.["working-directory"], "analysis");
+  const ok = runWorkflowCommand({
+    command: verify.run,
+    commandShims: { yarn: `printf '%s\\n' "$*" >> "$GH_LOG"` },
+  });
+  assert.strictEqual(ok.status, 0, ok.stderr);
+  assert.strictEqual(ok.ghLog.trim(), "verify:premium");
+  const fail = runWorkflowCommand({
+    command: verify.run,
+    commandShims: { yarn: `printf '%s\\n' "$*" >> "$GH_LOG"\nexit 7` },
+  });
+  assert.notStrictEqual(fail.status, 0);
+  assert.strictEqual(fail.ghLog.trim(), "verify:premium");
 });

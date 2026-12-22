@@ -1,7 +1,7 @@
 import { deckSlug } from "./deck-slug.mjs";
 import { friendlyName } from "./deck-friendly-name.mjs";
 
-const CARD_ID_SUFFIX = /-[a-z0-9]+-\d+$/;
+const CARD_ID_SUFFIX = /-(?:p-)?[a-z0-9]+-\d+$/;
 
 export const deckArchetypeSlug = (name) => {
   const lead = deckSlug(name).split("&", 1)[0];

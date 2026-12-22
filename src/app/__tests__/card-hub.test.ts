@@ -12,12 +12,16 @@ describe("card archetype hubs", () => {
   });
 
   it("derives the slug the archive uses for each lead card", () => {
-    const leads = archive.filter((entry) => /^[^&]+-[A-Za-z0-9]+-\d+$/.test(entry.name));
+    const leads = archive.filter((entry) => /^[^&]+-(?:p-)?[A-Za-z0-9]+-\d+$/.test(entry.name));
     expect(leads.length).toBeGreaterThan(0);
     for (const entry of leads) {
-      const match = entry.name.match(/^(.+)-([A-Za-z0-9]+-\d+)$/);
+      const match = entry.name.match(/^(.+)-((?:p-)?[A-Za-z0-9]+-\d+)$/);
       expect(match).not.toBeNull();
       expect(cardHubSlug(match![1], match![2])).toBe(entry.hub);
     }
+  });
+
+  it("links a promo lead card to its merged archetype hub", () => {
+    expect(cardHubFor({ name: "Mega Mewtwo Y ex", id: "pc-002" })).toBe("mega-mewtwo-y-ex");
   });
 });

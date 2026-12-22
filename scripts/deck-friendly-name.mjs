@@ -3,7 +3,7 @@ const isEx = (name) => /\bex$/i.test(name.trim());
 
 const deckNameFromId = (id) => {
   const parts = id.split("-");
-  const nameWords = parts.slice(0, -2);
+  const nameWords = parts.slice(0, parts.at(-3) === "p" ? -3 : -2);
   return nameWords
     .map((w) =>
       w.toLowerCase() === "ex" ? "ex" : w.charAt(0).toUpperCase() + w.slice(1)

@@ -1,19 +1,32 @@
 // scripts/verify-dist-html/premium.js
 // Premium data files and premium deck shell checks.
+const fs = require("node:fs");
 const path = require("node:path");
 const { deckSlug } = require("../deck-slug.mjs");
-const { PREMIUM_BASES, PREMIUM_WINDOWS, windowArtefactName } = require("../meta-windows.mjs");
+const { PREMIUM_BASES, PREMIUM_WINDOWS, TRIMMED_BASES, TRIMMED_WINDOWS, windowArtefactName } = require("../meta-windows.mjs");
 const { CANONICAL_TAG, EMPTY_ROOT, deckDetailEntries, deckPageEntries, loadArchive, loadDecks, posixEntry, premiumDeckSlugList, premiumShellEntries } = require("./shared");
 
 const PREMIUM_DATA_FILES = PREMIUM_BASES.flatMap((base) =>
   PREMIUM_WINDOWS.map((window) => `${windowArtefactName(base, window)}.json`)
 );
+const TRIMMED_PREMIUM_DATA_FILES = new Set(
+  TRIMMED_BASES.flatMap((base) =>
+    TRIMMED_WINDOWS.map((window) => `${windowArtefactName(base, window)}.json`)
+  )
+);
+const PUBLIC_DATA_DIR = path.join(__dirname, "..", "..", "public", "data");
 
 const premiumDataFiles = (dist) => {
   if (!dist.has("data")) return [];
-  return dist
-    .files()
-    .filter((entry) => entry.split(path.sep)[0] === "data" && PREMIUM_DATA_FILES.includes(path.basename(entry)));
+  return dist.files().filter((entry) => {
+    if (entry.split(path.sep)[0] !== "data") return false;
+    const name = path.basename(entry);
+    if (PREMIUM_DATA_FILES.includes(name)) return true;
+    return (
+      TRIMMED_PREMIUM_DATA_FILES.has(name) &&
+      dist.read(entry) !== fs.readFileSync(path.join(PUBLIC_DATA_DIR, name), "utf8")
+    );
+  });
 };
 
 const defaultOtherDeckSlugs = () => {

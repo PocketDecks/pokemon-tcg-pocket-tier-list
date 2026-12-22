@@ -59,6 +59,24 @@ test("rejects a premium file anywhere under the data folder", () => {
   assert.deepStrictEqual(findPremiumDataFiles(dir), [path.join("data", "old", "best-decks-all.json")]);
 });
 
+test("passes the public trimmed meta-share copies", () => {
+  const dir = makeDist(["index.html"]);
+  for (const name of ["meta-share-20d.json", "meta-share-30d.json"]) {
+    fs.mkdirSync(path.join(dir, "data"), { recursive: true });
+    fs.copyFileSync(path.join(PUBLIC_DATA, name), path.join(dir, "data", name));
+  }
+  assert.deepStrictEqual(findPremiumDataFiles(dir), []);
+});
+
+test("rejects a full premium meta-share copy for a trimmed window", () => {
+  assert.deepStrictEqual(findPremiumDataFiles(makeDist(["data/meta-share-20d.json"])), [
+    path.join("data", "meta-share-20d.json"),
+  ]);
+  assert.deepStrictEqual(findPremiumDataFiles(makeDist(["data/meta-share-30d.json"])), [
+    path.join("data", "meta-share-30d.json"),
+  ]);
+});
+
 test("passes a dist with no data folder", () => {
   const dir = makeDist(["index.html"]);
   assert.deepStrictEqual(findPremiumDataFiles(dir), []);

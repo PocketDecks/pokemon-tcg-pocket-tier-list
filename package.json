@@ -70,6 +70,8 @@
     "@grpc/grpc-js": "1.13.6",
     "source-map-js": "1.2.2",
     "undici": "^8.12.2",
+    "jsdom/parse5": "^8.1.1",
+    "sharp/semver": "^7.8.6",
     "js-yaml": "^4.3.2",
     "**/eslint/minimatch": "^11.0.1",
     "**/@eslint/config-array/minimatch": "^11.0.1",

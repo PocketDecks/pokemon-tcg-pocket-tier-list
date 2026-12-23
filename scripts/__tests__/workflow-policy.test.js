@@ -671,15 +671,46 @@ const jqBinary = spawnSync("sh", ["-c", "command -v jq"], { encoding: "utf8" }).
 
 const evaluateCondition = (condition, context) => {
   const expression = condition.replaceAll(/^\$\{\{\s*|\s*\}\}$/g, "").trim();
-  return expression.split(/\s*&&\s*/).every((term) => {
-    const alternatives = term.replaceAll(/[()]/g, "").split(/\s*\|\|\s*/);
-    return alternatives.some((alternative) => {
-      const match = alternative.trim().match(/^([a-zA-Z0-9_.]+)\s*(==|!=)\s*([a-zA-Z0-9_.]+|'[^']*')$/);
-      assert.ok(match, `Unsupported condition term: ${term}`);
-      const right = match[3].startsWith("'") ? match[3].slice(1, -1) : context[match[3]];
-      return match[2] === "==" ? context[match[1]] === right : context[match[1]] !== right;
-    });
-  });
+  const tokens = expression.match(/[()]|\|\||&&|[^\s()&|]+/g) ?? [];
+  let position = 0;
+  const evaluateTerm = () => {
+    const token = tokens[position];
+    if (token === "(") {
+      position += 1;
+      const value = evaluateOr();
+      assert.strictEqual(tokens[position], ")", `Unbalanced condition: ${expression}`);
+      position += 1;
+      return value;
+    }
+    const match = token?.match(/^([a-zA-Z0-9_.]+)$/);
+    assert.ok(match, `Unsupported condition term: ${token}`);
+    const operator = tokens[position + 1];
+    assert.ok(operator === "==" || operator === "!=", `Unsupported operator: ${operator}`);
+    const rawRight = tokens[position + 2];
+    assert.ok(rawRight, `Missing condition value: ${expression}`);
+    position += 3;
+    const right = rawRight.startsWith("'") ? rawRight.slice(1, -1) : context[rawRight];
+    return operator === "==" ? context[match[1]] === right : context[match[1]] !== right;
+  };
+  const evaluateAnd = () => {
+    let value = evaluateTerm();
+    while (tokens[position] === "&&") {
+      position += 1;
+      value = evaluateTerm() && value;
+    }
+    return value;
+  };
+  const evaluateOr = () => {
+    let value = evaluateAnd();
+    while (tokens[position] === "||") {
+      position += 1;
+      value = evaluateAnd() || value;
+    }
+    return value;
+  };
+  const result = evaluateOr();
+  assert.strictEqual(position, tokens.length, `Unparsed condition tokens: ${expression}`);
+  return result;
 };
 
 const resolveExpression = (value, context) =>
@@ -729,6 +760,13 @@ test("Deploy starts only after a successful CI run on main from a push or dispat
   );
   assert.strictEqual(
     evaluateCondition(condition, { ...base, "github.event.workflow_run.event": "pull_request" }),
+    false
+  );
+  assert.strictEqual(
+    evaluateCondition(condition, {
+      "github.event.workflow_run.conclusion": "failure",
+      "github.event.workflow_run.event": "workflow_dispatch",
+    }),
     false
   );
 });

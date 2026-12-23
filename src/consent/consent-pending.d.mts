@@ -1,4 +1,4 @@
-import type { PolicyConfig } from "c15t";
+import type { PolicyRule } from "c15t";
 
 export interface ConsentPendingData {
   fallback: 0 | 1;
@@ -9,7 +9,7 @@ export interface ConsentPendingData {
 }
 
 export declare const buildConsentPendingData: (
-  policies?: PolicyConfig[],
+  rules?: PolicyRule[],
   table?: Record<string, string>
 ) => Promise<ConsentPendingData>;
 

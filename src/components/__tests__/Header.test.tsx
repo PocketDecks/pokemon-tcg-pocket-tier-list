@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import { MemoryRouter } from "react-router";
-import { ConsentManagerProvider } from "@c15t/react";
+import { ConsentProvider, local, policyRulePresets } from "@c15t/react";
 import Header from "../Header";
 import { UIProvider } from "../../contexts/UIContext";
 import { ThemeProvider } from "../../contexts/ThemeContext";
@@ -50,7 +50,7 @@ beforeEach(() => {
 
 const renderHeader = (footer = false) =>
   render(
-    <ConsentManagerProvider options={{ mode: "offline" }}>
+    <ConsentProvider options={{ mode: local({ policyRules: [policyRulePresets.europeOptIn()] }) }}>
       <ThemeProvider>
         <UIProvider>
           <MemoryRouter>
@@ -58,7 +58,7 @@ const renderHeader = (footer = false) =>
           </MemoryRouter>
         </UIProvider>
       </ThemeProvider>
-    </ConsentManagerProvider>
+    </ConsentProvider>
   );
 
 describe("Header", () => {
@@ -103,10 +103,10 @@ describe("Header", () => {
     expect(screen.getByRole("link", { name: "About" })).toBeInTheDocument();
   });
 
-  it("names the footer consent link after its visible text", () => {
+  it("names the footer consent link after its visible text", async () => {
     renderHeader(true);
     expect(
-      screen.getByRole("button", { name: "Privacy settings" })
+      await screen.findByRole("button", { name: "Privacy settings" })
     ).toBeInTheDocument();
   });
 

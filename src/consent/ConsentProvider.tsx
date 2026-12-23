@@ -3,11 +3,14 @@ import { useTranslation } from "react-i18next";
 import {
   ConsentBanner,
   ConsentDialog,
-  ConsentManagerProvider,
-  type ConsentManagerOptions,
-  useConsentManager,
+  ConsentProvider as C15tProvider,
+  ConsentTheme,
+  local,
+  useActiveUI,
+  usePolicyResolution,
+  type ConsentProviderOptions,
 } from "@c15t/react";
-import { gtag } from "@c15t/scripts/google-tag";
+import { gtag } from "@c15t/integrations/google-tag";
 import { isPrerender } from "../app/prerender";
 import { useAppVisible } from "../app/use-app-visible";
 import { useTheme } from "../contexts/ThemeContext";
@@ -20,7 +23,7 @@ import { toConsentLanguage } from "./consent-language";
 import { consentMessages } from "./consent-messages";
 import { useClearConsentPending } from "./use-clear-consent-pending";
 import { resolveVisitorRegion, type VisitorRegion } from "./visitor-region.mjs";
-import { policyPacks } from "./policy-packs.mjs";
+import { policyRules } from "./policy-rules.mjs";
 
 // c15t injects gtag, sets Consent Mode v2 to denied by default and pushes the
 // update when a visitor chooses. Registering both categories lets one gtag
@@ -50,18 +53,19 @@ const readVisitorRegion = (): VisitorRegion | null => {
 };
 
 const ConsentPendingSync = (): null => {
-  const { hasFetchedBanner, activeUI } = useConsentManager();
-  useClearConsentPending(hasFetchedBanner && activeUI === "none");
+  const resolution = usePolicyResolution();
+  const activeUI = useActiveUI() ?? "none";
+  useClearConsentPending(resolution.status === "matched" && activeUI === "none");
 
   return null;
 };
 
-const consentOptions: ConsentManagerOptions = {
-  mode: "offline",
-  offlinePolicy: { policyPacks },
+const consentOptions: ConsentProviderOptions = {
+  mode: local({ policyRules, acknowledgeNoRecords: true }),
   scripts,
   legalLinks: { privacyPolicy: { href: "/privacy/", target: "_self" } },
   i18n: { locale: "en", messages: consentMessages },
+  styles: false,
 };
 
 const ConsentProvider = ({ children }: { children: ReactNode }) => {
@@ -69,7 +73,7 @@ const ConsentProvider = ({ children }: { children: ReactNode }) => {
   const { i18n } = useTranslation();
   const { theme } = useTheme();
   const [visitorRegion] = useState<VisitorRegion | null>(readVisitorRegion);
-  const options = useMemo<ConsentManagerOptions>(
+  const options = useMemo<ConsentProviderOptions>(
     () => ({
       ...consentOptions,
       ...consentTheme(theme),
@@ -79,7 +83,8 @@ const ConsentProvider = ({ children }: { children: ReactNode }) => {
   );
 
   return (
-    <ConsentManagerProvider options={options}>
+    <C15tProvider options={options}>
+      <ConsentTheme theme={options.theme} colorScheme={options.colorScheme} />
       {children}
       <ConsentPendingSync />
       {appVisible && !isPrerender ? (
@@ -94,11 +99,11 @@ const ConsentProvider = ({ children }: { children: ReactNode }) => {
           <ConsentDialog
             hideBranding={!import.meta.env.DEV}
             legalLinks={["privacyPolicy"]}
-            models={["opt-in", "opt-out", null]}
+            models={["opt-in", "opt-out", "none"]}
           />
         </>
       ) : null}
-    </ConsentManagerProvider>
+    </C15tProvider>
   );
 };
 

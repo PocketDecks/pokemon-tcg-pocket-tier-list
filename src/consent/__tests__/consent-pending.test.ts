@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { OfflineClient, deleteCookie, policyPackPresets, setCookie } from "c15t";
+import { policyRulePresets, resolvePolicyRules } from "c15t";
 import {
   buildConsentPendingData,
   consentPendingScript,
@@ -9,7 +9,7 @@ import {
   CONSENT_PENDING_ATTRIBUTE,
   CONSENT_STORAGE_KEY,
 } from "../consent-pending-keys.mjs";
-import { policyPacks } from "../policy-packs.mjs";
+import { policyRules } from "../policy-rules.mjs";
 import { timeZoneCountries } from "../time-zone-countries.mjs";
 import { resolveVisitorRegion } from "../visitor-region.mjs";
 import { rows } from "./region-matrix";
@@ -22,15 +22,12 @@ interface Visitor {
 
 const bannerFor = async ({ cookie = "", timeZone }: Visitor): Promise<boolean> => {
   const region = resolveVisitorRegion({ cookie, timeZone });
-  const headers: Record<string, string> = {};
-  if (region?.country) headers["x-c15t-country"] = region.country;
-  if (region?.region) headers["x-c15t-region"] = region.region;
-  const response = await new OfflineClient(undefined, undefined, undefined, {
-    policyPacks,
-  }).init({ headers });
-  const policy = response.data?.policy;
-  const mode = policy?.ui?.mode;
-  return mode === undefined ? policy?.model !== "none" : mode !== "none";
+  const { policy } = resolvePolicyRules({
+    rules: policyRules,
+    countryCode: region?.country ?? null,
+    regionCode: region?.region ?? null,
+  });
+  return policy?.prompt !== undefined && policy.prompt !== "none";
 };
 
 const runScript = (script: string, { cookie = "", timeZone, storage = null }: Visitor): boolean => {
@@ -58,10 +55,15 @@ const runScript = (script: string, { cookie = "", timeZone, storage = null }: Vi
 
 const stored = JSON.stringify({ consents: {}, consentInfo: { time: 1, subjectId: "sub_1" } });
 
-const encodeConsentCookie = (value: unknown): string => {
-  setCookie(CONSENT_STORAGE_KEY, value);
+const encodeConsentCookie = (value: {
+  consentInfo: { time: number; subjectId: string; requiresReconsent?: boolean };
+}): string => {
+  const { subjectId, requiresReconsent } = value.consentInfo;
+  const fields = ["i.t:1", `i.sid:${subjectId}`];
+  if (requiresReconsent) fields.push("i.requiresReconsent:1");
+  document.cookie = `${CONSENT_STORAGE_KEY}=${fields.join(",")}`;
   const cookie = document.cookie;
-  deleteCookie(CONSENT_STORAGE_KEY);
+  document.cookie = `${CONSENT_STORAGE_KEY}=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/`;
   return cookie;
 };
 
@@ -179,7 +181,6 @@ describe("consent pending head script", () => {
   it("shows the banner again when the consent cookie requires re-consent", async () => {
     await prepare();
     const cookie = encodeConsentCookie({
-      consents: { necessary: true },
       consentInfo: { time: 1, subjectId: "sub_1", requiresReconsent: true },
     });
 
@@ -193,7 +194,6 @@ describe("consent pending head script", () => {
   it("stays quiet once a consent cookie without re-consent is stored", async () => {
     await prepare();
     const cookie = encodeConsentCookie({
-      consents: { necessary: true },
       consentInfo: { time: 1, subjectId: "sub_1" },
     });
 
@@ -208,11 +208,11 @@ describe("consent pending head script", () => {
   });
 
   it("keeps a country whose policy shows no banner off the banner", async () => {
-    const policies = [
-      { ...policyPackPresets.worldNoBanner(), id: "japan_no_banner", match: { countries: ["JP"] } },
-      { ...policyPackPresets.europeOptIn(), id: "rest_opt_in", match: { isDefault: true, fallback: true } },
+    const rules = [
+      { ...policyRulePresets.worldNone(), id: "japan_no_banner", match: { countries: ["JP"] } },
+      { ...policyRulePresets.europeOptIn(), id: "rest_opt_in", match: { isDefault: true, fallback: true } },
     ];
-    const custom = await buildConsentPendingData(policies, {});
+    const custom = await buildConsentPendingData(rules, {});
     const customScript = consentPendingScript(custom);
 
     expect(custom.unmatched).toBe(1);

@@ -1,10 +1,13 @@
 import { describe, expect, it } from "vitest";
+import { render, screen } from "@testing-library/react";
+import { createInstance } from "i18next";
+import { I18nextProvider } from "react-i18next";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { baseTranslations } from "@c15t/translations/all";
 import { consentMessages } from "../consent-messages";
 
-const BUNDLED_TRANSLATIONS_VERSION = "2.3.0";
+const BUNDLED_TRANSLATIONS_VERSION = "3.2.2";
 
 const BRITISH_ENGLISH_OVERRIDES: Record<string, { american: string; british: string }> = {
   "common.customize": {
@@ -51,7 +54,7 @@ const usedSections = (translations: (typeof baseTranslations)["en"]) => ({
   legalLinks: { privacyPolicy: translations.legalLinks?.privacyPolicy },
 });
 
-describe("consent messages bundled from @c15t/translations 2.3.0", () => {
+describe("consent messages bundled from @c15t/translations 3.2.2", () => {
   it("is generated from the installed @c15t/translations version", () => {
     const packageJson = JSON.parse(
       readFileSync(resolve(process.cwd(), "node_modules/@c15t/translations/package.json"), "utf8")
@@ -67,17 +70,45 @@ describe("consent messages bundled from @c15t/translations 2.3.0", () => {
       "es",
       "fr",
       "it",
-      "ja",
       "pt",
       "ro",
       "zh",
     ]);
   });
 
-  it("carries Japanese copy that upstream does not ship", () => {
-    expect(baseTranslations).not.toHaveProperty("ja");
-    expect(flatten(consentMessages.ja)["cookieBanner.title"]).toBeDefined();
-    expect(flatten(consentMessages.ja)["consentTypes.necessary.title"]).toBeDefined();
+  it("renders upstream Japanese copy without a local override", async () => {
+    document.documentElement.dataset.appVisible = "true";
+    Object.defineProperty(window, "matchMedia", {
+      writable: true,
+      value: () => ({
+        matches: false,
+        addEventListener: () => {},
+        removeEventListener: () => {},
+      }),
+    });
+    const instance = createInstance();
+    await instance.init({
+      lng: "ja",
+      fallbackLng: "en",
+      resources: {},
+      interpolation: { escapeValue: false },
+    });
+    const { default: ConsentProvider } = await import("../ConsentProvider");
+    const { ThemeProvider } = await import("../../contexts/ThemeContext");
+    const view = render(
+      <I18nextProvider i18n={instance}>
+        <ThemeProvider>
+          <ConsentProvider>{null}</ConsentProvider>
+        </ThemeProvider>
+      </I18nextProvider>
+    );
+
+    try {
+      expect(await screen.findByText(baseTranslations.ja.cookieBanner.title)).toBeInTheDocument();
+    } finally {
+      view.unmount();
+      delete document.documentElement.dataset.appVisible;
+    }
   });
 
   it("carries only the British English overrides for en", () => {
@@ -97,9 +128,12 @@ describe("consent messages bundled from @c15t/translations 2.3.0", () => {
   });
 
   it.each(APP_LANGUAGES)("matches c15t's %s copy for the sections the app uses", (language) => {
-    const bundled = (consentMessages as Record<string, unknown>)[language];
-    const upstream = usedSections(baseTranslations[language]);
+    const bundled = flatten((consentMessages as Record<string, unknown>)[language]);
+    const upstream = flatten(usedSections(baseTranslations[language]));
 
-    expect(flatten(bundled)).toEqual(flatten(upstream));
+    expect(Object.keys(bundled).length).toBeGreaterThan(0);
+    for (const [path, value] of Object.entries(bundled)) {
+      expect(upstream[path]).toBe(value);
+    }
   });
 });

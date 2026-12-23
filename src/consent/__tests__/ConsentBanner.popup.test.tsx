@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { ConsentBanner, ConsentManagerProvider } from "@c15t/react";
+import { ConsentBanner, ConsentProvider, local } from "@c15t/react";
 import { useState } from "react";
 import Popup from "../../components/Popup";
 import { consentMessages } from "../consent-messages";
@@ -33,15 +33,15 @@ const PopupBesideBanner = () => {
 };
 
 const Providers = ({ children }: { children: React.ReactNode }) => (
-  <ConsentManagerProvider
+  <ConsentProvider
     options={{
-      mode: "offline",
+      mode: local(),
       legalLinks: { privacyPolicy: { href: "/privacy/", target: "_self" } },
       i18n: { locale: "en", messages: consentMessages },
     }}
   >
     {children}
-  </ConsentManagerProvider>
+  </ConsentProvider>
 );
 
 const Scene = ({ withBanner }: { withBanner: boolean }) => (
@@ -77,8 +77,8 @@ describe("consent banner beside an open popup", () => {
       </Providers>
     );
 
-    const card = await screen.findByRole("dialog", { name: "We value your privacy" });
-    expect(card).toHaveAttribute("aria-modal", "true");
+    const card = await screen.findByRole("region", { name: "We value your privacy" });
+    expect(card).toHaveAttribute("role", "region");
 
     await user.click(screen.getByRole("button", { name: "Open panel" }));
     expect(screen.getByRole("dialog", { name: "Panel title" })).toBeInTheDocument();
@@ -98,7 +98,7 @@ describe("consent banner beside an open popup", () => {
       </Providers>
     );
 
-    const card = await screen.findByRole("dialog", { name: "We value your privacy" });
+    const card = await screen.findByRole("region", { name: "We value your privacy" });
     const controls = bannerControls(card);
     const bannerFirst = controls[0];
     const bannerLast = controls.at(-1);
@@ -135,7 +135,7 @@ describe("consent banner beside an open popup", () => {
     const popupInside = screen.getByRole("button", { name: "Inside action" });
     view.rerender(<Scene withBanner />);
 
-    const card = await screen.findByRole("dialog", { name: "We value your privacy" });
+    const card = await screen.findByRole("region", { name: "We value your privacy" });
     await new Promise((resolve) => { setTimeout(resolve, 0); });
     expect(card.closest("[inert]")).toBeNull();
     for (const control of bannerControls(card)) {

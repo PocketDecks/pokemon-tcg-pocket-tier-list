@@ -1,4 +1,4 @@
-import { useConsentManager } from "@c15t/react";
+import { useConsent } from "@c15t/react";
 import { isPrerender } from "../app/prerender";
 import useIsPremium from "../app/use-is-premium";
 import { ADS_ENABLED, IS_DEV } from "./adsConfig";
@@ -24,14 +24,14 @@ const useAdsState = (): AdsState => {
   const isPremium = useIsPremium();
   const contentReady = useContentReady();
   const appVisible = useAppVisible();
-  const { has } = useConsentManager();
+  const marketing = useConsent("marketing");
   const resolved = isPremium !== null;
   const isFree = resolved && !isPremium;
 
   // In production a slot renders only after marketing consent. Development still
   // shows the placeholder without a consent choice, so the layout can be checked.
   const gpc = (navigator as Navigator & { globalPrivacyControl?: boolean }).globalPrivacyControl === true;
-  const marketingConsent = !gpc && has("marketing");
+  const marketingConsent = !gpc && marketing;
   const adsPermitted = IS_DEV ? !gpc : marketingConsent;
 
   // Only show ads once the current page has rendered real content, so ads never

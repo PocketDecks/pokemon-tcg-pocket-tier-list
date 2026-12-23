@@ -1,50 +1,13 @@
 const assert = require("node:assert/strict");
 const { spawnSync } = require("node:child_process");
+const { root, runWorkflowCommand } = require("./workflow-command");
 const fs = require("node:fs");
-const os = require("node:os");
 const path = require("node:path");
 const test = require("node:test");
 const yaml = require("js-yaml");
 
-const root = path.resolve(__dirname, "../..");
-
 const loadYaml = (...segments) =>
   yaml.load(fs.readFileSync(path.join(root, ...segments), "utf8"));
-
-const runWorkflowCommand = ({ command, commandShims = {}, env = {} }) => {
-  const directory = fs.mkdtempSync(path.join(os.tmpdir(), "workflow-policy-"));
-  const bin = path.join(directory, "bin");
-  const ghLog = path.join(directory, "gh.log");
-  const workflowOutput = path.join(directory, "workflow-output");
-  fs.mkdirSync(bin);
-  try {
-    for (const [name, script] of Object.entries(commandShims)) {
-      fs.writeFileSync(path.join(bin, name), `#!/bin/sh\n${script}\n`, {
-        mode: 0o755,
-      });
-    }
-    const result = spawnSync("bash", ["-e", "-o", "pipefail", "-c", command], {
-      cwd: root,
-      encoding: "utf8",
-      env: {
-        ...process.env,
-        ...env,
-        GH_LOG: ghLog,
-        GITHUB_OUTPUT: workflowOutput,
-        PATH: `${bin}${path.delimiter}${process.env.PATH}`,
-      },
-    });
-    return {
-      ...result,
-      ghLog: fs.existsSync(ghLog) ? fs.readFileSync(ghLog, "utf8") : "",
-      workflowOutput: fs.existsSync(workflowOutput)
-        ? fs.readFileSync(workflowOutput, "utf8")
-        : "",
-    };
-  } finally {
-    fs.rmSync(directory, { recursive: true, force: true });
-  }
-};
 
 const freshnessGitShim = `ref="$GITHUB_OUTPUT.ref"
 if [ ! -f "$ref" ]; then
@@ -708,12 +671,46 @@ const jqBinary = spawnSync("sh", ["-c", "command -v jq"], { encoding: "utf8" }).
 
 const evaluateCondition = (condition, context) => {
   const expression = condition.replaceAll(/^\$\{\{\s*|\s*\}\}$/g, "").trim();
-  return expression.split(/\s*&&\s*/).every((term) => {
-    const match = term.match(/^([a-zA-Z0-9_.]+)\s*(==|!=)\s*([a-zA-Z0-9_.]+|'[^']*')$/);
-    assert.ok(match, `Unsupported condition term: ${term}`);
-    const right = match[3].startsWith("'") ? match[3].slice(1, -1) : context[match[3]];
-    return match[2] === "==" ? context[match[1]] === right : context[match[1]] !== right;
-  });
+  const tokens = expression.match(/[()]|\|\||&&|[^\s()&|]+/g) ?? [];
+  let position = 0;
+  const evaluateTerm = () => {
+    const token = tokens[position];
+    if (token === "(") {
+      position += 1;
+      const value = evaluateOr();
+      assert.strictEqual(tokens[position], ")", `Unbalanced condition: ${expression}`);
+      position += 1;
+      return value;
+    }
+    const match = token?.match(/^([a-zA-Z0-9_.]+)$/);
+    assert.ok(match, `Unsupported condition term: ${token}`);
+    const operator = tokens[position + 1];
+    assert.ok(operator === "==" || operator === "!=", `Unsupported operator: ${operator}`);
+    const rawRight = tokens[position + 2];
+    assert.ok(rawRight, `Missing condition value: ${expression}`);
+    position += 3;
+    const right = rawRight.startsWith("'") ? rawRight.slice(1, -1) : context[rawRight];
+    return operator === "==" ? context[match[1]] === right : context[match[1]] !== right;
+  };
+  const evaluateAnd = () => {
+    let value = evaluateTerm();
+    while (tokens[position] === "&&") {
+      position += 1;
+      value = evaluateTerm() && value;
+    }
+    return value;
+  };
+  const evaluateOr = () => {
+    let value = evaluateAnd();
+    while (tokens[position] === "||") {
+      position += 1;
+      value = evaluateAnd() || value;
+    }
+    return value;
+  };
+  const result = evaluateOr();
+  assert.strictEqual(position, tokens.length, `Unparsed condition tokens: ${expression}`);
+  return result;
 };
 
 const resolveExpression = (value, context) =>
@@ -741,7 +738,7 @@ const runSyncDispatchProbe = (step, { workflowFail = false } = {}) =>
     },
   });
 
-test("Deploy starts only after a successful push CI run on main", () => {
+test("Deploy starts only after a successful CI run on main from a push or dispatch", () => {
   const workflow = loadYaml(".github", "workflows", "deploy.yml");
   const trigger = workflow.on.workflow_run;
   assert.deepStrictEqual(trigger.workflows, ["CI"]);
@@ -759,6 +756,17 @@ test("Deploy starts only after a successful push CI run on main", () => {
   );
   assert.strictEqual(
     evaluateCondition(condition, { ...base, "github.event.workflow_run.event": "workflow_dispatch" }),
+    true
+  );
+  assert.strictEqual(
+    evaluateCondition(condition, { ...base, "github.event.workflow_run.event": "pull_request" }),
+    false
+  );
+  assert.strictEqual(
+    evaluateCondition(condition, {
+      "github.event.workflow_run.conclusion": "failure",
+      "github.event.workflow_run.event": "workflow_dispatch",
+    }),
     false
   );
 });
@@ -861,112 +869,6 @@ test("build runs typecheck and lint before build:site", () => {
   assert.match(scripts["prebuild:site"], /generate-sitemap\.js/);
   assert.match(scripts["postbuild:site"], /verify-dist-html\.js/);
 });
-test("Dependabot auto-merge waits for green CI and excludes major or card-data updates", () => {
-  const workflow = loadYaml(".github", "workflows", "dependabot-auto-merge.yml");
-  assert.strictEqual(workflow.name, "Dependabot auto-merge");
-  assert.deepEqual(Object.keys(workflow.jobs), ["auto-merge"]);
-  const job = workflow.jobs["auto-merge"];
-  assert.strictEqual(
-    job.if,
-    "github.event.pull_request.user.login == 'dependabot[bot]' && github.event.pull_request.draft == false"
-  );
-  assert.deepEqual(
-    { ...workflow.permissions },
-    {
-      checks: "read",
-      contents: "write",
-      "pull-requests": "write",
-    }
-  );
-  const metadata = job.steps.find((step) =>
-    step.uses?.startsWith("dependabot/fetch-metadata@")
-  );
-  assert.strictEqual(
-    metadata.uses,
-    "dependabot/fetch-metadata@25dd0e34f4fe68f24cc83900b1fe3fe149efef98"
-  );
-  assert.strictEqual(metadata.with["compat-lookup"], true);
-
-  const eligibility = job.steps.find((step) => step.id === "eligible");
-  const decide = ({ updateType, dependencies = "semver", score = "0" }) =>
-    runWorkflowCommand({
-      command: eligibility.run,
-      env: {
-        UPDATE_TYPE: updateType,
-        DEPENDENCY_NAMES: dependencies,
-        COMPATIBILITY_SCORE: score,
-      },
-    });
-  assert.strictEqual(decide({ updateType: "version-update:semver-patch" }).workflowOutput.trim(), "merge=true");
-  assert.strictEqual(decide({ updateType: "version-update:semver-minor", score: "95" }).workflowOutput.trim(), "merge=true");
-  assert.strictEqual(decide({ updateType: "version-update:semver-major", score: "100" }).workflowOutput.trim(), "merge=false");
-  assert.strictEqual(decide({ updateType: "" }).workflowOutput.trim(), "merge=false");
-  assert.strictEqual(
-    decide({ updateType: "version-update:semver-patch", dependencies: "pokemon-tcg-pocket-cards" }).workflowOutput.trim(),
-    "merge=false"
-  );
-  assert.strictEqual(
-    decide({ updateType: "security-update:semver-patch", score: "79" }).workflowOutput.trim(),
-    "merge=false"
-  );
-
-  const merge = job.steps.find((step) => step.name === "Merge after required checks pass");
-  const ghChecksShim = [
-    String.raw`printf '%s\n' "gh $*" >> "$GH_LOG"`,
-    'if [ "$1" = pr ] && [ "$2" = checks ]; then',
-    '  json_fields=""',
-    '  while [ "$#" -gt 0 ]; do',
-    '    if [ "$1" = --json ]; then json_fields="$2"; fi',
-    '    shift',
-    '  done',
-    '  for field in $(printf "%s" "$json_fields" | tr "," " "); do',
-    '    case " $VALID_FIELDS " in',
-    '      *" $field "*) ;;',
-    String.raw`      *) echo "Unknown JSON field: \"$field\"" >&2; exit 1 ;;`,
-    '    esac',
-    '  done',
-    String.raw`  printf '%s\n' "$MOCK_CHECKS"`,
-    "fi",
-  ].join("\n");
-  const requiredNames = ["frontend", "analysis", "kofi", "actionlint", "premium", "preview"];
-  const runMerge = (state, requiredState = state) =>
-    runWorkflowCommand({
-      command: merge.run,
-      commandShims: {
-        gh: ghChecksShim,
-        jq: `exec "$JQ_BIN" "$@"`,
-        sleep: `printf '%s\\n' "sleep $*" >> "$GH_LOG"`,
-      },
-      env: {
-        PR_NUMBER: "42",
-        GITHUB_REPOSITORY: "PocketDecks/pokemon-tcg-pocket-tier-list",
-        JQ_BIN: jqBinary,
-        VALID_FIELDS: "bucket completedAt description event link name startedAt state workflow",
-        MOCK_CHECKS: JSON.stringify([
-          ...requiredNames.map((name) => ({
-            name,
-            state: name === "frontend" ? requiredState : state,
-          })),
-          { name: "Deploy Preview", state: "SUCCESS" },
-          { name: "CodeRabbit", state: "SKIPPED" },
-        ]),
-      },
-    });
-  const green = runMerge("SUCCESS");
-  assert.strictEqual(green.status, 0, green.stderr);
-  assert.match(green.ghLog, /gh pr checks 42 --repo PocketDecks\/pokemon-tcg-pocket-tier-list --json name,state/);
-  assert.match(green.ghLog, /gh pr merge 42 --repo PocketDecks\/pokemon-tcg-pocket-tier-list --squash/);
-  const pending = runMerge("SUCCESS", "IN_PROGRESS");
-  assert.strictEqual(pending.status, 0, pending.stderr);
-  assert.doesNotMatch(pending.ghLog, /gh pr merge/);
-  const failed = runMerge("FAILURE");
-  assert.strictEqual(failed.status, 0, failed.stderr);
-  assert.doesNotMatch(failed.ghLog, /gh pr merge/);
-  const skippedRequired = runMerge("SUCCESS", "SKIPPED");
-  assert.strictEqual(skippedRequired.status, 0, skippedRequired.stderr);
-  assert.doesNotMatch(skippedRequired.ghLog, /gh pr merge/);
-});
-
 test("actionlint install checks the pinned archive hash with sha256sum", () => {
   const workflow = loadYaml(".github", "workflows", "ci.yml");
   const job = workflow.jobs.actionlint;

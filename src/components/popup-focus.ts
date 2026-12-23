@@ -1,7 +1,5 @@
 import { isElement, isHtmlElement, isNode } from "./dom-guards";
 
-export const OPEN_MODAL_SELECTOR = '[aria-modal="true"], dialog[open]';
-
 const FOCUSABLE_SELECTOR = [
   "a[href]",
   "button:not([disabled])",
@@ -26,9 +24,11 @@ const getFocusable = (root: HTMLElement) =>
 
 export const focusFirst = (dialog: HTMLElement) => (getFocusable(dialog)[0] ?? dialog).focus();
 
-// The consent banner and consent dialog from @c15t/react are modals that sit
-// outside the popup and must stay reachable while it is open. A nested popup
-// counts as another modal for its parent too.
+// The consent banner root and consent dialog from @c15t/react sit outside the
+// popup and must stay reachable while it is open. A nested popup counts as
+// another modal for its parent too.
+export const OPEN_MODAL_SELECTOR = '[aria-modal="true"], dialog[open], [data-testid="consent-banner-root"]';
+
 const isOtherModal = (candidate: HTMLElement, dialog: HTMLElement) => !candidate.contains(dialog);
 
 const otherModalAround = (target: EventTarget | null, dialog: HTMLElement) => {

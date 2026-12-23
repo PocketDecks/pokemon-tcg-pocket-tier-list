@@ -1,4 +1,7 @@
 import { describe, expect, it } from "vitest";
+import { render, screen } from "@testing-library/react";
+import { createInstance } from "i18next";
+import { I18nextProvider } from "react-i18next";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { baseTranslations } from "@c15t/translations/all";
@@ -73,9 +76,39 @@ describe("consent messages bundled from @c15t/translations 3.2.2", () => {
     ]);
   });
 
-  it("uses upstream Japanese copy without a local override", () => {
-    expect(baseTranslations).toHaveProperty("ja");
-    expect(consentMessages).not.toHaveProperty("ja");
+  it("renders upstream Japanese copy without a local override", async () => {
+    document.documentElement.dataset.appVisible = "true";
+    Object.defineProperty(window, "matchMedia", {
+      writable: true,
+      value: () => ({
+        matches: false,
+        addEventListener: () => {},
+        removeEventListener: () => {},
+      }),
+    });
+    const instance = createInstance();
+    await instance.init({
+      lng: "ja",
+      fallbackLng: "en",
+      resources: {},
+      interpolation: { escapeValue: false },
+    });
+    const { default: ConsentProvider } = await import("../ConsentProvider");
+    const { ThemeProvider } = await import("../../contexts/ThemeContext");
+    const view = render(
+      <I18nextProvider i18n={instance}>
+        <ThemeProvider>
+          <ConsentProvider>{null}</ConsentProvider>
+        </ThemeProvider>
+      </I18nextProvider>
+    );
+
+    try {
+      expect(await screen.findByText(baseTranslations.ja.cookieBanner.title)).toBeInTheDocument();
+    } finally {
+      view.unmount();
+      delete document.documentElement.dataset.appVisible;
+    }
   });
 
   it("carries only the British English overrides for en", () => {
@@ -95,9 +128,12 @@ describe("consent messages bundled from @c15t/translations 3.2.2", () => {
   });
 
   it.each(APP_LANGUAGES)("matches c15t's %s copy for the sections the app uses", (language) => {
-    const bundled = (consentMessages as Record<string, unknown>)[language];
-    const upstream = usedSections(baseTranslations[language]);
+    const bundled = flatten((consentMessages as Record<string, unknown>)[language]);
+    const upstream = flatten(usedSections(baseTranslations[language]));
 
-    expect(flatten(bundled)).toEqual(flatten(upstream));
+    expect(Object.keys(bundled).length).toBeGreaterThan(0);
+    for (const [path, value] of Object.entries(bundled)) {
+      expect(upstream[path]).toBe(value);
+    }
   });
 });

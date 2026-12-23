@@ -214,6 +214,45 @@ describe("ConsentProvider region policy", () => {
     await waitFor(() => {
       expect(document.documentElement.hasAttribute("data-consent-pending")).toBe(false);
     });
+    expect(lastConsentParams()?.analytics_storage).toBe("denied");
+    expect(lastConsentParams()?.ad_storage).toBe("denied");
+  });
+
+  it("asks for a fresh choice when a v2 consent cookie predates the v3 policy", async () => {
+    stubTimeZone("Europe/Berlin");
+    document.cookie =
+      "c15t=i.t:1,i.sid:sub_1,i.mpf:8aca68633714c54fb0a96eaee313aa415ae0a3137e56764cf629a20793b2f969,c.marketing:1,c.measurement:1";
+    const RegionProvider = await loadProvider();
+
+    let activeUI: string | undefined;
+    let save: ReturnType<typeof useSaveConsents> | undefined;
+    const Probe = () => {
+      activeUI = useActiveUI() ?? "none";
+      save = useSaveConsents();
+      return null;
+    };
+
+    render(
+      <RegionProvider>
+        <Probe />
+      </RegionProvider>
+    );
+
+    await waitFor(() => {
+      expect(activeUI).toBe("banner");
+    });
+    expect(firstDefaultParams()?.analytics_storage).toBe("denied");
+    expect(firstDefaultParams()?.ad_storage).toBe("denied");
+
+    await act(async () => {
+      await save?.("all");
+    });
+
+    await waitFor(() => {
+      expect(lastConsentParams()?.analytics_storage).toBe("granted");
+    });
+    expect(lastConsentParams()?.ad_storage).toBe("granted");
+    expect(activeUI).toBe("none");
   });
 });
 

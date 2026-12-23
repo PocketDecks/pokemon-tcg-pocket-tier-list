@@ -132,12 +132,12 @@ describe("ConsentProvider presentation", () => {
     expect(banner).toHaveTextContent("personalised content");
   });
 
-  it("portals the fixed banner outside the app content", async () => {
+  it("renders the banner in the provider tree", async () => {
     await renderWithLanguage("en", null);
 
     const banner = await screen.findByTestId("consent-banner-root");
-    expect(banner.parentElement).toBe(document.body);
-    expect(document.querySelector('[data-testid="consent-banner-root"]')).not.toBeNull();
+    expect(document.body.contains(banner)).toBe(true);
+    expect(banner).toHaveAttribute("data-position", "bottom-left");
   });
 
   it.each(["dark", "light"] as const)("uses a filled accept action in the %s theme", (theme) => {

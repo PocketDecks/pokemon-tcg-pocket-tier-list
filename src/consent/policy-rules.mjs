@@ -24,7 +24,7 @@ export const policyRules = [
   canada,
   policyRulePresets.californiaOptOut(),
   {
-    ...policyRulePresets.worldNone(),
+    ...policyRulePresets.worldOptOutNoPrompt(),
     id: "world_no_banner",
     match: { isDefault: true, regionFallbacks: ["US"] },
     privacySignals: { gpc: { denyCategories: ["marketing", "measurement"] } },

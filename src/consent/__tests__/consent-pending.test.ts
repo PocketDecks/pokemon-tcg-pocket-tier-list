@@ -181,7 +181,6 @@ describe("consent pending head script", () => {
   it("shows the banner again when the consent cookie requires re-consent", async () => {
     await prepare();
     const cookie = encodeConsentCookie({
-      consents: { necessary: true },
       consentInfo: { time: 1, subjectId: "sub_1", requiresReconsent: true },
     });
 
@@ -195,7 +194,6 @@ describe("consent pending head script", () => {
   it("stays quiet once a consent cookie without re-consent is stored", async () => {
     await prepare();
     const cookie = encodeConsentCookie({
-      consents: { necessary: true },
       consentInfo: { time: 1, subjectId: "sub_1" },
     });
 

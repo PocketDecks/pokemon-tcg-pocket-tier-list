@@ -118,8 +118,9 @@ updates:
   deploys a preview channel. Same-repository Dependabot pull requests build
   with placeholder Firebase values and skip the deploy step. Other
   same-repository pull requests receive a preview URL.
-- `deploy.yml`, named `Deploy`, starts when CI completes on a push to `main`
-  with a successful conclusion. It checks out the triggering commit, runs
+- `deploy.yml`, named `Deploy`, starts when CI completes on `main` with a successful
+  conclusion after a push or a workflow dispatch, including the dispatch made by
+  the Dependabot auto-merge workflow. It checks out the triggering commit, runs
   `yarn build:site`, verifies premium data and deploys to `channelId: live`.
 - `ci.yml`, named `CI`, runs the checks on pushes to and pull requests against
   `main`, and accepts manual dispatch. See [Running the frontend checks](running-frontend-checks.md#what-ci-runs)
@@ -145,10 +146,11 @@ new run. If the newest commit fails its checks, nothing deploys and live stays
 on the last deployed commit.
 
 A push to `main` starts CI, and a successful CI run for a push starts Deploy.
-Deploy checks out the CI run's head SHA rather than its own, and uses that SHA
-in both freshness checks. Do not use `[skip ci]` or push with `GITHUB_TOKEN`.
-Manual dispatch of CI does not start Deploy, because Deploy only accepts a
-completed push run.
+A merge made with `GITHUB_TOKEN` does not start push workflows, so the Dependabot
+auto-merge workflow dispatches CI on `main` after merging and Deploy accepts that
+dispatch as well. Deploy checks out the CI run's head SHA rather than its own,
+and uses that SHA in both freshness checks. Do not use `[skip ci]` or push with
+`GITHUB_TOKEN` outside that continuation.
 
 The `frontend`, `analysis`, `kofi` and `actionlint` jobs in `ci.yml` are the
 required checks on pull requests into `main`. Preview does not gate merging. A

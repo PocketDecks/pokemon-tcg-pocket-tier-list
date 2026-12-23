@@ -51,20 +51,40 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           PR_NUMBER: ${{ github.event.pull_request.number }}
+          PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
         run: |
-          required='["frontend","analysis","kofi","actionlint","premium","preview"]'
+          required='["frontend","analysis","kofi","actionlint","preview"]'
           attempt=0
           while [ "$attempt" -lt 45 ]; do
             attempt=$((attempt + 1))
-            verdict=$(gh pr checks "$PR_NUMBER" --repo "$GITHUB_REPOSITORY" --json name,state | jq -r --argjson required "$required" '
-              map(select(.name as $name | $required | index($name))) as $checks |
-              if ($checks | length) < ($required | length) then "pending"
-              elif any($checks[]; .state == "IN_PROGRESS" or .state == "PENDING" or .state == "QUEUED") then "pending"
-              elif any($checks[]; .state != "SUCCESS") then "failed"
-              else "success" end
-            ')
+            current_sha=$(gh pr view "$PR_NUMBER" --repo "$GITHUB_REPOSITORY" --json headRefOid --jq .headRefOid)
+            if [ "$current_sha" != "$PR_HEAD_SHA" ]; then
+              echo "Pull request #$PR_NUMBER head changed; deferring to the newer run."
+              exit 0
+            fi
+            if ! checks=$(gh pr checks "$PR_NUMBER" --repo "$GITHUB_REPOSITORY" --json name,state 2>&1); then
+              case "$checks" in
+                *"no checks reported"*) verdict="pending" ;;
+                *) echo "Could not read checks: $checks" >&2; exit 1 ;;
+              esac
+            else
+              verdict=$(printf '%s' "$checks" | jq -r --argjson required "$required" '
+                map(select(.name as $name | $required | index($name))) as $checks |
+                if ($checks | length) < ($required | length) then "pending"
+                elif any($checks[]; .state == "IN_PROGRESS" or .state == "PENDING" or .state == "QUEUED") then "pending"
+                elif any($checks[]; .state != "SUCCESS") then "failed"
+                else "success" end
+              ') || { echo "Could not parse check results" >&2; exit 1; }
+            fi
             if [ "$verdict" = "success" ]; then
-              gh pr merge "$PR_NUMBER" --repo "$GITHUB_REPOSITORY" --squash
+              current_sha=$(gh pr view "$PR_NUMBER" --repo "$GITHUB_REPOSITORY" --json headRefOid --jq .headRefOid)
+              if [ "$current_sha" != "$PR_HEAD_SHA" ]; then
+                echo "Pull request #$PR_NUMBER head changed before merge; deferring to the newer run."
+                exit 0
+              fi
+              gh api -X PUT "repos/$GITHUB_REPOSITORY/pulls/$PR_NUMBER/merge" \
+                -f merge_method=squash -f sha="$PR_HEAD_SHA" --jq .sha
+              gh workflow run ci.yml --repo "$GITHUB_REPOSITORY" --ref main
               exit 0
             fi
             if [ "$verdict" = "failed" ]; then

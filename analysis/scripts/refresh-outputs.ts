@@ -71,7 +71,7 @@ const assertMainCheckout = (root: string): void => {
 type Change = { name: string; removed: boolean };
 
 // Output paths that differ from HEAD in `cwd`, untracked files included.
-// A rename in porcelain v1 -z emits `R new\0old\0`, so both names are returned.
+// A rename or copy in porcelain v1 -z emits `R|C new\0old\0`, so both names are returned.
 const changedOutputs = (cwd: string): Change[] => {
   const tokens = git(cwd, "status", "--porcelain=v1", "-z", "--untracked-files=all", "--", ...TRACKED_OUTPUTS)
     .split("\0")
@@ -82,7 +82,7 @@ const changedOutputs = (cwd: string): Change[] => {
     const name = tokens[index].slice(3);
     if (status.has("R") || status.has("C")) {
       const original = tokens[index + 1];
-      if (original !== undefined) changes.push({ name: original, removed: true });
+      if (original !== undefined && status.has("R")) changes.push({ name: original, removed: true });
       index += 1;
     }
     changes.push({ name, removed: status.has("D") });

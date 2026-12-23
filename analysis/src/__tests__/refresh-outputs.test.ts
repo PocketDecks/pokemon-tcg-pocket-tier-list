@@ -144,6 +144,28 @@ describe("refresh scratch worktree", () => {
     expect(() => beginRefresh(root)).toThrow(/public\/data\/hubs\/old\.json, public\/data\/hubs\/renamed\.json/);
   });
 
+  it("keeps the source of a copied generated output", () => {
+    const root = fixture();
+    const scratch = beginRefresh(root);
+    git(scratch, "config", "status.renames", "copies");
+    fs.copyFileSync(
+      path.join(scratch, "public/data/hubs/old.json"),
+      path.join(scratch, "public/data/hubs/copy.json")
+    );
+    put(scratch, "public/data/hubs/old.json", "edited hub");
+
+    expect(classifyRefresh(root).sort()).toEqual([
+      "public/data/hubs/copy.json",
+      "public/data/hubs/old.json",
+    ]);
+    expect(stageRefresh(root).sort()).toEqual([
+      "public/data/hubs/copy.json",
+      "public/data/hubs/old.json",
+    ]);
+    expect(read(root, "public/data/hubs/old.json")).toBe("edited hub");
+    expect(read(root, "public/data/hubs/copy.json")).toBe("old hub");
+  });
+
   it("refuses a second refresh while one holds the scratch worktree", () => {
     const root = fixture();
     beginRefresh(root);

@@ -23,6 +23,7 @@ test("Dependabot auto-merge waits for green CI and excludes major or card-data u
   assert.deepEqual(
     { ...workflow.permissions },
     {
+      actions: "write",
       checks: "read",
       contents: "write",
       "pull-requests": "write",

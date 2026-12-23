@@ -9,6 +9,7 @@ on:
       - ready_for_review
 
 permissions:
+  actions: write
   checks: read
   contents: write
   pull-requests: write

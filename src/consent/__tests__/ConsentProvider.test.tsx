@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act, cleanup, render, screen, waitFor } from "@testing-library/react";
-import { useActiveUI, usePolicyResolution, useSaveConsents } from "@c15t/react";
+import { useActiveUI, useConsent, usePolicyResolution, useSaveConsents } from "@c15t/react";
 import type { ClassNameStyle } from "@c15t/ui/theme";
 import type { ReactNode } from "react";
 import { ThemeProvider, useTheme } from "../../contexts/ThemeContext";
@@ -221,13 +221,17 @@ describe("ConsentProvider region policy", () => {
   it("asks for a fresh choice when a v2 consent cookie predates the v3 policy", async () => {
     stubTimeZone("Europe/Berlin");
     document.cookie =
-      "c15t=i.t:1,i.sid:sub_1,i.mpf:8aca68633714c54fb0a96eaee313aa415ae0a3137e56764cf629a20793b2f969,c.marketing:1,c.measurement:1";
+      `c15t=i.t:${Date.now()},i.sid:sub_1,i.mpf:55396b0aa8ede02d5623e8a7535c9e35f21fff8e913f79a5fd4c520ceb31cdf1,c.marketing:1,c.measurement:1`;
     const RegionProvider = await loadProvider();
 
     let activeUI: string | undefined;
+    let marketing = true;
+    let measurement = true;
     let save: ReturnType<typeof useSaveConsents> | undefined;
     const Probe = () => {
       activeUI = useActiveUI() ?? "none";
+      marketing = useConsent("marketing");
+      measurement = useConsent("measurement");
       save = useSaveConsents();
       return null;
     };
@@ -243,6 +247,11 @@ describe("ConsentProvider region policy", () => {
     });
     expect(firstDefaultParams()?.analytics_storage).toBe("denied");
     expect(firstDefaultParams()?.ad_storage).toBe("denied");
+    expect(marketing).toBe(false);
+    expect(measurement).toBe(false);
+    expect(
+      consentCommands().filter((entry) => entry[1] !== "default")
+    ).toEqual([]);
 
     await act(async () => {
       await save?.("all");

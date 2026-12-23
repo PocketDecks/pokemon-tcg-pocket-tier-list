@@ -153,6 +153,7 @@ describe("refresh scratch worktree", () => {
       path.join(scratch, "public/data/hubs/copy.json")
     );
     put(scratch, "public/data/hubs/old.json", "edited hub");
+    git(scratch, "add", "--", "public/data/hubs/old.json", "public/data/hubs/copy.json");
 
     expect(classifyRefresh(root).sort()).toEqual([
       "public/data/hubs/copy.json",

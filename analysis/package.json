@@ -33,7 +33,8 @@
   },
   "resolutions": {
     "**/websocket-driver": "^0.8.1",
-    "**/fast-xml-parser": "^5.12.1"
+    "**/fast-xml-parser": "^5.12.1",
+    "**/glob": "^14.0.6"
   },
   "devDependencies": {
     "@types/node": "^24.0.0",

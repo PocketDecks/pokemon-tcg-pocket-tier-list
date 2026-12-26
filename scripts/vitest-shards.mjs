@@ -1,5 +1,5 @@
 import { spawn } from "node:child_process";
-import { closeSync, existsSync, mkdirSync, openSync, readFileSync, realpathSync, writeFileSync } from "node:fs";
+import { closeSync, existsSync, mkdirSync, openSync, readFileSync, realpathSync, rmSync, writeFileSync } from "node:fs";
 import { createHash } from "node:crypto";
 import { join, resolve } from "node:path";
 
@@ -49,12 +49,21 @@ const readSupervisorPid = (dir) => {
   }
 };
 
+export const clearPreviousResults = (dir) => {
+  const names = ["done.json", "pids.json"];
+  for (let shard = 1; shard <= SHARDS; shard += 1) {
+    names.push(`shard-${shard}.json`, `shard-${shard}.log`);
+  }
+  for (const name of names) rmSync(join(dir, name), { force: true });
+};
+
 const main = async () => {
   const mode = process.argv[2];
   const dir = resolve(process.argv[3] ?? join(ROOT, ".vitest-shards"));
 
   if (mode === "--start") {
     mkdirSync(dir, { recursive: true });
+    clearPreviousResults(dir);
     const child = spawn(process.execPath, [resolve(import.meta.dirname, "vitest-shards.mjs"), "--supervise", dir], {
       cwd: ROOT,
       env: process.env,

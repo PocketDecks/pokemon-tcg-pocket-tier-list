@@ -1,9 +1,10 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
+const os = require("node:os");
 const path = require("node:path");
 const yaml = require("js-yaml");
-const { collectShardReports } = require("../vitest-shards.mjs");
+const { collectShardReports, clearPreviousResults } = require("../vitest-shards.mjs");
 
 const workflow = yaml.load(
   fs.readFileSync(path.resolve(__dirname, "../../.github/workflows/ci.yml"), "utf8")
@@ -55,4 +56,15 @@ test("failed, missing, duplicate and extra shard controls fail collection", () =
     collectShardReports([good, report([["case B", "failed"]])]).errors.join("\n"),
     /case B/
   );
+});
+
+test("clearing a shard directory removes previous reports and completion marker", () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "vitest-shards-"));
+  for (const name of ["done.json", "pids.json", "shard-1.json", "shard-2.log"]) {
+    fs.writeFileSync(path.join(dir, name), "{}");
+  }
+  fs.writeFileSync(path.join(dir, "keep.txt"), "keep");
+  clearPreviousResults(dir);
+  assert.deepEqual(fs.readdirSync(dir), ["keep.txt"]);
+  fs.rmSync(dir, { recursive: true, force: true });
 });

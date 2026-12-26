@@ -70,7 +70,7 @@ shows generation, Vite, every prerender command and HTML verification
 separately. `--out <file>` saves the same rows as JSON. Route prerender uses four
 isolated browser lanes; deck and hub prerender keep eight lanes.
 
-`yarn check:preview-placement:parallel --workers=4 --out=<file>` runs the eight
+`yarn check:preview-placement:parallel --workers=2 --out=<file>` runs the eight
 placement groups in separate Chromium processes over one build. Each worker uses
 its own browser profile and local server port. The collector checks the merged
 scenario IDs against the required set, so a missing, duplicated, extra or failed

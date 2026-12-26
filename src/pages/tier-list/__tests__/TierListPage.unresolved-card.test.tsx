@@ -1,10 +1,11 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { render, screen, waitFor } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { MemoryRouter } from "react-router";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { I18nextProvider } from "react-i18next";
 import i18n from "../../../i18n";
 import { ContentReadyProvider } from "../../../ads/ContentReadyContext";
+import FilterContextProvider from "../../../components/FilterContext";
 import { DecksProvider } from "../../../contexts/DecksContext";
 import { MetaWindowProvider } from "../../../contexts/MetaWindowContext";
 import TierListPage from "../TierListPage";
@@ -57,15 +58,22 @@ const renderWithProvider = () =>
         <QueryClientProvider client={client}>
           <MetaWindowProvider initialWindow="30d">
             <ContentReadyProvider>
-              <DecksProvider>
-                <TierListPage />
-              </DecksProvider>
+              <FilterContextProvider>
+                <DecksProvider>
+                  <TierListPage />
+                </DecksProvider>
+              </FilterContextProvider>
             </ContentReadyProvider>
           </MetaWindowProvider>
         </QueryClientProvider>
       </I18nextProvider>
     </MemoryRouter>
   );
+
+const showAllDecks = async (expected: number) => {
+  fireEvent.change(await screen.findByDisplayValue("30"), { target: { value: "100" } });
+  await waitFor(() => expect(screen.getAllByTestId("deck-card-tile")).toHaveLength(expected));
+};
 
 const stubFeed = (decks: unknown[]) => {
   vi.spyOn(global, "fetch").mockImplementation((input) => {
@@ -109,7 +117,7 @@ describe("TierListPage with an unresolved card id", () => {
 
     stubFeed(healthy);
     const { unmount } = renderWithProvider();
-    await waitFor(() => expect(screen.getAllByTestId("deck-card-tile")).toHaveLength(healthy.length));
+    await showAllDecks(healthy.length);
     const healthyHrefs = tileHrefs();
     const healthyOptions = optionValues();
     expect(healthyOptions.some((values) => values.length > 0)).toBe(true);
@@ -131,7 +139,7 @@ describe("TierListPage with an unresolved card id", () => {
     stubFeed(corrupted);
     renderWithProvider();
 
-    await waitFor(() => expect(screen.getAllByTestId("deck-card-tile")).toHaveLength(healthy.length));
+    await showAllDecks(healthy.length);
     expect(tileHrefs()).toEqual(healthyHrefs);
     expect(screen.queryByRole("alert")).toBeNull();
     const faultOptions = optionValues();

@@ -29,6 +29,7 @@
     "check:generated": "node --env-file-if-exists=.env scripts/build-deck-archive.mjs --check && node --env-file-if-exists=.env scripts/generate-deck-redirects.mjs --check && node --env-file-if-exists=.env scripts/generate-attack-costs.mjs --check && node scripts/generate-robots.mjs --check && node scripts/generate-deck-hub-slugs.mjs --check && node scripts/premium-deck-slugs.mjs --check && node scripts/generate-acquisition.mjs --check",
     "build": "yarn typecheck && yarn lint && yarn build:site",
     "build:site": "vite build",
+    "build:timed": "node scripts/time-build.mjs",
     "postbuild:site": "node --env-file-if-exists=.env scripts/prerender-decks.js && node --env-file-if-exists=.env scripts/prerender-deck-hubs.js && node --env-file-if-exists=.env scripts/prerender-routes.js && node --env-file-if-exists=.env scripts/verify-dist-html.js",
     "test": "vitest",
     "test:ci": "vitest run",

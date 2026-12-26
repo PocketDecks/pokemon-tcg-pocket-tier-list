@@ -60,6 +60,13 @@ const INSET_TOLERANCE = 1;
 const results = [];
 const seenCounts = new Map();
 const gateRows = [];
+const timings = [];
+const timing = (name, ms, extra = null) => {
+  const row = { name, ms: Math.round(ms), ...(extra ?? {}) };
+  timings.push(row);
+  console.log(`TIMING ${name} ms=${row.ms}${extra ? ` ${JSON.stringify(extra)}` : ""}`);
+  if (outFile) writeFileSync(`${outFile.replace(/\.json$/, "")}-timings.json`, JSON.stringify(timings, null, 2));
+};
 const check = (name, pass, detail) => {
   seenCounts.set(name, (seenCounts.get(name) ?? 0) + 1);
   results.push({ name, pass: !!pass, detail: detail === undefined ? null : detail });
@@ -126,6 +133,7 @@ const fixtureResponse = (request) => {
 };
 
 const openPage = async (route, width, height, { touch = false, hold = null } = {}) => {
+  const openStart = performance.now();
   const page = await browser.newPage();
   await page.setViewport(touch ? { width, height, isMobile: true, hasTouch: true, deviceScaleFactor: 2 } : { width, height });
   await page.setRequestInterception(true);
@@ -209,29 +217,35 @@ const openPage = async (route, width, height, { touch = false, hold = null } = {
       };
     };
   }, touch);
+  const navStart = performance.now();
   await page.goto(origin + route, { waitUntil: "domcontentloaded" });
   await page.waitForSelector(`[data-testid="${EYE_TESTID}"]`);
   await page.evaluate(() => document.fonts.ready);
   await wait(400);
+  timing("openPage-navigation", performance.now() - navStart, { route, width, height });
   // the consent banner renders asynchronously and overlays the viewport when
   // it survives: accept it, wait for the accept control to go, and remove any
   // surviving banner root — it is app chrome, not the feature under test
-  await page
+  const consentStart = performance.now();
+  const appear = await page
     .waitForFunction(
       () => [...document.querySelectorAll("button")].some((b) => /Accept All/i.test(b.textContent ?? "")),
       { timeout: 8000 }
     )
-    .catch(() => {});
+    .then(() => "resolved")
+    .catch((error) => (error?.name === "TimeoutError" ? "timeout" : String(error)));
   await page.evaluate(() => {
     const button = [...document.querySelectorAll("button")].find((b) => /Accept All/i.test(b.textContent ?? ""));
     if (button) button.click();
   });
-  await page
+  const gone = await page
     .waitForFunction(
       () => ![...document.querySelectorAll("button")].some((b) => /Accept All/i.test(b.textContent ?? "")),
       { timeout: 8000 }
     )
-    .catch(() => {});
+    .then(() => "resolved")
+    .catch((error) => (error?.name === "TimeoutError" ? "timeout" : String(error)));
+  timing("openPage-consent", performance.now() - consentStart, { route, appear, gone });
   // consent must actually clear: a stubborn banner means the surface is not
   // the one the gate is meant to test, so fail the run explicitly rather
   // than stripping the app root and pretending the page is ready
@@ -242,6 +256,7 @@ const openPage = async (route, width, height, { touch = false, hold = null } = {
     throw new Error("consent banner remained after accept — refusing to strip #app-root");
   }
   await wait(300);
+  timing("openPage", performance.now() - openStart, { route, width, height });
   return page;
 };
 const eyeState = async (page, surface) =>
@@ -2657,6 +2672,7 @@ const REQUIRED_CHECKS = [
   ...["guide", "expansion"].flatMap((surface) => INTERACTION_CHECKS.map((name) => `interaction-${surface}-${name}`)),
 ];
 
+const launchStart = performance.now();
 try {
   try {
     // the remote card hosts are mapped dead at launch: the gate proves the
@@ -2676,6 +2692,7 @@ try {
     // silent 0/0 pass would mask a broken Chromium install
     console.error(`preview-placement-check: browser launch failed: ${error}`);
   }
+  timing("browser-launch", performance.now() - launchStart);
   if (browser) {
   const groups = [
     ["stationary-release", stationaryRelease],
@@ -2690,11 +2707,14 @@ try {
   const only = onlyArg;
   for (const [name, group] of groups) {
     if (only && !name.includes(only)) continue;
+    const groupStart = performance.now();
     try {
       await group();
     } catch (error) {
       // a crashed group is recorded as failed, never skipped silently
       check(`runner-error-${name}`, false, String(error));
+    } finally {
+      timing(`group-${name}`, performance.now() - groupStart);
     }
   }
   }
@@ -2736,6 +2756,7 @@ try {
   );
   if (outFile) writeFileSync(outFile, JSON.stringify(results, null, 2));
   if (outFile) writeFileSync(`${outFile.replace(/\.json$/, "")}-gate.json`, JSON.stringify(gateRows, null, 2));
+  if (outFile) writeFileSync(`${outFile.replace(/\.json$/, "")}-timings.json`, JSON.stringify(timings, null, 2));
   await browser?.close();
   server.close();
   // zero checks is never success: a failed launch or a --only that selects no

@@ -3,6 +3,7 @@ const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const os = require("node:os");
 const path = require("node:path");
+const { createHash } = require("node:crypto");
 const yaml = require("js-yaml");
 const { collectShardReports, clearPreviousResults } = require("../vitest-shards.mjs");
 
@@ -10,10 +11,10 @@ const workflow = yaml.load(
   fs.readFileSync(path.resolve(__dirname, "../../.github/workflows/ci.yml"), "utf8")
 );
 
-const report = (cases) => ({
+const report = (cases, file = "/repo/src/app/__tests__/sample.test.ts") => ({
   testResults: [
     {
-      name: "/repo/src/app/__tests__/sample.test.ts",
+      name: file,
       assertionResults: cases.map(([fullName, status]) => ({ fullName, status })),
     },
   ],
@@ -38,12 +39,17 @@ test("frontend starts Vitest shards before other checks and always collects them
 });
 
 test("two-shard union preserves file, case name and outcome", () => {
-  const shard1 = report([["case A", "passed"], ["case B", "passed"]]);
-  const shard2 = report([["case C", "passed"]]);
+  const shard1 = report([["case A", "passed"]], "/repo/src/app/__tests__/sample.test.ts");
+  const shard2 = report([["case A", "passed"]], "/repo/src/lib/__tests__/other.test.ts");
   const collected = collectShardReports([shard1, shard2]);
   assert.equal(collected.ok, true);
-  assert.equal(collected.count, 3);
-  assert.equal(shard1.testResults[0].name, shard2.testResults[0].name);
+  assert.equal(collected.count, 2);
+  const expectedRows = [
+    "__tests__/sample.test.ts\tcase A\tpassed",
+    "__tests__/other.test.ts\tcase A\tpassed",
+  ];
+  const expectedDigest = createHash("sha256").update([...expectedRows].sort().join("\n")).digest("hex");
+  assert.equal(collected.digest, expectedDigest);
 });
 
 test("failed, missing, duplicate and extra shard controls fail collection", () => {

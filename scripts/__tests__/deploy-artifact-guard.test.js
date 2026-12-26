@@ -17,6 +17,12 @@ const base = () => ({
   },
 });
 
+const rejects = (candidate, reason) => {
+  const result = validateArtifactCandidate(candidate);
+  assert.equal(result.ok, false);
+  assert.match(result.reasons.join("\n"), reason);
+};
+
 test("a current successful main CI build is trusted", () => {
   assert.deepEqual(validateArtifactCandidate(base()), { ok: true, reasons: [] });
 });
@@ -24,33 +30,33 @@ test("a current successful main CI build is trusted", () => {
 test("stale, failed, superseded and non-main candidates are rejected", () => {
   const stale = base();
   stale.latestMainSha = "1111111111111111111111111111111111111111";
-  assert.match(validateArtifactCandidate(stale).reasons.join("\n"), /superseded/);
+  rejects(stale, /superseded/);
 
   const failed = base();
   failed.conclusion = "failure";
-  assert.match(validateArtifactCandidate(failed).reasons.join("\n"), /conclusion/);
+  rejects(failed, /conclusion/);
 
   const fork = base();
   fork.branch = "perf/ci-speed-single-pr";
-  assert.match(validateArtifactCandidate(fork).reasons.join("\n"), /not main/);
+  rejects(fork, /not main/);
 
   const prEvent = base();
   prEvent.event = "pull_request";
-  assert.match(validateArtifactCandidate(prEvent).reasons.join("\n"), /not a trusted CI trigger/);
+  rejects(prEvent, /not a trusted CI trigger/);
 
   const mismatch = base();
   mismatch.buildSha = "2222222222222222222222222222222222222222";
-  assert.match(validateArtifactCandidate(mismatch).reasons.join("\n"), /does not match/);
+  rejects(mismatch, /does not match/);
 
   const preview = base();
   preview.buildKind = "preview";
-  assert.match(validateArtifactCandidate(preview).reasons.join("\n"), /not live/);
+  rejects(preview, /not live/);
 
   const missingJob = base();
   missingJob.manifest.jobs.kofi = "failure";
-  assert.match(validateArtifactCandidate(missingJob).reasons.join("\n"), /kofi/);
+  rejects(missingJob, /kofi/);
 
   const empty = base();
   empty.manifest.distDigest = "";
-  assert.match(validateArtifactCandidate(empty).reasons.join("\n"), /digest/);
+  rejects(empty, /digest/);
 });

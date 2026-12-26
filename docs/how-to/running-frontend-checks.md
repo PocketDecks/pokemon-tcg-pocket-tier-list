@@ -61,6 +61,39 @@ The default run prints a text summary and exits 1 when any named assertion
 fails. Pass `--out results.json` for the machine-readable form, and `--only
 <group>` to run one group while you are working on it.
 
+## Stage timings, caches and rollback
+
+`yarn build:timed` runs the same stages as `yarn build:site` in the same order,
+then prints a `TIMING stage=... phase=... ms=...` line for each one and writes a
+short table to `$GITHUB_STEP_SUMMARY`. Preview and Deploy use it, so the job log
+shows generation, Vite, every prerender command and HTML verification
+separately. `--out <file>` saves the same rows as JSON. Route prerender uses four
+isolated browser lanes; deck and hub prerender keep eight lanes.
+
+`yarn check:preview-placement:parallel --workers=4 --out=<file>` runs the eight
+placement groups in separate Chromium processes over one build. Each worker uses
+its own browser profile and local server port. The collector checks the merged
+scenario IDs against the required set, so a missing, duplicated, extra or failed
+row, a group crash, or a browser error exits 1. It writes `<file>-timings.json`
+with per-group and consent timings. `yarn check:preview-placement` remains the
+sequential diagnostic and supports `--only <group>`.
+
+CI caches package downloads per workspace through `actions/setup-node`, keyed on
+`yarn.lock`, `analysis/yarn.lock` or `workers/kofi/yarn.lock` under `.nvmrc`. The
+shared setup action skips the Puppeteer Chromium download for CI jobs that never
+launch a browser. Preview and Deploy still install Chromium; there is no
+separate browser cache, so a cold runner pays the download once.
+
+`frontend`, `analysis`, `kofi` and `actionlint` are the required contexts. The
+Dependabot auto-merge workflow also requires `preview`. Deploy starts only from
+a successful CI run for `main`, checks that the commit is still current before
+and after the build, runs `yarn verify:premium` and publishes serially.
+
+To roll back, revert the timing and parallel commits in reverse order. Every
+stage command still comes from `package.json`, and `yarn build:site` is
+unchanged, so returning to the sequential placement gate or the earlier
+prerender scripts restores the previous behaviour without changing outputs.
+
 ## Upgrading packages
 
 The root and analysis npm entry targets `main` for version updates. Its `allow`

@@ -225,9 +225,6 @@ const openPage = async (route, width, height, { touch = false, hold = null } = {
   await page.evaluate(() => document.fonts.ready);
   await wait(400);
   timing("openPage-navigation", performance.now() - navStart, { route, width, height });
-  // the consent banner renders asynchronously and overlays the viewport when
-  // it survives: accept it, wait for the accept control to go, and remove any
-  // surviving banner root — it is app chrome, not the feature under test
   const consentStart = performance.now();
   const consent = await settleConsent(page, { timeout: 8000 });
   timing("openPage-consent", performance.now() - consentStart, { route, ...consent });

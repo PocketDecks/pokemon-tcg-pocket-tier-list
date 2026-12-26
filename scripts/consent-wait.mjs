@@ -43,7 +43,7 @@ export const settleConsent = async (page, { timeout = 8000 } = {}) => {
       .catch((error) => (error?.name === "TimeoutError" ? "timeout" : String(error)));
   }
   if (await hasAcceptButton(page)) {
-    throw new Error("consent banner remained after accept — refusing to strip #app-root");
+    throw new Error("consent banner remained after accept: refusing to strip #app-root");
   }
   const stillPending = await page.evaluate((attribute) =>
     document.documentElement.hasAttribute(attribute), CONSENT_PENDING_ATTRIBUTE);

@@ -9,7 +9,21 @@ const fakePage = ({ pending = false, button = false, showButtonAt = null, clearP
       hasAttribute: () => state.pending,
       removeAttribute: () => { state.pending = false; },
     },
-    querySelectorAll: () => (state.button ? [{ textContent: "Accept All" }] : []),
+    querySelectorAll: () =>
+      state.button
+        ? [
+            {
+              textContent: "Accept All",
+              click: () => {
+                state.clicks += 1;
+                if (clearsOnClick) {
+                  state.button = false;
+                  state.pending = false;
+                }
+              },
+            },
+          ]
+        : [],
   };
   const advance = () => {
     state.tick += 1;
@@ -41,40 +55,23 @@ const fakePage = ({ pending = false, button = false, showButtonAt = null, clearP
       error.name = "TimeoutError";
       throw error;
     },
-    clickHook() {
-      state.button = clearsOnClick ? false : true;
-      if (clearsOnClick) state.pending = false;
-      state.clicks += 1;
-    },
   };
-};
-
-const withClick = (page) => {
-  const evaluate = page.evaluate.bind(page);
-  page.evaluate = async (fn, ...args) => {
-    if (typeof fn === "function" && /button\.click\(\)/.test(fn.toString())) {
-      page.clickHook();
-      return undefined;
-    }
-    return evaluate(fn, ...args);
-  };
-  return page;
 };
 
 test("valid saved consent and no-banner policies skip the wait", async () => {
-  const saved = withClick(fakePage({ pending: false, button: false }));
+  const saved = fakePage({ pending: false, button: false });
   assert.equal((await settleConsent(saved)).action, "skip");
   assert.equal(saved.state.waits, 0);
   assert.equal(saved.state.clicks, 0);
 
-  const noBanner = withClick(fakePage({ pending: true, button: false, clearPendingAt: 1 }));
+  const noBanner = fakePage({ pending: true, button: false, clearPendingAt: 1 });
   assert.equal((await settleConsent(noBanner)).action, "skip");
   assert.equal(noBanner.state.clicks, 0);
   assert.equal(noBanner.state.pending, false);
 });
 
 test("a delayed prompt still appears and is accepted with one real click", async () => {
-  const page = withClick(fakePage({ pending: true, button: false, showButtonAt: 4 }));
+  const page = fakePage({ pending: true, button: false, showButtonAt: 4 });
   const outcome = await settleConsent(page);
   assert.equal(outcome.action, "click");
   assert.equal(outcome.ready, "resolved");
@@ -84,13 +81,13 @@ test("a delayed prompt still appears and is accepted with one real click", async
 });
 
 test("an uncleared prompt fails after accept", async () => {
-  const page = withClick(fakePage({ pending: true, button: true, clearsOnClick: false }));
+  const page = fakePage({ pending: true, button: true, clearsOnClick: false });
   await assert.rejects(settleConsent(page), /consent banner remained after accept/);
   assert.equal(page.state.clicks, 1);
 });
 
 test("a pending prompt that never resolves fails instead of passing silently", async () => {
-  const page = withClick(fakePage({ pending: true, button: false }));
+  const page = fakePage({ pending: true, button: false });
   await assert.rejects(settleConsent(page), /consent prompt did not settle/);
   assert.equal(page.state.clicks, 0);
 });

@@ -85,6 +85,36 @@
       ]
     },
     {
+      "variant": "gengar-c1-083&darkrai-b2b-040",
+      "name": "gengar-c1-083&darkrai-b2b-040",
+      "firstSeen": "2026-12-25",
+      "lastSeen": "2026-12-25",
+      "peakShare": 0.00903741067675494,
+      "peakDate": "2026-12-25",
+      "cards": [
+        "2:c1-081",
+        "2:c1-083",
+        "2:b2b-040",
+        "1:a4a-059",
+        "2:pa-007",
+        "1:b1-225",
+        "1:a2-150",
+        "1:a1-225",
+        "1:c1-127",
+        "2:pa-005",
+        "2:a3-144",
+        "1:pa-002",
+        "1:b4-148",
+        "1:b2b-069"
+      ],
+      "eras": [
+        {
+          "era": "c2",
+          "date": "2026-12-25"
+        }
+      ]
+    },
+    {
       "variant": "gengar-c1-083&igglybuff-a4a-059",
       "name": "gengar-c1-083&igglybuff-a4a-059",
       "firstSeen": "2026-11-09",

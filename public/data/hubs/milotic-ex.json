@@ -110,6 +110,33 @@
       ]
     },
     {
+      "variant": "milotic-ex-b3b-015&lugia-ex-c2-079",
+      "name": "milotic-ex-b3b-015&lugia-ex-c2-079",
+      "firstSeen": "2026-12-25",
+      "lastSeen": "2026-12-25",
+      "peakShare": 0.0069356872635561164,
+      "peakDate": "2026-12-25",
+      "cards": [
+        "2:a4a-021",
+        "2:b3b-015",
+        "2:c2-079",
+        "2:b3b-068",
+        "2:pa-007",
+        "2:b1-225",
+        "2:pa-005",
+        "2:a4-151",
+        "2:c2-083",
+        "1:b2-145",
+        "1:b4-155"
+      ],
+      "eras": [
+        {
+          "era": "c2",
+          "date": "2026-12-25"
+        }
+      ]
+    },
+    {
       "variant": "milotic-ex-b3b-015&mega-sharpedo-ex-b4-035",
       "name": "milotic-ex-b3b-015&mega-sharpedo-ex-b4-035",
       "firstSeen": "2026-09-09",

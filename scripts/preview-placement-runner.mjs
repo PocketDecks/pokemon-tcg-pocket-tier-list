@@ -80,9 +80,10 @@ if (collected.errors.length > 0) {
   console.log("gate: all set diagnostics passed");
 }
 if (outFile) {
+  const base = outFile.replace(/\.json$/, "");
   writeFileSync(outFile, JSON.stringify(collected.rows, null, 2));
-  writeFileSync(outFile.replace(/\.json$/, "-gate.json"), JSON.stringify(collected.errors, null, 2));
-  writeFileSync(outFile.replace(/\.json$/, "-timings.json"), JSON.stringify(collected.timings, null, 2));
+  writeFileSync(`${base}-gate.json`, JSON.stringify(collected.errors, null, 2));
+  writeFileSync(`${base}-timings.json`, JSON.stringify(collected.timings, null, 2));
 }
 rmSync(workDir, { recursive: true, force: true });
 process.exit(collected.ok ? 0 : 1);

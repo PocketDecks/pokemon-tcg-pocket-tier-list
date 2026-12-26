@@ -48,9 +48,9 @@ const runGroup = (name) =>
         timings = [];
       }
       for (const line of stdout.split("\n")) {
-        if (line.startsWith("TIMING group-")) console.log(`[${name}] ${line}`);
+        if (line.startsWith("TIMING group-") || line.startsWith("FAIL ")) console.log(`[${name}] ${line}`);
       }
-      if (exitCode !== 0) console.error(`[${name}] ${stdout.trim().split("\n").slice(-4).join("\n")}`);
+      if (exitCode !== 0) console.error(`[${name}] ${stdout.trim().split("\n").slice(-8).join("\n")}`);
       if (stderr.trim()) console.error(`[${name}] stderr: ${stderr.trim().slice(0, 500)}`);
       resolveGroup({ name, exitCode, rows, timings, stderr });
     });

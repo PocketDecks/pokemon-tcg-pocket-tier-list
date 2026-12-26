@@ -18,10 +18,18 @@ permissions:
 
 jobs:
   frontend:
+    needs: [frontend-vitest-1, frontend-vitest-2]
+    if: always()
     runs-on: ubuntu-latest
     timeout-minutes: 15
 
     steps:
+      - name: Check Vitest shard outcomes
+        env:
+          SHARD_1: ${{ needs.frontend-vitest-1.result }}
+          SHARD_2: ${{ needs.frontend-vitest-2.result }}
+        run: node scripts/frontend-shard-gate.mjs "$SHARD_1" "$SHARD_2"
+
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
@@ -42,13 +50,6 @@ jobs:
           yarn --cwd analysis install --frozen-lockfile
           yarn lint
 
-      - name: Run tests
-        run: |
-          yarn test:ci --reporter=json --outputFile=vitest-unsharded.json
-          node scripts/vitest-digest.mjs vitest-unsharded.json
-        env:
-          CI: true
-
       - name: Run script tests
         run: yarn test:scripts
 
@@ -61,6 +62,48 @@ jobs:
       - name: Test Firestore rules
         run: yarn test:rules
         timeout-minutes: 5
+
+  frontend-vitest-1:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: ./.github/actions/setup
+        with:
+          workspace: root
+          skip-browser: "true"
+
+      - name: Run Vitest shard 1 of 2
+        run: |
+          yarn test:ci --shard=1/2 --maxWorkers=2 --reporter=json --outputFile=vitest-shard-1.json
+          node scripts/vitest-digest.mjs vitest-shard-1.json
+        env:
+          CI: true
+
+  frontend-vitest-2:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: ./.github/actions/setup
+        with:
+          workspace: root
+          skip-browser: "true"
+
+      - name: Run Vitest shard 2 of 2
+        run: |
+          yarn test:ci --shard=2/2 --maxWorkers=2 --reporter=json --outputFile=vitest-shard-2.json
+          node scripts/vitest-digest.mjs vitest-shard-2.json
+        env:
+          CI: true
 
   analysis:
     runs-on: ubuntu-latest

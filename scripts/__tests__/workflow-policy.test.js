@@ -156,7 +156,7 @@ test("every job uses shared setup after checkout", () => {
 
 test("workflow names and job IDs match the layout", () => {
   const workflows = [
-    { file: "ci.yml", name: "CI", jobs: ["actionlint", "analysis", "frontend", "kofi", "premium"] },
+    { file: "ci.yml", name: "CI", jobs: ["actionlint", "analysis", "frontend", "frontend-vitest-1", "frontend-vitest-2", "kofi", "premium"] },
     { file: "preview.yml", name: "Preview", jobs: ["preview"] },
     { file: "deploy.yml", name: "Deploy", jobs: ["deploy"] },
     { file: "sync-pairings.yml", name: "Sync pairings", jobs: ["sync"] },
@@ -835,7 +835,7 @@ test("pairings job can dispatch workflows", () => {
 
 test("every job and the Firestore rules step set timeout-minutes", () => {
   const expected = {
-    "ci.yml": { frontend: 15, analysis: 10, kofi: 10, actionlint: 5, premium: 5 },
+    "ci.yml": { frontend: 15, "frontend-vitest-1": 10, "frontend-vitest-2": 10, analysis: 10, kofi: 10, actionlint: 5, premium: 5 },
     "preview.yml": { preview: 25 },
     "deploy.yml": { deploy: 25 },
     "sync-pairings.yml": { sync: 15 },

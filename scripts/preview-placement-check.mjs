@@ -100,6 +100,8 @@ let browser;
 // dead at launch, which makes any dependence on them a visible failure, and
 // the deliberate hold/abort paths are untouched.
 const FIXTURE_ROOT = resolve(import.meta.dirname, "preview-placement-fixtures");
+// Every card fixture is 367x512; a data refresh can feature a card with no checked-in copy.
+const FALLBACK_CARD_FIXTURE = resolve(FIXTURE_ROOT, "b2b/007.webp");
 // the catalogue hosts whose card images the pinned fixtures stand in for: the
 // local copy the build serves, and the upstream repository the deck feed points
 // at. A card image on any other host is a miss even when its path matches, so a
@@ -119,7 +121,7 @@ const fixtureResponse = (request) => {
   try {
     return { body: readFileSync(file), contentType: "image/webp" };
   } catch {
-    return null;
+    return { body: readFileSync(FALLBACK_CARD_FIXTURE), contentType: "image/webp" };
   }
 };
 

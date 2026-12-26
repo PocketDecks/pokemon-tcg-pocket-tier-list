@@ -50,7 +50,7 @@
       "variant": "dragonair-b4-117&mega-rayquaza-ex-b4-120",
       "name": "dragonair-b4-117&mega-rayquaza-ex-b4-120",
       "firstSeen": "2026-09-10",
-      "lastSeen": "2026-12-11",
+      "lastSeen": "2026-12-25",
       "peakShare": 0.06415929203539823,
       "peakDate": "2026-10-20",
       "cards": [
@@ -65,8 +65,8 @@
         "1:a2b-070",
         "1:c1-127",
         "2:pa-005",
-        "1:b3a-069",
-        "2:b4-155"
+        "2:b4-155",
+        "1:c2-088"
       ],
       "eras": [
         {
@@ -76,6 +76,10 @@
         {
           "era": "c1",
           "date": "2026-12-13"
+        },
+        {
+          "era": "c2",
+          "date": "2026-12-25"
         }
       ]
     }

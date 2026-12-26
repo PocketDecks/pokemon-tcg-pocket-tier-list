@@ -34,7 +34,7 @@
       "variant": "vespiquen-ex-b4-011&shuckle-ex-a4-021",
       "name": "vespiquen-ex-b4-011&shuckle-ex-a4-021",
       "firstSeen": "2026-09-10",
-      "lastSeen": "2026-12-19",
+      "lastSeen": "2026-12-25",
       "peakShare": 0.058049245270495174,
       "peakDate": "2026-09-24",
       "cards": [
@@ -63,7 +63,7 @@
         },
         {
           "era": "c2",
-          "date": "2026-12-19"
+          "date": "2026-12-25"
         }
       ]
     },
@@ -71,23 +71,30 @@
       "variant": "vespiquen-ex-b4-011&teal-mask-ogerpon-ex-b2-017",
       "name": "vespiquen-ex-b4-011&teal-mask-ogerpon-ex-b2-017",
       "firstSeen": "2026-09-09",
-      "lastSeen": "2026-10-06",
+      "lastSeen": "2026-12-25",
       "peakShare": 0.06381630345599505,
       "peakDate": "2026-09-09",
       "cards": [
-        "2:a2-017",
+        "2:b4-010",
         "2:b4-011",
         "2:a3a-007",
         "1:b2-017",
         "2:pa-007",
-        "2:b1-225",
+        "1:b1-225",
+        "1:c1-127",
         "1:a2-150",
-        "1:a1-219",
-        "1:a1-225",
         "1:pa-002",
+        "1:a3a-064",
+        "1:b2-145",
         "1:b3-147",
         "2:a3-147",
         "2:b3-153"
+      ],
+      "eras": [
+        {
+          "era": "c2",
+          "date": "2026-12-25"
+        }
       ]
     }
   ]

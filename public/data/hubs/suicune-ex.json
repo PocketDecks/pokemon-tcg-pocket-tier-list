@@ -46,7 +46,7 @@
       "variant": "suicune-ex-a4a-020&baxcalibur-b2a-036",
       "name": "suicune-ex-a4a-020&baxcalibur-b2a-036",
       "firstSeen": "2026-09-09",
-      "lastSeen": "2026-12-11",
+      "lastSeen": "2026-12-25",
       "peakShare": 0.09093779602147142,
       "peakDate": "2026-10-15",
       "cards": [
@@ -71,6 +71,10 @@
         {
           "era": "c1",
           "date": "2026-12-13"
+        },
+        {
+          "era": "c2",
+          "date": "2026-12-25"
         }
       ]
     },
@@ -78,7 +82,7 @@
       "variant": "suicune-ex-a4a-020&blastoise-c1-031",
       "name": "suicune-ex-a4a-020&blastoise-c1-031",
       "firstSeen": "2026-12-19",
-      "lastSeen": "2026-12-19",
+      "lastSeen": "2026-12-25",
       "peakShare": 0.04778156996587031,
       "peakDate": "2026-12-19",
       "cards": [
@@ -86,8 +90,8 @@
         "2:c1-031",
         "2:a4a-020",
         "1:c2-079",
-        "2:c1-127",
         "2:pa-007",
+        "2:c1-127",
         "1:c1-126",
         "2:pa-005",
         "2:a3-144",
@@ -97,7 +101,7 @@
       "eras": [
         {
           "era": "c2",
-          "date": "2026-12-19"
+          "date": "2026-12-25"
         }
       ]
     },

@@ -29,6 +29,7 @@ jobs:
       - uses: ./.github/actions/setup
         with:
           workspace: root
+          skip-browser: "true"
 
       - name: Check generated files
         run: yarn check:generated
@@ -58,6 +59,7 @@ jobs:
       - name: Test Firestore rules
         run: yarn test:rules
         timeout-minutes: 5
+
 
   analysis:
     runs-on: ubuntu-latest

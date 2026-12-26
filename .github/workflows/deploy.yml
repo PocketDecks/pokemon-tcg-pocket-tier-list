@@ -39,7 +39,7 @@ jobs:
         if: steps.early_latest.outputs.is_latest == 'true'
         with:
           workspace: root
-      - run: yarn build:site
+      - run: yarn build:timed
         if: steps.early_latest.outputs.is_latest == 'true'
         env:
           VITE_FIREBASE_APIKEY: ${{ secrets.VITE_FIREBASE_APIKEY }}

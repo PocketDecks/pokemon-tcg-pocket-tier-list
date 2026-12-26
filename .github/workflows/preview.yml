@@ -22,7 +22,7 @@ jobs:
       - run: yarn check:generated
       # Firebase's getAuth() throws on an empty apiKey, which Dependabot cannot supply.
       # Dependabot builds with placeholders and never deploys them.
-      - run: yarn build:site
+      - run: yarn build:timed
         env:
           VITE_FIREBASE_APIKEY: ${{ github.actor == 'dependabot[bot]' && 'dependabot-placeholder' || secrets.VITE_FIREBASE_APIKEY }}
           VITE_FIREBASE_AUTHDOMAIN: ${{ github.actor == 'dependabot[bot]' && 'placeholder.invalid' || secrets.VITE_FIREBASE_AUTHDOMAIN }}
@@ -32,7 +32,7 @@ jobs:
           VITE_FIREBASE_APPID: ${{ github.actor == 'dependabot[bot]' && 'placeholder' || secrets.VITE_FIREBASE_APPID }}
       # The checked-in Chromium placement assertions run against the built
       # site on every PR before any preview deployment.
-      - run: yarn check:preview-placement
+      - run: yarn check:preview-placement:parallel --workers=2 --out="${{ runner.temp }}/placement-results.json"
       - uses: FirebaseExtended/action-hosting-deploy@29553fc0f0df023a63adbadd02d89f8e4011932a # v0.12.0
         if: ${{ github.actor != 'dependabot[bot]' }}
         with:

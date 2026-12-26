@@ -16,6 +16,8 @@
 import puppeteer from "puppeteer";
 import { readFileSync, statSync, writeFileSync } from "node:fs";
 import { resolve, extname, relative, isAbsolute } from "node:path";
+import { settleConsent } from "./consent-wait.mjs";
+import { REQUIRED_CHECKS } from "./preview-placement-required.mjs";
 
 const outIndex = process.argv.indexOf("--out");
 const outFile = outIndex >= 0 ? process.argv[outIndex + 1] : null;
@@ -60,6 +62,13 @@ const INSET_TOLERANCE = 1;
 const results = [];
 const seenCounts = new Map();
 const gateRows = [];
+const timings = [];
+const timing = (name, ms, extra = null) => {
+  const row = { name, ms: Math.round(ms), ...(extra ?? {}) };
+  timings.push(row);
+  console.log(`TIMING ${name} ms=${row.ms}${extra ? ` ${JSON.stringify(extra)}` : ""}`);
+  if (outFile) writeFileSync(`${outFile.replace(/\.json$/, "")}-timings.json`, JSON.stringify(timings, null, 2));
+};
 const check = (name, pass, detail) => {
   seenCounts.set(name, (seenCounts.get(name) ?? 0) + 1);
   results.push({ name, pass: !!pass, detail: detail === undefined ? null : detail });
@@ -126,6 +135,7 @@ const fixtureResponse = (request) => {
 };
 
 const openPage = async (route, width, height, { touch = false, hold = null } = {}) => {
+  const openStart = performance.now();
   const page = await browser.newPage();
   await page.setViewport(touch ? { width, height, isMobile: true, hasTouch: true, deviceScaleFactor: 2 } : { width, height });
   await page.setRequestInterception(true);
@@ -209,39 +219,22 @@ const openPage = async (route, width, height, { touch = false, hold = null } = {
       };
     };
   }, touch);
+  const navStart = performance.now();
   await page.goto(origin + route, { waitUntil: "domcontentloaded" });
   await page.waitForSelector(`[data-testid="${EYE_TESTID}"]`);
   await page.evaluate(() => document.fonts.ready);
   await wait(400);
-  // the consent banner renders asynchronously and overlays the viewport when
-  // it survives: accept it, wait for the accept control to go, and remove any
-  // surviving banner root — it is app chrome, not the feature under test
-  await page
-    .waitForFunction(
-      () => [...document.querySelectorAll("button")].some((b) => /Accept All/i.test(b.textContent ?? "")),
-      { timeout: 8000 }
-    )
-    .catch(() => {});
-  await page.evaluate(() => {
-    const button = [...document.querySelectorAll("button")].find((b) => /Accept All/i.test(b.textContent ?? ""));
-    if (button) button.click();
-  });
-  await page
-    .waitForFunction(
-      () => ![...document.querySelectorAll("button")].some((b) => /Accept All/i.test(b.textContent ?? "")),
-      { timeout: 8000 }
-    )
-    .catch(() => {});
-  // consent must actually clear: a stubborn banner means the surface is not
-  // the one the gate is meant to test, so fail the run explicitly rather
-  // than stripping the app root and pretending the page is ready
-  const stubborn = await page.evaluate(() =>
-    [...document.querySelectorAll("button")].some((b) => /Accept All/i.test(b.textContent ?? ""))
+  timing("openPage-navigation", performance.now() - navStart, { route, width, height });
+  const consentStart = performance.now();
+  const consent = await settleConsent(page, { timeout: 8000 });
+  timing("openPage-consent", performance.now() - consentStart, { route, ...consent });
+  await page.waitForFunction(
+    () => !!document.querySelector('[data-testid="card-preview-eye"]'),
+    { timeout: 8000 }
   );
-  if (stubborn) {
-    throw new Error("consent banner remained after accept — refusing to strip #app-root");
-  }
+  await page.evaluate(() => new Promise((resolve) => { requestAnimationFrame(() => requestAnimationFrame(resolve)); }));
   await wait(300);
+  timing("openPage", performance.now() - openStart, { route, width, height });
   return page;
 };
 const eyeState = async (page, surface) =>
@@ -2576,87 +2569,7 @@ const placementChanges = async () => {
   await mediaSubscriptions();
 };
 
-// the complete expected set: a row that is missing, skipped or duplicated
-// fails the run even when every recorded row passed
-const INTERACTION_CHECKS = [
-  "arrival-opens-nothing",
-  "first-press-opens",
-  "aria-controls-resolves",
-  "second-press-closes",
-  "tab-link-escape-keeps-focus",
-  "link-hover-opens",
-  "hover-departure-closes",
-  "eye-focus-alone-no-open",
-  "escape-closes-without-reopen",
-  "outside-tap-dismisses",
-  "one-panel-at-a-time",
-  "link-href-resolves",
-];
-const REQUIRED_CHECKS = [
-  ...[667, 390, 320].flatMap((w) => [
-    `release-${w}-pending-inset`,
-    `release-${w}-loaded-inset`,
-    `release-${w}-card-whole-undistorted`,
-    `release-${w}-eye-reaches-and-closes`,
-  ]),
-  "release-hidden-loading-lane",
-  "release-clipped-loading-lane",
-  "release-hidden-image-lane",
-  ...["320x280", "390x300", "320x340"].flatMap((s) => [
-    `error-${s}-full-message`,
-    `error-${s}-inset`,
-    `error-${s}-eye-usable`,
-  ]),
-  "error-320x340-cap-clears-and-reopens",
-  "placement-clean-above-1280",
-  "above-growth-pending-above-with-room",
-  "above-growth-keeps-edge-nearest-eye",
-  "placement-clean-below-1280",
-  "placement-beside-667-eye-clear",
-  "placement-follows-trigger-shift",
-  "placement-corrects-shift-below-the-fold",
-  "placement-narrow-fallback-cap-scoped",
-  "resize-667-to-320x568-fit-and-close",
-  "resize-667-to-320x568-contained-before-scroll",
-  "scroll-loaded-anchor",
-  "scroll-loaded-gap-to-eye",
-  "scroll-held-request-anchor",
-  "scroll-held-request-gap-to-eye",
-  "scroll-excursion-600-release-below-fold",
-  "scroll-excursion-600-anchor",
-  "scroll-excursion-600-real-press-closes",
-  "drift-then-resize-beside-anchored",
-  "drift-then-resize-beside-real-press-closes",
-  "drift-offscreen-precondition-lane",
-  "trigger-shift-2px-anchor",
-  "trigger-shift-2px-gap-to-eye",
-  "scroll-ride-200px",
-  "error-eye-clear-320x280-eye-top-50",
-  "error-eye-clear-320x280-real-press-closes",
-  "resize-growth-above-fits",
-  "resize-growth-above-real-press-closes",
-  "resize-growth-overlap-fits",
-  "resize-growth-overlap-real-press-closes",
-  "resize-roundtrip-width-390-fits",
-  "resize-roundtrip-width-390-real-press-closes",
-  "resize-roundtrip-width-667-fits",
-  "resize-roundtrip-width-667-real-press-closes",
-  "resize-midpoint-eye-is-hit-target",
-  "resize-midpoint-cover-hides-eye",
-  "media-subscriptions-preserved",
-  "media-pointer-touch-override",
-  "touch-eye-overlay-clears-preceding-link",
-  "touch-eye-overlay-clears-following-link",
-  "touch-eye-target-is-aa-sized",
-  "touch-eye-overlays-take-no-shared-point",
-  "media-line-rhythm-uniform",
-  "media-fixture-rejects-foreign-origin",
-  "fine-pointer-eye-target-stays-compact",
-  "resize-growth-no-room-fits",
-  "resize-growth-no-room-real-press-closes",
-  ...["guide", "expansion"].flatMap((surface) => INTERACTION_CHECKS.map((name) => `interaction-${surface}-${name}`)),
-];
-
+const launchStart = performance.now();
 try {
   try {
     // the remote card hosts are mapped dead at launch: the gate proves the
@@ -2676,6 +2589,7 @@ try {
     // silent 0/0 pass would mask a broken Chromium install
     console.error(`preview-placement-check: browser launch failed: ${error}`);
   }
+  timing("browser-launch", performance.now() - launchStart);
   if (browser) {
   const groups = [
     ["stationary-release", stationaryRelease],
@@ -2690,11 +2604,14 @@ try {
   const only = onlyArg;
   for (const [name, group] of groups) {
     if (only && !name.includes(only)) continue;
+    const groupStart = performance.now();
     try {
       await group();
     } catch (error) {
       // a crashed group is recorded as failed, never skipped silently
       check(`runner-error-${name}`, false, String(error));
+    } finally {
+      timing(`group-${name}`, performance.now() - groupStart);
     }
   }
   }
@@ -2736,6 +2653,7 @@ try {
   );
   if (outFile) writeFileSync(outFile, JSON.stringify(results, null, 2));
   if (outFile) writeFileSync(`${outFile.replace(/\.json$/, "")}-gate.json`, JSON.stringify(gateRows, null, 2));
+  if (outFile) writeFileSync(`${outFile.replace(/\.json$/, "")}-timings.json`, JSON.stringify(timings, null, 2));
   await browser?.close();
   server.close();
   // zero checks is never success: a failed launch or a --only that selects no

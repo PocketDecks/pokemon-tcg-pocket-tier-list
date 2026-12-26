@@ -12,6 +12,7 @@ const {
   captureDocument,
   createPrerenderPage,
   launchBrowser,
+  mapWithConcurrency,
   openDocument,
   readTemplate,
   resetPrerenderAppState,
@@ -303,38 +304,47 @@ const main = async () => {
   const server = await startServer(DIST_DIR, template.html);
   const browser = await launchBrowser();
   const pageErrors = [];
+  const contexts = [];
+  const jobs = ROUTE_LOCALES.flatMap((locale) =>
+    ROUTES.map((route) => ({ locale, route, url: localeRoute(locale, route) }))
+  );
   try {
-    const page = await createPrerenderPage(browser, pageErrors);
-
-    for (const locale of ROUTE_LOCALES) {
+    const lanes = await Promise.all(
+      Array.from({ length: Math.min(4, jobs.length) }, async () => {
+        const context = await browser.createBrowserContext();
+        contexts.push(context);
+        return createPrerenderPage(context, pageErrors);
+      })
+    );
+    await mapWithConcurrency(jobs, lanes.length, async ({ locale, route, url }, lane) => {
+      const page = lanes[lane];
       await page.setExtraHTTPHeaders({
         "Accept-Language": locale === DEFAULT_LOCALE ? "en-GB,en;q=0.9" : `${locale},${locale}-JP;q=0.9`,
       });
-      for (const route of ROUTES) {
-        const url = localeRoute(locale, route);
-        await openDocument(page, url);
-        const html = await captureAfterRouteReady(page, route, async () => {
-          if (pageRouteFor(route)?.deckLinks) {
-            await page.waitForFunction(
-              () =>
-                document.querySelectorAll('a[href^="/deck/"], a[href^="/ja/deck/"]')
-                  .length > 10,
-              { timeout: 20_000 }
-            );
-          }
-          return captureDocument(page, template);
-        });
-        const meta = localeMetaFor(locale, route);
-        const outFile =
-          url === "/"
-            ? path.join(DIST_DIR, "index.html")
-            : path.join(DIST_DIR, url.slice(1), "index.html");
-        fs.mkdirSync(path.dirname(outFile), { recursive: true });
-        fs.writeFileSync(outFile, stampHead(html, meta));
-        console.log(`Prerendered ${url}`);
-      }
-    }
+      await openDocument(page, url);
+      const html = await captureAfterRouteReady(page, route, async () => {
+        if (pageRouteFor(route)?.deckLinks) {
+          await page.waitForFunction(
+            () =>
+              document.querySelectorAll('a[href^="/deck/"], a[href^="/ja/deck/"]')
+                .length > 10,
+            { timeout: 20_000 }
+          );
+        }
+        return captureDocument(page, template);
+      });
+      const meta = localeMetaFor(locale, route);
+      const outFile =
+        url === "/"
+          ? path.join(DIST_DIR, "index.html")
+          : path.join(DIST_DIR, url.slice(1), "index.html");
+      fs.mkdirSync(path.dirname(outFile), { recursive: true });
+      fs.writeFileSync(outFile, stampHead(html, meta));
+      console.log(`Prerendered ${url}`);
+    });
 
+    const page = lanes[0];
+    await page.setExtraHTTPHeaders({ "Accept-Language": "en-GB,en;q=0.9" });
     await openDocument(page, NOT_FOUND_ROUTE);
     await waitForRouteReady(page);
     const notFoundHtml = await captureDocument(page, template);
@@ -343,6 +353,7 @@ const main = async () => {
       stampHead(notFoundHtml, { ...NOT_FOUND_META, lang: DEFAULT_LOCALE })
     );
   } finally {
+    await Promise.allSettled(contexts.map((context) => context.close()));
     await browser.close().finally(() => server.close());
   }
 

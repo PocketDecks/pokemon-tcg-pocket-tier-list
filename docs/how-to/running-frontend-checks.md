@@ -78,11 +78,6 @@ row, a group crash, or a browser error exits 1. It writes `<file>-timings.json`
 with per-group and consent timings. `yarn check:preview-placement` remains the
 sequential diagnostic and supports `--only <group>`.
 
-The root `frontend` job starts two Vitest shards after setup and collects both
-before finishing, while generated checks, typecheck, lint, script tests and
-Firestore rules run alongside them. Collection fails on a missing shard, a
-duplicate or non-passing case, or a non-zero shard exit.
-
 CI caches package downloads per workspace through `actions/setup-node`, keyed on
 `yarn.lock`, `analysis/yarn.lock` or `workers/kofi/yarn.lock` under `.nvmrc`. The
 shared setup action skips the Puppeteer Chromium download for CI jobs that never

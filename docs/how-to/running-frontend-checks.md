@@ -74,8 +74,10 @@ isolated browser lanes; deck and hub prerender keep eight lanes.
 placement groups in separate Chromium processes over one build. Each worker uses
 its own browser profile and local server port. The collector checks the merged
 scenario IDs against the required set, so a missing, duplicated, extra or failed
-row, a group crash, or a browser error exits 1. It writes `<file>-timings.json`
-with per-group and consent timings. `yarn check:preview-placement` remains the
+row, a group crash, or a browser error exits 1. It writes per-group and consent
+timings with any trailing `.json` stripped from `<file>` before appending
+`-timings.json`, so `--out=results.json` writes `results-timings.json`.
+`yarn check:preview-placement` remains the
 sequential diagnostic and supports `--only <group>`.
 
 CI caches package downloads per workspace through `actions/setup-node`, keyed on

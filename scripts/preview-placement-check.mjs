@@ -228,6 +228,11 @@ const openPage = async (route, width, height, { touch = false, hold = null } = {
   const consentStart = performance.now();
   const consent = await settleConsent(page, { timeout: 8000 });
   timing("openPage-consent", performance.now() - consentStart, { route, ...consent });
+  await page.waitForFunction(
+    () => !!document.querySelector('[data-testid="card-preview-eye"]'),
+    { timeout: 8000 }
+  );
+  await page.evaluate(() => new Promise((resolve) => { requestAnimationFrame(() => requestAnimationFrame(resolve)); }));
   await wait(300);
   timing("openPage", performance.now() - openStart, { route, width, height });
   return page;

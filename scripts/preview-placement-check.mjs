@@ -16,6 +16,8 @@
 import puppeteer from "puppeteer";
 import { readFileSync, statSync, writeFileSync } from "node:fs";
 import { resolve, extname, relative, isAbsolute } from "node:path";
+import { settleConsent } from "./consent-wait.mjs";
+import { REQUIRED_CHECKS } from "./preview-placement-required.mjs";
 
 const outIndex = process.argv.indexOf("--out");
 const outFile = outIndex >= 0 ? process.argv[outIndex + 1] : null;
@@ -227,34 +229,8 @@ const openPage = async (route, width, height, { touch = false, hold = null } = {
   // it survives: accept it, wait for the accept control to go, and remove any
   // surviving banner root — it is app chrome, not the feature under test
   const consentStart = performance.now();
-  const appear = await page
-    .waitForFunction(
-      () => [...document.querySelectorAll("button")].some((b) => /Accept All/i.test(b.textContent ?? "")),
-      { timeout: 8000 }
-    )
-    .then(() => "resolved")
-    .catch((error) => (error?.name === "TimeoutError" ? "timeout" : String(error)));
-  await page.evaluate(() => {
-    const button = [...document.querySelectorAll("button")].find((b) => /Accept All/i.test(b.textContent ?? ""));
-    if (button) button.click();
-  });
-  const gone = await page
-    .waitForFunction(
-      () => ![...document.querySelectorAll("button")].some((b) => /Accept All/i.test(b.textContent ?? "")),
-      { timeout: 8000 }
-    )
-    .then(() => "resolved")
-    .catch((error) => (error?.name === "TimeoutError" ? "timeout" : String(error)));
-  timing("openPage-consent", performance.now() - consentStart, { route, appear, gone });
-  // consent must actually clear: a stubborn banner means the surface is not
-  // the one the gate is meant to test, so fail the run explicitly rather
-  // than stripping the app root and pretending the page is ready
-  const stubborn = await page.evaluate(() =>
-    [...document.querySelectorAll("button")].some((b) => /Accept All/i.test(b.textContent ?? ""))
-  );
-  if (stubborn) {
-    throw new Error("consent banner remained after accept — refusing to strip #app-root");
-  }
+  const consent = await settleConsent(page, { timeout: 8000 });
+  timing("openPage-consent", performance.now() - consentStart, { route, ...consent });
   await wait(300);
   timing("openPage", performance.now() - openStart, { route, width, height });
   return page;
@@ -2590,87 +2566,6 @@ const placementChanges = async () => {
   };
   await mediaSubscriptions();
 };
-
-// the complete expected set: a row that is missing, skipped or duplicated
-// fails the run even when every recorded row passed
-const INTERACTION_CHECKS = [
-  "arrival-opens-nothing",
-  "first-press-opens",
-  "aria-controls-resolves",
-  "second-press-closes",
-  "tab-link-escape-keeps-focus",
-  "link-hover-opens",
-  "hover-departure-closes",
-  "eye-focus-alone-no-open",
-  "escape-closes-without-reopen",
-  "outside-tap-dismisses",
-  "one-panel-at-a-time",
-  "link-href-resolves",
-];
-const REQUIRED_CHECKS = [
-  ...[667, 390, 320].flatMap((w) => [
-    `release-${w}-pending-inset`,
-    `release-${w}-loaded-inset`,
-    `release-${w}-card-whole-undistorted`,
-    `release-${w}-eye-reaches-and-closes`,
-  ]),
-  "release-hidden-loading-lane",
-  "release-clipped-loading-lane",
-  "release-hidden-image-lane",
-  ...["320x280", "390x300", "320x340"].flatMap((s) => [
-    `error-${s}-full-message`,
-    `error-${s}-inset`,
-    `error-${s}-eye-usable`,
-  ]),
-  "error-320x340-cap-clears-and-reopens",
-  "placement-clean-above-1280",
-  "above-growth-pending-above-with-room",
-  "above-growth-keeps-edge-nearest-eye",
-  "placement-clean-below-1280",
-  "placement-beside-667-eye-clear",
-  "placement-follows-trigger-shift",
-  "placement-corrects-shift-below-the-fold",
-  "placement-narrow-fallback-cap-scoped",
-  "resize-667-to-320x568-fit-and-close",
-  "resize-667-to-320x568-contained-before-scroll",
-  "scroll-loaded-anchor",
-  "scroll-loaded-gap-to-eye",
-  "scroll-held-request-anchor",
-  "scroll-held-request-gap-to-eye",
-  "scroll-excursion-600-release-below-fold",
-  "scroll-excursion-600-anchor",
-  "scroll-excursion-600-real-press-closes",
-  "drift-then-resize-beside-anchored",
-  "drift-then-resize-beside-real-press-closes",
-  "drift-offscreen-precondition-lane",
-  "trigger-shift-2px-anchor",
-  "trigger-shift-2px-gap-to-eye",
-  "scroll-ride-200px",
-  "error-eye-clear-320x280-eye-top-50",
-  "error-eye-clear-320x280-real-press-closes",
-  "resize-growth-above-fits",
-  "resize-growth-above-real-press-closes",
-  "resize-growth-overlap-fits",
-  "resize-growth-overlap-real-press-closes",
-  "resize-roundtrip-width-390-fits",
-  "resize-roundtrip-width-390-real-press-closes",
-  "resize-roundtrip-width-667-fits",
-  "resize-roundtrip-width-667-real-press-closes",
-  "resize-midpoint-eye-is-hit-target",
-  "resize-midpoint-cover-hides-eye",
-  "media-subscriptions-preserved",
-  "media-pointer-touch-override",
-  "touch-eye-overlay-clears-preceding-link",
-  "touch-eye-overlay-clears-following-link",
-  "touch-eye-target-is-aa-sized",
-  "touch-eye-overlays-take-no-shared-point",
-  "media-line-rhythm-uniform",
-  "media-fixture-rejects-foreign-origin",
-  "fine-pointer-eye-target-stays-compact",
-  "resize-growth-no-room-fits",
-  "resize-growth-no-room-real-press-closes",
-  ...["guide", "expansion"].flatMap((surface) => INTERACTION_CHECKS.map((name) => `interaction-${surface}-${name}`)),
-];
 
 const launchStart = performance.now();
 try {

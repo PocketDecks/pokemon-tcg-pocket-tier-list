@@ -4,6 +4,10 @@ inputs:
   workspace:
     description: Select root, analysis or kofi.
     required: true
+  skip-browser:
+    description: Skip the Puppeteer Chromium download for jobs that never launch a browser.
+    required: false
+    default: "false"
 runs:
   using: composite
   steps:
@@ -17,6 +21,7 @@ runs:
       shell: bash
       env:
         WORKSPACE: ${{ inputs.workspace }}
+        PUPPETEER_SKIP_DOWNLOAD: ${{ inputs.skip-browser }}
       run: |
         case "$WORKSPACE" in
           root)

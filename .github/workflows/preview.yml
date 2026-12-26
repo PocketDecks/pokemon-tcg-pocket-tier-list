@@ -22,7 +22,7 @@ jobs:
       - run: yarn check:generated
       # Firebase's getAuth() throws on an empty apiKey, which Dependabot cannot supply.
       # Dependabot builds with placeholders and never deploys them.
-      - run: yarn build:site
+      - run: yarn build:timed
         env:
           VITE_FIREBASE_APIKEY: ${{ github.actor == 'dependabot[bot]' && 'dependabot-placeholder' || secrets.VITE_FIREBASE_APIKEY }}
           VITE_FIREBASE_AUTHDOMAIN: ${{ github.actor == 'dependabot[bot]' && 'placeholder.invalid' || secrets.VITE_FIREBASE_AUTHDOMAIN }}

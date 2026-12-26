@@ -24,15 +24,15 @@ jobs:
     timeout-minutes: 15
 
     steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
       - name: Check Vitest shard outcomes
         env:
           SHARD_1: ${{ needs.frontend-vitest-1.result }}
           SHARD_2: ${{ needs.frontend-vitest-2.result }}
         run: node scripts/frontend-shard-gate.mjs "$SHARD_1" "$SHARD_2"
-
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
 
       - uses: ./.github/actions/setup
         with:

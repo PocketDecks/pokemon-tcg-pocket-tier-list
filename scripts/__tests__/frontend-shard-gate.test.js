@@ -12,8 +12,12 @@ const workflow = yaml.load(
 test("frontend gates on both Vitest shards and always reports their outcome", () => {
   assert.deepStrictEqual(workflow.jobs.frontend.needs, ["frontend-vitest-1", "frontend-vitest-2"]);
   assert.equal(workflow.jobs.frontend.if, "always()");
+  const steps = workflow.jobs.frontend.steps;
+  const gateIndex = steps.findIndex((step) => step.name === "Check Vitest shard outcomes");
+  assert.ok(gateIndex > 0);
+  assert.ok(steps.slice(0, gateIndex).some((step) => step.uses?.startsWith("actions/checkout@")));
   assert.equal(
-    workflow.jobs.frontend.steps[0].run,
+    steps[gateIndex].run,
     "node scripts/frontend-shard-gate.mjs \"$SHARD_1\" \"$SHARD_2\""
   );
   for (const id of ["frontend", "frontend-vitest-1", "frontend-vitest-2"]) {

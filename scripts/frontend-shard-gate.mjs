@@ -1,3 +1,5 @@
+import { pathToFileURL } from "node:url";
+
 export const checkShardResults = (results) => {
   const expected = ["success", "success"];
   return (
@@ -7,7 +9,7 @@ export const checkShardResults = (results) => {
   );
 };
 
-if (process.argv[1] && import.meta.url === `file://${process.argv[1]}`) {
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   if (!checkShardResults(process.argv.slice(2))) {
     console.error(`Vitest shard outcomes did not both succeed: ${process.argv.slice(2).join(", ") || "none"}`);
     process.exit(1);

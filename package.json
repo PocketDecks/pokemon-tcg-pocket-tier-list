@@ -53,11 +53,11 @@
     "@types/react": "19",
     "@types/react-dom": "19",
     "@vitejs/plugin-react": "^6.1.0",
-    "firebase-tools": "^15.36.0",
+    "firebase-tools": "^15.40.0",
     "js-yaml": "^4.3.2",
     "jsdom": "^30.0.1",
     "oxlint": "^1.94.0",
-    "puppeteer": "^25.8.0",
+    "puppeteer": "26.3.0",
     "react-is": "^19.2.0",
     "sharp": "^0.35.5",
     "tsrs": "^7.1.0-beta.tsrs2",
@@ -81,6 +81,7 @@
     "**/tar": "^8.0.2",
     "**/websocket-driver": "^0.8.1",
     "**/uuid": "^11.1.1",
-    "**/cross-spawn": "^7.1.0"
+    "**/cross-spawn": "^7.1.0",
+    "**/glob": "^14.0.6"
   }
 }

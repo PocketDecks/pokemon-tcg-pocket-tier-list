@@ -37,6 +37,7 @@
     "lint": "oxlint . --deny-warnings",
     "test:scripts": "node --test \"scripts/__tests__/*.test.js\"",
     "check:preview-placement": "node scripts/preview-placement-check.mjs",
+    "check:preview-placement:parallel": "node scripts/preview-placement-runner.mjs",
     "test:rules": "firebase emulators:exec --only firestore --project demo-pocketdecks-rules \"node --test scripts/rules/firestore-rules.test.mjs\""
   },
   "devDependencies": {

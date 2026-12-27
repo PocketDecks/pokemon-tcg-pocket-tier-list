@@ -11,7 +11,7 @@ export const CARDS_REPO_URL =
 export const TWITTER_URL = "https://twitter.com/pocketdecks";
 export const GOOGLE_ANALYTICS_URL = 'https://www.googletagmanager.com/gtag/js?id=G-SBZ51J3S1R';
 export const GOOGLE_GTAG = 'G-SBZ51J3S1R';
-export const CONTACT_EMAIL = "infoLeonid@protonMail.com";
+export const CONTACT_EMAIL = "contact@pocketdecks.top";
 export const KOFI_URL = "https://ko-fi.com/dalin";
 
 export type SocialName = "github" | "twitter";

@@ -8,7 +8,7 @@ The site runs as a continuous deployment from `main`. There are no versioned rel
 
 Do not open a public issue for a security problem.
 
-Email **[infoLeonid@protonmail.com](mailto:infoLeonid@protonmail.com)** with a description of the issue, the steps to reproduce it, and any affected URLs or endpoints. If the report is actionable, you will get an acknowledgement within 7 days and a follow-up when a fix ships. If you hear nothing within 14 days, follow up on the same thread.
+Email **[security@pocketdecks.top](mailto:security@pocketdecks.top)** with a description of the issue, the steps to reproduce it, and any affected URLs or endpoints. If the report is actionable, you will get an acknowledgement within 7 days and a follow-up when a fix ships. If you hear nothing within 14 days, follow up on the same thread.
 
 ## Scope
 

@@ -267,7 +267,7 @@
       "variant": "mega-altaria-ex-b1-102&espeon-b3a-020",
       "name": "mega-altaria-ex-b1-102&espeon-b3a-020",
       "firstSeen": "2026-09-08",
-      "lastSeen": "2026-12-25",
+      "lastSeen": "2026-12-26",
       "peakShare": 0.12297197640117995,
       "peakDate": "2026-10-20",
       "cards": [
@@ -296,7 +296,7 @@
         },
         {
           "era": "c2",
-          "date": "2026-12-25"
+          "date": "2026-12-26"
         }
       ]
     },
@@ -482,7 +482,7 @@
       "variant": "mega-altaria-ex-b1-102&greninja-a1-089",
       "name": "mega-altaria-ex-b1-102&greninja-a1-089",
       "firstSeen": "2025-12-22",
-      "lastSeen": "2026-12-25",
+      "lastSeen": "2026-12-26",
       "peakShare": 0.13457133478921837,
       "peakDate": "2026-03-19",
       "cards": [
@@ -491,11 +491,11 @@
         "2:a1-087",
         "2:a1-089",
         "2:b1-109",
-        "2:pa-007",
         "2:b1-225",
+        "2:pa-007",
         "1:a2-150",
-        "2:pa-005",
         "2:a3-144",
+        "2:pa-005",
         "2:b3-148"
       ],
       "eras": [
@@ -529,7 +529,7 @@
         },
         {
           "era": "c2",
-          "date": "2026-12-25"
+          "date": "2026-12-26"
         }
       ]
     },
@@ -798,7 +798,7 @@
       "variant": "mega-altaria-ex-b1-102&polteageist-c2-049",
       "name": "mega-altaria-ex-b1-102&polteageist-c2-049",
       "firstSeen": "2026-12-19",
-      "lastSeen": "2026-12-25",
+      "lastSeen": "2026-12-26",
       "peakShare": 0.025255972696245733,
       "peakDate": "2026-12-19",
       "cards": [
@@ -818,7 +818,7 @@
       "eras": [
         {
           "era": "c2",
-          "date": "2026-12-25"
+          "date": "2026-12-26"
         }
       ]
     },

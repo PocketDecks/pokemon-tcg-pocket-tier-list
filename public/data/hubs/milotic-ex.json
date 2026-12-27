@@ -113,9 +113,9 @@
       "variant": "milotic-ex-b3b-015&lugia-ex-c2-079",
       "name": "milotic-ex-b3b-015&lugia-ex-c2-079",
       "firstSeen": "2026-12-25",
-      "lastSeen": "2026-12-25",
-      "peakShare": 0.0069356872635561164,
-      "peakDate": "2026-12-25",
+      "lastSeen": "2026-12-26",
+      "peakShare": 0.00807591358772461,
+      "peakDate": "2026-12-26",
       "cards": [
         "2:a4a-021",
         "2:b3b-015",
@@ -132,7 +132,7 @@
       "eras": [
         {
           "era": "c2",
-          "date": "2026-12-25"
+          "date": "2026-12-26"
         }
       ]
     },

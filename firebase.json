@@ -4708,11 +4708,6 @@
         "type": 301
       },
       {
-        "source": "/deck/umbreon-c1-084&greninja-a1-089{,/**}",
-        "destination": "/deck/umbreon/",
-        "type": 301
-      },
-      {
         "source": "/deck/umbreon-c1-084&hydreigon-b1-157{,/**}",
         "destination": "/deck/umbreon/",
         "type": 301
@@ -9574,11 +9569,6 @@
       },
       {
         "source": "/ja/deck/umbreon-a3b-043&darkrai-ex-a2-110{,/**}",
-        "destination": "/ja/deck/umbreon/",
-        "type": 301
-      },
-      {
-        "source": "/ja/deck/umbreon-c1-084&greninja-a1-089{,/**}",
         "destination": "/ja/deck/umbreon/",
         "type": 301
       },

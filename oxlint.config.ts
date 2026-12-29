@@ -54,7 +54,6 @@ const disabledRules = {
   "quality/no-unsafe-dictionary-type": "off",
   "typescript/consistent-type-imports": "off",
   "typescript/no-floating-promises": "off",
-  "typescript/no-non-null-assertion": "off",
   "typescript/no-unsafe-argument": "off",
   "typescript/no-unsafe-assignment": "off",
   "typescript/no-unsafe-call": "off",
@@ -93,6 +92,7 @@ export default defineConfig({
       env: { ...cloudflare.env, node: true },
       rules: {
         "oxc/approx-constant": "off",
+        "typescript/no-non-null-assertion": "error",
       },
     },
     {
@@ -192,6 +192,7 @@ export default defineConfig({
     "typescript/no-import-type-side-effects": "error",
     "typescript/no-misused-promises": "error",
     "typescript/no-misused-spread": "error",
+    "typescript/no-non-null-assertion": "error",
     "typescript/require-array-sort-compare": "error",
     "typescript/no-unnecessary-type-assertion": "error",
     "@nkzw/no-instanceof": "error",

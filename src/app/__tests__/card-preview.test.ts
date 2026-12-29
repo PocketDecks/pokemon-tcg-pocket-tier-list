@@ -144,10 +144,14 @@ describe("guide card href resolution", () => {
   });
 
   it("matches the catalogue name behind a card href", () => {
-    expect(CARDS_BY_ID.get(cardIdFromHref("https://pocket.limitlesstcg.com/cards/B2b/7")!)?.name).toBe(
+    const b2bId = cardIdFromHref("https://pocket.limitlesstcg.com/cards/B2b/7");
+    if (!b2bId) throw new Error("unresolved B2b href");
+    expect(CARDS_BY_ID.get(b2bId)?.name).toBe(
       "Charmander"
     );
-    expect(CARDS_BY_ID.get(cardIdFromHref("https://pocket.limitlesstcg.com/cards/P-A/7")!)?.name).toBe(
+    const promoId = cardIdFromHref("https://pocket.limitlesstcg.com/cards/P-A/7");
+    if (!promoId) throw new Error("unresolved promo href");
+    expect(CARDS_BY_ID.get(promoId)?.name).toBe(
       "Professor's Research"
     );
   });
@@ -171,7 +175,9 @@ describe("published guide card references resolve to exact card images", () => {
     for (const href of hrefs) {
       const image = cardImageFromHref(href);
       expect(image, href).toMatch(/^https:\/\/raw\.githubusercontent\.com\/.+\.webp$/);
-      expect(CARDS_BY_ID.get(cardIdFromHref(href)!)?.image, href).toBe(image);
+      const cardId = cardIdFromHref(href);
+      if (!cardId) throw new Error(`unresolved href ${href}`);
+      expect(CARDS_BY_ID.get(cardId)?.image, href).toBe(image);
     }
     // the separate Charizard printings never collapse into one destination
     expect(hrefs).toContain("https://pocket.limitlesstcg.com/cards/C1/18");
@@ -219,7 +225,8 @@ describe("published guide card references resolve to exact card images", () => {
       }
       const expansion = /^\/expansion-list\/([a-z0-9]+)\/$/.exec(entry.href);
       expect(expansion, `${entry.location} ${entry.href} is neither a card nor an expansion href`).toBeTruthy();
-      expect(entry.resolvesTo, `${entry.location} ${entry.href}`).toBe(`expansion ${expansion![1]}`);
+      if (!expansion) throw new Error(`unmatched expansion href ${entry.href}`);
+      expect(entry.resolvesTo, `${entry.location} ${entry.href}`).toBe(`expansion ${expansion[1]}`);
     }
   });
 
@@ -269,9 +276,10 @@ describe("published guide card references resolve to exact card images", () => {
       for (const entry of inventory.resolutions) {
         const key = locationKey(record, entry.location);
         expect(key, entry.location).toBeTruthy();
-        const list = wanted.get(key!) ?? [];
+        if (!key) throw new Error(`missing location ${entry.location}`);
+        const list = wanted.get(key) ?? [];
         list.push({ text: entry.text, href: entry.href });
-        wanted.set(key!, list);
+        wanted.set(key, list);
       }
       // the per-location multisets bind text and destination per occurrence
       const canonical = (list: { text: string; href: string }[]) =>
@@ -326,7 +334,8 @@ describe("published guide card references resolve to exact card images", () => {
   });
 
   it("maps the b2b expansion page to the Charmeleon hub and its catalogue image", () => {
-    const charmeleon = CARDS_BY_ID.get("b2b-008")!;
+    const charmeleon = CARDS_BY_ID.get("b2b-008");
+    if (!charmeleon) throw new Error("missing b2b-008");
     expect(cardHubFor(charmeleon)).toBe("charmeleon");
     expect(charmeleon.image).toMatch(/\/cards\/b2b\/008\.webp$/);
   });

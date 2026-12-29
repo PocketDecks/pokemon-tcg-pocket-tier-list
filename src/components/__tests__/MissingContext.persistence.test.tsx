@@ -38,6 +38,12 @@ const renderProbe = (onReady: Parameters<typeof Probe>[0]["onReady"]): void => {
 };
 
 const read = (key: string): string | null => window.localStorage.getItem(key);
+const readJson = (key: string) => JSON.parse(read(key) ?? "null");
+const lastCall = <T extends unknown[]>(mock: { mock: { calls: T[] } }): T => {
+  const call = mock.mock.calls.at(-1);
+  if (!call) throw new Error("expected a call");
+  return call;
+};
 
 beforeEach(() => {
   window.localStorage.clear();
@@ -47,7 +53,7 @@ describe("guest collection persistence", () => {
   it("starts a fresh guest with no marks and no undo", () => {
     const ready = vi.fn();
     renderProbe(ready);
-    const last = ready.mock.calls.at(-1)![0];
+    const last = lastCall(ready)[0];
     expect(last.counts).toEqual({});
     expect(last.canUndo).toBe(false);
   });
@@ -60,12 +66,12 @@ describe("guest collection persistence", () => {
         </MissingContextProvider>
       );
     });
-    expect(JSON.parse(read("pd-missing-v1")!)).toEqual(["b2b-007"]);
-    expect(JSON.parse(read("pd-missing-history-v1")!)).toEqual([["b2b-007"]]);
+    expect(readJson("pd-missing-v1")).toEqual(["b2b-007"]);
+    expect(readJson("pd-missing-history-v1")).toEqual([["b2b-007"]]);
     // a reload: a brand-new provider over the same storage
     const ready = vi.fn();
     renderProbe(ready);
-    const last = ready.mock.calls.at(-1)![0];
+    const last = lastCall(ready)[0];
     expect(last.counts).toEqual({ "b2b-007": 1 });
     expect(last.canUndo).toBe(true);
   });
@@ -89,15 +95,15 @@ describe("guest collection persistence", () => {
         </MissingContextProvider>
       );
     });
-    expect(JSON.parse(read("pd-missing-v1")!)).toEqual(["b2b-007", "c1-018"]);
+    expect(readJson("pd-missing-v1")).toEqual(["b2b-007", "c1-018"]);
     act(() => {
       undoRef.current();
     });
-    expect(JSON.parse(read("pd-missing-v1")!)).toEqual(["b2b-007"]);
-    expect(JSON.parse(read("pd-missing-history-v1")!)).toEqual([["b2b-007"]]);
+    expect(readJson("pd-missing-v1")).toEqual(["b2b-007"]);
+    expect(readJson("pd-missing-history-v1")).toEqual([["b2b-007"]]);
     const ready = vi.fn();
     renderProbe(ready);
-    const last = ready.mock.calls.at(-1)![0];
+    const last = lastCall(ready)[0];
     expect(last.counts).toEqual({ "b2b-007": 1 });
     expect(last.canUndo).toBe(true);
   });
@@ -118,12 +124,12 @@ describe("guest collection persistence", () => {
         </MissingContextProvider>
       );
     });
-    expect(JSON.parse(read("pd-missing-history-v1")!)).toEqual([["b2b-007"], ["c1-018"]]);
+    expect(readJson("pd-missing-history-v1")).toEqual([["b2b-007"], ["c1-018"]]);
     // a reload reads BOTH batches back: one undo removes only the newest,
     // and the probe's live counts must reflect the remaining marks directly
     const ready = vi.fn();
     renderProbe(ready);
-    const restored = ready.mock.calls.at(-1)![0];
+    const restored = lastCall(ready)[0];
     expect(restored.counts).toEqual({ "b2b-007": 1, "c1-018": 1 });
     expect(restored.canUndo).toBe(true);
     const undoRef: { current: () => void } = { current: () => {} };
@@ -148,11 +154,11 @@ describe("guest collection persistence", () => {
     });
     // the LIVE view (the still-mounted probe) shows the undo took effect:
     // one mark left and one batch remaining to undo
-    const afterUndo = ready.mock.calls.at(-1)![0];
+    const afterUndo = lastCall(ready)[0];
     expect(afterUndo.counts).toEqual({ "b2b-007": 1 });
     expect(afterUndo.canUndo).toBe(true);
-    expect(JSON.parse(read("pd-missing-history-v1")!)).toEqual([["b2b-007"]]);
-    expect(JSON.parse(read("pd-missing-v1")!)).toEqual(["b2b-007"]);
+    expect(readJson("pd-missing-history-v1")).toEqual([["b2b-007"]]);
+    expect(readJson("pd-missing-v1")).toEqual(["b2b-007"]);
   });
 
   it("degrades to session-only marks when storage denies access", () => {
@@ -175,7 +181,7 @@ describe("guest collection persistence", () => {
         );
       });
       expect(ready).toHaveBeenCalled();
-      expect(ready.mock.calls.at(-1)![0]).toEqual({ counts: { "b2b-007": 1 }, canUndo: true });
+      expect(lastCall(ready)[0]).toEqual({ counts: { "b2b-007": 1 }, canUndo: true });
       // nothing was written and nothing threw: the marks live for the session
       // only, and reads are denied just like writes
       let stored: string | null = null;
@@ -188,7 +194,7 @@ describe("guest collection persistence", () => {
       const secondReady = vi.fn();
       renderProbe(secondReady);
       // a reload therefore starts empty again; no synchronisation is claimed
-      expect(secondReady.mock.calls.at(-1)![0].counts).toEqual({});
+      expect(lastCall(secondReady)[0].counts).toEqual({});
     } finally {
       getItem.mockRestore();
       setItem.mockRestore();

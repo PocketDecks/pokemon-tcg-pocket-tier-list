@@ -27,7 +27,9 @@ const PERKS = ["noAds", "windows", "filters", "rankings", "decks", "data", "cont
 const placeholders = (value: string) =>
   [...value.matchAll(/\{\{(\w+)\}\}/g)].map((match) => match[1]).sort();
 
-const english = Object.entries(locales).find(([path]) => localeName(path) === "en")![1].premium;
+const englishEntry = Object.entries(locales).find(([path]) => localeName(path) === "en");
+if (!englishEntry) throw new Error("missing en locale");
+const english = englishEntry[1].premium;
 
 const stringOf = (premium: PremiumBlock, key: string) => {
   const value = premium[key];

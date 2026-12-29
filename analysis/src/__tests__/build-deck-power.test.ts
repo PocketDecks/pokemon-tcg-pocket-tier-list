@@ -42,8 +42,11 @@ const fixture = (): DeckPowerInput[] => [
   },
 ];
 
-const by = (rows: ReturnType<typeof buildDeckPower>, name: string) =>
-  rows.find((r) => r.name === name)!;
+const by = (rows: ReturnType<typeof buildDeckPower>, name: string) => {
+  const row = rows.find((r) => r.name === name);
+  if (!row) throw new Error(`missing row ${name}`);
+  return row;
+};
 
 describe("toPowerScale", () => {
   it("anchors an even win rate at exactly 50", () => {

@@ -14,7 +14,8 @@ const served = `
 
 const mountServed = (search: string) => {
   document.body.innerHTML = `<div id="root">${served}</div>`;
-  const root = document.getElementById("root")!;
+  const root = document.getElementById("root");
+  if (!root) throw new Error("missing root element");
   return { root, mount: prepareAppMount(root, search) };
 };
 
@@ -81,7 +82,8 @@ describe("prepareAppMount with a served comparison", () => {
 
   it("leaves a served page without pair blocks untouched", () => {
     document.body.innerHTML = '<div id="root"><header>Site header</header><main>Static page</main></div>';
-    const root = document.getElementById("root")!;
+    const root = document.getElementById("root");
+    if (!root) throw new Error("missing root element");
     const mount = prepareAppMount(root, "?a=altaria-espeon");
 
     expect(root.textContent).toBe("Site headerStatic page");

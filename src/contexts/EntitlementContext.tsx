@@ -52,7 +52,7 @@ export const EntitlementProvider = ({ children }: { children: ReactNode }) => {
     enabled: !loading && !!user,
     retry: false,
     staleTime: 30_000,
-    queryFn: () => getEntitlement(user!.uid),
+    queryFn: () => (user ? getEntitlement(user.uid) : Promise.reject(new Error("no signed-in user"))),
   });
   const [now, setNow] = useState<number>(() => Date.now());
   const data = entitlement.data;

@@ -148,9 +148,8 @@ const glyphPaintChain = (element: Element): number[] => {
   const collect = (el: Element): void => {
     const computed = getComputedStyle(el).opacity;
     if (computed !== "" && computed !== "1") values.push(Number(computed));
-    if (el.getAttribute("style")?.match(/opacity\s*:\s*([\d.]+)/i)) {
-      values.push(Number(el.getAttribute("style")!.match(/opacity\s*:\s*([\d.]+)/i)![1]));
-    }
+    const styleOpacity = el.getAttribute("style")?.match(/opacity\s*:\s*([\d.]+)/i);
+    if (styleOpacity) values.push(Number(styleOpacity[1]));
   };
   collect(element);
   const svg = element.querySelector("svg");
@@ -250,7 +249,8 @@ describe("card preview eye idle contrast", () => {
     // reads the painted glyph can see it
     const svg = eyeButton().querySelector("svg");
     expect(svg).toBeTruthy();
-    svg!.setAttribute("style", `color: ${themeTokens.dark.bg}`);
+    if (!svg) throw new Error("missing glyph");
+    svg.setAttribute("style", `color: ${themeTokens.dark.bg}`);
     expect(eyeRatio("dark")).toBeLessThan(3);
   });
 

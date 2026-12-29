@@ -17,7 +17,8 @@ describe("card archetype hubs", () => {
     for (const entry of leads) {
       const match = entry.name.match(/^(.+)-((?:p-)?[A-Za-z0-9]+-\d+)$/);
       expect(match).not.toBeNull();
-      expect(cardHubSlug(match![1], match![2])).toBe(entry.hub);
+      if (!match) throw new Error(`unmatched lead name ${entry.name}`);
+      expect(cardHubSlug(match[1], match[2])).toBe(entry.hub);
     }
   });
 

@@ -27,7 +27,10 @@ const Probe = () => {
   const { user } = useAuth();
   const premium = useQuery({
     queryKey: decksKey("all"),
-    queryFn: () => loads(user!.uid),
+    queryFn: () => {
+      if (!user) throw new Error("not signed in");
+      return loads(user.uid);
+    },
     enabled: !!user,
     retry: false,
   });

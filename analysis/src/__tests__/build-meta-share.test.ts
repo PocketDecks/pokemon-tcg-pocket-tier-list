@@ -36,6 +36,12 @@ const makePartial = (name: string, score = 1): PartialDeck => ({
 const daysAgo = (n: number) =>
   new Date(TODAY.getTime() - n * 24 * 60 * 60 * 1000).toISOString();
 
+const deckNamed = <T extends { name: string }>(decks: T[], name: string): T => {
+  const found = decks.find((deck) => deck.name === name);
+  if (!found) throw new Error(`missing deck ${name}`);
+  return found;
+};
+
 describe("buildMetaShare", () => {
   it("shares within the current window sum to ~1.0 across tracked decks", () => {
     const qualifiedDecks: Deck[] = [
@@ -62,7 +68,7 @@ describe("buildMetaShare", () => {
 
     const ms = buildMetaShare(qualifiedDecks, bestDecks, TODAY);
 
-    const old = ms.decks.find((d) => d.name === "Old Deck")!;
+    const old = deckNamed(ms.decks, "Old Deck");
     expect(old.share).toBe(0);
     expect(old.sharePrev).toBeGreaterThan(0);
     expect(old.delta).toBeLessThan(0);
@@ -89,7 +95,7 @@ describe("buildMetaShare", () => {
 
     const ms = buildMetaShare(qualifiedDecks, bestDecks, TODAY);
 
-    const fresh = ms.decks.find((d) => d.name === "New Deck")!;
+    const fresh = deckNamed(ms.decks, "New Deck");
     expect(fresh.isNew).toBe(true);
     expect(fresh.sharePrev).toBe(0);
     expect(fresh.firstSeen).toBe(daysAgo(0).split("T")[0]);
@@ -104,7 +110,7 @@ describe("buildMetaShare", () => {
 
     const ms = buildMetaShare(qualifiedDecks, bestDecks, TODAY);
 
-    expect(ms.decks.find((d) => d.name === "Opener")!.isNew).toBe(false);
+    expect(deckNamed(ms.decks, "Opener").isNew).toBe(false);
   });
 
   it("flags a deck new once the data covers the whole previous window", () => {
@@ -116,7 +122,7 @@ describe("buildMetaShare", () => {
 
     const ms = buildMetaShare(qualifiedDecks, bestDecks, TODAY);
 
-    expect(ms.decks.find((d) => d.name === "Opener")!.isNew).toBe(true);
+    expect(deckNamed(ms.decks, "Opener").isNew).toBe(true);
   });
 
   it("decks absent from bestDecks are excluded even when they have games", () => {

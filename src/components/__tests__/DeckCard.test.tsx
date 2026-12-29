@@ -144,10 +144,12 @@ describe("DeckCard", () => {
   });
 
   it("clears responsive sources on primary and secondary fallback", () => {
+    const secondary = pairDeck.iconSecondary;
+    if (!secondary) throw new Error("missing secondary icon");
     const remoteDeck: FullDeckType = {
       ...pairDeck,
       iconPrimary: { ...pairDeck.iconPrimary, name: "Primary", image: remoteImage },
-      iconSecondary: { ...pairDeck.iconSecondary!, name: "Secondary", image: remoteImage },
+      iconSecondary: { ...secondary, name: "Secondary", image: remoteImage },
     };
     render(
       <MemoryRouter>

@@ -79,8 +79,9 @@ describe("expansion policy", () => {
   it("names the newest eligible set in the installed package", () => {
     const newest = newestExpansion(expansions as Entry[]);
     expect(newest).not.toBeNull();
-    expect(DELUXE_EXPANSION_IDS.has(newest!.id)).toBe(false);
-    expect(newest!.release_date).not.toBeNull();
+    if (!newest) throw new Error("missing newest expansion");
+    expect(DELUXE_EXPANSION_IDS.has(newest.id)).toBe(false);
+    expect(newest.release_date).not.toBeNull();
   });
 });
 

@@ -47,6 +47,18 @@ const renderWith = async (records: Record<string, PilotGuideRecord>, locale: str
 
 const key = (locale: string) => `${DECK}::${locale}`;
 
+const hrefOf = (element: Element): string => {
+  const href = element.getAttribute("href");
+  if (!href) throw new Error("missing href");
+  return href;
+};
+
+const eyeAfter = (anchor: Element): HTMLElement => {
+  const eye = anchor.nextElementSibling?.querySelector<HTMLElement>("[data-testid='card-preview-eye']");
+  if (!eye) throw new Error("missing card preview eye");
+  return eye;
+};
+
 afterEach(() => cleanup());
 
 describe("pilot guide renderer approval gate", () => {
@@ -164,8 +176,10 @@ describe("published Mega Charizard Y article record", () => {
     const deckLink = screen.getByRole("link", { name: "Mega Charizard Y ex / Charizard" });
     expect(deckLink.getAttribute("href")).toBe(`/deck/${CHARIZARD_DECK}/`);
     const table = screen.getByTestId("pilot-guide-article-table");
-    const enteiRow = [...table.querySelectorAll("tbody tr")].find((row) => row.textContent?.includes("(a4a-010)"))!;
-    const external = enteiRow.querySelector("a")!;
+    const enteiRow = [...table.querySelectorAll("tbody tr")].find((row) => row.textContent?.includes("(a4a-010)"));
+    if (!enteiRow) throw new Error("missing Entei row");
+    const external = enteiRow.querySelector("a");
+    if (!external) throw new Error("missing Entei link");
     expect(external.getAttribute("href")).toBe("https://pocket.limitlesstcg.com/cards/A4a/10");
     expect(external.getAttribute("target")).toBe("_blank");
     // set mentions route to the existing expansion pages
@@ -206,7 +220,8 @@ describe("published Mega Charizard Y article record", () => {
     // default (10px on the built page, where the earlier defect measured 10px/12px)
     const cell = body.querySelector("td");
     expect(cell).toBeTruthy();
-    const cellFont = getComputedStyle(cell!).fontSize;
+    if (!cell) throw new Error("missing table cell");
+    const cellFont = getComputedStyle(cell).fontSize;
     const rootFont = getComputedStyle(document.documentElement).fontSize;
     expect(Number.parseFloat(cellFont)).toBeGreaterThan(Number.parseFloat(rootFont));
     // Flame Aura recipient wording from the final owner file
@@ -223,10 +238,12 @@ describe("published Mega Charizard Y article record", () => {
   });
 
   it("renders a Japanese article's scenario prefix through i18n", async () => {
+    const article = publishedRecord.article;
+    if (!article) throw new Error("missing published article");
     const jaArticle = {
       ...publishedRecord,
       locale: "ja" as const,
-      article: { ...publishedRecord.article!, citations: ["Pinned gameplay export v5.5.2"] },
+      article: { ...article, citations: ["Pinned gameplay export v5.5.2"] },
     };
     await renderCharizard({ [`${CHARIZARD_DECK}::ja`]: jaArticle }, "ja");
     expect(screen.getByTestId("pilot-guide")).toBeTruthy();
@@ -236,7 +253,9 @@ describe("published Mega Charizard Y article record", () => {
   });
 
   it("hides an article record without citation metadata from the renderer", async () => {
-    const uncited = { ...publishedRecord, article: { ...publishedRecord.article!, citations: [] } };
+    const article = publishedRecord.article;
+    if (!article) throw new Error("missing published article");
+    const uncited = { ...publishedRecord, article: { ...article, citations: [] } };
     await renderCharizard({ [`${CHARIZARD_DECK}::en`]: uncited }, "en");
     expect(screen.queryByTestId("pilot-guide")).toBeNull();
   });
@@ -267,8 +286,11 @@ describe("card reference eye previews", () => {
     const table = screen.getByTestId("pilot-guide-article-table");
     const row = [...table.querySelectorAll("tbody tr")].find((entry) =>
       entry.textContent?.includes(marker)
-    )!;
-    return row.querySelector("a")!;
+    );
+    if (!row) throw new Error(`missing table row ${marker}`);
+    const anchor = row.querySelector("a");
+    if (!anchor) throw new Error(`missing table anchor ${marker}`);
+    return anchor;
   };
 
   beforeAll(async () => {
@@ -291,7 +313,7 @@ describe("card reference eye previews", () => {
     expect(toggles).toHaveLength(156);
     for (const anchor of cardAnchors) {
       const hasEye = anchor.nextElementSibling?.getAttribute("data-testid") === "card-preview-toggle";
-      expect(hasEye, anchor.getAttribute("href")!).toBe(!anchor.closest("h2, h3, h4"));
+      expect(hasEye, hrefOf(anchor)).toBe(!anchor.closest("h2, h3, h4"));
     }
     for (const toggle of toggles) {
       const button = toggle.querySelector('[data-testid="card-preview-eye"]');
@@ -317,13 +339,10 @@ describe("card reference eye previews", () => {
     // the attack phrase "Crimson Dive" links to Mega Charizard Y ex: the eye
     // and the opened figure must carry the card identity, before and after
     // opening, while the visible phrase and the destination stay untouched
-    const diveAnchor = [...screen.getAllByRole("link")].find(
-      (anchor) => anchor.textContent === "Crimson Dive"
-    )!;
+    const diveAnchor = screen.getAllByRole("link").find((anchor) => anchor.textContent === "Crimson Dive");
+    if (!diveAnchor) throw new Error("missing Crimson Dive link");
     expect(diveAnchor.getAttribute("href")).toBe("https://pocket.limitlesstcg.com/cards/B1a/14");
-    const diveEye = (diveAnchor.nextElementSibling as HTMLElement).querySelector(
-      "[data-testid='card-preview-eye']"
-    )!;
+    const diveEye = eyeAfter(diveAnchor);
     expect(diveEye.getAttribute("aria-label")).toBe("Show card image (Mega Charizard Y ex)");
     fireEvent.click(diveEye);
     const figure = screen.getByRole("figure");
@@ -338,13 +357,13 @@ describe("card reference eye previews", () => {
   it("opens the exact card image for the pressed eye and closes it from the same eye", async () => {
     await renderCharizard({ [`${CHARIZARD_DECK}::en`]: publishedRecord }, "en");
     const enteiAnchor = tableAnchor("(a4a-010)");
-    const enteiEye = (enteiAnchor.nextElementSibling as HTMLElement).querySelector("[data-testid='card-preview-eye']")!;
+    const enteiEye = eyeAfter(enteiAnchor);
     // a keyboard-activated press carries no pointer move, so it opens the
     // pinned preview the way Enter does; a pointer approach would hover-open
     // first and make the same press a close
     fireEvent.click(enteiEye);
     const image = screen.getByTestId("card-preview-image");
-    expect(image.getAttribute("src")).toBe(cardImageFromHref(enteiAnchor.getAttribute("href")!));
+    expect(image.getAttribute("src")).toBe(cardImageFromHref(hrefOf(enteiAnchor)));
     expect(enteiEye.getAttribute("aria-expanded")).toBe("true");
     fireEvent.click(enteiEye);
     expect(screen.queryByTestId("card-preview")).toBeNull();
@@ -354,9 +373,11 @@ describe("card reference eye previews", () => {
   it("opens the panel outside the article flow", async () => {
     await renderCharizard({ [`${CHARIZARD_DECK}::en`]: publishedRecord }, "en");
     const enteiAnchor = tableAnchor("(a4a-010)");
-    const paragraph = enteiAnchor.parentElement!;
+    const parent = enteiAnchor.parentElement;
+    if (!parent) throw new Error("missing paragraph");
+    const paragraph = parent;
     const rowBefore = [...paragraph.childNodes].map((node) => node.nodeName);
-    const eye = (enteiAnchor.nextElementSibling as HTMLElement).querySelector<HTMLElement>("[data-testid='card-preview-eye']")!;
+    const eye = eyeAfter(enteiAnchor);
     eye.focus(); // keyboard activation keeps focus on the eye
     fireEvent.click(eye);
     const rowAfter = [...paragraph.childNodes].map((node) => node.nodeName);
@@ -371,14 +392,14 @@ describe("card reference eye previews", () => {
     const enteiAnchor = tableAnchor("(a4a-010)");
     fireEvent.mouseEnter(enteiAnchor);
     expect(screen.getByTestId("card-preview-image").getAttribute("src")).toBe(
-      cardImageFromHref(enteiAnchor.getAttribute("href")!)
+      cardImageFromHref(hrefOf(enteiAnchor))
     );
     enteiAnchor.focus();
     expect(document.activeElement).toBe(enteiAnchor);
     fireEvent.keyDown(window, { key: "Escape" });
     expect(screen.queryByTestId("card-preview")).toBeNull();
     expect(document.activeElement).toBe(enteiAnchor);
-    fireEvent.click(enteiAnchor.nextElementSibling!.querySelector("[data-testid='card-preview-eye']")!);
+    fireEvent.click(eyeAfter(enteiAnchor));
     expect(screen.getByTestId("card-preview")).toBeTruthy();
   });
 
@@ -386,21 +407,19 @@ describe("card reference eye previews", () => {
     await renderCharizard({ [`${CHARIZARD_DECK}::en`]: publishedRecord }, "en");
     const enteiAnchor = tableAnchor("(a4a-010)");
     const charmanderAnchor = tableAnchor("(b2b-007)");
-    const eyeFor = (anchor: HTMLElement) =>
-      (anchor.nextElementSibling as HTMLElement).querySelector("[data-testid='card-preview-eye']")!;
-    fireEvent.click(eyeFor(enteiAnchor));
+    fireEvent.click(eyeAfter(enteiAnchor));
     expect(screen.getAllByTestId("card-preview")).toHaveLength(1);
     expect(screen.getByTestId("card-preview-image").getAttribute("src")).toBe(
-      cardImageFromHref(enteiAnchor.getAttribute("href")!)
+      cardImageFromHref(hrefOf(enteiAnchor))
     );
     // the new press takes the screen: the earlier panel closes rather than stacking
-    fireEvent.click(eyeFor(charmanderAnchor));
+    fireEvent.click(eyeAfter(charmanderAnchor));
     expect(screen.getAllByTestId("card-preview")).toHaveLength(1);
     expect(screen.getByTestId("card-preview-image").getAttribute("src")).toBe(
-      cardImageFromHref(charmanderAnchor.getAttribute("href")!)
+      cardImageFromHref(hrefOf(charmanderAnchor))
     );
-    expect(eyeFor(enteiAnchor).getAttribute("aria-expanded")).toBe("false");
-    expect(eyeFor(charmanderAnchor).getAttribute("aria-expanded")).toBe("true");
+    expect(eyeAfter(enteiAnchor).getAttribute("aria-expanded")).toBe("false");
+    expect(eyeAfter(charmanderAnchor).getAttribute("aria-expanded")).toBe("true");
   });
 
   it("shows the failure note when a card image cannot load", async () => {

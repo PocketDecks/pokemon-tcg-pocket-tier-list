@@ -89,8 +89,13 @@ const renderPage = (metaShareDecks: import("../../../app/json").JsonValue[], ini
   );
 };
 
-const movementTab = (label: string) =>
-  screen.getAllByRole("button", { name: label }).find((button) => button.hasAttribute("aria-pressed"))!;
+const movementTab = (label: string) => {
+  const active = screen
+    .getAllByRole("button", { name: label })
+    .find((button) => button.hasAttribute("aria-pressed"));
+  if (!active) throw new Error(`missing active tab ${label}`);
+  return active;
+};
 
 beforeAll(async () => {
   await i18n.changeLanguage("en");

@@ -128,10 +128,12 @@ describe("TierListPage", () => {
     );
     // the production content module publishes the Charizard guide for en only
     expect(screen.getAllByTitle("tierList.guideAvailable")).toHaveLength(1);
-    const badgedCard = screen.getByAltText("Guide Icon").closest("a")!;
+    const badgedCard = screen.getByAltText("Guide Icon").closest("a");
+    if (!badgedCard) throw new Error("missing badged card link");
     expect(badgedCard.getAttribute("href")).toContain("/deck/mega-charizard-y-ex-b1a-014&charizard-c1-018");
     // the plain deck keeps only its own link, no sign and no tab stop
-    const plainCard = screen.getByAltText("Plain Icon").closest("a")!;
+    const plainCard = screen.getByAltText("Plain Icon").closest("a");
+    if (!plainCard) throw new Error("missing plain card link");
     expect(plainCard.querySelector("[title]")).toBeNull();
     // a real tab sequence proves the badge is not a stop: a native button is
     // focusable without any tabindex, so the attribute check cannot answer this

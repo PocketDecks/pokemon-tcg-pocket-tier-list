@@ -132,8 +132,10 @@ describe("checkPremiumVersion", () => {
 
   it("fails when the version document lists a different hash from the artefact", () => {
     const snapshot = completeSnapshot();
+    const versionDocument = snapshot.versionDocument;
+    if (!versionDocument) throw new Error("missing version document");
     snapshot.versionDocument = {
-      artefacts: { ...snapshot.versionDocument!.artefacts, "best-decks-10d": "0".repeat(64) },
+      artefacts: { ...versionDocument.artefacts, "best-decks-10d": "0".repeat(64) },
     };
 
     expect(checkPremiumVersion(snapshot)).toEqual(["artefact best-decks-10d hash mismatch"]);
@@ -179,7 +181,9 @@ describe("checkPremiumVersion with a manifest from an older artefact set", () =>
 
   it("still fails when an artefact the app reads is absent from the manifest", () => {
     const partial = snapshot();
-    delete partial.versionDocument!.artefacts["meta-share-10d"];
+    const versionDocument = partial.versionDocument;
+    if (!versionDocument) throw new Error("missing version document");
+    delete versionDocument.artefacts["meta-share-10d"];
     delete partial.artefacts["meta-share-10d"];
     expect(checkPremiumVersion(partial)).toContain("artefact meta-share-10d is missing");
   });

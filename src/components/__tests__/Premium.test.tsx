@@ -170,9 +170,10 @@ describe("Premium", () => {
     const refund = within(dialog).getByText(refundText);
     const details = within(dialog).getByText(en.premium.rulesToggle).closest("details");
     expect(details).not.toBeNull();
+    if (!details) throw new Error("missing details");
     expect(details).not.toHaveAttribute("open");
     expect(details).toContainElement(within(dialog).getByText(en.premium.priceDetails));
-    expect(details!.compareDocumentPosition(refund) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(details.compareDocumentPosition(refund) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 
   it("leads with a Ko-fi call to action and the account email", async () => {

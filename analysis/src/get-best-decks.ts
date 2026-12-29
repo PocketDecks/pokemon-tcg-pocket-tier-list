@@ -24,7 +24,6 @@ import { decksDir } from "./utils/data-paths";
 import { withStoreLock } from "./utils/store-lock";
 import { deckNameToIconIds } from "../../src/types/deck-name";
 import cardsJson from "pokemon-tcg-pocket-cards/data/v5/cards.min.json";
-import type { PokemonTCGPocketCardsV5CoreSchema } from "pokemon-tcg-pocket-cards/data/v5/cards.core";
 import { deckSlug } from "../../src/app/deck-slug";
 import { parseDeckListRef } from "../../src/app/card-ref";
 import { windowArtefactName, DEFAULT_WINDOW, WINDOW_IDS, WindowId, isPremiumWindow } from "../../src/types/meta-windows";
@@ -74,8 +73,9 @@ const resolvePremiumBaselineDir = (repoRoot: string): string | null => {
   }
   return premiumVersionSnapshotDir(mainVersion, PREMIUM_DIR);
 };
-type CardData = PokemonTCGPocketCardsV5CoreSchema[number];
-const cards: PokemonTCGPocketCardsV5CoreSchema = cardsJson;
+type CardsSchema = typeof cardsJson;
+type CardData = CardsSchema[number];
+const cards: CardsSchema = cardsJson;
 const listingStore = listings as DeckListingStore;
 
 const buildCardScores = (qualifiedDecks: Deck[], weights: ScoringWeights) => {

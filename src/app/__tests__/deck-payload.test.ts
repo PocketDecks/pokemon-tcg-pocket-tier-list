@@ -1,10 +1,20 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi, type MockInstance } from "vitest";
 import { loadMetaShare } from "../deck-payload";
 
 const okResponse = (body: unknown): Response =>
   new Response(JSON.stringify(body));
 
-const entry = (overrides: Record<string, unknown> = {}) => ({
+interface EntryOverrides {
+  name?: unknown;
+  share?: unknown;
+  windowGames?: unknown;
+  sharePrev?: unknown;
+  delta?: unknown;
+  firstSeen?: unknown;
+  isNew?: unknown;
+}
+
+const entry = (overrides: EntryOverrides = {}) => ({
   name: "venusaur-a1-004",
   share: 0.2,
   windowGames: 90,
@@ -21,7 +31,7 @@ const shareFile = (decks: unknown[] = [entry()]) => ({
   decks,
 });
 
-let fetchSpy: ReturnType<typeof vi.spyOn>;
+let fetchSpy: MockInstance<typeof fetch>;
 
 beforeEach(() => {
   fetchSpy = vi.spyOn(globalThis, "fetch");
@@ -46,7 +56,7 @@ describe("loadMetaShare", () => {
   });
 
   it("rejects a failed fetch instead of returning null", async () => {
-    fetchSpy.mockResolvedValue({ ok: false, status: 404, statusText: "Not Found" });
+    fetchSpy.mockResolvedValue(new Response(null, { status: 404, statusText: "Not Found" }));
 
     await expect(loadMetaShare("20d", "public")).rejects.toThrow(/meta-share-20d\.json/);
   });

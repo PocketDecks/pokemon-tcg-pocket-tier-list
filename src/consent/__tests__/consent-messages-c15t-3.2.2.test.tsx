@@ -128,7 +128,7 @@ describe("consent messages bundled from @c15t/translations 3.2.2", () => {
   });
 
   it.each(APP_LANGUAGES)("matches c15t's %s copy for the sections the app uses", (language) => {
-    const bundled = flatten((consentMessages as Record<string, unknown>)[language]);
+    const bundled = flatten(consentMessages[language]);
     const upstream = flatten(usedSections(baseTranslations[language]));
 
     expect(Object.keys(bundled).length).toBeGreaterThan(0);

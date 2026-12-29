@@ -1,6 +1,45 @@
 import { isDate } from "../src/values";
 
-type Fields = Record<string, Record<string, unknown>>;
+interface WireValue {
+  stringValue?: string;
+  integerValue?: string;
+  booleanValue?: boolean;
+  timestampValue?: string;
+  nullValue?: null;
+}
+
+type Fields = Record<string, WireValue>;
+
+interface JwtSegment {
+  alg?: unknown;
+  aud?: unknown;
+  scope?: unknown;
+  iat?: unknown;
+  exp?: unknown;
+}
+
+interface FakeWrite {
+  update?: { name: string; fields: Fields };
+  currentDocument?: { exists?: boolean };
+  updateMask?: { fieldPaths: string[] };
+  transform?: TransformWrite;
+}
+
+interface SeedFields {
+  status?: unknown;
+  months?: unknown;
+  amountPence?: unknown;
+  currency?: unknown;
+  email?: unknown;
+  premium?: unknown;
+  source?: unknown;
+  expiresAt?: unknown;
+  updatedAt?: unknown;
+  uid?: unknown;
+  note?: unknown;
+  matchedBy?: unknown;
+  paymentId?: unknown;
+}
 
 export interface RecordedCall {
   method: string;
@@ -38,7 +77,7 @@ const json = (status: number, body: unknown) =>
 const failure = (status: number, code: string) =>
   json(status, { error: { code: status, status: code } });
 
-const decodeValue = (value: Record<string, unknown>): string | number | boolean | null | undefined => {
+const decodeValue = (value: WireValue): string | number | boolean | null | undefined => {
   if (typeof value.stringValue === "string") return value.stringValue;
   if (typeof value.integerValue === "string") return Number(value.integerValue);
   if (typeof value.booleanValue === "boolean") return value.booleanValue;
@@ -52,8 +91,14 @@ const fromBase64Url = (segment: string): Uint8Array => {
   return Uint8Array.from(binary, (char) => char.charCodeAt(0));
 };
 
-const decodeJson = (segment: string): Record<string, unknown> =>
-  JSON.parse(new TextDecoder().decode(fromBase64Url(segment)));
+const isRecord = (value: unknown): value is JwtSegment =>
+  typeof value === "object" && value !== null && !Array.isArray(value);
+
+const decodeJson = (segment: string): JwtSegment => {
+  const value: unknown = JSON.parse(new TextDecoder().decode(fromBase64Url(segment)));
+  if (!isRecord(value)) throw new Error("JWT segment is not a JSON object");
+  return value;
+};
 
 interface TransformWrite {
   document: string;
@@ -84,7 +129,7 @@ export const createFakeGoogle = (options: FakeGoogleOptions) => {
   const issuedTokens = new Map<string, number>();
   const transactions = new Map<string, Map<string, number>>();
   const calls: RecordedCall[] = [];
-  const commitWrites: Record<string, unknown>[][] = [];
+  const commitWrites: FakeWrite[][] = [];
   const rollbacks: string[] = [];
   const state: {
     commit?: Failure;
@@ -146,7 +191,7 @@ export const createFakeGoogle = (options: FakeGoogleOptions) => {
     });
   };
 
-  const commit = (body: { writes: Record<string, unknown>[]; transaction?: string }): Response => {
+  const commit = (body: { writes: FakeWrite[]; transaction?: string }): Response => {
     if (state.commit) return json(state.commit.status, state.commit.body);
     const { writes, transaction } = body;
     if (transaction !== undefined) {
@@ -158,19 +203,19 @@ export const createFakeGoogle = (options: FakeGoogleOptions) => {
       }
     }
     for (const write of writes) {
-      const update = write.update as { name: string } | undefined;
-      const precondition = write.currentDocument as { exists?: boolean } | undefined;
+      const update = write.update;
+      const precondition = write.currentDocument;
       if (update && precondition?.exists === false && docs.has(relative(update.name))) {
         return failure(409, "ALREADY_EXISTS");
       }
     }
     commitWrites.push(writes);
     for (const write of writes) {
-      const update = write.update as { name: string; fields: Fields } | undefined;
-      const transform = write.transform as TransformWrite | undefined;
+      const update = write.update;
+      const transform = write.transform;
       if (update) {
         const path = relative(update.name);
-        const mask = (write.updateMask as { fieldPaths: string[] } | undefined)?.fieldPaths;
+        const mask = write.updateMask?.fieldPaths;
         if (mask) {
           const next = { ...(docs.get(path)?.fields ?? {}) };
           for (const key of mask) next[key] = update.fields[key];
@@ -236,7 +281,7 @@ export const createFakeGoogle = (options: FakeGoogleOptions) => {
     const method = init?.method ?? "GET";
     const headers = new Headers(init?.headers);
     const raw = init?.body;
-    const body = typeof raw === "string" && raw.startsWith("{") ? JSON.parse(raw) : raw;
+    const body: unknown = typeof raw === "string" && raw.startsWith("{") ? JSON.parse(raw) : raw;
     calls.push({ method, url, body, authorization: headers.get("authorization") });
 
     if (url === tokenUri && method === "POST") return exchangeToken(raw, headers);
@@ -271,13 +316,13 @@ export const createFakeGoogle = (options: FakeGoogleOptions) => {
     if (url.startsWith(`${fsBase}/`) && method === "GET") return readDocument(url);
 
     if (url === `${fsBase}:commit` && method === "POST") {
-      return commit(body as { writes: Record<string, unknown>[]; transaction?: string });
+      return commit(body as { writes: FakeWrite[]; transaction?: string });
     }
 
     return failure(400, "INVALID_ARGUMENT");
   };
 
-  const seed = (path: string, values: Record<string, unknown>) => {
+  const seed = (path: string, values: SeedFields) => {
     const fields: Fields = {};
     for (const [key, value] of Object.entries(values)) {
       if (typeof value === "string") fields[key] = { stringValue: value };
@@ -285,12 +330,14 @@ export const createFakeGoogle = (options: FakeGoogleOptions) => {
       else if (typeof value === "number") fields[key] = { integerValue: String(value) };
       else if (isDate(value)) fields[key] = { timestampValue: value.toISOString() };
       else if (value === null) fields[key] = { nullValue: null };
-      else if (typeof value === "object") fields[key] = value as Record<string, unknown>;
+      else if (typeof value === "object") fields[key] = value as WireValue;
     }
     store(path, fields);
   };
 
-  const read = (path: string): Record<string, unknown> | undefined => {
+  const read = (
+    path: string,
+  ): Record<string, string | number | boolean | null | undefined> | undefined => {
     const stored = docs.get(path);
     if (!stored) return undefined;
     return Object.fromEntries(

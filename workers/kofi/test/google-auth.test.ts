@@ -14,8 +14,31 @@ const toBytes = (segment: string) => {
   return Uint8Array.from(binary, (char) => char.charCodeAt(0));
 };
 
-const decodeSegment = (segment: string) =>
-  JSON.parse(new TextDecoder().decode(toBytes(segment)));
+interface JwtSegment {
+  alg?: string;
+  typ?: string;
+  iss?: string;
+  aud?: string;
+  iat?: number;
+  exp?: number;
+  scope?: string;
+}
+
+const decodeSegment = (segment: string): JwtSegment => {
+  const value: unknown = JSON.parse(new TextDecoder().decode(toBytes(segment)));
+  if (typeof value !== "object" || value === null || Array.isArray(value)) {
+    throw new Error("JWT segment is not a JSON object");
+  }
+  const claims: JwtSegment = {};
+  if ("alg" in value && typeof value.alg === "string") claims.alg = value.alg;
+  if ("typ" in value && typeof value.typ === "string") claims.typ = value.typ;
+  if ("iss" in value && typeof value.iss === "string") claims.iss = value.iss;
+  if ("aud" in value && typeof value.aud === "string") claims.aud = value.aud;
+  if ("scope" in value && typeof value.scope === "string") claims.scope = value.scope;
+  if ("iat" in value && typeof value.iat === "number") claims.iat = value.iat;
+  if ("exp" in value && typeof value.exp === "number") claims.exp = value.exp;
+  return claims;
+};
 
 describe("parseServiceAccount", () => {
   it("reads the fields the Worker needs", () => {
@@ -41,7 +64,7 @@ describe("signJwt", () => {
     expect(payload.aud).toBe("https://oauth2.googleapis.com/token");
     expect(payload.iat).toBe(1_800_000_000);
     expect(payload.exp).toBe(1_800_003_600);
-    expect(payload.scope.split(" ").sort()).toEqual([
+    expect(payload.scope?.split(" ").sort()).toEqual([
       "https://www.googleapis.com/auth/datastore",
       "https://www.googleapis.com/auth/identitytoolkit",
     ]);

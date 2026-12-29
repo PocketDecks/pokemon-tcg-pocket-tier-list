@@ -6,6 +6,7 @@ import { planDeckWrites, verifyStore } from "../utils/deck-store";
 import { Deck } from "../utils/types";
 import { purgeNonStandardTournaments } from "../../scripts/purge-nonstandard-tournaments";
 import { byCodeUnit } from "../utils/compare";
+import type { JsonValue } from "../../../src/app/json";
 
 // The script loads the root .env on import; these tests stub fetch instead.
 vi.mock("../load-env-side-effect", () => ({}));
@@ -49,7 +50,7 @@ const readTree = (dir: string): Record<string, string> => {
 // A request answers by URL; an unrouted URL fails, so no request leaves the test.
 // The optional hook runs before the response, so a test can tamper with the
 // store while a request is in flight.
-const respondByUrl = (routes: Record<string, unknown>, onRequest?: (url: string) => void) =>
+const respondByUrl = (routes: Record<string, JsonValue>, onRequest?: (url: string) => void) =>
   vi.fn().mockImplementation((url: string) => {
     onRequest?.(url);
     const key = Object.keys(routes).find((route) => url.includes(route));
@@ -94,7 +95,7 @@ const customOnlyStore = (dir: string) =>
     ])
   );
 
-const stubFetch = (details: Record<string, unknown> = {}) =>
+const stubFetch = (details: Record<string, JsonValue> = {}) =>
   respondByUrl({
     "/tournaments/std/details": details.std ?? {},
     "/tournaments/cus/details": details.cus ?? {},
@@ -134,7 +135,7 @@ describe("purge-nonstandard-tournaments", () => {
         deckCount: 2,
       })
     );
-    const printed = vi.mocked(console.log).mock.calls.map((call) => call[0]).join("\n");
+    const printed = vi.mocked(console.log).mock.calls.map((call: unknown[]) => call[0]).join("\n");
     expect(printed).toContain("cus");
     expect(printed).toContain("format CUSTOM");
     expect(printed).toContain("(2 decks)");
@@ -180,7 +181,13 @@ describe("purge-nonstandard-tournaments", () => {
       .readFileSync(path.join(dir, SHARD_FILE), "utf8")
       .split("\n")
       .filter((line) => line.length > 0)
-      .map((line) => JSON.parse(line).id);
+      .map((line: string) => {
+        const deck: unknown = JSON.parse(line);
+        if (typeof deck !== "object" || deck === null || !("id" in deck) || typeof deck.id !== "string") {
+          throw new Error("stored deck has no id");
+        }
+        return deck.id;
+      });
     expect(remaining.sort(byCodeUnit)).toEqual(["std-alice", "std-bob"]);
 
     const manifest = JSON.parse(fs.readFileSync(path.join(dir, "manifest.json"), "utf8"));

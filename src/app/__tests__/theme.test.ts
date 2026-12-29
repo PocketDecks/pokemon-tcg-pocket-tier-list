@@ -25,12 +25,8 @@ const runInlineScript = (stored: string | null, system: "dark" | "light") => {
   document.documentElement.removeAttribute("data-theme");
   document.documentElement.style.removeProperty("color-scheme");
   document.querySelector('meta[name="theme-color"]')?.remove();
-  new Function("window", "document", "localStorage", "matchMedia", inlineScript)(
-    window,
-    document,
-    storage,
-    window.matchMedia
-  );
+  const run = new Function("window", "document", "localStorage", "matchMedia", inlineScript);
+  run.apply(undefined, [window, document, storage, window.matchMedia]);
   return {
     theme: document.documentElement.dataset.theme,
     colorScheme: document.documentElement.style.colorScheme,

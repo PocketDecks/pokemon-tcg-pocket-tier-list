@@ -7,10 +7,32 @@ import { isStandardListing } from "./tournament-format";
 
 const GAME = "POCKET";
 
-const readProcessedFile = (): Tournament[] =>
-  JSON.parse(fs.readFileSync(processedFile(), "utf8"));
+interface ProcessedTournament {
+  id: string;
+}
 
-const readProcessedTournaments = (): Tournament[] => {
+const isProcessedTournament = (value: unknown): value is ProcessedTournament =>
+  typeof value === "object" &&
+  value !== null &&
+  "id" in value &&
+  typeof value.id === "string";
+
+const readProcessedFile = (): ProcessedTournament[] => {
+  const parsed: unknown = JSON.parse(fs.readFileSync(processedFile(), "utf8"));
+  if (!Array.isArray(parsed)) {
+    throw new Error(`${processedFile()} must contain an array`);
+  }
+  const processed: ProcessedTournament[] = [];
+  for (const entry of parsed) {
+    if (!isProcessedTournament(entry)) {
+      throw new Error(`${processedFile()} must contain tournaments with string ids`);
+    }
+    processed.push(entry);
+  }
+  return processed;
+};
+
+const readProcessedTournaments = (): ProcessedTournament[] => {
   if (!fs.existsSync(processedFile())) return [];
   for (let read = 0; read < 2; read += 1) {
     try {

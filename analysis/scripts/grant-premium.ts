@@ -64,7 +64,13 @@ const run = async (): Promise<void> => {
   const plan = planPremiumGrant({ ...request, email });
   const { data } = plan;
 
-  const payload: Record<string, unknown> = {
+  const payload: {
+    premium: boolean;
+    source: string;
+    expiresAt: Timestamp | null;
+    updatedAt: Timestamp;
+    email?: string;
+  } = {
     premium: data.premium,
     source: data.source,
     expiresAt: data.expiresAt ? Timestamp.fromDate(data.expiresAt) : null,

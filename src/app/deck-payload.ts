@@ -5,6 +5,7 @@ import type {
   PipelinePartialDeck,
 } from "../types/pipeline-data";
 import type { MatchupType } from "./deck-types";
+import { isJsonObject, type JsonObject } from "./json";
 import { windowDataFile, type WindowId } from "../types/meta-windows";
 import {
   loadTieredArtefact,
@@ -12,8 +13,7 @@ import {
   type ArtefactTier,
 } from "./meta-window";
 
-const isRecord = (value: unknown): value is Record<string, unknown> =>
-  value !== null && typeof value === "object" && !Array.isArray(value);
+const isRecord = isJsonObject;
 
 const isFiniteNumber = (value: unknown): value is number =>
   typeof value === "number" && Number.isFinite(value);
@@ -72,20 +72,26 @@ const isMetaShareEntry = (entry: unknown): entry is MetaShareEntry =>
   isOptional(entry.firstSeen, isString) &&
   isOptional(entry.isNew, (value) => typeof value === "boolean");
 
+const isMetaShareEntryArray = (value: unknown): value is MetaShareEntry[] =>
+  Array.isArray(value) && value.every(isMetaShareEntry);
+
 const parseMetaShare = (data: unknown, file: string): PipelineMetaShare => {
+  if (!isRecord(data)) {
+    throw new Error(`${file} has an unexpected shape`);
+  }
+  const { generatedAt, windowDays } = data;
+  const decks = data.decks;
   if (
-    !isRecord(data) ||
-    !isString(data.generatedAt) ||
-    !(data.windowDays === null || isFiniteNumber(data.windowDays)) ||
-    !Array.isArray(data.decks) ||
-    !data.decks.every(isMetaShareEntry)
+    !isString(generatedAt) ||
+    !(windowDays === null || isFiniteNumber(windowDays)) ||
+    !isMetaShareEntryArray(decks)
   ) {
     throw new Error(`${file} has an unexpected shape`);
   }
   return {
-    generatedAt: data.generatedAt,
-    windowDays: data.windowDays,
-    decks: data.decks,
+    generatedAt,
+    windowDays,
+    decks,
   };
 };
 
@@ -106,7 +112,7 @@ export interface SanitisedMatchupData {
 }
 
 export const sanitiseMatchupData = (
-  data: Record<string, unknown>
+  data: JsonObject
 ): SanitisedMatchupData => {
   let dropped = 0;
   const matchups: PipelineMatchupData = {};
@@ -117,10 +123,8 @@ export const sanitiseMatchupData = (
     }
     const validRows: MatchupType[] = [];
     for (const row of rows) {
-      const valid =
-        row !== null &&
-        typeof row === "object" &&
-        !Array.isArray(row) &&
+      if (
+        isRecord(row) &&
         typeof row.name === "string" &&
         typeof row.winRate === "number" &&
         Number.isFinite(row.winRate) &&
@@ -128,9 +132,12 @@ export const sanitiseMatchupData = (
         row.winRate <= 1 &&
         typeof row.totalGames === "number" &&
         Number.isFinite(row.totalGames) &&
-        row.totalGames >= 0;
-      if (valid) validRows.push(row as MatchupType);
-      else dropped += 1;
+        row.totalGames >= 0
+      ) {
+        validRows.push({ name: row.name, winRate: row.winRate, totalGames: row.totalGames });
+      } else {
+        dropped += 1;
+      }
     }
     if (validRows.length === 0 && rows.length > 0) {
       dropped += 1;

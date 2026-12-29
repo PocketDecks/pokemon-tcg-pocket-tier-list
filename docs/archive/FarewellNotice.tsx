@@ -1,12 +1,14 @@
 import { useState, useEffect } from "react";
 import styled from "styled-components";
 import { Trans, useTranslation } from "react-i18next";
-import Popup from "./Popup";
+import Popup from "../../src/components/Popup";
 import {
   CARDS_REPO_URL,
   CONTACT_EMAIL,
-  MANAGE_SUBSCRIPTION_URL,
-} from "../app/constants";
+} from "../../src/app/constants";
+
+const MANAGE_SUBSCRIPTION_URL =
+  "https://billing.stripe.com/p/login/4gM9ASeDk2QcaKq2Y957W00";
 
 // The full note opens by itself on a visitor's first load. After that the
 // banner is the way back in, so returning visitors aren't interrupted.

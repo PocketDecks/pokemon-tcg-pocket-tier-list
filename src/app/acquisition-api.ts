@@ -4,6 +4,8 @@
  * so the full catalogue never enters the startup bundle. Unknown or failed
  * loads leave the amounts out rather than inventing them. */
 
+import { isJsonObject } from "./json";
+
 export interface AcquisitionEntry {
   pack?: string;
   packPoints?: number;
@@ -38,12 +40,17 @@ export type AcquisitionLabels = {
 
 let cache: AcquisitionMap | null = null;
 
-const isEntry = (value: unknown): value is AcquisitionEntry => {
+interface RawAcquisitionEntry {
+  p?: string;
+  pp?: number;
+  tc?: number;
+}
+
+const isEntry = (value: unknown): value is RawAcquisitionEntry => {
   if (value === null || typeof value !== "object") return false;
-  const entry = value as Record<string, unknown>;
-  const packOk = entry.p === undefined || typeof entry.p === "string";
-  const pointsOk = entry.pp === undefined || typeof entry.pp === "number";
-  const tradeOk = entry.tc === undefined || typeof entry.tc === "number";
+  const packOk = !("p" in value) || typeof value.p === "string";
+  const pointsOk = !("pp" in value) || typeof value.pp === "number";
+  const tradeOk = !("tc" in value) || typeof value.tc === "number";
   return packOk && pointsOk && tradeOk;
 };
 
@@ -51,16 +58,12 @@ export const loadAcquisition = async (): Promise<AcquisitionMap> => {
   if (cache) return cache;
   try {
     const module = await import("../content/acquisition.min.json");
-    const data = (module as { default?: unknown }).default ?? module;
+    const data: unknown = (module as { default?: unknown }).default ?? module;
+    if (!isJsonObject(data)) throw new Error("acquisition subset is not an object");
     const map: AcquisitionMap = {};
-    for (const [id, entry] of Object.entries(data as Record<string, unknown>)) {
+    for (const [id, entry] of Object.entries(data)) {
       if (!isEntry(entry)) continue;
-      const packed = entry as { p?: unknown; pp?: unknown; tc?: unknown };
-      map[id] = {
-        pack: typeof packed.p === "string" ? packed.p : undefined,
-        packPoints: typeof packed.pp === "number" ? packed.pp : undefined,
-        tradeCost: typeof packed.tc === "number" ? packed.tc : undefined,
-      };
+      map[id] = { pack: entry.p, packPoints: entry.pp, tradeCost: entry.tc };
     }
     cache = map;
     return map;

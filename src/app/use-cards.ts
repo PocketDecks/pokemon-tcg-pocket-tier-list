@@ -53,12 +53,14 @@ export const parseCardScores = (payload: unknown): ScoreRow[] => {
   if (!Array.isArray(payload)) {
     throw new Error("Card score payload is not an array");
   }
+  const rows: ScoreRow[] = [];
   for (const row of payload) {
     if (!isValidScoreRow(row)) {
       throw new Error("Card score payload contains an invalid row");
     }
+    rows.push(row);
   }
-  return payload;
+  return rows;
 };
 
 export const fetchCardScores = async (window: string = "30d"): Promise<ScoreRow[]> => {

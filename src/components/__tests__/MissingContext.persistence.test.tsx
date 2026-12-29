@@ -38,7 +38,30 @@ const renderProbe = (onReady: Parameters<typeof Probe>[0]["onReady"]): void => {
 };
 
 const read = (key: string): string | null => window.localStorage.getItem(key);
-const readJson = (key: string) => JSON.parse(read(key) ?? "null");
+const stringArray = (value: unknown): string[] | null => {
+  if (!Array.isArray(value)) return null;
+  const out: string[] = [];
+  for (const entry of value) {
+    if (typeof entry !== "string") return null;
+    out.push(entry);
+  }
+  return out;
+};
+
+const readJson = (key: string): string[] | string[][] | null => {
+  const value: unknown = JSON.parse(read(key) ?? "null");
+  if (value === null) return null;
+  const strings = stringArray(value);
+  if (strings !== null) return strings;
+  if (!Array.isArray(value)) throw new Error(`${key} is not an array`);
+  const batches: string[][] = [];
+  for (const entry of value) {
+    const batch = stringArray(entry);
+    if (batch === null) throw new Error(`${key} has an unexpected shape`);
+    batches.push(batch);
+  }
+  return batches;
+};
 const lastCall = <T extends unknown[]>(mock: { mock: { calls: T[] } }): T => {
   const call = mock.mock.calls.at(-1);
   if (!call) throw new Error("expected a call");

@@ -33,8 +33,10 @@ const getEntitlement = async (uid: string): Promise<DecodedEntitlement> => {
   if (typeof expiresAt !== "object") return NO_ENTITLEMENT;
   const toMillis = (expiresAt as { toMillis?: unknown }).toMillis;
   if (typeof toMillis !== "function") return NO_ENTITLEMENT;
-  const millis = toMillis.call(expiresAt);
-  return Number.isFinite(millis) ? { premium: true, expiresAtMs: millis as number } : NO_ENTITLEMENT;
+  const millis: unknown = toMillis.call(expiresAt);
+  return typeof millis === "number" && Number.isFinite(millis)
+    ? { premium: true, expiresAtMs: millis }
+    : NO_ENTITLEMENT;
 };
 
 const statusOf = (data: DecodedEntitlement): EntitlementStatus =>

@@ -54,11 +54,12 @@ export const readProcessed = (): unknown[] => {
     }
     return [];
   }
-  const value = JSON.parse(fs.readFileSync(file, "utf8"));
-  if (!Array.isArray(value)) throw new Error(`${file} must contain an array`);
-  if (value.length > 0 && !hasStore) {
+  const parsed: unknown = JSON.parse(fs.readFileSync(file, "utf8"));
+  if (!Array.isArray(parsed)) throw new Error(`${file} must contain an array`);
+  if (parsed.length > 0 && !hasStore) {
     throw new Error("The deck store and processed-tournaments.json must exist together");
   }
+  const value: unknown[] = parsed;
   return value;
 };
 

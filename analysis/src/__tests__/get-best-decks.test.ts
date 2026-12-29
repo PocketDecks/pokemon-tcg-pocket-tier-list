@@ -176,7 +176,8 @@ describe("run", () => {
     ]) {
       expect(files).toHaveProperty([name]);
     }
-    const bestDecks = JSON.parse(files["../public/data/best-decks.json"]);
+    const bestDecks: unknown = JSON.parse(files["../public/data/best-decks.json"]);
+    if (!Array.isArray(bestDecks)) throw new Error("best-decks.json must be an array");
     expect(bestDecks).toHaveLength(ARCHETYPES);
     expect(bestDecks.every((deck: { powerScore: number | null }) => deck.powerScore !== null)).toBe(true);
     expect(Object.keys(JSON.parse(files["../public/data/historical-trends.json"])[0])).toHaveLength(7);

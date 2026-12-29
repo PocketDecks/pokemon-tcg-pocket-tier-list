@@ -17,6 +17,20 @@ export interface KofiPayment {
 
 const text = (value: unknown): string | null => (typeof value === "string" ? value : null);
 
+interface KofiPayloadFields {
+  verification_token?: unknown;
+  amount?: unknown;
+  currency?: unknown;
+  kofi_transaction_id?: unknown;
+  message_id?: unknown;
+  type?: unknown;
+  from_name?: unknown;
+  message?: unknown;
+  email?: unknown;
+  timestamp?: unknown;
+  is_subscription_payment?: unknown;
+}
+
 export const parseKofiPayload = (body: string): KofiPayment | null => {
   const data = new URLSearchParams(body).get("data");
   if (data === null) return null;
@@ -28,7 +42,7 @@ export const parseKofiPayload = (body: string): KofiPayment | null => {
     return null;
   }
   if (typeof parsed !== "object" || parsed === null || Array.isArray(parsed)) return null;
-  const record = parsed as Record<string, unknown>;
+  const record = parsed as KofiPayloadFields;
 
   const verificationToken = text(record.verification_token);
   const amount = text(record.amount);

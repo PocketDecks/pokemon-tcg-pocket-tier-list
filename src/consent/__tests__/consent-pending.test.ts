@@ -49,7 +49,8 @@ const runScript = (script: string, { cookie = "", timeZone, storage = null }: Vi
       },
     }),
   };
-  new Function("document", "localStorage", "Intl", script)(documentStub, localStorageStub, intlStub);
+  const run = new Function("document", "localStorage", "Intl", script);
+  run.apply(undefined, [documentStub, localStorageStub, intlStub]);
   return attributes.has(CONSENT_PENDING_ATTRIBUTE);
 };
 

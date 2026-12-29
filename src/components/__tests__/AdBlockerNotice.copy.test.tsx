@@ -77,7 +77,7 @@ vi.mock("../../app/premium-data", () => ({
   PremiumAccessError: class PremiumAccessError extends Error {},
 }));
 
-const LOCALES: Record<string, Record<string, unknown>> = {
+const LOCALES: Record<string, { adblocker: Record<string, string> }> = {
   en, de, es, fr, it: itLocale, ja, ko, pt, ro, "zh-CN": zhCN, "zh-TW": zhTW,
 };
 
@@ -201,7 +201,7 @@ describe("adblocker notice messages and CTAs", () => {
 
   it("localises every message and CTA in all 11 supported languages", () => {
     for (const [locale, bundle] of Object.entries(LOCALES)) {
-      const adblocker = bundle.adblocker as Record<string, string>;
+      const adblocker = bundle.adblocker;
       for (const key of [
         "message0", "message1", "message2", "message3",
         "ctaShare", "ctaKofi", "ctaPlaceholder1", "ctaPlaceholder2", "ctaShiny",
@@ -225,13 +225,13 @@ describe("adblocker notice messages and CTAs", () => {
     // markers such as the SHINY✨ token aside
     for (const [locale, bundle] of Object.entries(LOCALES)) {
       if (locale === "en") continue;
-      const adblocker = bundle.adblocker as Record<string, string>;
+      const adblocker = bundle.adblocker;
       for (const key of [
         "message0", "message1", "message2", "message3",
         "ctaShare", "ctaKofi", "ctaPlaceholder1", "ctaPlaceholder2", "ctaShiny",
       ]) {
         expect(adblocker[key], `${locale}.${key} must not copy the English value`).not.toBe(
-          (LOCALES.en.adblocker as Record<string, string>)[key]
+          LOCALES.en.adblocker[key]
         );
       }
     }
@@ -353,7 +353,7 @@ describe("adblocker notice messages and CTAs", () => {
       forceDraw(0, DRAW_BOUNDS.shiny[0]);
       await renderNotice(locale);
       const notice = screen.getByTestId("adblock-notice");
-      const shiny = strip((bundle.adblocker as Record<string, string>).ctaShiny);
+      const shiny = strip(bundle.adblocker.ctaShiny);
       expect(notice.textContent, `${locale} renders its shiny line`).toContain(shiny);
       expect(notice.textContent, `${locale} keeps the marker`).toContain("SHINY✨");
       if (locale !== "en") {

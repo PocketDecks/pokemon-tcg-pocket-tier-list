@@ -26,7 +26,14 @@ const mockAuth = useAuth as ReturnType<typeof vi.fn>;
 
 const DAY = 24 * 60 * 60 * 1000;
 
-const entitlement = (data: Record<string, unknown> | null) => ({
+interface EntitlementSnapshotData {
+  premium?: unknown;
+  expiresAt?: unknown;
+  source?: unknown;
+  updatedAt?: unknown;
+}
+
+const entitlement = (data: EntitlementSnapshotData | null) => ({
   exists: () => data !== null,
   data: () => data,
 });

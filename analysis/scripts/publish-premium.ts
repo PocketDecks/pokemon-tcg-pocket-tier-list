@@ -4,7 +4,7 @@ import path from "node:path";
 
 import { applicationDefault, initializeApp } from "firebase-admin/app";
 import { Firestore, getFirestore, Timestamp, type DocumentReference } from "firebase-admin/firestore";
-import type { DocumentValue } from "../src/utils/document-value";
+import { isDocumentValue, type DocumentValue } from "../src/utils/document-value";
 
 import {
   loadPremiumFiles,
@@ -100,7 +100,13 @@ export const adaptPremiumDb = (firestore: PremiumFirestore): PremiumDb => ({
   runTransaction: (callback) => firestore.runTransaction((transaction) => callback({
     get: async (ref) => {
       const snapshot = await transaction.get(ref as DocumentReference);
-      return { exists: snapshot.exists, get: (field: string) => snapshot.get(field) };
+      return {
+        exists: snapshot.exists,
+        get: (field: string) => {
+          const value: unknown = snapshot.get(field);
+          return isDocumentValue(value) ? value : undefined;
+        },
+      };
     },
     create: (ref, data) => {
       transaction.create(ref as never, data);

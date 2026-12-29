@@ -4,7 +4,7 @@ import {
   isSafeUid,
 } from "../../../scripts/entitlement-contract.mjs";
 import type { ExistingEntitlement } from "./decision";
-import type { DocumentWrite, FieldValue } from "./firestore";
+import type { DocumentFields, DocumentWrite, FieldValue } from "./firestore";
 import { isDate } from "./values";
 
 export { entitlementStatus, isSafeUid };
@@ -18,7 +18,7 @@ const expiryOf = (value: unknown): number | null => {
 };
 
 export const toEntitlement = (
-  document: Record<string, unknown> | null,
+  document: DocumentFields | null,
 ): ExistingEntitlement | null => {
   if (!document) return null;
   return { premium: document.premium === true, expiresAtMs: expiryOf(document.expiresAt) };

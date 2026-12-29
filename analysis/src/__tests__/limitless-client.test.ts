@@ -57,7 +57,7 @@ describe("fetchLimitless", () => {
 
     expect(body).toBe("done");
     expect(fetchImpl).toHaveBeenCalledTimes(3);
-    expect(sleep.mock.calls.map((call) => call[0])).toEqual([BASE_DELAY_MS, BASE_DELAY_MS * 2]);
+    expect(sleep.mock.calls.map((call: unknown[]) => call[0])).toEqual([BASE_DELAY_MS, BASE_DELAY_MS * 2]);
   });
 
   it("waits for the Retry-After header on a 429", async () => {

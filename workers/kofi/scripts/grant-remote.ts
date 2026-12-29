@@ -13,11 +13,30 @@ export interface RemoteGrantInput {
   fetch: typeof fetch;
 }
 
-const parseJson = async (response: Response): Promise<Record<string, unknown> | null> => {
+interface RemoteGrantReply {
+  payment?: unknown;
+  uid?: unknown;
+  months?: unknown;
+  status?: unknown;
+  dryRun?: unknown;
+  previousExpiry?: unknown;
+  newExpiry?: unknown;
+  error?: unknown;
+}
+
+interface RemoteGrantRequest {
+  payment: string;
+  uid?: string;
+  email?: string;
+  months?: number;
+  dryRun: boolean;
+}
+
+const parseJson = async (response: Response): Promise<RemoteGrantReply | null> => {
   try {
     const value: unknown = await response.json();
     return typeof value === "object" && value !== null && !Array.isArray(value)
-      ? (value as Record<string, unknown>)
+      ? value
       : null;
   } catch {
     return null;
@@ -34,7 +53,7 @@ const toDate = (value: unknown): Date | null => {
   return date;
 };
 
-const toOutcome = (body: Record<string, unknown> | null): ManualGrantOutcome => {
+const toOutcome = (body: RemoteGrantReply | null): ManualGrantOutcome => {
   if (
     !body ||
     typeof body.payment !== "string" ||
@@ -57,11 +76,13 @@ const toOutcome = (body: Record<string, unknown> | null): ManualGrantOutcome => 
 };
 
 export const runRemoteGrant = async (input: RemoteGrantInput): Promise<ManualGrantOutcome> => {
-  const payload: Record<string, unknown> = { payment: input.paymentId };
+  const payload: RemoteGrantRequest = {
+    payment: input.paymentId,
+    dryRun: input.dryRun,
+  };
   if (input.uid !== undefined) payload.uid = input.uid;
   if (input.email !== undefined) payload.email = input.email;
   if (input.months !== undefined) payload.months = input.months;
-  payload.dryRun = input.dryRun;
 
   let response: Response;
   try {

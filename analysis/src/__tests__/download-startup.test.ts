@@ -195,9 +195,9 @@ describe("downloadDecks startup", () => {
       expect(fetchMock).toHaveBeenCalledTimes(1);
       expect(getTournamentDecks).toHaveBeenCalledTimes(1);
       expect(getTournamentDecks).toHaveBeenCalledWith(expect.objectContaining({ id: "fresh" }));
-      expect(
-        JSON.parse(fs.readFileSync(processed, "utf8")).map((entry: { id: string }) => entry.id)
-      ).toEqual(["known", "fresh"]);
+      const entries: unknown = JSON.parse(fs.readFileSync(processed, "utf8"));
+      if (!Array.isArray(entries)) throw new Error("processed tournaments must be an array");
+      expect(entries.map((entry: { id: string }) => entry.id)).toEqual(["known", "fresh"]);
       expect(readDecks(store).map((entry) => entry.id)).toEqual(["fresh-player"]);
     } finally {
       cancelPolling();

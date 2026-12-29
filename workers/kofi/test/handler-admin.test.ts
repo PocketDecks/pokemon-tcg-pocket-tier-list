@@ -214,10 +214,10 @@ describe("POST /admin/grant", () => {
       source: "kofi",
       expiresAt: new Date("2026-12-31T00:00:00.000Z"),
     });
-    const body = await (await call({ payment: PAYMENT, uid: UID })).json<Record<
-      string,
-      unknown
-    >>();
+    const body = await (await call({ payment: PAYMENT, uid: UID })).json<{
+      previousExpiry?: string;
+      newExpiry?: string;
+    }>();
     expect(body.previousExpiry).toBe("2026-12-31T00:00:00.000Z");
     expect(body.newExpiry).toBe("2027-05-31T00:00:00.000Z");
   });

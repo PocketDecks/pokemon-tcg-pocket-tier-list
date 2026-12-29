@@ -13,8 +13,9 @@ import zhCN from "../zh-CN_translation.json";
 import zhTW from "../zh-TW_translation.json";
 import enSeo from "../en_seo.json";
 import jaSeo from "../ja_seo.json";
+import { isJsonObject, type JsonObject } from "../../app/json";
 
-const locales: Record<string, object> = {
+const locales: Record<string, JsonObject> = {
   en,
   de,
   es,
@@ -28,7 +29,7 @@ const locales: Record<string, object> = {
   "zh-TW": zhTW,
 };
 
-type LocaleData = Record<string, unknown>;
+type LocaleData = JsonObject;
 
 const canadaNames: Record<string, string> = {
   de: "Kanada",
@@ -44,11 +45,11 @@ const canadaNames: Record<string, string> = {
   "zh-TW": "加拿大",
 };
 
-export const flattenKeys = (obj: Record<string, unknown>, prefix = ""): string[] =>
+export const flattenKeys = (obj: JsonObject, prefix = ""): string[] =>
   Object.entries(obj).flatMap(([key, value]) => {
     const path = prefix ? `${prefix}.${key}` : key;
-    if (value && typeof value === "object" && !Array.isArray(value)) {
-      return flattenKeys(value as Record<string, unknown>, path);
+    if (isJsonObject(value)) {
+      return flattenKeys(value, path);
     }
     return [path];
   });
@@ -56,7 +57,7 @@ export const flattenKeys = (obj: Record<string, unknown>, prefix = ""): string[]
 const PLURAL_PATTERN =
   /^(?:feedback\.rateLimitedFor|compare\.gameCount|deckHub\.(?:liveSummary|coreScope|showRareCards|copiesLine|listsLine))(?:_(?:zero|one|two|few|many|other))?$/;
 
-const comparableKeys = (obj: Record<string, unknown>) =>
+const comparableKeys = (obj: JsonObject) =>
   flattenKeys(obj).map((key) =>
     PLURAL_PATTERN.test(key) ? key.replace(/_(?:zero|one|two|few|many|other)$/, "") : key
   );
@@ -68,7 +69,7 @@ describe("translation key parity", () => {
     "%s has every key that en_translation.json has",
     (_localeName, localeData) => {
       void _localeName;
-      const localeKeys = new Set(comparableKeys(localeData as Record<string, unknown>));
+      const localeKeys = new Set(comparableKeys(localeData));
       const missing = englishKeys.filter((key) => !localeKeys.has(key));
       expect(missing).toEqual([]);
     }
@@ -77,7 +78,7 @@ describe("translation key parity", () => {
   it("every locale has no keys that en_translation.json lacks", () => {
     const englishSet = new Set(englishKeys);
     for (const [, localeData] of Object.entries(locales)) {
-      const stale = comparableKeys(localeData as Record<string, unknown>).filter(
+      const stale = comparableKeys(localeData).filter(
         (key) => !englishSet.has(key)
       );
       expect(stale).toEqual([]);
@@ -107,7 +108,7 @@ describe("translation key parity", () => {
       ["ja_seo", jaSeo],
     ];
     for (const [, localeData] of localeDataSet) {
-      const strings = Object.values(localeData as Record<string, unknown>);
+      const strings = Object.values(localeData as JsonObject);
       const collect = (value: unknown): string[] =>
         typeof value === "string"
           ? [value]
@@ -156,7 +157,7 @@ describe("seo namespace key parity", () => {
 
   it("ja_seo.json has no keys that en_seo.json lacks", () => {
     const englishKeys = new Set(flattenKeys(enSeo));
-    const stale = flattenKeys(jaSeo as Record<string, unknown>).filter(
+    const stale = flattenKeys(jaSeo as JsonObject).filter(
       (key) => !englishKeys.has(key)
     );
     expect(stale).toEqual([]);
@@ -204,7 +205,7 @@ describe("plural families", () => {
     "%s carries every game count plural category its language needs",
     (locale, localeData) => {
       const needed = new Set(COUNTS.map((count) => new Intl.PluralRules(locale).select(count)));
-      const present = new Set(pluralSuffixes(localeData as LocaleData));
+      const present = new Set(pluralSuffixes(localeData));
 
       expect([...needed].filter((category) => !present.has(category))).toEqual([]);
     }
@@ -285,14 +286,14 @@ describe("statistics matrix labels", () => {
   it.each(Object.entries(locales).filter(([locale]) => locale !== "en"))(
     "%s labels the archetype column in its own words",
     (_locale, localeData) => {
-      const label = readStats(localeData as LocaleData, "deckArchetype");
+      const label = readStats(localeData, "deckArchetype");
       expect(label.trim()).not.toBe("");
       expect(label).not.toBe(readStats(en, "deckArchetype"));
     }
   );
 
   it.each(Object.entries(locales))("%s carries every cellTitle placeholder", (_locale, localeData) => {
-    const title = readStats(localeData as LocaleData, "cellTitle");
+    const title = readStats(localeData, "cellTitle");
     expect(title).toContain("{{winRate}}");
     expect(title).toContain("{{deck}}");
     expect(title).toContain("{{games}}");
@@ -301,7 +302,7 @@ describe("statistics matrix labels", () => {
 
 describe("compare section headings", () => {
   it.each(Object.entries(locales))("%s titles head-to-head and matchups differently", (_locale, localeData) => {
-    const compare = (localeData as LocaleData).compare as Record<string, string>;
+    const compare = localeData.compare as Record<string, string>;
     expect(compare.matchupHeading).not.toBe(compare.headToHead);
   });
 });
@@ -316,7 +317,7 @@ describe("hub stat labels", () => {
     "%s names the top-ranked variant instead of the English superlative",
     (_locale, localeData) => {
       for (const key of STAT_KEYS) {
-        const label = readLabel(localeData as LocaleData, key);
+        const label = readLabel(localeData, key);
         expect(label.trim()).not.toBe("");
         expect(label).not.toBe(readLabel(en, key));
       }

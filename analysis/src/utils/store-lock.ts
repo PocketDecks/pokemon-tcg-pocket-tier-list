@@ -208,7 +208,7 @@ class StoreLockCleanupError extends AggregateError {
 
 const withCleanupErrors = (error: unknown, cleanupErrors: unknown[]): AggregateError => {
   const labelled = error instanceof StoreLockCleanupError && error.original !== undefined ? error : undefined;
-  const originals = error instanceof AggregateError ? error.errors : [error];
+  const originals: unknown[] = error instanceof AggregateError ? error.errors.map((entry: unknown) => entry) : [error];
   const original = labelled?.original ?? errorMessage(error);
   const cleanups = [...(labelled?.cleanups ?? []), ...cleanupErrors.map(errorMessage)];
   return new StoreLockCleanupError([...originals, ...cleanupErrors], original, cleanups);

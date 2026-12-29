@@ -1,6 +1,7 @@
 import { DEFAULT_WINDOW, WINDOW_IDS, WindowId, PREMIUM_WINDOWS, isPremiumWindow, windowArtefactName, windowDataFile } from "../../../src/types/meta-windows";
 import { WindowArtefacts } from "./build-window-artefacts";
 import { premiumFilePath, premiumVersion, renderDataVersion, splitWindowArtefacts } from "./premium-artefacts";
+import type { JsonValue } from "../../../src/app/json";
 import {
   buildPremiumDeckSlugs,
   PREMIUM_DECK_SLUGS_FILE,
@@ -15,8 +16,8 @@ export const buildRunFiles = ({
   premiumDir,
 }: {
   artefacts: Record<WindowId, WindowArtefacts>;
-  trendsByWindow: Record<WindowId, unknown>;
-  cardScoresByWindow: Record<WindowId, unknown>;
+  trendsByWindow: Record<WindowId, JsonValue>;
+  cardScoresByWindow: Record<WindowId, JsonValue>;
   today: Date;
   premiumDir: string;
 }): Record<string, string> => {

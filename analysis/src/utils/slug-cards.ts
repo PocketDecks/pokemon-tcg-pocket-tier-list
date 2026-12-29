@@ -55,7 +55,8 @@ export const slugTokens = (slug: string): [string, string][] => {
   while (rest) {
     const m = rest.match(re);
     if (!m) break;
-    out.push([m.groups!.name, m.groups!.set]);
+    if (!m.groups) break;
+    out.push([m.groups.name, m.groups.set]);
     rest = rest.slice(m[0].length);
   }
   return out;

@@ -151,7 +151,7 @@ const DeckDetailPage = () => {
       .filter((m) => m.winRate > 0.6)
       .sort((a, b) => {
         const scoreDiff =
-          deckMap.get(b.name)!.score - deckMap.get(a.name)!.score;
+          (deckMap.get(b.name)?.score ?? 0) - (deckMap.get(a.name)?.score ?? 0);
         return scoreDiff !== 0 ? scoreDiff : b.winRate - a.winRate;
       })
       .slice(0, 10);

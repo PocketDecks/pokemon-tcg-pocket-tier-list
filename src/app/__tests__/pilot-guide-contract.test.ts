@@ -46,7 +46,8 @@ describe("pilot guide legality from real source list", () => {
   it("applies a legal one-copy swap and keeps 20 cards with at most two of a name", () => {
     const result = applySubstitution(baseSub);
     expect(result).not.toBeNull();
-    expect(result!.reduce((sum, card) => sum + card.count, 0)).toBe(20);
+    if (!result) throw new Error("substitution rejected");
+    expect(result.reduce((sum, card) => sum + card.count, 0)).toBe(20);
     expect(validSubstitution(baseSub)).toBe(true);
   });
 
@@ -265,7 +266,8 @@ describe("pilot guide legality from real source list", () => {
     };
     const result = applySubstitution(keepsBasic);
     expect(result).not.toBeNull();
-    const basics = result!.filter((card) => card.id === "a4a-010");
+    if (!result) throw new Error("substitution rejected");
+    const basics = result.filter((card) => card.id === "a4a-010");
     expect(basics).toEqual([{ id: "a4a-010", count: 1 }]);
     expect(validSubstitution(keepsBasic)).toBe(true);
   });

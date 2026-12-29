@@ -555,12 +555,12 @@ const HubPage = () => {
   const liveNames = new Set((decks ?? []).map((deck) => deck.name));
   const liveVariants = variants
     .filter((entry) => liveBySlug.has(entry.variant) || currentIdSet.has(entry.variant))
-    .sort((a, b) =>
-      comparePowerDescending(
-        liveBySlug.get(a.variant) ?? currentById.get(a.variant)!,
-        liveBySlug.get(b.variant) ?? currentById.get(b.variant)!
-      )
-    );
+    .sort((a, b) => {
+      const aDeck = liveBySlug.get(a.variant) ?? currentById.get(a.variant);
+      const bDeck = liveBySlug.get(b.variant) ?? currentById.get(b.variant);
+      if (!aDeck || !bDeck) return 0;
+      return comparePowerDescending(aDeck, bDeck);
+    });
   const latest = newestCoveredExpansion(ALL_EXPANSIONS, decks);
   const contentReady =
     variants.length === 0 || ((hub !== undefined || hubQuery.isError) && !matchupsLoading);

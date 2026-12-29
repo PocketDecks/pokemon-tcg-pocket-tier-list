@@ -50,7 +50,8 @@ describe("the unlisted key never imports the article module", () => {
   it("imports it once for a listed deck", async () => {
     const listed = publishedGuideEntries.find((entry) => entry.approved);
     expect(listed).toBeTruthy();
-    render(<Probe deckId={listed!.deckId} locale={listed!.locale} />);
+    if (!listed) throw new Error("missing approved guide");
+    render(<Probe deckId={listed.deckId} locale={listed.locale} />);
     await settle();
     expect(content.imports).toBe(1);
   });

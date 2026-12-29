@@ -43,22 +43,26 @@ const MatchupListSection = ({ title, headerColour, pending, failed, matchups, de
         </MatchupUnavailable>
       ) : (
         <MatchupList>
-          {matchups.map((matchup) => (
-            <MatchupContainer key={matchup.name}>
-              <DeckCardContainer>
-                <DeckCard deck={decksByName.get(matchup.name)!} secondarySizes={MATCHUP_SECONDARY_SIZES} />
-              </DeckCardContainer>
-              <MatchupLabel $winRate={matchup.winRate}>
-                <span>{`${(matchup.winRate * 100).toFixed(0)}%`}</span>
-                <MatchupSampleCount>
-                  <span aria-hidden="true">{`(${matchup.totalGames})`}</span>
-                  <VisuallyHidden>
-                    {t("deckPage.matchupGameCount", { ns: "seo", count: matchup.totalGames })}
-                  </VisuallyHidden>
-                </MatchupSampleCount>
-              </MatchupLabel>
-            </MatchupContainer>
-          ))}
+          {matchups.map((matchup) => {
+            const deck = decksByName.get(matchup.name);
+            if (!deck) return null;
+            return (
+              <MatchupContainer key={matchup.name}>
+                <DeckCardContainer>
+                  <DeckCard deck={deck} secondarySizes={MATCHUP_SECONDARY_SIZES} />
+                </DeckCardContainer>
+                <MatchupLabel $winRate={matchup.winRate}>
+                  <span>{`${(matchup.winRate * 100).toFixed(0)}%`}</span>
+                  <MatchupSampleCount>
+                    <span aria-hidden="true">{`(${matchup.totalGames})`}</span>
+                    <VisuallyHidden>
+                      {t("deckPage.matchupGameCount", { ns: "seo", count: matchup.totalGames })}
+                    </VisuallyHidden>
+                  </MatchupSampleCount>
+                </MatchupLabel>
+              </MatchupContainer>
+            );
+          })}
         </MatchupList>
       )}
     </MatchupSection>

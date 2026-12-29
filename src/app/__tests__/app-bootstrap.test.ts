@@ -1,6 +1,12 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { prepareAppMount } from "../app-bootstrap";
 
+const rootElement = (): HTMLElement => {
+  const root = document.getElementById("root");
+  if (!root) throw new Error("missing root element");
+  return root;
+};
+
 describe("prepareAppMount", () => {
   beforeEach(() => {
     document.documentElement.removeAttribute("data-app-visible");
@@ -14,7 +20,7 @@ describe("prepareAppMount", () => {
 
   it("keeps prerendered content until the app is ready", () => {
     document.body.innerHTML = '<div id="root"><main>Static page</main></div>';
-    const root = document.getElementById("root")!;
+    const root = rootElement();
     const mount = prepareAppMount(root);
 
     expect(root.textContent).toBe("Static page");
@@ -24,7 +30,7 @@ describe("prepareAppMount", () => {
 
   it("swaps the app when the route is ready", () => {
     document.body.innerHTML = '<div id="root"><main>Static page</main></div>';
-    const root = document.getElementById("root")!;
+    const root = rootElement();
     const mount = prepareAppMount(root);
     mount.mount.innerHTML = "<main>Client page</main>";
 
@@ -40,7 +46,7 @@ describe("prepareAppMount", () => {
     vi.spyOn(window, "scrollTo").mockImplementation(() => {});
     Object.defineProperty(window, "scrollY", { configurable: true, value: 240 });
     document.body.innerHTML = '<div id="root"><main>Static page</main></div>';
-    const root = document.getElementById("root")!;
+    const root = rootElement();
     const mount = prepareAppMount(root);
     mount.mount.innerHTML = "<main>Client page</main>";
 
@@ -56,7 +62,7 @@ describe("prepareAppMount", () => {
   it("keeps prerendered content when the cap is cancelled", () => {
     vi.useFakeTimers();
     document.body.innerHTML = '<div id="root"><main>Static page</main></div>';
-    const root = document.getElementById("root")!;
+    const root = rootElement();
     const mount = prepareAppMount(root);
 
     const cancel = mount.startCap(4000);
@@ -69,7 +75,7 @@ describe("prepareAppMount", () => {
   it("swaps at the cap", () => {
     vi.useFakeTimers();
     document.body.innerHTML = '<div id="root"><main>Static page</main></div>';
-    const root = document.getElementById("root")!;
+    const root = rootElement();
     const mount = prepareAppMount(root);
     mount.startCap(4000);
 
@@ -81,7 +87,7 @@ describe("prepareAppMount", () => {
 
   it("mounts immediately when root is empty", () => {
     document.body.innerHTML = '<div id="root"></div>';
-    const root = document.getElementById("root")!;
+    const root = rootElement();
     const mount = prepareAppMount(root);
 
     expect(mount.mount).toBe(root);

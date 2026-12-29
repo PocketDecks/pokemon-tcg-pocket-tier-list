@@ -67,7 +67,8 @@ describe("resolveSlug", () => {
     expect(b4bCards.length).toBeGreaterThan(0);
     expect(b4bVenusaur).toBeDefined();
     expect(venusaurBase).toBeDefined();
-    const base = venusaurBase!;
+    if (!venusaurBase) throw new Error("missing B4b Venusaur");
+    const base = venusaurBase;
     const number = String(Number(base.id.split("-").pop()));
     const expected = cardKey(base.name, canonSet(base.set_code), number);
     expect(keys("mega-venusaur-ex-b4b")).toEqual([expected]);

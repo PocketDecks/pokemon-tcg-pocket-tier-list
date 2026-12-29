@@ -120,10 +120,16 @@ const renderPage = () =>
 
 const matrixRows = async () => {
   const header = await screen.findByText("Deck Archetype");
-  return within(header.closest("table")!).getAllByRole("row").length - 1;
+  const table = header.closest("table");
+  if (!table) throw new Error("missing matrix table");
+  return within(table).getAllByRole("row").length - 1;
 };
 
-const movementSection = async () => (await screen.findByText("Meta movement")).closest("section")!;
+const movementSection = async () => {
+  const section = (await screen.findByText("Meta movement")).closest("section");
+  if (!section) throw new Error("missing movement section");
+  return section;
+};
 
 const NOTE = /Movement is shown for the top 10 decks/;
 

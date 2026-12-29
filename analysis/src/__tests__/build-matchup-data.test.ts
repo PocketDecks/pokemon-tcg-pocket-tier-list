@@ -1,5 +1,11 @@
 import { buildMatchupData } from "../utils/build-matchup-data";
 
+const rowNamed = <T extends { name: string }>(rows: T[], name: string): T => {
+  const found = rows.find((row) => row.name === name);
+  if (!found) throw new Error(`missing row ${name}`);
+  return found;
+};
+
 describe("buildMatchupData", () => {
   it("appends a Total row summing every opponent's wins and losses", () => {
     const matchupResults = {
@@ -12,7 +18,7 @@ describe("buildMatchupData", () => {
     const result = buildMatchupData(matchupResults);
 
     expect(result["Deck A"]).toHaveLength(3); // 2 opponents + Total
-    const total = result["Deck A"].find((row) => row.name === "Total")!;
+    const total = rowNamed(result["Deck A"], "Total");
     expect(total.totalGames).toBe(10); // 3+1+2+4
     expect(total.winRate).toBeCloseTo(0.5); // (3+2) / 10
   });
@@ -22,7 +28,7 @@ describe("buildMatchupData", () => {
 
     const result = buildMatchupData(matchupResults);
 
-    const total = result["Deck A"].find((row) => row.name === "Total")!;
+    const total = rowNamed(result["Deck A"], "Total");
     expect(total.totalGames).toBe(0);
     expect(total.winRate).toBe(0);
     expect(Number.isNaN(total.winRate)).toBe(false);
@@ -35,7 +41,7 @@ describe("buildMatchupData", () => {
 
     const result = buildMatchupData(matchupResults);
 
-    const opponentRow = result["Deck A"].find((row) => row.name === "Opponent 1")!;
+    const opponentRow = rowNamed(result["Deck A"], "Opponent 1");
     expect(opponentRow.winRate).toBe(0);
   });
 });

@@ -25,12 +25,14 @@ export const diffLists = (
   const added: CardType[] = [];
 
   for (const [id, ref] of refCounts) {
-    const card = byId.get(id)!;
+    const card = byId.get(id);
+    if (!card) continue;
     for (let i = ref - (candCounts.get(id) ?? 0); i > 0; i--) removed.push(card);
   }
   for (const [id, cand] of candCounts) {
     const ref = refCounts.get(id) ?? 0;
-    const card = byId.get(id)!;
+    const card = byId.get(id);
+    if (!card) continue;
     for (let i = cand - ref; i > 0; i--) added.push(card);
   }
 

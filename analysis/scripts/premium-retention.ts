@@ -108,7 +108,8 @@ const readPullRequestVersion = async (
   const fork = repositoryParts(pull.head?.repo?.full_name);
   const sha = pull.head?.sha;
   const shaLabel = typeof sha === "string" && /^[0-9a-f]{40,64}$/i.test(sha) ? sha : undefined;
-  const canonical = repositoryParts(CANONICAL_PREMIUM_REPOSITORY)!;
+  const canonical = repositoryParts(CANONICAL_PREMIUM_REPOSITORY);
+  if (!canonical) throw new Error("canonical premium repository is invalid");
   const candidates: URL[] = [];
   if (fork && shaLabel) candidates.push(versionFileUrl(fork, shaLabel));
   if (number !== undefined) candidates.push(versionFileUrl(canonical, `refs/pull/${number}/head`));

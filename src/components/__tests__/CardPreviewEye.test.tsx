@@ -80,7 +80,9 @@ describe("card preview eye", () => {
     // ::after overlay, which the placement gate measures by hit-testing)
     expect(getComputedStyle(eye()).minWidth).toBe("auto");
     expect(getComputedStyle(eye()).minHeight).toBe("auto");
-    expect(getComputedStyle(eye().querySelector("svg")!).width).toBe("17.6px");
+    const glyph = eye().querySelector("svg");
+    if (!glyph) throw new Error("missing eye glyph");
+    expect(getComputedStyle(glyph).width).toBe("17.6px");
   });
 
   it("loads no image until there is intent", () => {
@@ -221,7 +223,9 @@ describe("card preview eye", () => {
 
   it("keeps focus on the eye and leaves the paragraph's DOM children in place", () => {
     render(<Harness />);
-    const paragraph = link().parentElement!;
+    const parent = link().parentElement;
+    if (!parent) throw new Error("missing paragraph");
+    const paragraph = parent;
     const childrenBefore = [...paragraph.childNodes].map((node) => node.nodeName);
     eye().focus();
     fireEvent.click(eye());
@@ -1128,7 +1132,8 @@ describe("card preview eye", () => {
     fireEvent.mouseEnter(link());
     const hoverId = eye().getAttribute("aria-controls");
     expect(hoverId).toBeTruthy();
-    expect(document.getElementById(hoverId!)).toBe(panel());
+    if (!hoverId) throw new Error("missing aria-controls");
+    expect(document.getElementById(hoverId)).toBe(panel());
     fireEvent.mouseLeave(link());
     act(() => {
       vi.advanceTimersByTime(500);
@@ -1154,7 +1159,8 @@ describe("card preview eye", () => {
       fireEvent.click(eye());
       const tapId = eye().getAttribute("aria-controls");
       expect(tapId).toBeTruthy();
-      expect(document.getElementById(tapId!)).toBe(panel());
+      if (!tapId) throw new Error("missing aria-controls");
+      expect(document.getElementById(tapId)).toBe(panel());
     } finally {
       if (original) Object.defineProperty(window, "matchMedia", original);
       else delete (window as { matchMedia?: unknown }).matchMedia;

@@ -37,8 +37,8 @@ const printings: Record<string, Record<string, string>> = {};
 let ambiguous = 0;
 
 for (const key of [...counts.keys()].sort()) {
-  const byNumber = counts.get(key)!;
-  if (byNumber.size < 2) continue;
+  const byNumber = counts.get(key);
+  if (!byNumber || byNumber.size < 2) continue;
   ambiguous++;
   const [set, ...rest] = key.split(" ");
   const name = rest.join(" ");

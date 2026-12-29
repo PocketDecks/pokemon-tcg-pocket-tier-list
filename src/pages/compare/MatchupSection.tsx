@@ -39,7 +39,10 @@ const coreName = (part: string): string =>
 export const buildProfilePoints = (rows: MatchupComparisonRow[]): RadarPoint[] => {
   const profileRows = rows
     .map((row, index) => ({ row, index }))
-    .filter((entry) => entry.row.a !== null && entry.row.b !== null);
+    .filter(
+      (entry): entry is { row: MatchupComparisonRow & { a: WinRateSample; b: WinRateSample }; index: number } =>
+        entry.row.a !== null && entry.row.b !== null
+    );
   const displayNames = profileRows.map((entry) => variantDisplayName(entry.row.opponent).split(" / "));
   const coreCounts = new Map<string, number>();
   for (const [first] of displayNames) {
@@ -53,10 +56,10 @@ export const buildProfilePoints = (rows: MatchupComparisonRow[]): RadarPoint[] =
     return {
       label: `${index + 1} ${label}`,
       opponent: variantDisplayName(row.opponent),
-      a: Math.round(row.a!.winRate * 100),
-      b: Math.round(row.b!.winRate * 100),
-      aGames: row.a!.games,
-      bGames: row.b!.games,
+      a: Math.round(row.a.winRate * 100),
+      b: Math.round(row.b.winRate * 100),
+      aGames: row.a.games,
+      bGames: row.b.games,
       share: row.share === null ? null : percentText(row.share),
     };
   });

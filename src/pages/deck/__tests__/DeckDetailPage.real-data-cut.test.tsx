@@ -133,7 +133,8 @@ describe.each(
     const tile = await waitFor(() => {
       const found = tileOf();
       expect(found).toBeDefined();
-      return found!;
+      if (!found) throw new Error("missing cut card tile");
+      return found;
     });
     const before = Number(tile.textContent);
     expect(before).toBeGreaterThan(0);

@@ -25,8 +25,14 @@ const makeDeck = (overrides: Partial<Deck>): Deck => ({
   ...overrides,
 });
 
+const rowNamed = <T extends { name: string }>(rows: T[], name: string): T => {
+  const found = rows.find((row) => row.name === name);
+  if (!found) throw new Error(`missing row ${name}`);
+  return found;
+};
+
 const beta = (artefacts: WindowArtefacts, name = "Alpha") =>
-  artefacts.matchupData[name].find((row) => row.name === "Beta")!;
+  rowNamed(artefacts.matchupData[name], "Beta");
 
 describe("WINDOW_IDS", () => {
   it("lists the four selectable windows in order", () => {
@@ -214,9 +220,7 @@ describe("buildWindowArtefacts movement across two adjacent windows", () => {
   ];
 
   const entry = (name: string) =>
-    windowArtefacts(movement, "10d", TODAY).metaShare.decks.find(
-      (row) => row.name === name
-    )!;
+    rowNamed(windowArtefacts(movement, "10d", TODAY).metaShare.decks, name);
 
   it("reports an unchanged archetype as flat rather than newly introduced", () => {
     const steady = entry("Steady");
@@ -243,9 +247,10 @@ describe("buildWindowArtefacts movement across two adjacent windows", () => {
       ...movement,
       makeDeck({ id: "b1", name: "Steady", date: "2026-09-19", winCount: 30, totalGames: 30 }),
     ];
-    const fresh = windowArtefacts(covered, "10d", TODAY).metaShare.decks.find(
-      (row) => row.name === "Fresh"
-    )!;
+    const fresh = rowNamed(
+      windowArtefacts(covered, "10d", TODAY).metaShare.decks,
+      "Fresh"
+    );
 
     expect(fresh.sharePrev).toBe(0);
     expect(fresh.firstSeen).toBe("2026-10-08");
@@ -259,9 +264,7 @@ describe("buildWindowArtefacts movement across two adjacent windows", () => {
       makeDeck({ id: "o1", name: "Other", date: "2026-10-10", winCount: 30, totalGames: 30 }),
     ];
 
-    const row = windowArtefacts(earlier, "10d", TODAY).metaShare.decks.find(
-      (deck) => deck.name === "Earlier"
-    )!;
+    const row = rowNamed(windowArtefacts(earlier, "10d", TODAY).metaShare.decks, "Earlier");
 
     expect(row.sharePrev).toBe(0);
     expect(row.firstSeen).toBe("2026-09-20");
@@ -269,9 +272,7 @@ describe("buildWindowArtefacts movement across two adjacent windows", () => {
   });
 
   it("counts both appearances of an established archetype in the wider window", () => {
-    const steady = windowArtefacts(movement, "20d", TODAY).metaShare.decks.find(
-      (row) => row.name === "Steady"
-    )!;
+    const steady = rowNamed(windowArtefacts(movement, "20d", TODAY).metaShare.decks, "Steady");
 
     expect(steady.windowGames).toBe(60);
   });
@@ -333,9 +334,7 @@ describe("buildWindowArtefacts movement window boundaries", () => {
   ];
 
   const row = (name: string, window: "10d" | "all") =>
-    windowArtefacts(decks, window, TODAY).metaShare.decks.find(
-      (entry) => entry.name === name
-    )!;
+    rowNamed(windowArtefacts(decks, window, TODAY).metaShare.decks, name);
 
   it("keeps the current window on its calendar days across a missing day", () => {
     const gap = row("Gap", "10d");
@@ -360,9 +359,10 @@ describe("buildWindowArtefacts movement window boundaries", () => {
       makeDeck({ id: "o2", name: "Other", date: "2026-10-10", winCount: 30, totalGames: 30 }),
     ];
 
-    const opening = windowArtefacts(decksOnFirstDay, "10d", TODAY).metaShare.decks.find(
-      (entry) => entry.name === "Opening"
-    )!;
+    const opening = rowNamed(
+      windowArtefacts(decksOnFirstDay, "10d", TODAY).metaShare.decks,
+      "Opening"
+    );
 
     expect(opening.firstSeen).toBe("2026-10-01");
     expect(opening.isNew).toBe(true);
@@ -375,9 +375,10 @@ describe("buildWindowArtefacts movement window boundaries", () => {
       makeDeck({ id: "o1", name: "Other", date: "2026-10-05", winCount: 40, totalGames: 40 }),
     ];
 
-    const thinRow = windowArtefacts(thin, "10d", TODAY).metaShare.decks.find(
-      (entry) => entry.name === "Thin"
-    )!;
+    const thinRow = rowNamed(
+      windowArtefacts(thin, "10d", TODAY).metaShare.decks,
+      "Thin"
+    );
 
     expect(thinRow.firstSeen).toBe("2026-09-20");
   });

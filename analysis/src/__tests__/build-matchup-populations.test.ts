@@ -37,16 +37,22 @@ const weakAlpha = deck({
 const allDecks = [strongAlpha, weakAlpha];
 const qualifiedDecks = [strongAlpha];
 
+const rowNamed = <T extends { name: string }>(rows: T[], name: string): T => {
+  const found = rows.find((row) => row.name === name);
+  if (!found) throw new Error(`missing row ${name}`);
+  return found;
+};
+
 describe("buildMatchupPopulations", () => {
   it("keeps the public matchup artefact on the all-player population", () => {
     const { publicMatchupData } = buildMatchupPopulations(allDecks, qualifiedDecks, [
       "Alpha",
     ]);
 
-    const total = publicMatchupData["Alpha"].find((r) => r.name === "Total")!;
+    const total = rowNamed(publicMatchupData["Alpha"], "Total");
     expect(total.totalGames).toBe(5);
 
-    const beta = publicMatchupData["Alpha"].find((r) => r.name === "Beta")!;
+    const beta = rowNamed(publicMatchupData["Alpha"], "Beta");
     expect(beta.winRate).toBeCloseTo(0.6, 10);
   });
 
@@ -55,10 +61,10 @@ describe("buildMatchupPopulations", () => {
       "Alpha",
     ]);
 
-    const total = powerMatchupData["Alpha"].find((r) => r.name === "Total")!;
+    const total = rowNamed(powerMatchupData["Alpha"], "Total");
     expect(total.totalGames).toBe(3);
 
-    const beta = powerMatchupData["Alpha"].find((r) => r.name === "Beta")!;
+    const beta = rowNamed(powerMatchupData["Alpha"], "Beta");
     expect(beta.winRate).toBeCloseTo(1, 10);
   });
 

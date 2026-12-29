@@ -4,73 +4,7 @@ import { useRef } from "react";
 import CardPreviewEye from "../CardPreviewEye";
 import { isStyleRule } from "../../test-utils/css-rules";
 
-const rect8 = (left: number, right: number, top: number, bottom: number): DOMRect => ({
-      top,
-      bottom,
-      height: bottom - top,
-      left,
-      right,
-      width: right - left,
-      x: left,
-      y: top,
-      toJSON: () => ({}),
-    });
-const rect7 = (left: number, right: number, top: number, bottom: number): DOMRect => ({
-      top,
-      bottom,
-      height: bottom - top,
-      left,
-      right,
-      width: right - left,
-      x: left,
-      y: top,
-      toJSON: () => ({}),
-    });
-const rect6 = (left: number, right: number, top: number, bottom: number): DOMRect => ({
-      top,
-      bottom,
-      height: bottom - top,
-      left,
-      right,
-      width: right - left,
-      x: left,
-      y: top,
-      toJSON: () => ({}),
-    });
-const rect5 = (left: number, right: number, top: number, bottom: number): DOMRect => ({
-      top,
-      bottom,
-      height: bottom - top,
-      left,
-      right,
-      width: right - left,
-      x: left,
-      y: top,
-      toJSON: () => ({}),
-    });
-const rect4 = (left: number, right: number, top: number, bottom: number): DOMRect => ({
-      top,
-      bottom,
-      height: bottom - top,
-      left,
-      right,
-      width: right - left,
-      x: left,
-      y: top,
-      toJSON: () => ({}),
-    });
-const rect3 = (left: number, right: number, top: number, bottom: number): DOMRect => ({
-      top,
-      bottom,
-      height: bottom - top,
-      left,
-      right,
-      width: right - left,
-      x: left,
-      y: top,
-      toJSON: () => ({}),
-    });
-const rect2 = (left: number, right: number, top: number, bottom: number): DOMRect => ({
+const rectFromEdges = (left: number, right: number, top: number, bottom: number): DOMRect => ({
       top,
       bottom,
       height: bottom - top,
@@ -637,9 +571,9 @@ describe("card preview eye", () => {
       if (this.getAttribute("data-testid") === "card-preview") {
         const left = Number.parseFloat(this.style.left || "0");
         const top = Number.parseFloat(this.style.top || "0");
-        return rect8(left, left + 212.44, top, top + 285.02);
+        return rectFromEdges(left, left + 212.44, top, top + 285.02);
       }
-      return rect8(188.78, 208.44, 275.39, 292.05);
+      return rectFromEdges(188.78, 208.44, 275.39, 292.05);
     });
     const originalWidth = Object.getOwnPropertyDescriptor(window, "innerWidth");
     const originalHeight = Object.getOwnPropertyDescriptor(window, "innerHeight");
@@ -672,10 +606,10 @@ describe("card preview eye", () => {
         const left = Number.parseFloat(this.style.left || "0");
         const docTop = Number.parseFloat(this.style.top || "0");
         const top = docTop - scroll.y;
-        return rect7(left, left + 212.44, top, top + 285.02);
+        return rectFromEdges(left, left + 212.44, top, top + 285.02);
       }
       const top = wrapDocTop - scroll.y;
-      return rect7(517.05, 533.71, top, top + 16.65625);
+      return rectFromEdges(517.05, 533.71, top, top + 16.65625);
     });
     const originalWidth = Object.getOwnPropertyDescriptor(window, "innerWidth");
     const originalHeight = Object.getOwnPropertyDescriptor(window, "innerHeight");
@@ -718,10 +652,10 @@ describe("card preview eye", () => {
         const top = docTop - scroll.y;
         const width = pending.on ? 214.44 : 212.44;
         const height = pending.on ? 297.02 : 285.02;
-        return rect6(left, left + width, top, top + height);
+        return rectFromEdges(left, left + width, top, top + height);
       }
       const top = wrapDocTop - scroll.y;
-      return rect6(517.05, 533.71, top, top + 16.65625);
+      return rectFromEdges(517.05, 533.71, top, top + 16.65625);
     });
     const originalWidth = Object.getOwnPropertyDescriptor(window, "innerWidth");
     const originalHeight = Object.getOwnPropertyDescriptor(window, "innerHeight");
@@ -771,9 +705,9 @@ describe("card preview eye", () => {
         const top = docTop - 5740;
         const height = loaded.on ? 207.578125 : 213.578125;
         const width = loaded.on ? 150.5 : 156.328125;
-        return rect5(left, left + width, top, top + height);
+        return rectFromEdges(left, left + width, top, top + height);
       }
-      return rect5(241, 249.90625, wrapTop - 5740, wrapTop - 5740 + 16.65625);
+      return rectFromEdges(241, 249.90625, wrapTop - 5740, wrapTop - 5740 + 16.65625);
     });
     try {
       render(<Harness />);
@@ -807,9 +741,9 @@ describe("card preview eye", () => {
         const width = failed ? Math.min(206.44, 320 - left) : 212.44;
         const top = Number.parseFloat(this.style.top || "0");
         const height = failed ? 67.19 : 285.02;
-        return rect4(left, left + width, top, top + height);
+        return rectFromEdges(left, left + width, top, top + height);
       }
-      return rect4(188.78, 208.44, 123.39, 140.05);
+      return rectFromEdges(188.78, 208.44, 123.39, 140.05);
     });
     const originalWidth = Object.getOwnPropertyDescriptor(window, "innerWidth");
     const originalHeight = Object.getOwnPropertyDescriptor(window, "innerHeight");
@@ -843,9 +777,9 @@ describe("card preview eye", () => {
         const width = failed ? Math.min(206.44, 320 - left, maxWidth) : 212.44;
         const top = Number.parseFloat(this.style.top || "0");
         const height = failed ? 67.19 : 297.02;
-        return rect3(left, left + width, top, top + height);
+        return rectFromEdges(left, left + width, top, top + height);
       }
-      return rect3(188.78, 208.44, 20, 36.65625);
+      return rectFromEdges(188.78, 208.44, 20, 36.65625);
     });
     const originalWidth = Object.getOwnPropertyDescriptor(window, "innerWidth");
     const originalHeight = Object.getOwnPropertyDescriptor(window, "innerHeight");
@@ -882,9 +816,9 @@ describe("card preview eye", () => {
       if (this.getAttribute("data-testid") === "card-preview") {
         const left = Number.parseFloat(this.style.left || "0");
         const width = 150.5;
-        return rect2(left, left + width, Number.parseFloat(this.style.top || "0"), Number.parseFloat(this.style.top || "0") + 207.578);
+        return rectFromEdges(left, left + width, Number.parseFloat(this.style.top || "0"), Number.parseFloat(this.style.top || "0") + 207.578);
       }
-      return rect2(242, 261.65625, 131.46875, 148.125);
+      return rectFromEdges(242, 261.65625, 131.46875, 148.125);
     });
     const originalWidth = Object.getOwnPropertyDescriptor(window, "innerWidth");
     const originalHeight = Object.getOwnPropertyDescriptor(window, "innerHeight");

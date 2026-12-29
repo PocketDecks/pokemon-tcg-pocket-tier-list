@@ -1,11 +1,3 @@
-const cacheRule3 = (source, value) => ({
-    source,
-    headers: [{ key: "Cache-Control", value }],
-  });
-const cacheRule2 = (source, value) => ({
-    source,
-    headers: [{ key: "Cache-Control", value }],
-  });
 const cacheRule = (source, value, key = "Cache-Control") => ({
     source,
     headers: [{ key, value }],
@@ -109,13 +101,13 @@ test("uses a hash-trusted bootstrap and strict-dynamic for the application", () 
 
 test("matches ordered Firebase cache rules with exact, wildcard, brace and extglob sources", () => {
   const rules = [
-    cacheRule3("**", "global"),
-    cacheRule3("app.js", "exact"),
-    cacheRule3("*.js", "wildcard"),
-    cacheRule3("/{app,main}.js", "brace"),
-    cacheRule3("+(app|main).js", "extglob"),
-    cacheRule3("/assets/**", "immutable"),
-    cacheRule3("/styles/**", "unrelated"),
+    cacheRule("**", "global"),
+    cacheRule("app.js", "exact"),
+    cacheRule("*.js", "wildcard"),
+    cacheRule("/{app,main}.js", "brace"),
+    cacheRule("+(app|main).js", "extglob"),
+    cacheRule("/assets/**", "immutable"),
+    cacheRule("/styles/**", "unrelated"),
   ];
 
   assert.equal(cacheControlFor(rules, "/app.js"), "extglob");
@@ -126,9 +118,9 @@ test("matches ordered Firebase cache rules with exact, wildcard, brace and extgl
 
 test("matches Firebase negated globs, negative extglobs and regular-expression sources", () => {
   const rules = [
-    cacheRule2("**", "global"),
-    cacheRule2("!/@(js|css)/**", "outside js and css"),
-    cacheRule2("!(main|other).js", "negative extglob"),
+    cacheRule("**", "global"),
+    cacheRule("!/@(js|css)/**", "outside js and css"),
+    cacheRule("!(main|other).js", "negative extglob"),
     {
       regex: String.raw`^/app\.js$`,
       headers: [{ key: "Cache-Control", value: "regex exact" }],

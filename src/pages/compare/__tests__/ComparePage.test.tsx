@@ -4,6 +4,7 @@ import { MemoryRouter, useLocation } from "react-router";
 import ComparePage from "../ComparePage";
 import { useMarkContentReady } from "../../../ads/ContentReadyContext";
 import type { CardType } from "../../../app/cards-api";
+import type { PipelineMatchupData } from "../../../types/pipeline-data";
 import { queryClient } from "../../../app/query-client";
 
 const i18nReady = vi.hoisted(async () => {
@@ -89,7 +90,7 @@ const state = vi.hoisted(() => ({
   rawDecks: [] as unknown[],
   status: "ready" as "ready" | "loading" | "error",
   error: new Error("boom"),
-  matchupsByName: null as Record<string, unknown> | null,
+  matchupsByName: null as PipelineMatchupData | null,
   shares: {
     "altaria-espeon": { share: 0.2 },
     "charizard-pidgeot": { share: 0.1 },

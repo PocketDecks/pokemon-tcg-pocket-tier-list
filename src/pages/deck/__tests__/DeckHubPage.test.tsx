@@ -3,6 +3,7 @@ import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { MemoryRouter, Route, Routes } from "react-router";
 import i18n from "../../../i18n";
+import type { PipelineMatchupData } from "../../../types/pipeline-data";
 import { EntitlementContext } from "../../../contexts/entitlement-state";
 import { AuthContext } from "../../../contexts/AuthContext";
 import DeckHubPage from "../DeckHubPage";
@@ -20,7 +21,7 @@ const decksState = vi.hoisted(() => ({
 }));
 
 const matchupsState = vi.hoisted(() => ({
-  value: { matchupsByName: null as Record<string, unknown[]> | null, loading: false, error: null as Error | null },
+  value: { matchupsByName: null as PipelineMatchupData | null, loading: false, error: null as Error | null },
 }));
 
 const readiness = vi.hoisted(() => ({ markContentReady: vi.fn() }));
@@ -92,7 +93,7 @@ const hubResponse = (body: unknown): Response =>
     ? new Response(null, { status: 404, statusText: "Not Found" })
     : new Response(JSON.stringify(body));
 
-const stubHubFiles = (files: Record<string, unknown>) =>
+const stubHubFiles = (files: Record<string, typeof GRENINJA_HUB>) =>
   vi.stubGlobal(
     "fetch",
     vi.fn((url: string) => {

@@ -25,7 +25,15 @@ const base64Url = (bytes: Uint8Array): string =>
 const encodeJson = (value: unknown): string =>
   base64Url(new TextEncoder().encode(JSON.stringify(value)));
 
-const signClaims = async (claims: Record<string, unknown>): Promise<string> => {
+interface JwtClaims {
+  iss: string;
+  scope: string;
+  aud: string;
+  iat: number;
+  exp: number;
+}
+
+const signClaims = async (claims: JwtClaims): Promise<string> => {
   const der = Uint8Array.from(
     atob(keys.privateKeyPem.replaceAll(/-----[A-Z ]+-----/g, "").replaceAll(/\s+/g, "")),
     (char) => char.charCodeAt(0),

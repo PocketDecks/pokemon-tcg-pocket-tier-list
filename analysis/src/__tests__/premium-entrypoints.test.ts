@@ -7,7 +7,7 @@ import { afterEach, describe, expect, it } from "vitest";
 import { Timestamp } from "firebase-admin/firestore";
 import { byCodeUnit } from "../utils/compare";
 
-import { adaptPremiumDb, publishPremium, runPublishPremiumCli } from "../../scripts/publish-premium";
+import { adaptPremiumDb, publishPremium, runPublishPremiumCli, type PremiumTransaction } from "../../scripts/publish-premium";
 import {
   loadPremiumSnapshotForVersion,
   PREMIUM_ARTEFACT_NAMES,
@@ -16,7 +16,7 @@ import {
   snapshotPremiumVersion,
 } from "../utils/premium-artefacts";
 import { inspectMainPremiumVersion, readPremiumVersionAtRef } from "../utils/premium-files";
-import type { DocumentValue } from "../utils/document-value";
+import { isDocumentMap, type DocumentValue } from "../utils/document-value";
 
 const premiumPayloads = (): Record<string, string> =>
   Object.fromEntries(PREMIUM_ARTEFACT_NAMES.map((name) => [name, `{"name":"${name}"}`]));
@@ -44,6 +44,8 @@ interface Write {
   data: unknown;
 }
 
+type LockFields = Record<string, DocumentValue>;
+
 const fakeFilesDb = (
   writes: Write[],
   deletes: unknown[] = [],
@@ -52,12 +54,12 @@ const fakeFilesDb = (
     createdAt: 0,
   })),
   hooks: {
-    afterWrite?: (path: string, data: unknown, setLock: (data: Record<string, unknown>) => void) => void | Promise<void>;
+    afterWrite?: (path: string, data: unknown, setLock: (data: LockFields) => void) => void | Promise<void>;
     failWrite?: boolean;
     failDelete?: boolean;
   } = {}
 ) => {
-  let lock: Record<string, unknown> | undefined;
+  let lock: LockFields | undefined;
   let listCount = 0;
   return {
     collection: () => ({
@@ -83,14 +85,11 @@ const fakeFilesDb = (
       deletes.push(ref);
       if (hooks.failDelete) throw new Error("delete failed");
     },
-    runTransaction: async <T>(callback: (transaction: {
-      get: (ref: unknown) => Promise<{ exists: boolean; get: (field: string) => DocumentValue | undefined }>;
-      create: (ref: unknown, data: Record<string, unknown>) => void;
-      delete: (ref: unknown) => void;
-    }) => Promise<T>): Promise<T> => callback({
-      get: async () => ({ exists: lock !== undefined, get: (field) => lock?.[field] as DocumentValue | undefined }),
+    runTransaction: async <T>(callback: (transaction: PremiumTransaction) => Promise<T>): Promise<T> => callback({
+      get: async () => ({ exists: lock !== undefined, get: (field) => lock?.[field] }),
       create: (_ref, data) => {
         if (lock !== undefined) throw new Error("lock already exists");
+        if (!isDocumentMap(data)) throw new Error("lock data is not a document map");
         lock = data;
       },
       delete: () => {
@@ -98,7 +97,7 @@ const fakeFilesDb = (
       },
     }),
     lockOwner: () => lock?.owner,
-    setLock: (data: Record<string, unknown>) => {
+    setLock: (data: LockFields) => {
       lock = data;
     },
     listCount: () => listCount,
@@ -116,7 +115,7 @@ const deferred = (): { promise: Promise<void>; resolve: () => void } => {
 it("prunes an orphan parent returned by the Firestore SDK adapter", async () => {
   const deletes: unknown[] = [];
   const snapshotDir = testSnapshotDir();
-  let lock: Record<string, unknown> | undefined;
+  let lock: LockFields | undefined;
   const firestore = {
     collection: () => ({
       get: async () => ({ docs: [] }),
@@ -127,13 +126,10 @@ it("prunes an orphan parent returned by the Firestore SDK adapter", async () => 
     }),
     doc: (path: string) => ({ path, set: async () => {}, get: async () => ({ exists: false, get: () => undefined }) }),
     recursiveDelete: async (ref: unknown) => deletes.push(ref),
-    runTransaction: async <T>(callback: (transaction: {
-      get: (ref: unknown) => Promise<{ exists: boolean; get: (field: string) => DocumentValue | undefined }>;
-      create: (ref: unknown, data: Record<string, unknown>) => void;
-      delete: (ref: unknown) => void;
-    }) => Promise<T>): Promise<T> => callback({
-      get: async () => ({ exists: lock !== undefined, get: (field) => lock?.[field] as DocumentValue | undefined }),
+    runTransaction: async <T>(callback: (transaction: PremiumTransaction) => Promise<T>): Promise<T> => callback({
+      get: async () => ({ exists: lock !== undefined, get: (field) => lock?.[field] }),
       create: (_ref, data) => {
+        if (!isDocumentMap(data)) throw new Error("lock data is not a document map");
         lock = data;
       },
       delete: () => {
@@ -468,7 +464,7 @@ describe("premium entry points", () => {
       version: `old-${index}`,
       createdAt: 0,
     }));
-    let lock: Record<string, unknown> | undefined;
+    let lock: LockFields | undefined;
     const db = {
       collection: () => ({
         listDocuments: async () => {
@@ -495,14 +491,11 @@ describe("premium entry points", () => {
       recursiveDelete: async (ref: { path: string }) => {
         deletes.push(ref.path);
       },
-      runTransaction: async <T>(callback: (transaction: {
-        get: (ref: unknown) => Promise<{ exists: boolean; get: (field: string) => DocumentValue | undefined }>;
-        create: (ref: unknown, data: Record<string, unknown>) => void;
-        delete: (ref: unknown) => void;
-      }) => Promise<T>): Promise<T> => callback({
-        get: async () => ({ exists: lock !== undefined, get: (field) => lock?.[field] as DocumentValue | undefined }),
+      runTransaction: async <T>(callback: (transaction: PremiumTransaction) => Promise<T>): Promise<T> => callback({
+        get: async () => ({ exists: lock !== undefined, get: (field) => lock?.[field] }),
         create: (_ref, data) => {
           if (lock !== undefined) throw new Error("lock already exists");
+          if (!isDocumentMap(data)) throw new Error("lock data is not a document map");
           lock = data;
         },
         delete: () => {

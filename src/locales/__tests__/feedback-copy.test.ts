@@ -1,10 +1,10 @@
 import { describe, expect, it } from "vitest";
+import type { JsonObject } from "../../app/json";
 
-interface FeedbackBlock {
+interface FeedbackBlock extends JsonObject {
   categories: Record<string, string>;
   consent: string;
   consentRequired: string;
-  [key: string]: unknown;
 }
 
 const locales = import.meta.glob<{ feedback: FeedbackBlock }>("../*_translation.json", {

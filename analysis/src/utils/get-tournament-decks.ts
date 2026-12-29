@@ -2,6 +2,7 @@ import { Card, Tournament } from "./types";
 import { getPairings } from "./get-pairings";
 import { fetchLimitless, LimitlessError } from "./limitless-client";
 import { nonStandardReason, TournamentDetails } from "./tournament-format";
+import type { JsonObject } from "../../../src/app/json";
 
 interface SubmittedStanding {
   player?: unknown;
@@ -13,7 +14,7 @@ interface ValidStanding extends SubmittedStanding {
   decklist: { pokemon: Card[]; trainer: Card[] };
 }
 
-const isRecord = (value: unknown): value is Record<string, unknown> =>
+const isRecord = (value: unknown): value is JsonObject =>
   typeof value === "object" && value !== null;
 
 const isNonEmptyString = (value: unknown): value is string =>

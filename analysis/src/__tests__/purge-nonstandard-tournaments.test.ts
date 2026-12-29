@@ -6,6 +6,7 @@ import { planDeckWrites, verifyStore } from "../utils/deck-store";
 import { Deck } from "../utils/types";
 import { purgeNonStandardTournaments } from "../../scripts/purge-nonstandard-tournaments";
 import { byCodeUnit } from "../utils/compare";
+import type { JsonValue } from "../../../src/app/json";
 
 // The script loads the root .env on import; these tests stub fetch instead.
 vi.mock("../load-env-side-effect", () => ({}));
@@ -49,7 +50,7 @@ const readTree = (dir: string): Record<string, string> => {
 // A request answers by URL; an unrouted URL fails, so no request leaves the test.
 // The optional hook runs before the response, so a test can tamper with the
 // store while a request is in flight.
-const respondByUrl = (routes: Record<string, unknown>, onRequest?: (url: string) => void) =>
+const respondByUrl = (routes: Record<string, JsonValue>, onRequest?: (url: string) => void) =>
   vi.fn().mockImplementation((url: string) => {
     onRequest?.(url);
     const key = Object.keys(routes).find((route) => url.includes(route));
@@ -94,7 +95,7 @@ const customOnlyStore = (dir: string) =>
     ])
   );
 
-const stubFetch = (details: Record<string, unknown> = {}) =>
+const stubFetch = (details: Record<string, JsonValue> = {}) =>
   respondByUrl({
     "/tournaments/std/details": details.std ?? {},
     "/tournaments/cus/details": details.cus ?? {},

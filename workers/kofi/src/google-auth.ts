@@ -17,12 +17,20 @@ export interface ServiceAccount {
   tokenUri: string;
 }
 
+interface ServiceAccountJson {
+  project_id?: unknown;
+  client_email?: unknown;
+  private_key?: unknown;
+  private_key_id?: unknown;
+  token_uri?: unknown;
+}
+
 export const parseServiceAccount = (json: string): ServiceAccount => {
   const parsed: unknown = JSON.parse(json);
   if (typeof parsed !== "object" || parsed === null) {
     throw new Error("Service account is not an object");
   }
-  const record = parsed as Record<string, unknown>;
+  const record = parsed as ServiceAccountJson;
   const { project_id, client_email, private_key, private_key_id, token_uri } = record;
   if (
     typeof project_id !== "string" ||

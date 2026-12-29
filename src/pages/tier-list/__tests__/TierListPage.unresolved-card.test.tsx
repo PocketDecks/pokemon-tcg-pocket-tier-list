@@ -112,7 +112,6 @@ describe("TierListPage with an unresolved card id", () => {
     const healthy = publishedDecks as {
       name: string;
       lists: { cards: string[]; score: number; strength: number }[];
-      [key: string]: unknown;
     }[];
     expect(healthy[0].lists[0].cards.length).toBeGreaterThan(0);
 

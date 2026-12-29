@@ -18,3 +18,9 @@ export const isDocumentValue = (value: unknown): value is DocumentValue => {
   if ("toMillis" in value && typeof value.toMillis === "function") return true;
   return Object.values(value).every(isDocumentValue);
 };
+
+export const isDocumentMap = (value: unknown): value is Record<string, DocumentValue> =>
+  typeof value === "object" &&
+  value !== null &&
+  !Array.isArray(value) &&
+  isDocumentValue(value);

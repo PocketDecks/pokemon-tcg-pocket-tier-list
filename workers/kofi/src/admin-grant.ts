@@ -31,6 +31,14 @@ const json = (status: number, body: unknown): Response =>
 
 const failure = (status: number, error: string): Response => json(status, { error });
 
+interface AdminGrantRequestFields {
+  payment?: unknown;
+  uid?: unknown;
+  email?: unknown;
+  months?: unknown;
+  dryRun?: unknown;
+}
+
 const parseRequest = (text: string): GrantRequest | null => {
   let value: unknown;
   try {
@@ -39,7 +47,7 @@ const parseRequest = (text: string): GrantRequest | null => {
     return null;
   }
   if (typeof value !== "object" || value === null || Array.isArray(value)) return null;
-  const record = value as Record<string, unknown>;
+  const record = value as AdminGrantRequestFields;
 
   const { payment, uid, email, months, dryRun } = record;
   if (typeof payment !== "string" || !isValidPaymentId(payment)) return null;

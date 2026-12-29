@@ -4,7 +4,17 @@ import { loadMetaShare } from "../deck-payload";
 const okResponse = (body: unknown): Response =>
   new Response(JSON.stringify(body));
 
-const entry = (overrides: Record<string, unknown> = {}) => ({
+interface EntryOverrides {
+  name?: unknown;
+  share?: unknown;
+  windowGames?: unknown;
+  sharePrev?: unknown;
+  delta?: unknown;
+  firstSeen?: unknown;
+  isNew?: unknown;
+}
+
+const entry = (overrides: EntryOverrides = {}) => ({
   name: "venusaur-a1-004",
   share: 0.2,
   windowGames: 90,

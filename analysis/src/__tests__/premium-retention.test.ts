@@ -4,10 +4,10 @@ import path from "node:path";
 import { describe, expect, it, vi } from "vitest";
 import { Timestamp } from "firebase-admin/firestore";
 
-import { discoverPremiumRetentionSources as discover, publishPremium } from "../../scripts/publish-premium";
+import { discoverPremiumRetentionSources as discover, publishPremium, type PremiumTransaction } from "../../scripts/publish-premium";
 import { PREMIUM_ARTEFACT_NAMES, premiumVersion } from "../utils/premium-artefacts";
 import type { PremiumGitRunner } from "../utils/premium-files";
-import type { DocumentValue } from "../utils/document-value";
+import { isDocumentMap, type DocumentValue } from "../utils/document-value";
 
 process.env.GITHUB_TOKEN = "dummy-test-token";
 
@@ -137,7 +137,7 @@ const successfulFetch = (calls: { url: string; auth: string | null; cacheControl
 });
 
 const noPruneDb = (writes: string[], deletes: string[]) => {
-  let lock: Record<string, unknown> | undefined;
+  let lock: Record<string, DocumentValue> | undefined;
   return {
     collection: () => ({
       listDocuments: async () => Array.from({ length: 6 }, (_, index) => ({
@@ -154,13 +154,10 @@ const noPruneDb = (writes: string[], deletes: string[]) => {
     recursiveDelete: async (ref: { path: string }) => {
       deletes.push(ref.path);
     },
-    runTransaction: async <T>(callback: (transaction: {
-      get: (ref: unknown) => Promise<{ exists: boolean; get: (field: string) => DocumentValue | undefined }>;
-      create: (ref: unknown, data: Record<string, unknown>) => void;
-      delete: (ref: unknown) => void;
-    }) => Promise<T>): Promise<T> => callback({
-      get: async () => ({ exists: lock !== undefined, get: (field) => lock?.[field] as DocumentValue | undefined }),
+    runTransaction: async <T>(callback: (transaction: PremiumTransaction) => Promise<T>): Promise<T> => callback({
+      get: async () => ({ exists: lock !== undefined, get: (field) => lock?.[field] }),
       create: (_ref, data) => {
+        if (!isDocumentMap(data)) throw new Error("lock data is not a document map");
         lock = data;
       },
       delete: () => {

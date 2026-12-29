@@ -298,7 +298,7 @@ describe("granting Premium", () => {
     });
     expect(
       google.commitWrites.flat().some((write) => {
-        const update = write.update as { name: string } | undefined;
+        const update = write.update;
         return update?.name.endsWith("entitlements/uid-ash");
       }),
     ).toBe(false);

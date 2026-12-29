@@ -4,6 +4,34 @@ import { isDate } from "./values";
 
 export type FieldValue = string | number | boolean | Date | null;
 
+export const UNSUPPORTED_VALUE = Symbol("unsupported");
+
+export type DecodedFieldValue = FieldValue | typeof UNSUPPORTED_VALUE;
+export type DocumentFields = Record<string, DecodedFieldValue>;
+
+interface EncodedField {
+  nullValue?: null;
+  stringValue?: string;
+  booleanValue?: boolean;
+  integerValue?: string;
+  timestampValue?: string;
+}
+
+interface FirestoreWrite {
+  update?: { name: string; fields: Record<string, EncodedField> };
+  currentDocument?: { exists: boolean };
+  updateMask?: { fieldPaths: string[] };
+  transform?: {
+    document: string;
+    fieldTransforms: { fieldPath: string; increment: { integerValue: string } }[];
+  };
+}
+
+interface CommitPayload {
+  writes: FirestoreWrite[];
+  transaction?: string;
+}
+
 export type DocumentWrite =
   | { kind: "create"; path: string; fields: Record<string, FieldValue> }
   | { kind: "merge"; path: string; fields: Record<string, FieldValue> }
@@ -13,7 +41,7 @@ export type CommitResult = "committed" | "duplicate";
 
 export interface FirestoreClient {
   beginTransaction(): Promise<string>;
-  getDocument(path: string, transaction?: string): Promise<Record<string, unknown> | null>;
+  getDocument(path: string, transaction?: string): Promise<DocumentFields | null>;
   commit(writes: DocumentWrite[], transaction?: string): Promise<CommitResult>;
   rollback(transaction: string): Promise<void>;
   lookupUidByEmail(email: string): Promise<string | null>;
@@ -24,7 +52,7 @@ export interface ActiveAccount {
   email: string | null;
 }
 
-const encodeValue = (value: FieldValue): Record<string, unknown> => {
+const encodeValue = (value: FieldValue): EncodedField => {
   if (value === null) return { nullValue: null };
   if (isDate(value)) return { timestampValue: value.toISOString() };
   if (typeof value === "string") return { stringValue: value };
@@ -32,12 +60,10 @@ const encodeValue = (value: FieldValue): Record<string, unknown> => {
   return { integerValue: String(Math.trunc(value)) };
 };
 
-const encodeFields = (fields: Record<string, FieldValue>) =>
+const encodeFields = (fields: Record<string, FieldValue>): Record<string, EncodedField> =>
   Object.fromEntries(Object.entries(fields).map(([key, value]) => [key, encodeValue(value)]));
 
-export const UNSUPPORTED_VALUE = Symbol("unsupported");
-
-const decodeValue = (value: Record<string, unknown>): FieldValue | typeof UNSUPPORTED_VALUE => {
+const decodeValue = (value: EncodedField): DecodedFieldValue => {
   if ("nullValue" in value) return null;
   if (typeof value.stringValue === "string") return value.stringValue;
   if (typeof value.booleanValue === "boolean") return value.booleanValue;
@@ -46,7 +72,9 @@ const decodeValue = (value: Record<string, unknown>): FieldValue | typeof UNSUPP
   return UNSUPPORTED_VALUE;
 };
 
-const decodeFields = (fields: Record<string, Record<string, unknown>> | undefined) =>
+const decodeFields = (
+  fields: Record<string, EncodedField> | undefined,
+): DocumentFields =>
   Object.fromEntries(
     Object.entries(fields ?? {}).map(([key, value]) => [key, decodeValue(value)]),
   );
@@ -79,7 +107,7 @@ export const createFirestoreClient = (options: {
     return response;
   };
 
-  const toWrite = (write: DocumentWrite): Record<string, unknown> => {
+  const toWrite = (write: DocumentWrite): FirestoreWrite => {
     const name = `${documentsRoot}/${write.path}`;
     if (write.kind === "create") {
       return {
@@ -123,13 +151,13 @@ export const createFirestoreClient = (options: {
       if (response.status === 404 && (await errorStatus(response)) === "NOT_FOUND") return null;
       if (!response.ok) throw new UpstreamError(`getDocument failed: ${response.status}`);
       const body = await response.json<{
-        fields?: Record<string, Record<string, unknown>>;
+        fields?: Record<string, EncodedField>;
       }>();
       return decodeFields(body.fields);
     },
 
     async commit(writes, transaction) {
-      const payload: Record<string, unknown> = { writes: writes.map(toWrite) };
+      const payload: CommitPayload = { writes: writes.map(toWrite) };
       if (transaction) payload.transaction = transaction;
       const response = await send(`${base}:commit`, {
         method: "POST",

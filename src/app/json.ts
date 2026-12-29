@@ -1,19 +1,21 @@
+export type JsonObject = { [key: string]: JsonValue };
+
 export type JsonValue =
   | string
   | number
   | boolean
   | null
   | JsonValue[]
-  | { [key: string]: JsonValue };
+  | JsonObject;
 
-const isRecord = (value: unknown): value is Record<string, unknown> =>
+export const isJsonObject = (value: unknown): value is JsonObject =>
   typeof value === "object" && value !== null && !Array.isArray(value);
 
 export const isJsonValue = (value: unknown): value is JsonValue => {
   if (value === null) return true;
   if (typeof value === "string" || typeof value === "number" || typeof value === "boolean") return true;
   if (Array.isArray(value)) return value.every(isJsonValue);
-  return isRecord(value) && Object.values(value).every(isJsonValue);
+  return isJsonObject(value) && Object.values(value).every(isJsonValue);
 };
 
 export const parseJsonValue = (text: string): JsonValue => {

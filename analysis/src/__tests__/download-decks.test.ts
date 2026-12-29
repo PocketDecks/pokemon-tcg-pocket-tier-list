@@ -528,7 +528,9 @@ describe("downloadDecks", () => {
   describe("readProcessed", () => {
     const storeDir = () => path.join(dataDir, "decks");
 
-    const writeManifest = (shards: Record<string, unknown>): void => {
+    const writeManifest = (
+      shards: Record<string, { file: string; count: number; minDate: string; maxDate: string }>,
+    ): void => {
       fs.mkdirSync(storeDir(), { recursive: true });
       fs.writeFileSync(path.join(storeDir(), "manifest.json"), JSON.stringify({ schema: 1, shards }));
     };

@@ -18,7 +18,12 @@ vi.mock("../../config/firebase", () => ({ default: { name: "app" } }));
 
 const mockAuth = useAuth as ReturnType<typeof vi.fn>;
 const DAY = 24 * 60 * 60 * 1000;
-const snapshot = (data: Record<string, unknown> | null) => ({
+interface EntitlementSnapshotData {
+  premium?: unknown;
+  expiresAt?: unknown;
+}
+
+const snapshot = (data: EntitlementSnapshotData | null) => ({
   exists: () => data !== null,
   data: () => data,
 });

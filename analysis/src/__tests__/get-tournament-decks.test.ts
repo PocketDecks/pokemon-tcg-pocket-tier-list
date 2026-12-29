@@ -1,6 +1,7 @@
 import getTournamentDecks from "../utils/get-tournament-decks";
 import { getPairings } from "../utils/get-pairings";
 import type { Tournament } from "../utils/types";
+import type { JsonValue } from "../../../src/app/json";
 import { vi } from "vitest";
 
 vi.mock("../utils/get-pairings");
@@ -12,7 +13,7 @@ const card = (name: string, count: number, number = "1") => ({
   number,
 });
 
-const standing = (player: string, pokemon: unknown[], trainer: unknown[], wins = 2, losses = 2) => ({
+const standing = (player: string, pokemon: JsonValue[], trainer: JsonValue[], wins = 2, losses = 2) => ({
   player,
   decklist: { pokemon, trainer },
   record: { wins, losses },
@@ -20,7 +21,7 @@ const standing = (player: string, pokemon: unknown[], trainer: unknown[], wins =
 
 // A test now makes a details request before any standings or pairings request,
 // so each route answers by URL. An unrouted URL fails the request.
-const respondByUrl = (routes: Record<string, unknown>) =>
+const respondByUrl = (routes: Record<string, JsonValue>) =>
   vi.fn().mockImplementation((url: string) => {
     const key = Object.keys(routes).find((route) => url.includes(route));
     if (key === undefined) {

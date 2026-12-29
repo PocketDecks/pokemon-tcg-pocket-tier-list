@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
+import type { JsonValue } from "../../app/json";
 
-type PremiumBlock = Record<string, unknown> & {
+type PremiumBlock = Record<string, JsonValue> & {
   perks: Record<string, string>;
   contact: Record<string, string>;
 };

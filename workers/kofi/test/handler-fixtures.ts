@@ -9,7 +9,7 @@ export const NOW = new Date("2026-11-08T12:00:00.000Z");
 export const keys = await generateTestKeys();
 export const serviceAccount = serviceAccountJson(keys.privateKeyPem);
 
-export const payment = (overrides: Record<string, unknown> = {}) => ({
+const basePayment = {
   verification_token: TOKEN,
   message_id: "msg-1",
   timestamp: "2026-11-08T11:59:00Z",
@@ -24,6 +24,10 @@ export const payment = (overrides: Record<string, unknown> = {}) => ({
   is_subscription_payment: false,
   is_first_subscription_payment: false,
   kofi_transaction_id: "txn-1",
+};
+
+export const payment = (overrides: Partial<typeof basePayment> = {}) => ({
+  ...basePayment,
   ...overrides,
 });
 

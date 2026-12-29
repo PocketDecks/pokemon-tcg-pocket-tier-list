@@ -180,13 +180,10 @@ const openPage = async (route, width, height, { touch = false, hold = null } = {
     // fixture that subscribes to (max-width: 900px) still sees the real
     // transitions; a shim that answers matches but never fires is not a
     // substitute for the object the app is subscribing to.
-    const overriddenTerms = (query) => {
+    window.matchMedia = (query) => {
       const hover = /hover:\s*([a-z-]+)/i.exec(query);
       const pointer = /pointer:\s*([a-z-]+)/i.exec(query);
-      return { hover: hover ? hover[1].toLowerCase() : null, pointer: pointer ? pointer[1].toLowerCase() : null };
-    };
-    window.matchMedia = (query) => {
-      const terms = overriddenTerms(query);
+      const terms = { hover: hover ? hover[1].toLowerCase() : null, pointer: pointer ? pointer[1].toLowerCase() : null };
       if (terms.hover === null && terms.pointer === null) return native(query);
       const want = { hover: touch ? "none" : "hover", pointer: touch ? "coarse" : "fine" };
       const termsHold = (terms.hover === null || terms.hover === want.hover) &&
@@ -269,15 +266,16 @@ const panelBox = (page) =>
     const failedClipped = failed
       ? (() => {
           const style = getComputedStyle(failed);
-          const clips = (value) => value === "hidden" || value === "clip" || value === "auto" || value === "scroll";
-          const hides = clips(style.overflow) || clips(style.overflowX) || clips(style.overflowY);
+          const clipping = new Set(["hidden", "clip", "auto", "scroll"]);
+          const hides = clipping.has(style.overflow) || clipping.has(style.overflowX) || clipping.has(style.overflowY);
           return hides && (failed.scrollHeight > failed.clientHeight + 1 || failed.scrollWidth > failed.clientWidth + 1);
         })()
       : null;
     // an ancestor's opacity or visibility hides the line while the message's own style reads visible
+    const root = document.documentElement;
     const failsToPaint = (element) => {
       let opacity = 1;
-      for (let node = element; node && node !== document.documentElement; node = node.parentElement) {
+      for (let node = element; node && node !== root; node = node.parentElement) {
         const style = getComputedStyle(node);
         if (style.visibility === "hidden" || style.visibility === "collapse") return true;
         if (style.display === "none") return true;
@@ -326,8 +324,8 @@ const panelBox = (page) =>
       loadingClipped: pending
         ? (() => {
             const style = getComputedStyle(pending);
-            const clips = (value) => value === "hidden" || value === "clip" || value === "auto" || value === "scroll";
-            const hides = clips(style.overflow) || clips(style.overflowX) || clips(style.overflowY);
+            const clipping = new Set(["hidden", "clip", "auto", "scroll"]);
+            const hides = clipping.has(style.overflow) || clipping.has(style.overflowX) || clipping.has(style.overflowY);
             return hides && (pending.scrollHeight > pending.clientHeight + 1 || pending.scrollWidth > pending.clientWidth + 1);
           })()
         : null,
@@ -447,9 +445,10 @@ const eyeUncovered = async (page) =>
     // card for a same-sized placeholder and the card returns at the final width
     const image = panel.querySelector('[data-testid="card-preview-image"]');
     const imageBox = image ? image.getBoundingClientRect() : null;
+    const root = document.documentElement;
     const painted = (element) => {
       let opacity = 1;
-      for (let node = element; node && node !== document.documentElement; node = node.parentElement) {
+      for (let node = element; node && node !== root; node = node.parentElement) {
         const style = getComputedStyle(node);
         if (style.visibility === "hidden" || style.visibility === "collapse") return false;
         if (style.display === "none") return false;
@@ -1157,8 +1156,6 @@ const placements = async () => {
     // translation the stored decision has to carry. A width change reflows the
     // article, so the resize leg is judged by the frame following the eye's own
     // reflow rather than by the nominal 300px.
-    const followsEye = (a, aEye, b, bEye) =>
-      !!a && !!b && aEye !== null && bEye !== null && Math.abs(a.docTop - b.docTop - (aEye - bEye)) < 2;
     const anchored =
       !!initial &&
       !!off &&
@@ -1612,9 +1609,10 @@ const interactions = async (surface, route) => {
         const trimmed = src.slice(src.indexOf("/cards/"));
         // the card is visible only if nothing up the tree hides it: an ancestor
         // opacity or visibility clamp reads visible on the image itself
+        const root = document.documentElement;
         const paints = (element) => {
           let opacity = 1;
-          for (let node = element; node && node !== document.documentElement; node = node.parentElement) {
+          for (let node = element; node && node !== root; node = node.parentElement) {
             const style = getComputedStyle(node);
             if (style.visibility === "hidden" || style.visibility === "collapse") return false;
             if (style.display === "none") return false;
@@ -1837,6 +1835,501 @@ const scrollRide = async () => {
 };
 
 // --- Group 7: the placement changes must keep the eye clear.
+const samePitchSet = (sample) =>
+  sample.eyeSpread !== null &&
+  sample.controlSpread !== null &&
+  sample.eyeSpread <= 1 &&
+  sample.controlSpread <= 1 &&
+  Math.abs(Math.min(...sample.eyePitches) - Math.min(...sample.controlPitches)) <= 1;
+
+const areaOf = (handle) =>
+  handle.evaluate((el) => {
+    const eye = el.getBoundingClientRect();
+    const style = getComputedStyle(el, "::after");
+    const grows = style.content !== "none" && style.position === "absolute";
+    const w = Number.parseFloat(style.width) || 0;
+    const h = Number.parseFloat(style.height) || 0;
+    return {
+      eye: { w: eye.width, h: eye.height },
+      pressable: grows && w > 0 && h > 0 ? { w, h } : { w: eye.width, h: eye.height },
+    };
+  });
+
+const fitsInside = (box, frame) =>
+  !!box && !!frame &&
+  box.top >= frame.top - 1 &&
+  box.bottom <= frame.bottom + 1 &&
+  box.left >= frame.left - 1 &&
+  box.right <= frame.right + 1;
+
+const mediaSubscriptions = async () => {
+  const page = await openPage(GUIDE_ROUTE, 320, 568);
+  await page.evaluate(() => {
+    const list = matchMedia("(max-width: 900px)");
+    const record = { initial: list.matches, events: [] };
+    window.__mediaRecord = record;
+    list.addEventListener("change", (event) => record.events.push(event.matches));
+  });
+  await page.setViewport({ width: 1280, height: 800 });
+  await wait(500);
+  await page.setViewport({ width: 320, height: 568 });
+  await wait(500);
+  const mouse = await page.evaluate(() => {
+    const record = window.__mediaRecord;
+    return {
+      initial: record.initial,
+      events: record.events,
+      hoverHover: matchMedia("(hover: hover)").matches,
+      hoverNone: matchMedia("(hover: none)").matches,
+      fine: matchMedia("(pointer: fine)").matches,
+      coarse: matchMedia("(pointer: coarse)").matches,
+      wide: matchMedia("(min-width: 1000px)").matches,
+    };
+  });
+  const twoChanges = JSON.stringify(mouse.events) === JSON.stringify([false, true]);
+  check(
+    "media-subscriptions-preserved",
+    mouse.initial === true && twoChanges && mouse.hoverHover === true && mouse.hoverNone === false &&
+      mouse.fine === true && mouse.coarse === false && mouse.wide === false,
+    mouse
+  );
+  await page.close();
+  const touchPage = await openPage(GUIDE_ROUTE, 320, 568, { touch: true });
+  const touchValues = await touchPage.evaluate(() => {
+    return { hoverHover: matchMedia("(hover: hover)").matches, hoverNone: matchMedia("(hover: none)").matches, fine: matchMedia("(pointer: fine)").matches, coarse: matchMedia("(pointer: coarse)").matches };
+  });
+  check(
+    "media-pointer-touch-override",
+    touchValues.hoverHover === false && touchValues.hoverNone === true && touchValues.fine === false && touchValues.coarse === true,
+    touchValues
+  );
+  // the eye is the only way to open a preview on a touch surface, so the
+  // pressable area must reach a thumb target there; the desktop hit area is
+  // measured on the same page type so a coarse-only rule cannot shrink it
+  const touchEye = await touchPage.$(`[data-testid="${EYE_TESTID}"]`);
+  await touchEye.evaluate((el) => el.scrollIntoView({ block: "center", behavior: "instant" }));
+  await wait(250);
+  const touchArea = await areaOf(touchEye);
+  // the pressable area is measured, not read off the declaration: scan a grid
+  // around the control and take the extent where the eye is the topmost hit.
+  // Chrome's touch-target adjustment only affects taps, never elementFromPoint,
+  // so a declared overlay that does not hit-test cannot pass this.
+  const hitExtent = await touchEye.evaluate((el) => {
+    const r = el.getBoundingClientRect();
+    const cx = r.left + r.width / 2;
+    const cy = r.top + r.height / 2;
+    const hits = (x, y) => {
+      const owner = document.elementFromPoint(x, y);
+      return !!owner && (owner === el || el.contains(owner));
+    };
+    if (!hits(cx, cy)) return null;
+    const reach = (dx, dy) => {
+      let n = 0;
+      for (let i = 1; i <= 30; i += 1) {
+        if (!hits(cx + dx * i, cy + dy * i)) break;
+        n = i;
+      }
+      return n;
+    };
+    const left = reach(-1, 0);
+    const right = reach(1, 0);
+    const up = reach(0, -1);
+    const down = reach(0, 1);
+    return { w: left + right + 1, h: up + down + 1 };
+  });
+  // a real tap below the glyph still opens the preview
+  const tapTarget = await touchEye.evaluate((el) => {
+    const r = el.getBoundingClientRect();
+    return { x: r.left + r.width / 2, y: r.bottom + r.height / 2 };
+  });
+  await touchPage.touchscreen.tap(tapTarget.x, tapTarget.y);
+  await wait(400);
+  const openedFromOverlay = !!(await panelBox(touchPage));
+  check(
+    "touch-eye-target-is-aa-sized",
+    // WCAG 2.5.8 sets the minimum at 24 by 24. The overlay is that square
+    // and nothing larger: every extra pixel is a pixel the line must reserve
+    // beside the eye, and reserving it is what breaks the paragraph rhythm.
+    touchArea.pressable.w >= 24 &&
+      touchArea.pressable.h >= 24 &&
+      !!hitExtent &&
+      hitExtent.w >= 24 &&
+      hitExtent.h >= 24 &&
+      openedFromOverlay,
+    { ...touchArea, hitExtent, tapTarget, openedFromOverlay }
+  );
+  await touchPage.close();
+  // the overlay must not take taps from the card link it sits after: a tap
+  // on the last letters of that link has to reach the link, not the eye
+  const clearancePage = await openPage(GUIDE_ROUTE, 320, 568, { touch: true });
+  const clearance = await clearancePage.evaluate(() => {
+    const eye = document.querySelector('[data-testid="card-preview-eye"]');
+    // the card link is a sibling in the table cell, not inside the eye's
+    // wrapper, so the cell is the container that holds both
+    const cell = eye ? eye.closest("td") : null;
+    const link = cell ? cell.querySelector("a[href]") : null;
+    if (!eye || !link) return null;
+    eye.scrollIntoView({ block: "center", behavior: "instant" });
+    const linkRect = link.getBoundingClientRect();
+    const eyeRect = eye.getBoundingClientRect();
+    const style = getComputedStyle(eye, "::after");
+    const overlayWidth = Number.parseFloat(style.width) || eyeRect.width;
+    const overlayLeft = eyeRect.left + eyeRect.width / 2 - overlayWidth / 2;
+    const overlayTop = eyeRect.top + eyeRect.height / 2 - (Number.parseFloat(style.height) || eyeRect.height) / 2;
+    const probeY = linkRect.top + linkRect.height / 2;
+    // only sample where the overlay actually exists: below it the link keeps
+    // its own hit area, which is not the regression
+    const overlapX = Math.min(linkRect.right - 2, overlayLeft + overlayWidth - 1);
+    const overlapY = Math.max(probeY, overlayTop + 1);
+    const owner = document.elementFromPoint(overlapX, overlapY);
+    return {
+      gap: Math.round((overlayLeft - linkRect.right) * 100) / 100,
+      overlayLeft: Math.round(overlayLeft * 100) / 100,
+      overlayTop: Math.round(overlayTop * 100) / 100,
+      linkRight: Math.round(linkRect.right * 100) / 100,
+      ownerIsLink: !!owner && (link === owner || link.contains(owner)),
+      ownerIsEye: !!owner && (owner === eye || eye.contains(owner)),
+    };
+  });
+  check(
+    "touch-eye-overlay-clears-preceding-link",
+    !!(clearance && clearance.gap >= 0 && clearance.ownerIsLink && !clearance.ownerIsEye),
+    clearance
+  );
+  await clearancePage.close();
+  // the mirror case: a card link that starts immediately after an eye owns
+  // its own first letters even where that eye's overlay reaches under them
+  const followerPage = await openPage(GUIDE_ROUTE, 320, 568, { touch: true });
+  const followerDoc = await followerPage.evaluate(() => {
+    const eyes = [...document.querySelectorAll('[data-testid="card-preview-eye"]')];
+    const links = [...document.querySelectorAll("a[href]")];
+    for (const eye of eyes) {
+      const box = eye.getBoundingClientRect();
+      for (const link of links) {
+        if (link.contains(eye) || eye.contains(link)) continue;
+        const rect = link.getBoundingClientRect();
+        const sameLine = rect.bottom > box.top && rect.top < box.bottom;
+        if (sameLine && rect.left - box.right >= -1 && rect.left - box.right < 4) {
+          return box.top + window.scrollY;
+        }
+      }
+    }
+    return null;
+  });
+  await followerPage.evaluate((top) => {
+    window.scrollTo(0, Math.max(0, top - 120));
+  }, followerDoc ?? 0);
+  await wait(300);
+  const follower = await followerPage.evaluate(() => {
+    const eyes = [...document.querySelectorAll('[data-testid="card-preview-eye"]')];
+    const links = [...document.querySelectorAll("a[href]")];
+    for (const eye of eyes) {
+      const box = eye.getBoundingClientRect();
+      if (box.top < 8 || box.bottom > window.innerHeight - 8) continue;
+      for (const link of links) {
+        if (link.contains(eye) || eye.contains(link)) continue;
+        const rect = link.getBoundingClientRect();
+        const sameLine = rect.bottom > box.top && rect.top < box.bottom;
+        const dx = rect.left - box.right;
+        if (!sameLine || dx < -1 || dx >= 4) continue;
+        // the first letter of the link, at the link's own line height
+        const owner = document.elementFromPoint(rect.left + 1, rect.top + rect.height / 2);
+        return {
+          dx: Math.round(dx * 100) / 100,
+          text: (link.textContent || "").slice(0, 16),
+          ownerIsLink: !!owner && (owner === link || link.contains(owner)),
+          ownerIsEye: !!owner && (owner === eye || eye.contains(owner)),
+        };
+      }
+    }
+    return null;
+  });
+  check(
+    "touch-eye-overlay-clears-following-link",
+    !!follower && follower.ownerIsLink && !follower.ownerIsEye,
+    follower
+  );
+  await followerPage.close();
+  const mousePage = await openPage(GUIDE_ROUTE, 320, 568);
+  const mouseEye = await mousePage.$(`[data-testid="${EYE_TESTID}"]`);
+  const mouseArea = await areaOf(mouseEye);
+  check(
+    "fine-pointer-eye-target-stays-compact",
+    mouseArea.pressable.w < 44 || mouseArea.pressable.h < 44,
+    mouseArea
+  );
+  await mousePage.close();
+
+  // one paragraph rhythm for every pointer type: the eye sits inline, so any
+  // box it adds to the line changes the distance to the next line. A
+  // paragraph carrying eyes keeps the pitch of one that carries none, and the
+  // coarse pitch set matches the fine one.
+  const rhythm = async (width, height, touch) => {
+    const page = await openPage(GUIDE_ROUTE, width, height, { touch });
+    await wait(700);
+    const read = await page.evaluate(() => {
+      const paragraphs = document.querySelectorAll('[data-testid="pilot-guide-article"] p');
+      const collect = (withEye) => {
+        const pitches = [];
+        for (const paragraph of paragraphs) {
+          const carries = !!paragraph.querySelector('[data-testid="card-preview-eye"]');
+          if (carries !== withEye) continue;
+          const lines = (() => {
+            const seen = new Set();
+            const walker = document.createTreeWalker(paragraph, NodeFilter.SHOW_TEXT);
+            for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+              if (!node.nodeValue.trim()) continue;
+              const range = document.createRange();
+              range.selectNodeContents(node);
+              for (const rect of range.getClientRects()) if (rect.height > 1) seen.add(+rect.top.toFixed(1));
+            }
+            return [...seen].sort((a, b) => a - b);
+          })();
+          for (let i = 1; i < lines.length; i += 1) pitches.push(+(lines[i] - lines[i - 1]).toFixed(1));
+        }
+        return pitches;
+      };
+      const withEye = collect(true);
+      const without = collect(false);
+      // two overlays that overlap open the wrong card, so the nearest pair in
+      // one column has to stay at least one overlay apart
+      const eyes = [...document.querySelectorAll('[data-testid="card-preview-eye"]')].map((eye) => {
+        const box = eye.getBoundingClientRect();
+        return { x: box.left + box.width / 2 + scrollX, y: box.top + box.height / 2 + scrollY };
+      });
+      let nearest = Infinity;
+      for (const a of eyes) {
+        for (const b of eyes) {
+          if (a === b || Math.abs(a.x - b.x) > 40) continue;
+          const gap = Math.abs(b.y - a.y);
+          if (gap > 0.5 && gap < nearest) nearest = gap;
+        }
+      }
+      const overlay = getComputedStyle(document.querySelector('[data-testid="card-preview-eye"]'), "::after");
+      return {
+        eyePitches: [...new Set(withEye)].sort((a, b) => a - b),
+        controlPitches: [...new Set(without)].sort((a, b) => a - b),
+        eyeSpread: withEye.length ? +(Math.max(...withEye) - Math.min(...withEye)).toFixed(1) : null,
+        controlSpread: without.length ? +(Math.max(...without) - Math.min(...without)).toFixed(1) : null,
+        nearestEye: Number.isFinite(nearest) ? +nearest.toFixed(1) : null,
+        overlayHeight: Number.parseFloat(overlay.height) || null,
+      };
+    });
+    await page.close();
+    return read;
+  };
+  const coarseRhythm = await rhythm(390, 844, true);
+  const fineRhythm = await rhythm(1280, 900, false);
+  // line fronts land at fractional offsets, so the same 27.2px pitch reads
+  // 27.1 or 27.2 wherever a paragraph starts. The invariant is a uniform
+  // pitch: each group may spread by at most 1px, and the two groups must
+  // share the same base pitch within that rounding, so the check compares
+  // minimums, not the sampled sets.
+  check(
+    "media-line-rhythm-uniform",
+    samePitchSet(coarseRhythm) &&
+      samePitchSet(fineRhythm) &&
+      Math.abs(Math.min(...coarseRhythm.eyePitches) - Math.min(...fineRhythm.eyePitches)) <= 1,
+    { coarse: coarseRhythm, fine: fineRhythm }
+  );
+  check(
+    "touch-eye-overlays-take-no-shared-point",
+    // the touch overlay is one square per eye; two of them may not share a
+    // point, or a tap between two rows opens whichever paints last
+    coarseRhythm.overlayHeight !== null &&
+      coarseRhythm.nearestEye !== null &&
+      coarseRhythm.nearestEye >= coarseRhythm.overlayHeight,
+    { nearest: coarseRhythm.nearestEye, overlay: coarseRhythm.overlayHeight }
+  );
+
+  // the pinned fixtures answer the catalogue's own URLs only: a card image on
+  // a foreign host has to fail, or a feed pointed at the wrong image host
+  // would still load here while the deployed browser shows the error. The
+  // probe is an image load, not a fetch: a cross-origin fetch fails its CORS
+  // check whatever the response, which would hide a fixture being served
+  const originPage = await openPage(GUIDE_ROUTE, 390, 844, { touch: true });
+  const fixtureOrigins = await originPage.evaluate(async () => {
+    const ImageCtor = Image;
+    const load = (url) =>
+      new Promise((resolve) => {
+        const image = new ImageCtor();
+        const done = (ok) => resolve({ ok, w: image.naturalWidth, h: image.naturalHeight });
+        image.onload = () => done(true);
+        image.onerror = () => done(false);
+        image.src = url;
+        setTimeout(() => done(false), 4000);
+      });
+    return {
+      local: await load("/cards/b2b/007.webp"),
+      foreign: await load("https://wrong-image-host.invalid/cards/b2b/007.webp"),
+    };
+  });
+  await originPage.close();
+  const servedLocally = fixtureOrigins.local.ok && fixtureOrigins.local.w > 0;
+  const servedForeign = fixtureOrigins.foreign.ok && fixtureOrigins.foreign.w > 0;
+  check("media-fixture-rejects-foreign-origin", servedLocally && !servedForeign, fixtureOrigins);
+};
+
+const resizeMidpointHit = async () => {
+  const page = await openPage(GUIDE_ROUTE, 667, 280, { hold: "hold" });
+  const eyeTopDoc = await page.evaluate(() => {
+    const eye = document.querySelector('[data-testid="card-preview-eye"]');
+    return eye.getBoundingClientRect().top + scrollY;
+  });
+  await page.evaluate((y) => window.scrollTo(0, y), eyeTopDoc - 40);
+  await wait(300);
+  await pressEye(page);
+  await wait(300);
+  await page.holdImages("continue");
+  await waitVisible(page);
+  const before = await panelBox(page);
+  // the 1 px width change reflows the article by a few px, far less than the
+  // 240 px of viewport below the eye: the checkpoint stays onscreen
+  await page.setViewport({ width: 668, height: 280 });
+  await wait(900);
+  const mid = await panelBox(page);
+  const midHit = await hitEyeReal(page);
+  const midInset = mid ? insetOk(mid, 668, 280) : false;
+  const midClear = mid ? !rectsOverlap(mid, mid.eyeBox) : false;
+  check(
+    "resize-midpoint-eye-is-hit-target",
+    !!before &&
+      before.viewportWidth === 667 &&
+      !!mid &&
+      mid.viewportWidth === 668 &&
+      midInset &&
+      midClear &&
+      midHit.hit &&
+      midHit.inViewport,
+    { before, mid, midInset, midClear, midHit }
+  );
+  // cover control: an overlay exactly on the eye's own rectangle, touching
+  // nothing else, must break the probe above while the panel's four edges are
+  // untouched — a row that passes with this in place is not testing the eye
+  const cover = await page.evaluate(() => {
+    const eye = document.querySelector('[data-testid="card-preview-eye"]');
+    const r = eye.getBoundingClientRect();
+    const layer = document.createElement("div");
+    layer.id = "midpoint-cover";
+    layer.style.cssText = `position:fixed;left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px;z-index:2147483647;background:rgba(255,0,0,0.4)`;
+    document.body.append(layer);
+    return { left: r.left, top: r.top, width: r.width, height: r.height };
+  });
+  const coveredBox = await panelBox(page);
+  const coveredHit = await hitEyeReal(page);
+  const insetsUnchanged =
+    !!mid &&
+    !!coveredBox &&
+    Math.abs(mid.left - coveredBox.left) < 0.01 &&
+    Math.abs(mid.top - coveredBox.top) < 0.01 &&
+    Math.abs(mid.right - coveredBox.right) < 0.01 &&
+    Math.abs(mid.bottom - coveredBox.bottom) < 0.01;
+  await page.evaluate(() => document.getElementById("midpoint-cover")?.remove());
+  const restored = await hitEyeReal(page);
+  await pressEyeReal(page);
+  const closed = !(await panelBox(page));
+  check(
+    "resize-midpoint-cover-hides-eye",
+    insetsUnchanged && coveredHit.hit === false && restored.hit && closed,
+    { cover, insetsUnchanged, coveredHit: coveredHit.hit, restored: restored.hit, closed }
+  );
+  await page.close();
+};
+
+const resizeRoundtrip = async (intermediate, tag) => {
+  const page = await openPage(GUIDE_ROUTE, 320, 340, { hold: "hold" });
+  const eyeDocTop = await page.evaluate(() => {
+    const eye = document.querySelector(
+      '[data-testid="pilot-guide-article"] [data-testid="card-preview-eye"], [data-testid="card-preview-eye"]'
+    );
+    return eye.getBoundingClientRect().top + scrollY;
+  });
+  await page.evaluate((y) => window.scrollTo(0, y), eyeDocTop - 161.67);
+  await wait(300);
+  await pressEye(page);
+  await wait(300);
+  await page.holdImages("continue");
+  await waitVisible(page);
+  const eyeTopMid = await page.evaluate(() => {
+    const eye = document.querySelector(
+      '[data-testid="pilot-guide-article"] [data-testid="card-preview-eye"], [data-testid="card-preview-eye"]'
+    );
+    return eye.getBoundingClientRect().top;
+  });
+  await page.mouse.wheel({ deltaY: eyeTopMid - 200.39 });
+  await wait(400);
+  const before = await panelBox(page);
+  // one trusted event per transition; nothing else runs between them
+  await page.setViewport({ width: intermediate.width, height: intermediate.height });
+  await wait(700);
+  // the intermediate placement must respect that viewport's insets too: a
+  // frame that pokes past an edge mid-sequence is not survived
+  // the narrower article reflows the eye far above this viewport, so the
+  // reachability answer is the panel's cover state at the checkpoint rather
+  // than a hit test: scrolling here would move the anchor the return leg
+  // resolves against. Presence, clearance and insets come from one read, so
+  // a panel that is missing here fails even if the return leg restores it.
+  const checkpoint = await eyeUncovered(page);
+  const mid = checkpoint.panel;
+  const midInset = mid ? insetOk(mid, intermediate.width, intermediate.height) : false;
+  // the card must survive the checkpoint, not just the frame: same src as
+  // before the resize, loaded, painted and a real box
+  const midImageOk =
+    !!checkpoint.image &&
+    !!before &&
+    checkpoint.image.src === (before.imageSrc ?? checkpoint.image.src) &&
+    checkpoint.image.visible === "true" &&
+    checkpoint.image.painted === true &&
+    !checkpoint.pendingShown &&
+    !!checkpoint.image.box &&
+    checkpoint.image.box.w > 0 &&
+    checkpoint.image.box.h > 0;
+  // the card must be wholly inside the frame at the checkpoint, not merely a
+  // box of the right size: an overflow-clipping panel shows a cropped card
+  // that keeps its src, width, height and paint flags
+  const midImageFits = fitsInside(checkpoint.image?.box, mid);
+  const midOk = !!mid && midInset && checkpoint.uncovered && midImageOk && midImageFits;
+  await page.setViewport({ width: 320, height: 400 });
+  await wait(900);
+  const after = await panelBox(page);
+  const hit = await hitEye(page);
+  // the return leg must end on the card it opened with: a panel that keeps
+  // its bounds while the image goes transparent, swaps or collapses still
+  // reports a fit, and the eye can still close it
+  const afterImageOk =
+    !!after &&
+    !!before &&
+    !!after.imageSrc &&
+    after.imageSrc === before.imageSrc &&
+    after.imagePainted === true &&
+    !!after.imageBox &&
+    after.imageBox.w > 0 &&
+    after.imageBox.h > 0;
+  check(
+    `resize-roundtrip-${tag}-fits`,
+    before && before.maxWidth !== "" &&
+      mid &&
+      midInset &&
+      midOk &&
+      after &&
+      after.viewportWidth === 320 &&
+      after.viewportHeight === 400 &&
+      afterImageOk &&
+      after.imageRect.fits &&
+      insetOk(after, 320, 400) &&
+      !rectsOverlap(after, after.eyeBox) &&
+      hit.hit,
+    { before, mid, midInset, midImageOk, midImageFits, checkpoint, after, afterImageOk, hit: hit.hit }
+  );
+  await pressEyeReal(page);
+  const closed = !(await panelBox(page));
+  check(`resize-roundtrip-${tag}-real-press-closes`, closed, { closed });
+  await page.close();
+};
+
+const followsEye = (a, aEye, b, bEye) =>
+  !!a && !!b && aEye !== null && bEye !== null && Math.abs(a.docTop - b.docTop - (aEye - bEye)) < 2;
+
 const placementChanges = async () => {
   // the error flip with the eye near the viewport top at 320x280: the pinned
   // head's error frame took the eye's centre and the real press hit a span
@@ -2069,503 +2562,15 @@ const placementChanges = async () => {
   // changes with one trusted event per transition and no intervening input.
   // The intermediate reflow re-measures the panel mid-layout, so the return
   // placement must judge the settled geometry, not the transient box
-  const resizeRoundtrip = async (intermediate, tag) => {
-    const page = await openPage(GUIDE_ROUTE, 320, 340, { hold: "hold" });
-    const eyeDocTop = await page.evaluate(() => {
-      const eye = document.querySelector(
-        '[data-testid="pilot-guide-article"] [data-testid="card-preview-eye"], [data-testid="card-preview-eye"]'
-      );
-      return eye.getBoundingClientRect().top + scrollY;
-    });
-    await page.evaluate((y) => window.scrollTo(0, y), eyeDocTop - 161.67);
-    await wait(300);
-    await pressEye(page);
-    await wait(300);
-    await page.holdImages("continue");
-    await waitVisible(page);
-    const eyeTopMid = await page.evaluate(() => {
-      const eye = document.querySelector(
-        '[data-testid="pilot-guide-article"] [data-testid="card-preview-eye"], [data-testid="card-preview-eye"]'
-      );
-      return eye.getBoundingClientRect().top;
-    });
-    await page.mouse.wheel({ deltaY: eyeTopMid - 200.39 });
-    await wait(400);
-    const before = await panelBox(page);
-    // one trusted event per transition; nothing else runs between them
-    await page.setViewport({ width: intermediate.width, height: intermediate.height });
-    await wait(700);
-    // the intermediate placement must respect that viewport's insets too: a
-    // frame that pokes past an edge mid-sequence is not survived
-    // the narrower article reflows the eye far above this viewport, so the
-    // reachability answer is the panel's cover state at the checkpoint rather
-    // than a hit test: scrolling here would move the anchor the return leg
-    // resolves against. Presence, clearance and insets come from one read, so
-    // a panel that is missing here fails even if the return leg restores it.
-    const checkpoint = await eyeUncovered(page);
-    const mid = checkpoint.panel;
-    const midInset = mid ? insetOk(mid, intermediate.width, intermediate.height) : false;
-    // the card must survive the checkpoint, not just the frame: same src as
-    // before the resize, loaded, painted and a real box
-    const midImageOk =
-      !!checkpoint.image &&
-      !!before &&
-      checkpoint.image.src === (before.imageSrc ?? checkpoint.image.src) &&
-      checkpoint.image.visible === "true" &&
-      checkpoint.image.painted === true &&
-      !checkpoint.pendingShown &&
-      !!checkpoint.image.box &&
-      checkpoint.image.box.w > 0 &&
-      checkpoint.image.box.h > 0;
-    // the card must be wholly inside the frame at the checkpoint, not merely a
-    // box of the right size: an overflow-clipping panel shows a cropped card
-    // that keeps its src, width, height and paint flags
-    const fitsInside = (box, frame) =>
-      !!box && !!frame &&
-      box.top >= frame.top - 1 &&
-      box.bottom <= frame.bottom + 1 &&
-      box.left >= frame.left - 1 &&
-      box.right <= frame.right + 1;
-    const midImageFits = fitsInside(checkpoint.image?.box, mid);
-    const midOk = !!mid && midInset && checkpoint.uncovered && midImageOk && midImageFits;
-    await page.setViewport({ width: 320, height: 400 });
-    await wait(900);
-    const after = await panelBox(page);
-    const hit = await hitEye(page);
-    // the return leg must end on the card it opened with: a panel that keeps
-    // its bounds while the image goes transparent, swaps or collapses still
-    // reports a fit, and the eye can still close it
-    const afterImageOk =
-      !!after &&
-      !!before &&
-      !!after.imageSrc &&
-      after.imageSrc === before.imageSrc &&
-      after.imagePainted === true &&
-      !!after.imageBox &&
-      after.imageBox.w > 0 &&
-      after.imageBox.h > 0;
-    check(
-      `resize-roundtrip-${tag}-fits`,
-      before && before.maxWidth !== "" &&
-        mid &&
-        midInset &&
-        midOk &&
-        after &&
-        after.viewportWidth === 320 &&
-        after.viewportHeight === 400 &&
-        afterImageOk &&
-        after.imageRect.fits &&
-        insetOk(after, 320, 400) &&
-        !rectsOverlap(after, after.eyeBox) &&
-        hit.hit,
-      { before, mid, midInset, midImageOk, midImageFits, checkpoint, after, afterImageOk, hit: hit.hit }
-    );
-    await pressEyeReal(page);
-    const closed = !(await panelBox(page));
-    check(`resize-roundtrip-${tag}-real-press-closes`, closed, { closed });
-    await page.close();
-  };
   await resizeRoundtrip({ width: 390, height: 300 }, "width-390");
   await resizeRoundtrip({ width: 667, height: 280 }, "width-667");
   // the onscreen midpoint: one trusted width change that leaves the eye inside
   // the viewport, so reachability at the checkpoint can be answered by a real
   // hit test rather than by the panel's cover state. Nothing scrolls or resizes
   // between the change and the probe.
-  const resizeMidpointHit = async () => {
-    const page = await openPage(GUIDE_ROUTE, 667, 280, { hold: "hold" });
-    const eyeTopDoc = await page.evaluate(() => {
-      const eye = document.querySelector('[data-testid="card-preview-eye"]');
-      return eye.getBoundingClientRect().top + scrollY;
-    });
-    await page.evaluate((y) => window.scrollTo(0, y), eyeTopDoc - 40);
-    await wait(300);
-    await pressEye(page);
-    await wait(300);
-    await page.holdImages("continue");
-    await waitVisible(page);
-    const before = await panelBox(page);
-    // the 1 px width change reflows the article by a few px, far less than the
-    // 240 px of viewport below the eye: the checkpoint stays onscreen
-    await page.setViewport({ width: 668, height: 280 });
-    await wait(900);
-    const mid = await panelBox(page);
-    const midHit = await hitEyeReal(page);
-    const midInset = mid ? insetOk(mid, 668, 280) : false;
-    const midClear = mid ? !rectsOverlap(mid, mid.eyeBox) : false;
-    check(
-      "resize-midpoint-eye-is-hit-target",
-      !!before &&
-        before.viewportWidth === 667 &&
-        !!mid &&
-        mid.viewportWidth === 668 &&
-        midInset &&
-        midClear &&
-        midHit.hit &&
-        midHit.inViewport,
-      { before, mid, midInset, midClear, midHit }
-    );
-    // cover control: an overlay exactly on the eye's own rectangle, touching
-    // nothing else, must break the probe above while the panel's four edges are
-    // untouched — a row that passes with this in place is not testing the eye
-    const cover = await page.evaluate(() => {
-      const eye = document.querySelector('[data-testid="card-preview-eye"]');
-      const r = eye.getBoundingClientRect();
-      const layer = document.createElement("div");
-      layer.id = "midpoint-cover";
-      layer.style.cssText = `position:fixed;left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px;z-index:2147483647;background:rgba(255,0,0,0.4)`;
-      document.body.append(layer);
-      return { left: r.left, top: r.top, width: r.width, height: r.height };
-    });
-    const coveredBox = await panelBox(page);
-    const coveredHit = await hitEyeReal(page);
-    const insetsUnchanged =
-      !!mid &&
-      !!coveredBox &&
-      Math.abs(mid.left - coveredBox.left) < 0.01 &&
-      Math.abs(mid.top - coveredBox.top) < 0.01 &&
-      Math.abs(mid.right - coveredBox.right) < 0.01 &&
-      Math.abs(mid.bottom - coveredBox.bottom) < 0.01;
-    await page.evaluate(() => document.getElementById("midpoint-cover")?.remove());
-    const restored = await hitEyeReal(page);
-    await pressEyeReal(page);
-    const closed = !(await panelBox(page));
-    check(
-      "resize-midpoint-cover-hides-eye",
-      insetsUnchanged && coveredHit.hit === false && restored.hit && closed,
-      { cover, insetsUnchanged, coveredHit: coveredHit.hit, restored: restored.hit, closed }
-    );
-    await page.close();
-  };
   await resizeMidpointHit();
   // the shim overrides hover and pointer only: every other query is the
   // browser's own list, so its subscriptions keep firing across real resizes
-  const mediaSubscriptions = async () => {
-    const page = await openPage(GUIDE_ROUTE, 320, 568);
-    await page.evaluate(() => {
-      const list = matchMedia("(max-width: 900px)");
-      const record = { initial: list.matches, events: [] };
-      window.__mediaRecord = record;
-      list.addEventListener("change", (event) => record.events.push(event.matches));
-    });
-    await page.setViewport({ width: 1280, height: 800 });
-    await wait(500);
-    await page.setViewport({ width: 320, height: 568 });
-    await wait(500);
-    const mouse = await page.evaluate(() => {
-      const record = window.__mediaRecord;
-      const value = (query) => matchMedia(query).matches;
-      return {
-        initial: record.initial,
-        events: record.events,
-        hoverHover: value("(hover: hover)"),
-        hoverNone: value("(hover: none)"),
-        fine: value("(pointer: fine)"),
-        coarse: value("(pointer: coarse)"),
-        wide: matchMedia("(min-width: 1000px)").matches,
-      };
-    });
-    const twoChanges = JSON.stringify(mouse.events) === JSON.stringify([false, true]);
-    check(
-      "media-subscriptions-preserved",
-      mouse.initial === true && twoChanges && mouse.hoverHover === true && mouse.hoverNone === false &&
-        mouse.fine === true && mouse.coarse === false && mouse.wide === false,
-      mouse
-    );
-    await page.close();
-    const touchPage = await openPage(GUIDE_ROUTE, 320, 568, { touch: true });
-    const touchValues = await touchPage.evaluate(() => {
-      const value = (query) => matchMedia(query).matches;
-      return { hoverHover: value("(hover: hover)"), hoverNone: value("(hover: none)"), fine: value("(pointer: fine)"), coarse: value("(pointer: coarse)") };
-    });
-    check(
-      "media-pointer-touch-override",
-      touchValues.hoverHover === false && touchValues.hoverNone === true && touchValues.fine === false && touchValues.coarse === true,
-      touchValues
-    );
-    // the eye is the only way to open a preview on a touch surface, so the
-    // pressable area must reach a thumb target there; the desktop hit area is
-    // measured on the same page type so a coarse-only rule cannot shrink it
-    const areaOf = (handle) =>
-      handle.evaluate((el) => {
-        const eye = el.getBoundingClientRect();
-        const style = getComputedStyle(el, "::after");
-        const grows = style.content !== "none" && style.position === "absolute";
-        const w = Number.parseFloat(style.width) || 0;
-        const h = Number.parseFloat(style.height) || 0;
-        return {
-          eye: { w: eye.width, h: eye.height },
-          pressable: grows && w > 0 && h > 0 ? { w, h } : { w: eye.width, h: eye.height },
-        };
-      });
-    const touchEye = await touchPage.$(`[data-testid="${EYE_TESTID}"]`);
-    await touchEye.evaluate((el) => el.scrollIntoView({ block: "center", behavior: "instant" }));
-    await wait(250);
-    const touchArea = await areaOf(touchEye);
-    // the pressable area is measured, not read off the declaration: scan a grid
-    // around the control and take the extent where the eye is the topmost hit.
-    // Chrome's touch-target adjustment only affects taps, never elementFromPoint,
-    // so a declared overlay that does not hit-test cannot pass this.
-    const hitExtent = await touchEye.evaluate((el) => {
-      const r = el.getBoundingClientRect();
-      const cx = r.left + r.width / 2;
-      const cy = r.top + r.height / 2;
-      const hits = (x, y) => {
-        const owner = document.elementFromPoint(x, y);
-        return !!owner && (owner === el || el.contains(owner));
-      };
-      if (!hits(cx, cy)) return null;
-      const reach = (dx, dy) => {
-        let n = 0;
-        for (let i = 1; i <= 30; i += 1) {
-          if (!hits(cx + dx * i, cy + dy * i)) break;
-          n = i;
-        }
-        return n;
-      };
-      const left = reach(-1, 0);
-      const right = reach(1, 0);
-      const up = reach(0, -1);
-      const down = reach(0, 1);
-      return { w: left + right + 1, h: up + down + 1 };
-    });
-    // a real tap below the glyph still opens the preview
-    const tapTarget = await touchEye.evaluate((el) => {
-      const r = el.getBoundingClientRect();
-      return { x: r.left + r.width / 2, y: r.bottom + r.height / 2 };
-    });
-    await touchPage.touchscreen.tap(tapTarget.x, tapTarget.y);
-    await wait(400);
-    const openedFromOverlay = !!(await panelBox(touchPage));
-    check(
-      "touch-eye-target-is-aa-sized",
-      // WCAG 2.5.8 sets the minimum at 24 by 24. The overlay is that square
-      // and nothing larger: every extra pixel is a pixel the line must reserve
-      // beside the eye, and reserving it is what breaks the paragraph rhythm.
-      touchArea.pressable.w >= 24 &&
-        touchArea.pressable.h >= 24 &&
-        !!hitExtent &&
-        hitExtent.w >= 24 &&
-        hitExtent.h >= 24 &&
-        openedFromOverlay,
-      { ...touchArea, hitExtent, tapTarget, openedFromOverlay }
-    );
-    await touchPage.close();
-    // the overlay must not take taps from the card link it sits after: a tap
-    // on the last letters of that link has to reach the link, not the eye
-    const clearancePage = await openPage(GUIDE_ROUTE, 320, 568, { touch: true });
-    const clearance = await clearancePage.evaluate(() => {
-      const eye = document.querySelector('[data-testid="card-preview-eye"]');
-      // the card link is a sibling in the table cell, not inside the eye's
-      // wrapper, so the cell is the container that holds both
-      const cell = eye ? eye.closest("td") : null;
-      const link = cell ? cell.querySelector("a[href]") : null;
-      if (!eye || !link) return null;
-      eye.scrollIntoView({ block: "center", behavior: "instant" });
-      const linkRect = link.getBoundingClientRect();
-      const eyeRect = eye.getBoundingClientRect();
-      const style = getComputedStyle(eye, "::after");
-      const overlayWidth = Number.parseFloat(style.width) || eyeRect.width;
-      const overlayLeft = eyeRect.left + eyeRect.width / 2 - overlayWidth / 2;
-      const overlayTop = eyeRect.top + eyeRect.height / 2 - (Number.parseFloat(style.height) || eyeRect.height) / 2;
-      const probeY = linkRect.top + linkRect.height / 2;
-      // only sample where the overlay actually exists: below it the link keeps
-      // its own hit area, which is not the regression
-      const overlapX = Math.min(linkRect.right - 2, overlayLeft + overlayWidth - 1);
-      const overlapY = Math.max(probeY, overlayTop + 1);
-      const owner = document.elementFromPoint(overlapX, overlapY);
-      return {
-        gap: Math.round((overlayLeft - linkRect.right) * 100) / 100,
-        overlayLeft: Math.round(overlayLeft * 100) / 100,
-        overlayTop: Math.round(overlayTop * 100) / 100,
-        linkRight: Math.round(linkRect.right * 100) / 100,
-        ownerIsLink: !!owner && (link === owner || link.contains(owner)),
-        ownerIsEye: !!owner && (owner === eye || eye.contains(owner)),
-      };
-    });
-    check(
-      "touch-eye-overlay-clears-preceding-link",
-      !!(clearance && clearance.gap >= 0 && clearance.ownerIsLink && !clearance.ownerIsEye),
-      clearance
-    );
-    await clearancePage.close();
-    // the mirror case: a card link that starts immediately after an eye owns
-    // its own first letters even where that eye's overlay reaches under them
-    const followerPage = await openPage(GUIDE_ROUTE, 320, 568, { touch: true });
-    const followerDoc = await followerPage.evaluate(() => {
-      const eyes = [...document.querySelectorAll('[data-testid="card-preview-eye"]')];
-      const links = [...document.querySelectorAll("a[href]")];
-      for (const eye of eyes) {
-        const box = eye.getBoundingClientRect();
-        for (const link of links) {
-          if (link.contains(eye) || eye.contains(link)) continue;
-          const rect = link.getBoundingClientRect();
-          const sameLine = rect.bottom > box.top && rect.top < box.bottom;
-          if (sameLine && rect.left - box.right >= -1 && rect.left - box.right < 4) {
-            return box.top + window.scrollY;
-          }
-        }
-      }
-      return null;
-    });
-    await followerPage.evaluate((top) => {
-      window.scrollTo(0, Math.max(0, top - 120));
-    }, followerDoc ?? 0);
-    await wait(300);
-    const follower = await followerPage.evaluate(() => {
-      const eyes = [...document.querySelectorAll('[data-testid="card-preview-eye"]')];
-      const links = [...document.querySelectorAll("a[href]")];
-      for (const eye of eyes) {
-        const box = eye.getBoundingClientRect();
-        if (box.top < 8 || box.bottom > window.innerHeight - 8) continue;
-        for (const link of links) {
-          if (link.contains(eye) || eye.contains(link)) continue;
-          const rect = link.getBoundingClientRect();
-          const sameLine = rect.bottom > box.top && rect.top < box.bottom;
-          const dx = rect.left - box.right;
-          if (!sameLine || dx < -1 || dx >= 4) continue;
-          // the first letter of the link, at the link's own line height
-          const owner = document.elementFromPoint(rect.left + 1, rect.top + rect.height / 2);
-          return {
-            dx: Math.round(dx * 100) / 100,
-            text: (link.textContent || "").slice(0, 16),
-            ownerIsLink: !!owner && (owner === link || link.contains(owner)),
-            ownerIsEye: !!owner && (owner === eye || eye.contains(owner)),
-          };
-        }
-      }
-      return null;
-    });
-    check(
-      "touch-eye-overlay-clears-following-link",
-      !!follower && follower.ownerIsLink && !follower.ownerIsEye,
-      follower
-    );
-    await followerPage.close();
-    const mousePage = await openPage(GUIDE_ROUTE, 320, 568);
-    const mouseEye = await mousePage.$(`[data-testid="${EYE_TESTID}"]`);
-    const mouseArea = await areaOf(mouseEye);
-    check(
-      "fine-pointer-eye-target-stays-compact",
-      mouseArea.pressable.w < 44 || mouseArea.pressable.h < 44,
-      mouseArea
-    );
-    await mousePage.close();
-
-    // one paragraph rhythm for every pointer type: the eye sits inline, so any
-    // box it adds to the line changes the distance to the next line. A
-    // paragraph carrying eyes keeps the pitch of one that carries none, and the
-    // coarse pitch set matches the fine one.
-    const rhythm = async (width, height, touch) => {
-      const page = await openPage(GUIDE_ROUTE, width, height, { touch });
-      await wait(700);
-      const read = await page.evaluate(() => {
-        const tops = (el) => {
-          const seen = new Set();
-          const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
-          for (let node = walker.nextNode(); node; node = walker.nextNode()) {
-            if (!node.nodeValue.trim()) continue;
-            const range = document.createRange();
-            range.selectNodeContents(node);
-            for (const rect of range.getClientRects()) if (rect.height > 1) seen.add(+rect.top.toFixed(1));
-          }
-          return [...seen].sort((a, b) => a - b);
-        };
-        const collect = (withEye) => {
-          const pitches = [];
-          for (const paragraph of document.querySelectorAll('[data-testid="pilot-guide-article"] p')) {
-            const carries = !!paragraph.querySelector('[data-testid="card-preview-eye"]');
-            if (carries !== withEye) continue;
-            const lines = tops(paragraph);
-            for (let i = 1; i < lines.length; i += 1) pitches.push(+(lines[i] - lines[i - 1]).toFixed(1));
-          }
-          return pitches;
-        };
-        const withEye = collect(true);
-        const without = collect(false);
-        // two overlays that overlap open the wrong card, so the nearest pair in
-        // one column has to stay at least one overlay apart
-        const eyes = [...document.querySelectorAll('[data-testid="card-preview-eye"]')].map((eye) => {
-          const box = eye.getBoundingClientRect();
-          return { x: box.left + box.width / 2 + scrollX, y: box.top + box.height / 2 + scrollY };
-        });
-        let nearest = Infinity;
-        for (const a of eyes) {
-          for (const b of eyes) {
-            if (a === b || Math.abs(a.x - b.x) > 40) continue;
-            const gap = Math.abs(b.y - a.y);
-            if (gap > 0.5 && gap < nearest) nearest = gap;
-          }
-        }
-        const overlay = getComputedStyle(document.querySelector('[data-testid="card-preview-eye"]'), "::after");
-        const spread = (values) => (values.length ? +(Math.max(...values) - Math.min(...values)).toFixed(1) : null);
-        return {
-          eyePitches: [...new Set(withEye)].sort((a, b) => a - b),
-          controlPitches: [...new Set(without)].sort((a, b) => a - b),
-          eyeSpread: spread(withEye),
-          controlSpread: spread(without),
-          nearestEye: Number.isFinite(nearest) ? +nearest.toFixed(1) : null,
-          overlayHeight: Number.parseFloat(overlay.height) || null,
-        };
-      });
-      await page.close();
-      return read;
-    };
-    const coarseRhythm = await rhythm(390, 844, true);
-    const fineRhythm = await rhythm(1280, 900, false);
-    // line fronts land at fractional offsets, so the same 27.2px pitch reads
-    // 27.1 or 27.2 wherever a paragraph starts. The invariant is a uniform
-    // pitch: each group may spread by at most 1px, and the two groups must
-    // share the same base pitch within that rounding, so the check compares
-    // minimums, not the sampled sets.
-    const samePitchSet = (sample) =>
-      sample.eyeSpread !== null &&
-      sample.controlSpread !== null &&
-      sample.eyeSpread <= 1 &&
-      sample.controlSpread <= 1 &&
-      Math.abs(Math.min(...sample.eyePitches) - Math.min(...sample.controlPitches)) <= 1;
-    check(
-      "media-line-rhythm-uniform",
-      samePitchSet(coarseRhythm) &&
-        samePitchSet(fineRhythm) &&
-        Math.abs(Math.min(...coarseRhythm.eyePitches) - Math.min(...fineRhythm.eyePitches)) <= 1,
-      { coarse: coarseRhythm, fine: fineRhythm }
-    );
-    check(
-      "touch-eye-overlays-take-no-shared-point",
-      // the touch overlay is one square per eye; two of them may not share a
-      // point, or a tap between two rows opens whichever paints last
-      coarseRhythm.overlayHeight !== null &&
-        coarseRhythm.nearestEye !== null &&
-        coarseRhythm.nearestEye >= coarseRhythm.overlayHeight,
-      { nearest: coarseRhythm.nearestEye, overlay: coarseRhythm.overlayHeight }
-    );
-
-    // the pinned fixtures answer the catalogue's own URLs only: a card image on
-    // a foreign host has to fail, or a feed pointed at the wrong image host
-    // would still load here while the deployed browser shows the error. The
-    // probe is an image load, not a fetch: a cross-origin fetch fails its CORS
-    // check whatever the response, which would hide a fixture being served
-    const originPage = await openPage(GUIDE_ROUTE, 390, 844, { touch: true });
-    const fixtureOrigins = await originPage.evaluate(async () => {
-      const load = (url) =>
-        new Promise((resolve) => {
-          const image = new Image();
-          const done = (ok) => resolve({ ok, w: image.naturalWidth, h: image.naturalHeight });
-          image.onload = () => done(true);
-          image.onerror = () => done(false);
-          image.src = url;
-          setTimeout(() => done(false), 4000);
-        });
-      return {
-        local: await load("/cards/b2b/007.webp"),
-        foreign: await load("https://wrong-image-host.invalid/cards/b2b/007.webp"),
-      };
-    });
-    await originPage.close();
-    const servedLocally = fixtureOrigins.local.ok && fixtureOrigins.local.w > 0;
-    const servedForeign = fixtureOrigins.foreign.ok && fixtureOrigins.foreign.w > 0;
-    check("media-fixture-rejects-foreign-origin", servedLocally && !servedForeign, fixtureOrigins);
-  };
   await mediaSubscriptions();
 };
 

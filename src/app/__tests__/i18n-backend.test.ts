@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import i18n from "../../i18n";
 
+const swallow = () => {};
 type ReadFn = (
   language: string,
   namespace: string,
@@ -24,7 +25,6 @@ describe("i18n backend", () => {
 
   it("does not call back a second time when the success callback throws", async () => {
     const calls: unknown[] = [];
-    const swallow = () => {};
     process.on("unhandledRejection", swallow);
     try {
       backendRead()("en", "translation", (error, value) => {

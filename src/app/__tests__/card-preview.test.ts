@@ -6,6 +6,8 @@ import { publishedPilotGuides } from "../../content/pilot-guides";
 import inventory from "../../content/mega-charizard-y-guide-links.json";
 import type { PilotGuideRecord } from "../pilot-guide-contract";
 
+const canonical = (list: { text: string; href: string }[]) =>
+        list.map((occurrence) => `${occurrence.href} ${occurrence.text}`).sort();
 const cardHrefs = (record: PilotGuideRecord): string[] => {
   const hrefs: string[] = [];
   const walk = (segments: readonly { text: string; href?: string; external?: boolean }[]) => {
@@ -282,8 +284,6 @@ describe("published guide card references resolve to exact card images", () => {
         wanted.set(key, list);
       }
       // the per-location multisets bind text and destination per occurrence
-      const canonical = (list: { text: string; href: string }[]) =>
-        list.map((occurrence) => `${occurrence.href} ${occurrence.text}`).sort();
       expect([...wanted.keys()].sort()).toEqual([...found.keys()].sort());
       for (const [key, list] of wanted) {
         expect(canonical(list), key).toEqual(canonical(found.get(key) ?? []));

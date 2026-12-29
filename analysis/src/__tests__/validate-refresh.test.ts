@@ -10,6 +10,54 @@ import { EXPANSION_RELEASE_DATE } from "../settings";
 import { publishFailures, readPreviousArchetypeCount } from "../utils/assert-publishable";
 import { REFRESH_WINDOWS, validateRefresh } from "../utils/validate-refresh";
 
+const parityScenario = (current10d: number, previous10d: number) => {
+    const data = tmp();
+    const premium = tmp();
+    const images = tmp();
+    const previous = tmp();
+    const counts = { ...healthy, "10d": current10d };
+    writeImages(images, writeWindows(data, counts, {}, premium));
+    writeMetaShareDate(data, "10d", releaseDay(30));
+    writeWindows(previous, { ...healthy, "10d": previous10d }, {}, previous);
+    writePreviousDates(previous);
+
+    const report = validateRefresh(data, images, previous, premium);
+    const gate = publishFailures({
+      windows: REFRESH_WINDOWS.map((window) => ({
+        id: window,
+        bestDecks: Array.from({ length: counts[window] }, (_, index) =>
+          pipelineDeck(`deck-${window}-${index}`)
+        ),
+        previousArchetypeCount: readPreviousArchetypeCount(
+          path.join(previous, `best-decks-${window}.json`),
+          path.join(previous, `meta-share-${window}.json`),
+          EXPANSION_RELEASE_DATE
+        ),
+      })),
+      defaultWindow: "10d",
+      deckSlugs: [],
+      newestDeckDate: releaseDay(30),
+      daysOfData: 30,
+      now: new Date(releaseDay(30)),
+      currentSet: "A1",
+      newestSet: "A1",
+      currentSetListingCount: 1,
+      unmatchedDecks: { decks: 0, games: 0, qualifiedGames: 1 },
+    });
+    return { report, gate };
+  };
+const pipelineDeck = (name: string): PipelinePartialDeck => ({
+    name,
+    lists: [],
+    popularity: 0,
+    percentOfGames: 0,
+    score: 1,
+    expectedWinRate: 0.5,
+    fieldCoverage: 1,
+    powerScore: 1,
+    freqScore: 0,
+    metaScore: 1,
+  });
 const created: string[] = [];
 
 const tmp = (): string => {
@@ -418,55 +466,7 @@ describe("notCompared", () => {
 });
 
 describe("gate and validate baseline parity", () => {
-  const pipelineDeck = (name: string): PipelinePartialDeck => ({
-    name,
-    lists: [],
-    popularity: 0,
-    percentOfGames: 0,
-    score: 1,
-    expectedWinRate: 0.5,
-    fieldCoverage: 1,
-    powerScore: 1,
-    freqScore: 0,
-    metaScore: 1,
-  });
 
-  const parityScenario = (current10d: number, previous10d: number) => {
-    const data = tmp();
-    const premium = tmp();
-    const images = tmp();
-    const previous = tmp();
-    const counts = { ...healthy, "10d": current10d };
-    writeImages(images, writeWindows(data, counts, {}, premium));
-    writeMetaShareDate(data, "10d", releaseDay(30));
-    writeWindows(previous, { ...healthy, "10d": previous10d }, {}, previous);
-    writePreviousDates(previous);
-
-    const report = validateRefresh(data, images, previous, premium);
-    const gate = publishFailures({
-      windows: REFRESH_WINDOWS.map((window) => ({
-        id: window,
-        bestDecks: Array.from({ length: counts[window] }, (_, index) =>
-          pipelineDeck(`deck-${window}-${index}`)
-        ),
-        previousArchetypeCount: readPreviousArchetypeCount(
-          path.join(previous, `best-decks-${window}.json`),
-          path.join(previous, `meta-share-${window}.json`),
-          EXPANSION_RELEASE_DATE
-        ),
-      })),
-      defaultWindow: "10d",
-      deckSlugs: [],
-      newestDeckDate: releaseDay(30),
-      daysOfData: 30,
-      now: new Date(releaseDay(30)),
-      currentSet: "A1",
-      newestSet: "A1",
-      currentSetListingCount: 1,
-      unmatchedDecks: { decks: 0, games: 0, qualifiedGames: 1 },
-    });
-    return { report, gate };
-  };
 
   it.each([
     [20, true],

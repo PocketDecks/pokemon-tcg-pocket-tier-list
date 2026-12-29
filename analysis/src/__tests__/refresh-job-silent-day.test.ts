@@ -4,6 +4,23 @@ import { CANONICAL_REPO, REFRESH_SUBJECT, runJob } from "../../scripts/refresh-j
 import type { CommandResult, CommandSpec } from "../../scripts/refresh-job";
 import { commandText, harness, ok } from "./refresh-job-fixture";
 
+const prJson = (number: number, state: string): string => `${JSON.stringify({ number, state })}\n`;
+const badRange = (range: string): CommandResult => ({
+    status: 128,
+    stdout: "",
+    stderr: `fatal: ambiguous argument '${range}': unknown revision or path not in the working tree.\nUse '--' to separate paths from revisions, like this:\n'git <command> [<revision>...] -- [<file>...]'\n`,
+  });
+const expectLogFailure = async (
+    decide: (command: CommandSpec) => CommandResult | undefined,
+    range: string
+  ): Promise<void> => {
+    const h = harness(decide);
+    const outcome = await runJob({ root: h.root, runner: h.runner, date: "2026-11-23" });
+    expect(outcome.status).toBe("failed");
+    expect(outcome.step).toBe("step 9");
+    expect(outcome.command).toContain(range);
+    expect(outcome.firstErrorLines.join(" ")).toContain("unknown revision or path not in the working tree");
+  };
 describe("refresh job silent-day decisions with a fake runner", () => {
   const autoCommit = `aaa1111\u001fAutomation\u001fbot@example.invalid\u001f${REFRESH_SUBJECT}\n`;
 
@@ -68,7 +85,6 @@ describe("refresh job silent-day decisions with a fake runner", () => {
     expect(h.calls.some((c) => c.file === "gh")).toBe(false);
   });
 
-  const prJson = (number: number, state: string): string => `${JSON.stringify({ number, state })}\n`;
 
   const silentWithPrState = async (state: string): Promise<Awaited<ReturnType<typeof runJob>>> => {
     const h = harness((c) => {
@@ -178,23 +194,7 @@ describe("refresh job silent-day decisions with a fake runner", () => {
 
   const datedBranch = "automated/pipeline-update-2026-11-23";
 
-  const badRange = (range: string): CommandResult => ({
-    status: 128,
-    stdout: "",
-    stderr: `fatal: ambiguous argument '${range}': unknown revision or path not in the working tree.\nUse '--' to separate paths from revisions, like this:\n'git <command> [<revision>...] -- [<file>...]'\n`,
-  });
 
-  const expectLogFailure = async (
-    decide: (command: CommandSpec) => CommandResult | undefined,
-    range: string
-  ): Promise<void> => {
-    const h = harness(decide);
-    const outcome = await runJob({ root: h.root, runner: h.runner, date: "2026-11-23" });
-    expect(outcome.status).toBe("failed");
-    expect(outcome.step).toBe("step 9");
-    expect(outcome.command).toContain(range);
-    expect(outcome.firstErrorLines.join(" ")).toContain("unknown revision or path not in the working tree");
-  };
 
   it("stops as failed when the local silent-day log exits non-zero", async () => {
     const range = `main..${datedBranch}`;

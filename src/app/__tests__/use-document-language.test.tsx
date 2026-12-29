@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import i18n from "../../i18n";
 import { useDocumentLanguage } from "../use-document-language";
 
+const buttons = () => Array.from(document.querySelectorAll("button"));
 const renderAt = (path: string) =>
   renderHook(() => useDocumentLanguage(), {
     wrapper: ({ children }) => (
@@ -115,7 +116,6 @@ describe("useDocumentLanguage", () => {
       ),
     });
 
-    const buttons = () => Array.from(document.querySelectorAll("button"));
     fireEvent.click(buttons()[0]);
     await waitFor(() => expect(document.documentElement.lang).toBe("ja"));
 

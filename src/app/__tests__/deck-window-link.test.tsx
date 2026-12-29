@@ -7,6 +7,15 @@ import { MetaWindowProvider } from "../../contexts/MetaWindowContext";
 import { deckHref } from "../deck-window-link";
 import useDeckHref from "../use-deck-href";
 
+const wrapper =
+    (initialWindow: "20d" | "30d") =>
+    function DeckWindowWrapper({ children }: { children: ReactNode }) {
+      return (
+        <QueryClientProvider client={new QueryClient()}>
+          <MetaWindowProvider initialWindow={initialWindow}>{children}</MetaWindowProvider>
+        </QueryClientProvider>
+      );
+    };
 vi.mock("../use-is-premium", () => ({ 
   useAccountState: () => "guest",
   windowAllowedForAccount: (_a: string, w: string) => w === "30d",
@@ -29,15 +38,6 @@ describe("deckHref", () => {
 });
 
 describe("useDeckHref", () => {
-  const wrapper =
-    (initialWindow: "20d" | "30d") =>
-    function DeckWindowWrapper({ children }: { children: ReactNode }) {
-      return (
-        <QueryClientProvider client={new QueryClient()}>
-          <MetaWindowProvider initialWindow={initialWindow}>{children}</MetaWindowProvider>
-        </QueryClientProvider>
-      );
-    };
 
   it("builds links for the selected window", () => {
     const { result } = renderHook(() => useDeckHref(), { wrapper: wrapper("20d") });

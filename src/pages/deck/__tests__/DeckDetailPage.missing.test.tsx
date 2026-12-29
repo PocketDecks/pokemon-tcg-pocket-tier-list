@@ -13,6 +13,10 @@ import { UIProvider } from "../../../contexts/UIContext";
 import rawCards from "../../../app/__fixtures__/cards.json";
 import { declaredStyle } from "../../../test-utils/declared-style";
 
+const EnergyToggle = () => {
+      const { setEnergy } = useFilters();
+      return <button type="button" onClick={() => setEnergy("Lightning")}>filter</button>;
+    };
 vi.mock("../../../ads/AdInContent", () => ({
   __esModule: true,
   default: () => null,
@@ -261,10 +265,6 @@ describe("DeckDetailPage with a cut card", () => {
   // An unrelated active filter (e.g. energy) drops the deck from the filtered
   // build without any cuts; extinction must not trigger from that.
   it("renders a valid deck normally while an unrelated filter is active", async () => {
-    const EnergyToggle = () => {
-      const { setEnergy } = useFilters();
-      return <button type="button" onClick={() => setEnergy("Lightning")}>filter</button>;
-    };
     render(
       <QueryClientProvider
         client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}

@@ -3,6 +3,14 @@ import { fireEvent, render, screen } from "@testing-library/react";
 import { Link, MemoryRouter, Route, Routes, useLocation } from "react-router";
 import ErrorBoundary from "../ErrorBoundary";
 
+const SearchShell = () => {
+      const { pathname, search } = useLocation();
+      return (
+        <ErrorBoundary resetKeys={[pathname, search]}>
+          {search === "?state=crash" ? <Boom /> : <p>{`healthy ${pathname}${search}`}</p>}
+        </ErrorBoundary>
+      );
+    };
 vi.mock("react-i18next", () => ({
   useTranslation: () => ({ t: (key: string) => key }),
 }));
@@ -167,14 +175,6 @@ describe("ErrorBoundary route recovery", () => {
   });
 
   it("recovers through A to B to A and resets on search-only changes", () => {
-    const SearchShell = () => {
-      const { pathname, search } = useLocation();
-      return (
-        <ErrorBoundary resetKeys={[pathname, search]}>
-          {search === "?state=crash" ? <Boom /> : <p>{`healthy ${pathname}${search}`}</p>}
-        </ErrorBoundary>
-      );
-    };
     render(
       <MemoryRouter initialEntries={["/a?state=crash"]}>
         <Link to="/b?state=healthy">go B</Link>

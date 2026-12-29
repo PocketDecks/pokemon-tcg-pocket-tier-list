@@ -9,6 +9,25 @@ import {
   type Substitution,
 } from "../pilot-guide-contract";
 
+const articleRecord = (overrides: Partial<PilotGuideArticle>): PilotGuideRecord => {
+    const base = {
+      ...record(),
+      gamePlan: [],
+      substitutions: [],
+      matchupNotes: [],
+      article: {
+        title: "Heading title",
+        citations: ["Pinned gameplay export v5.5.2"],
+        blocks: [
+          {
+            kind: "p",
+            segments: [{ text: "Plain body." }],
+          },
+        ],
+      } satisfies PilotGuideArticle,
+    };
+    return { ...base, article: { ...base.article, ...overrides } };
+  };
 // Real captured Hoopa list from best-decks.json, first list, prefix = count.
 const hoopaCards = [
   "2:b4-103", "1:a1-087", "2:c1-041", "2:a1-089", "1:b1-151", "2:pa-007",
@@ -276,25 +295,6 @@ describe("pilot guide legality from real source list", () => {
 describe("link annotations in headings, titles and expansion routes", () => {
   // typed against the record shape: a misspelt key such as titleSegmants
   // fails the typecheck instead of silently passing the test
-  const articleRecord = (overrides: Partial<PilotGuideArticle>): PilotGuideRecord => {
-    const base = {
-      ...record(),
-      gamePlan: [],
-      substitutions: [],
-      matchupNotes: [],
-      article: {
-        title: "Heading title",
-        citations: ["Pinned gameplay export v5.5.2"],
-        blocks: [
-          {
-            kind: "p",
-            segments: [{ text: "Plain body." }],
-          },
-        ],
-      } satisfies PilotGuideArticle,
-    };
-    return { ...base, article: { ...base.article, ...overrides } };
-  };
 
   it("accepts an expansion-list route as an internal segment destination", () => {
     const annotated = articleRecord({

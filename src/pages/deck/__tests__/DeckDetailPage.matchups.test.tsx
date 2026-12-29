@@ -15,6 +15,12 @@ import rawCards from "../../../app/__fixtures__/cards.json";
 import { PilotGuideProvider } from "../../../app/pilot-guide-store";
 import type { PilotGuideRecord } from "../../../app/pilot-guide-contract";
 
+const tileOf = (image: HTMLElement) => {
+      let node: HTMLElement | null = image;
+      while (node && !/\d+%/.test(node.textContent || "")) node = node.parentElement;
+      if (!node) throw new Error("no matchup tile found for opponent");
+      return node;
+    };
 const premium = vi.hoisted(() => ({
   isPremium: false as boolean | null,
   loadPremiumArtefact: vi.fn(),
@@ -233,12 +239,6 @@ describe("DeckDetailPage matchups", () => {
 
     const strongImage = await screen.findByAltText("Venusaur ex / Oddish");
     const weakImage = await screen.findByAltText("Venusaur ex / Gloom");
-    const tileOf = (image: HTMLElement) => {
-      let node: HTMLElement | null = image;
-      while (node && !/\d+%/.test(node.textContent || "")) node = node.parentElement;
-      if (!node) throw new Error("no matchup tile found for opponent");
-      return node;
-    };
     const strong = tileOf(strongImage);
     const weak = tileOf(weakImage);
 

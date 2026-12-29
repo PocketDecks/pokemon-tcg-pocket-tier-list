@@ -19,6 +19,14 @@ import type { FullDeckType } from "../../../app/deck-types";
 import type { HubVariantRecord } from "../../../app/use-hub-file";
 import umbreonHub from "../../../../public/data/hubs/umbreon.json";
 
+const resolve = (id: string) =>
+    ({
+      "a": { supertype: "Pokémon", subtype: "Grass" },
+      "b": { supertype: "Trainer", subtype: "Supporter" },
+      "c": { supertype: "Trainer", subtype: "Item" },
+      "d": { supertype: "Trainer", subtype: "Tool" },
+      "e": { supertype: "Trainer", subtype: "Stadium" },
+    })[id];
 const record = (overrides: Partial<HubVariantRecord> & { variant: string }): HubVariantRecord => ({
   name: overrides.variant,
   firstSeen: "2025-10-01",
@@ -123,14 +131,6 @@ describe("sharedCoreCards", () => {
 });
 
 describe("aggregateCards", () => {
-  const resolve = (id: string) =>
-    ({
-      "a": { supertype: "Pokémon", subtype: "Grass" },
-      "b": { supertype: "Trainer", subtype: "Supporter" },
-      "c": { supertype: "Trainer", subtype: "Item" },
-      "d": { supertype: "Trainer", subtype: "Tool" },
-      "e": { supertype: "Trainer", subtype: "Stadium" },
-    })[id];
 
   it("counts inclusions, percentages and copy distributions over all lists", () => {
     const rows = aggregateCards(

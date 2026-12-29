@@ -9,6 +9,10 @@ import { PREMIUM_ARTEFACT_NAMES, premiumVersion } from "../utils/premium-artefac
 import type { PremiumGitRunner } from "../utils/premium-files";
 import { isDocumentMap, type DocumentValue } from "../utils/document-value";
 
+const numbered = (number: number) => ({
+      ...pull("contributor/refresh", "1".repeat(40)),
+      number,
+    });
 process.env.GITHUB_TOKEN = "dummy-test-token";
 
 const canonicalRepository = "PocketDecks/pokemon-tcg-pocket-tier-list";
@@ -453,10 +457,6 @@ describe("premium retention discovery", () => {
   });
 
   it("refuses to prune when a later page changes during pagination", async () => {
-    const numbered = (number: number) => ({
-      ...pull("contributor/refresh", "1".repeat(40)),
-      number,
-    });
     let pageTwoReads = 0;
     const fetcher = (async (input) => {
       const url = new URL(typeof input === "string" || "href" in input ? input : input.url);

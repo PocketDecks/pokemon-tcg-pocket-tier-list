@@ -4,6 +4,106 @@ import { useRef } from "react";
 import CardPreviewEye from "../CardPreviewEye";
 import { isStyleRule } from "../../test-utils/css-rules";
 
+const rect8 = (left: number, right: number, top: number, bottom: number): DOMRect => ({
+      top,
+      bottom,
+      height: bottom - top,
+      left,
+      right,
+      width: right - left,
+      x: left,
+      y: top,
+      toJSON: () => ({}),
+    });
+const rect7 = (left: number, right: number, top: number, bottom: number): DOMRect => ({
+      top,
+      bottom,
+      height: bottom - top,
+      left,
+      right,
+      width: right - left,
+      x: left,
+      y: top,
+      toJSON: () => ({}),
+    });
+const rect6 = (left: number, right: number, top: number, bottom: number): DOMRect => ({
+      top,
+      bottom,
+      height: bottom - top,
+      left,
+      right,
+      width: right - left,
+      x: left,
+      y: top,
+      toJSON: () => ({}),
+    });
+const rect5 = (left: number, right: number, top: number, bottom: number): DOMRect => ({
+      top,
+      bottom,
+      height: bottom - top,
+      left,
+      right,
+      width: right - left,
+      x: left,
+      y: top,
+      toJSON: () => ({}),
+    });
+const rect4 = (left: number, right: number, top: number, bottom: number): DOMRect => ({
+      top,
+      bottom,
+      height: bottom - top,
+      left,
+      right,
+      width: right - left,
+      x: left,
+      y: top,
+      toJSON: () => ({}),
+    });
+const rect3 = (left: number, right: number, top: number, bottom: number): DOMRect => ({
+      top,
+      bottom,
+      height: bottom - top,
+      left,
+      right,
+      width: right - left,
+      x: left,
+      y: top,
+      toJSON: () => ({}),
+    });
+const rect2 = (left: number, right: number, top: number, bottom: number): DOMRect => ({
+      top,
+      bottom,
+      height: bottom - top,
+      left,
+      right,
+      width: right - left,
+      x: left,
+      y: top,
+      toJSON: () => ({}),
+    });
+const rulesFor = (element: Element): string => {
+      const rules: string[] = [];
+      for (const sheet of document.styleSheets) {
+        for (const rule of sheet.cssRules) {
+          if (!isStyleRule(rule)) continue;
+          const matches = element.classList.length > 0 &&
+            [...element.classList].some((name) => rule.selectorText?.includes(`.${name}`));
+          if (matches) rules.push(rule.style.cssText);
+        }
+      }
+      return rules.join("\n");
+    };
+const rect = (top: number, bottom: number, height: number): DOMRect => ({
+      top,
+      bottom,
+      height,
+      left: 10,
+      right: 346,
+      width: 336,
+      x: 10,
+      y: top,
+      toJSON: () => ({}),
+    });
 vi.mock("react-i18next", () => ({
   useTranslation: () => ({
     t: (key: string) =>
@@ -155,17 +255,6 @@ describe("card preview eye", () => {
   it("re-places the panel after the loading placeholder gives way to the image", () => {
     // anchor near the bottom edge, so the panel opens above it and its top
     // depends on the panel height the content currently needs
-    const rect = (top: number, bottom: number, height: number): DOMRect => ({
-      top,
-      bottom,
-      height,
-      left: 10,
-      right: 346,
-      width: 336,
-      x: 10,
-      y: top,
-      toJSON: () => ({}),
-    });
     vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockImplementation(function (this: HTMLElement) {
       if (this.getAttribute("data-testid") === "card-preview") {
         const pending = document.querySelector('[data-testid="card-preview-loading"]') !== null;
@@ -543,25 +632,14 @@ describe("card preview eye", () => {
     // the trigger sits mid-right on a 320x568 window: neither side fits the
     // full panel, so the placement narrows it to the left room and the caller
     // caps the box; on a wider window the cap is dropped again
-    const rect = (left: number, right: number, top: number, bottom: number): DOMRect => ({
-      top,
-      bottom,
-      height: bottom - top,
-      left,
-      right,
-      width: right - left,
-      x: left,
-      y: top,
-      toJSON: () => ({}),
-    });
     let inner = { w: 320, h: 568 };
     vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockImplementation(function (this: HTMLElement) {
       if (this.getAttribute("data-testid") === "card-preview") {
         const left = Number.parseFloat(this.style.left || "0");
         const top = Number.parseFloat(this.style.top || "0");
-        return rect(left, left + 212.44, top, top + 285.02);
+        return rect8(left, left + 212.44, top, top + 285.02);
       }
-      return rect(188.78, 208.44, 275.39, 292.05);
+      return rect8(188.78, 208.44, 275.39, 292.05);
     });
     const originalWidth = Object.getOwnPropertyDescriptor(window, "innerWidth");
     const originalHeight = Object.getOwnPropertyDescriptor(window, "innerHeight");
@@ -587,17 +665,6 @@ describe("card preview eye", () => {
     // QA's fixture: the panel sits below its trigger at scrollY 2712; wheel up
     // 300 and back — the panel rides with the article and its document top
     // never moves, even at rest with the box poking past an edge
-    const rect = (left: number, right: number, top: number, bottom: number): DOMRect => ({
-      top,
-      bottom,
-      height: bottom - top,
-      left,
-      right,
-      width: right - left,
-      x: left,
-      y: top,
-      toJSON: () => ({}),
-    });
     let scroll = { y: 2712 };
     const wrapDocTop = 3103.609375;
     vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockImplementation(function (this: HTMLElement) {
@@ -605,10 +672,10 @@ describe("card preview eye", () => {
         const left = Number.parseFloat(this.style.left || "0");
         const docTop = Number.parseFloat(this.style.top || "0");
         const top = docTop - scroll.y;
-        return rect(left, left + 212.44, top, top + 285.02);
+        return rect7(left, left + 212.44, top, top + 285.02);
       }
       const top = wrapDocTop - scroll.y;
-      return rect(517.05, 533.71, top, top + 16.65625);
+      return rect7(517.05, 533.71, top, top + 16.65625);
     });
     const originalWidth = Object.getOwnPropertyDescriptor(window, "innerWidth");
     const originalHeight = Object.getOwnPropertyDescriptor(window, "innerHeight");
@@ -641,17 +708,6 @@ describe("card preview eye", () => {
     // the held-request fixture: the pending box is placed at its document top,
     // the page scrolls while the image request is held, then the response
     // arrives — the loaded frame must keep its document position and side
-    const rect = (left: number, right: number, top: number, bottom: number): DOMRect => ({
-      top,
-      bottom,
-      height: bottom - top,
-      left,
-      right,
-      width: right - left,
-      x: left,
-      y: top,
-      toJSON: () => ({}),
-    });
     let scroll = { y: 2712 };
     let pending = { on: true };
     const wrapDocTop = 3103.609375;
@@ -662,10 +718,10 @@ describe("card preview eye", () => {
         const top = docTop - scroll.y;
         const width = pending.on ? 214.44 : 212.44;
         const height = pending.on ? 297.02 : 285.02;
-        return rect(left, left + width, top, top + height);
+        return rect6(left, left + width, top, top + height);
       }
       const top = wrapDocTop - scroll.y;
-      return rect(517.05, 533.71, top, top + 16.65625);
+      return rect6(517.05, 533.71, top, top + 16.65625);
     });
     const originalWidth = Object.getOwnPropertyDescriptor(window, "innerWidth");
     const originalHeight = Object.getOwnPropertyDescriptor(window, "innerHeight");
@@ -700,17 +756,6 @@ describe("card preview eye", () => {
     // the 667x280 release: neither vertical side fits, the placement shifts
     // beside the eye and pins its document top, and the loaded frame must keep
     // that document top instead of re-choosing a side against the clamp
-    const rect = (left: number, right: number, top: number, bottom: number): DOMRect => ({
-      top,
-      bottom,
-      height: bottom - top,
-      left,
-      right,
-      width: right - left,
-      x: left,
-      y: top,
-      toJSON: () => ({}),
-    });
     let loaded = { on: false };
     const wrapTop = 5871.703125;
     const originalWidth = Object.getOwnPropertyDescriptor(window, "innerWidth");
@@ -726,9 +771,9 @@ describe("card preview eye", () => {
         const top = docTop - 5740;
         const height = loaded.on ? 207.578125 : 213.578125;
         const width = loaded.on ? 150.5 : 156.328125;
-        return rect(left, left + width, top, top + height);
+        return rect5(left, left + width, top, top + height);
       }
-      return rect(241, 249.90625, wrapTop - 5740, wrapTop - 5740 + 16.65625);
+      return rect5(241, 249.90625, wrapTop - 5740, wrapTop - 5740 + 16.65625);
     });
     try {
       render(<Harness />);
@@ -755,17 +800,6 @@ describe("card preview eye", () => {
     // the failed box fills the space to its right unless its own max-width
     // bounds it; the placement and the post-write clamp must still leave the
     // 8 px inset at 320x280
-    const rect = (left: number, right: number, top: number, bottom: number): DOMRect => ({
-      top,
-      bottom,
-      height: bottom - top,
-      left,
-      right,
-      width: right - left,
-      x: left,
-      y: top,
-      toJSON: () => ({}),
-    });
     vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockImplementation(function (this: HTMLElement) {
       if (this.getAttribute("data-testid") === "card-preview") {
         const left = Number.parseFloat(this.style.left || "0");
@@ -773,9 +807,9 @@ describe("card preview eye", () => {
         const width = failed ? Math.min(206.44, 320 - left) : 212.44;
         const top = Number.parseFloat(this.style.top || "0");
         const height = failed ? 67.19 : 285.02;
-        return rect(left, left + width, top, top + height);
+        return rect4(left, left + width, top, top + height);
       }
-      return rect(188.78, 208.44, 123.39, 140.05);
+      return rect4(188.78, 208.44, 123.39, 140.05);
     });
     const originalWidth = Object.getOwnPropertyDescriptor(window, "innerWidth");
     const originalHeight = Object.getOwnPropertyDescriptor(window, "innerHeight");
@@ -801,17 +835,6 @@ describe("card preview eye", () => {
   it("re-judges the width cap when the pending box turns into the error", async () => {
     // a short error box fits below the trigger where the tall pending box
     // could not: the cap sized for the pending state must not outlive it
-    const rect = (left: number, right: number, top: number, bottom: number): DOMRect => ({
-      top,
-      bottom,
-      height: bottom - top,
-      left,
-      right,
-      width: right - left,
-      x: left,
-      y: top,
-      toJSON: () => ({}),
-    });
     vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockImplementation(function (this: HTMLElement) {
       if (this.getAttribute("data-testid") === "card-preview") {
         const left = Number.parseFloat(this.style.left || "0");
@@ -820,9 +843,9 @@ describe("card preview eye", () => {
         const width = failed ? Math.min(206.44, 320 - left, maxWidth) : 212.44;
         const top = Number.parseFloat(this.style.top || "0");
         const height = failed ? 67.19 : 297.02;
-        return rect(left, left + width, top, top + height);
+        return rect3(left, left + width, top, top + height);
       }
-      return rect(188.78, 208.44, 20, 36.65625);
+      return rect3(188.78, 208.44, 20, 36.65625);
     });
     const originalWidth = Object.getOwnPropertyDescriptor(window, "innerWidth");
     const originalHeight = Object.getOwnPropertyDescriptor(window, "innerHeight");
@@ -855,24 +878,13 @@ describe("card preview eye", () => {
   it("keeps the placed panel clear of the trigger's own box on a short viewport", () => {
     // QA's 667x280 case: the trigger near the middle, the clamped panel would
     // cover it, so the placement shifts right past the trigger's right edge
-    const rect = (left: number, right: number, top: number, bottom: number): DOMRect => ({
-      top,
-      bottom,
-      height: bottom - top,
-      left,
-      right,
-      width: right - left,
-      x: left,
-      y: top,
-      toJSON: () => ({}),
-    });
     vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockImplementation(function (this: HTMLElement) {
       if (this.getAttribute("data-testid") === "card-preview") {
         const left = Number.parseFloat(this.style.left || "0");
         const width = 150.5;
-        return rect(left, left + width, Number.parseFloat(this.style.top || "0"), Number.parseFloat(this.style.top || "0") + 207.578);
+        return rect2(left, left + width, Number.parseFloat(this.style.top || "0"), Number.parseFloat(this.style.top || "0") + 207.578);
       }
-      return rect(242, 261.65625, 131.46875, 148.125);
+      return rect2(242, 261.65625, 131.46875, 148.125);
     });
     const originalWidth = Object.getOwnPropertyDescriptor(window, "innerWidth");
     const originalHeight = Object.getOwnPropertyDescriptor(window, "innerHeight");
@@ -894,18 +906,6 @@ describe("card preview eye", () => {
   it("bounds the pending placeholder by the same height limit as the image", () => {
     render(<Harness />);
     fireEvent.click(eye());
-    const rulesFor = (element: Element): string => {
-      const rules: string[] = [];
-      for (const sheet of document.styleSheets) {
-        for (const rule of sheet.cssRules) {
-          if (!isStyleRule(rule)) continue;
-          const matches = element.classList.length > 0 &&
-            [...element.classList].some((name) => rule.selectorText?.includes(`.${name}`));
-          if (matches) rules.push(rule.style.cssText);
-        }
-      }
-      return rules.join("\n");
-    };
     // jsdom has no layout, so the guard reads the declared bound: the pending
     // box takes the image's height limit as its width through the card ratio
     // (so a narrowed panel keeps the placeholder unwarped) and keeps the same
@@ -948,17 +948,6 @@ describe("card preview eye", () => {
   });
 
   it("writes the panel in document coordinates and leaves it with the article on scroll", () => {
-    const rect = (top: number, bottom: number, height: number): DOMRect => ({
-      top,
-      bottom,
-      height,
-      left: 10,
-      right: 346,
-      width: 336,
-      x: 10,
-      y: top,
-      toJSON: () => ({}),
-    });
     const scrollY = { value: 0 };
     vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockImplementation(function (this: HTMLElement) {
       if (this.getAttribute("data-testid") === "card-preview") {
@@ -984,17 +973,6 @@ describe("card preview eye", () => {
   });
 
   it("parks the panel beside an off-screen trigger instead of clamping it back", () => {
-    const rect = (top: number, bottom: number, height: number): DOMRect => ({
-      top,
-      bottom,
-      height,
-      left: 10,
-      right: 346,
-      width: 336,
-      x: 10,
-      y: top,
-      toJSON: () => ({}),
-    });
     let anchor = rect(700, 760, 60);
     const scrollY = { value: 2000 };
     vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockImplementation(function (this: HTMLElement) {
@@ -1023,17 +1001,6 @@ describe("card preview eye", () => {
   });
 
   it("re-clamps the written panel inside the inset when the box outgrew its measure", () => {
-    const rect = (top: number, bottom: number, height: number): DOMRect => ({
-      top,
-      bottom,
-      height,
-      left: 10,
-      right: 346,
-      width: 336,
-      x: 10,
-      y: top,
-      toJSON: () => ({}),
-    });
     let panelReads = 0;
     vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockImplementation(function (this: HTMLElement) {
       if (this.getAttribute("data-testid") === "card-preview") {

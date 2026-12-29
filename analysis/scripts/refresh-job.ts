@@ -238,6 +238,8 @@ const MAX_ERROR_LINES = 5;
 const MAX_ERROR_LINE_CHARS = 500;
 const MAX_ERROR_REPORT_CHARS = 3000;
 
+const isInstruction = (line: string): boolean => /^yarn(?:\.cmd)?\s/.test(line);
+
 const firstErrorReport = (entries: string[]): string[] => {
   const lines = entries
     .flatMap((entry) => entry.split(/\r?\n/))
@@ -245,7 +247,6 @@ const firstErrorReport = (entries: string[]): string[] => {
       const trimmed = line.trim();
       return trimmed ? [trimmed] : [];
     });
-  const isInstruction = (line: string): boolean => /^yarn(?:\.cmd)?\s/.test(line);
   const instruction = lines.filter(isInstruction);
   const instructionSet = new Set(instruction);
   const decided = lines.filter((line) =>

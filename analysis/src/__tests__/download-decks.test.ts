@@ -7,6 +7,46 @@ import { EXPANSION_RELEASE_DATE } from "../settings";
 import { readDecks, readManifest, verifyStore } from "../utils/deck-store";
 import { writeArtefacts } from "../utils/write-artifacts";
 
+const noop = () => {};
+
+const startBoth = async (first: ReturnType<typeof tournaments>, second: ReturnType<typeof tournaments>) => {
+      getTournaments.mockResolvedValueOnce(first).mockResolvedValueOnce(second);
+      const release = gateDownloads();
+      const runs = [downloadDecks(), downloadDecks()];
+      const inFlight = Math.min(first.length, CONCURRENCY) + Math.min(second.length, CONCURRENCY);
+      await Promise.race([
+        vi.waitFor(() => expect(getTournamentDecks).toHaveBeenCalledTimes(inFlight)),
+        ...runs,
+      ]);
+      release();
+      return runs;
+    };
+const writeManifest = (
+      shards: Record<string, { file: string; count: number; minDate: string; maxDate: string }>,
+    ): void => {
+      fs.mkdirSync(storeDir(), { recursive: true });
+      fs.writeFileSync(path.join(storeDir(), "manifest.json"), JSON.stringify({ schema: 1, shards }));
+    };
+const lockFile = () => `${path.join(dataDir, "decks")}.lock`;
+const seedOrphan = async () => {
+      getTournaments.mockResolvedValue(tournaments(1));
+      await downloadDecks();
+      fs.writeFileSync(path.join(dataDir, "processed-tournaments.json"), "[]");
+    };
+const gateDownloads = () => {
+      let release: () => void = noop;
+      const gate = new Promise<void>((resolve) => {
+        release = resolve;
+      });
+      getTournamentDecks.mockImplementation(async (t: { id: string }) => {
+        await gate;
+        return [deck(`${t.id}-player`)];
+      });
+      return release;
+    };
+const storeDir = () => path.join(dataDir, "decks");
+const writeProcessed = (entries: { id: string }[]): void =>
+      fs.writeFileSync(path.join(dataDir, "processed-tournaments.json"), JSON.stringify(entries));
 const { getTournamentDecks, getTournaments } = vi.hoisted(() => ({
   getTournamentDecks: vi.fn(),
   getTournaments: vi.fn(),
@@ -36,13 +76,14 @@ const deck = (id: string) => ({
 
 const tournaments = (count: number) => Array.from({ length: count }, (_, n) => tournament(n));
 
-describe("downloadDecks", () => {
-  let dataDir: string;
+let dataDir: string;
+const processedIds = (): string[] =>
+  (JSON.parse(fs.readFileSync(path.join(dataDir, "processed-tournaments.json"), "utf8")) as { id: string }[]).map(
+    (entry) => entry.id
+  );
 
-  const processedIds = (): string[] =>
-    (JSON.parse(fs.readFileSync(path.join(dataDir, "processed-tournaments.json"), "utf8")) as { id: string }[]).map(
-      (entry) => entry.id
-    );
+
+describe("downloadDecks", () => {
 
   beforeEach(() => {
     dataDir = fs.mkdtempSync(path.join(os.tmpdir(), "download-decks-"));
@@ -174,7 +215,6 @@ describe("downloadDecks", () => {
   });
 
   describe("waiting for the store lock", () => {
-    const lockFile = () => `${path.join(dataDir, "decks")}.lock`;
 
     it("retries until the other run releases the lock", async () => {
       const file = lockFile();
@@ -238,7 +278,7 @@ describe("downloadDecks", () => {
 
     it("looks for staging files only while it holds the lock", async () => {
       getTournaments.mockResolvedValue(tournaments(1));
-      let open: () => void = () => undefined;
+      let open: () => void = noop;
       const gate = new Promise<void>((resolve) => {
         open = resolve;
       });
@@ -290,16 +330,11 @@ describe("downloadDecks", () => {
   });
 
   describe("after an interrupted write", () => {
-    const seedOrphan = async () => {
-      getTournaments.mockResolvedValue(tournaments(1));
-      await downloadDecks();
-      fs.writeFileSync(path.join(dataDir, "processed-tournaments.json"), "[]");
-    };
 
     it("checks again before every later batch", async () => {
       const listing = tournaments(BATCH_SIZE + 1);
       getTournaments.mockResolvedValue(listing);
-      let open: () => void = () => undefined;
+      let open: () => void = noop;
       const gate = new Promise<void>((resolve) => {
         open = resolve;
       });
@@ -425,30 +460,7 @@ describe("downloadDecks", () => {
   });
 
   describe("two runs at once", () => {
-    const gateDownloads = () => {
-      let release: () => void = () => undefined;
-      const gate = new Promise<void>((resolve) => {
-        release = resolve;
-      });
-      getTournamentDecks.mockImplementation(async (t: { id: string }) => {
-        await gate;
-        return [deck(`${t.id}-player`)];
-      });
-      return release;
-    };
 
-    const startBoth = async (first: ReturnType<typeof tournaments>, second: ReturnType<typeof tournaments>) => {
-      getTournaments.mockResolvedValueOnce(first).mockResolvedValueOnce(second);
-      const release = gateDownloads();
-      const runs = [downloadDecks(), downloadDecks()];
-      const inFlight = Math.min(first.length, CONCURRENCY) + Math.min(second.length, CONCURRENCY);
-      await Promise.race([
-        vi.waitFor(() => expect(getTournamentDecks).toHaveBeenCalledTimes(inFlight)),
-        ...runs,
-      ]);
-      release();
-      return runs;
-    };
 
     it("keeps the tournaments of both runs in the processed list", async () => {
       const runs = await startBoth([tournament(0), tournament(1)], [tournament(2), tournament(3)]);
@@ -478,8 +490,8 @@ describe("downloadDecks", () => {
       const first = tournaments(BATCH_SIZE + 2);
       const second = [tournament(BATCH_SIZE), tournament(BATCH_SIZE + 3)];
       const secondBatchOfFirst = new Set(first.slice(BATCH_SIZE));
-      let releaseFirst: () => void = () => undefined;
-      let releaseSecond: () => void = () => undefined;
+      let releaseFirst: () => void = noop;
+      let releaseSecond: () => void = noop;
       const firstGate = new Promise<void>((resolve) => {
         releaseFirst = resolve;
       });
@@ -526,17 +538,8 @@ describe("downloadDecks", () => {
   });
 
   describe("readProcessed", () => {
-    const storeDir = () => path.join(dataDir, "decks");
 
-    const writeManifest = (
-      shards: Record<string, { file: string; count: number; minDate: string; maxDate: string }>,
-    ): void => {
-      fs.mkdirSync(storeDir(), { recursive: true });
-      fs.writeFileSync(path.join(storeDir(), "manifest.json"), JSON.stringify({ schema: 1, shards }));
-    };
 
-    const writeProcessed = (entries: { id: string }[]): void =>
-      fs.writeFileSync(path.join(dataDir, "processed-tournaments.json"), JSON.stringify(entries));
 
     it("returns an empty list for a fresh directory", () => {
       expect(readProcessed()).toEqual([]);

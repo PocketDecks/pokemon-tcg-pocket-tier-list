@@ -1,3 +1,4 @@
+const byText = (a, b) => (a < b ? -1 : a > b ? 1 : 0);
 const test = require("node:test");
 const assert = require("node:assert");
 const { spawnSync } = require("node:child_process");
@@ -95,7 +96,6 @@ test("default loaders read decks from the controlled BUILD_DIR data directory", 
 
   assert.strictEqual(result.status, 0, result.stderr);
   const { cards, decks } = JSON.parse(result.stdout);
-  const byText = (a, b) => (a < b ? -1 : a > b ? 1 : 0);
   assert.deepStrictEqual([...cards].sort(byText), ["a1-001-120", "a1-001-240", "pa-007-120", "pa-007-240"]);
   assert.deepStrictEqual([...decks].sort(byText), ["a1-001-183", "a1-001-96", "pa-007-183", "pa-007-96"]);
 });

@@ -13,9 +13,10 @@ it("retries a rejected route import when returning to the route", async () => {
     return { default: ({ label }: { label: string }) => <p>{label}</p> };
   });
   const Page = lazyRoute(load);
+  const fallback = <p>loading chunk</p>;
   const Shell = () => {
     const { pathname } = useLocation();
-    return <ErrorBoundary resetKeys={[pathname]}><Suspense fallback={<p>loading chunk</p>}><Routes><Route path="/a" element={<Page label="recovered chunk" />} /><Route path="/b" element={<p>healthy B</p>} /></Routes></Suspense></ErrorBoundary>;
+    return <ErrorBoundary resetKeys={[pathname]}><Suspense fallback={fallback}><Routes><Route path="/a" element={<Page label="recovered chunk" />} /><Route path="/b" element={<p>healthy B</p>} /></Routes></Suspense></ErrorBoundary>;
   };
   try {
     render(<MemoryRouter initialEntries={["/a"]}><Link to="/a">go A</Link><Link to="/b">go B</Link><Shell /></MemoryRouter>);

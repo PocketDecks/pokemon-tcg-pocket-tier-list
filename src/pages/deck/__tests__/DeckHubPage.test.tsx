@@ -8,6 +8,12 @@ import { EntitlementContext } from "../../../contexts/entitlement-state";
 import { AuthContext } from "../../../contexts/AuthContext";
 import DeckHubPage from "../DeckHubPage";
 
+const variantRows = () => {
+      const heading = screen.getByText("Variant history");
+      const section = heading.closest("section") ?? document;
+      return Array.from(section.querySelectorAll("li"));
+    };
+const rare = (): string => "1:b2-145";
 const decksState = vi.hoisted(() => ({
   value: { decks: [], rawDecks: [], currentDeckIds: [], metaShareBySlug: {}, status: "ready" } as {
     decks: unknown[] | null;
@@ -283,11 +289,6 @@ describe("DeckHubPage", () => {
 
     expect(await screen.findByText("Variant history")).toBeTruthy();
     const select = await screen.findByLabelText("Archive era");
-    const variantRows = () => {
-      const heading = screen.getByText("Variant history");
-      const section = heading.closest("section") ?? document;
-      return Array.from(section.querySelectorAll("li"));
-    };
     const before = variantRows().length;
     fireEvent.change(select, { target: { value: "b1" } });
     await waitFor(() => expect(variantRows().length).toBeLessThan(before));
@@ -784,7 +785,6 @@ describe("DeckHubPage without live data", () => {
 
 describe("DeckHubPage card breakdown", () => {
   it("aggregates every published list with inclusions, copies and the under-10% fold", async () => {
-    const rare = (): string => "1:b2-145";
     const common = Array.from({ length: 20 }, () => ["2:a1-004", "1:a1-219"]);
     const withRare = common.map((list, index) => (index === 0 ? [...list, rare()] : list));
     decksState.value = {

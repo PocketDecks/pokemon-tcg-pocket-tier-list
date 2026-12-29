@@ -4,6 +4,7 @@ import { coveredCardIdsBySet } from "../expansion-feed.mjs";
 import type { FullDeckType } from "../deck-types";
 import { expansionFixture } from "../__fixtures__/expansion";
 
+const inPack = (id: string, name: string, pack: string) => ({ ...card(id, name, "a1"), pack });
 const card = (id: string, name: string, set = "c1") => ({
   id,
   name,
@@ -86,7 +87,6 @@ describe("expansion page pack filter", () => {
       { id: "a1-mewtwo", name: "Mewtwo", image: null },
     ],
   });
-  const inPack = (id: string, name: string, pack: string) => ({ ...card(id, name, "a1"), pack });
   const cards = [
     inPack("a1-089", "Greninja", "Charizard"),
     inPack("a1-050", "Mewtwo Card", "Mewtwo"),

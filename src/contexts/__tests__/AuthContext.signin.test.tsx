@@ -21,6 +21,8 @@ vi.mock("../../config/firebase", () => ({ auth: {}, googleProvider: {} }));
 import { signInWithPopup } from "firebase/auth";
 import { AuthProvider, useAuth } from "../AuthContext";
 
+const noop = () => {};
+
 const Probe = () => {
   const { signInFailed, signInWithGoogle } = useAuth();
   return (
@@ -101,8 +103,8 @@ describe("sign-in failure state", () => {
   });
 
   it("lets a second click replace a pending sign-in without leaving a notice", async () => {
-    let rejectFirst: (error: Error) => void = () => {};
-    let rejectSecond: (error: Error) => void = () => {};
+    let rejectFirst: (error: Error) => void = noop;
+    let rejectSecond: (error: Error) => void = noop;
     vi.mocked(signInWithPopup)
       .mockReturnValueOnce(new Promise((_resolve, reject) => { (rejectFirst = reject); }))
       .mockReturnValueOnce(new Promise((_resolve, reject) => { (rejectSecond = reject); }));
@@ -121,7 +123,7 @@ describe("sign-in failure state", () => {
   });
 
   it("drops a failure from a pending attempt once another tab has signed in", async () => {
-    let rejectPending: (error: Error) => void = () => {};
+    let rejectPending: (error: Error) => void = noop;
     vi.mocked(signInWithPopup).mockReturnValueOnce(new Promise((_resolve, reject) => { (rejectPending = reject); }));
     const user = userEvent.setup();
     renderProbe();
@@ -135,7 +137,7 @@ describe("sign-in failure state", () => {
   });
 
   it("ignores a failure from an attempt that a newer click has replaced", async () => {
-    let rejectFirst: (error: Error) => void = () => {};
+    let rejectFirst: (error: Error) => void = noop;
     vi.mocked(signInWithPopup)
       .mockReturnValueOnce(new Promise((_resolve, reject) => { (rejectFirst = reject); }))
       .mockReturnValueOnce(new Promise(() => {}));

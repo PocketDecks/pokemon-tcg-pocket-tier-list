@@ -2,6 +2,11 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { renderHook } from "@testing-library/react";
 import useAdsState from "../useAdsState";
 
+const setGpc = (value: boolean) =>
+    Object.defineProperty(window.navigator, "globalPrivacyControl", {
+      configurable: true,
+      value,
+    });
 const consent: { has: (name: string) => boolean } = {
   has: () => false,
 };
@@ -93,11 +98,6 @@ describe("useAdsState marketing consent", () => {
 });
 
 describe("useAdsState Global Privacy Control", () => {
-  const setGpc = (value: boolean) =>
-    Object.defineProperty(window.navigator, "globalPrivacyControl", {
-      configurable: true,
-      value,
-    });
 
   afterEach(() => {
     delete (window.navigator as { globalPrivacyControl?: boolean }).globalPrivacyControl;

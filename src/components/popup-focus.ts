@@ -1,5 +1,12 @@
 import { isElement, isHtmlElement, isNode } from "./dom-guards";
 
+const remember = (event: PointerEvent) => {
+    const element =
+      isElement(event.target)
+        ? event.target.closest<HTMLElement>(FOCUSABLE_SELECTOR)
+        : null;
+    lastPressed = element ? { element, at: Date.now() } : null;
+  };
 const FOCUSABLE_SELECTOR = [
   "a[href]",
   "button:not([disabled])",
@@ -140,13 +147,6 @@ const PRESS_WINDOW_MS = 1000;
 let lastPressed: { element: HTMLElement; at: number } | null = null;
 
 export const trackPresses = () => {
-  const remember = (event: PointerEvent) => {
-    const element =
-      isElement(event.target)
-        ? event.target.closest<HTMLElement>(FOCUSABLE_SELECTOR)
-        : null;
-    lastPressed = element ? { element, at: Date.now() } : null;
-  };
   document.addEventListener("pointerdown", remember, true);
   return () => document.removeEventListener("pointerdown", remember, true);
 };

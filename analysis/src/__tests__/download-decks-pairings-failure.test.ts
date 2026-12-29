@@ -8,6 +8,11 @@ import { downloadDecks } from "../download-decks";
 import { readDecks } from "../utils/deck-store";
 import { LimitlessError } from "../utils/limitless-client";
 
+const settle = async <T>(run: Promise<T>): Promise<T | Error> => {
+    const failure = run.catch((error: unknown) => error as Error);
+    await vi.advanceTimersByTimeAsync(4000);
+    return failure;
+  };
 const DATE = "2026-10-10T00:00:00.000Z";
 
 const listing = (id: string) => ({
@@ -62,11 +67,6 @@ describe("downloadDecks when a pairings request fails", () => {
       ) as { id: string }[]
     ).map((entry) => entry.id);
 
-  const settle = async <T>(run: Promise<T>): Promise<T | Error> => {
-    const failure = run.catch((error: unknown) => error as Error);
-    await vi.advanceTimersByTimeAsync(4000);
-    return failure;
-  };
 
   const snapshot = (): Record<string, string> => {
     const dir = path.join(dataDir, "decks");

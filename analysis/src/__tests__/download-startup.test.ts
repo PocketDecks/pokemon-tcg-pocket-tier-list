@@ -6,6 +6,8 @@ import { vi } from "vitest";
 import { downloadDecks } from "../download-decks";
 import { readDecks } from "../utils/deck-store";
 
+const noop = () => {};
+
 const { getTournamentDecks } = vi.hoisted(() => ({
   getTournamentDecks: vi.fn(),
 }));
@@ -151,7 +153,7 @@ describe("downloadDecks startup", () => {
     );
     vi.stubGlobal("fetch", fetchMock);
 
-    let cancelPolling: () => void = () => undefined;
+    let cancelPolling: () => void = noop;
     try {
       await ready;
       let lockAttempted = false;

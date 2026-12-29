@@ -18,8 +18,11 @@ export const buildShardWindows = (
   excluded: ReadonlySet<string> = EXCLUDED_SET_IDS
 ): ShardWindow[] =>
   list
-    .filter((row) => row.release_date && !excluded.has(row.id))
-    .map((row) => ({ id: row.id, start: new Date(row.release_date as string).getTime() }))
+    .flatMap((row) =>
+      row.release_date && !excluded.has(row.id)
+        ? [{ id: row.id, start: new Date(row.release_date).getTime() }]
+        : []
+    )
     .sort((a, b) => a.start - b.start);
 
 export const SHARD_WINDOWS: ShardWindow[] = buildShardWindows(expansions);

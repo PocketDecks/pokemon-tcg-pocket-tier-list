@@ -68,11 +68,11 @@ const readNewestDeckDate = (dataDir: string, premiumDir: string): string | null 
     path.join(premiumDir, "meta-share-all.json"),
   ];
   const dates = metaFiles
-    .filter((file) => fs.existsSync(file))
-    .map((file) => {
+    .flatMap((file) => {
+      if (!fs.existsSync(file)) return [];
       const value = (JSON.parse(fs.readFileSync(file, "utf8")) as { generatedAt?: unknown }).generatedAt;
       if (typeof value !== "string") throw new Error(`missing generatedAt in ${file}`);
-      return value;
+      return [value];
     })
     .sort();
   const last = dates.at(-1);
@@ -155,7 +155,7 @@ export const validateRefresh = (
 
   return {
     windows,
-    notCompared: windows.filter((row) => row.previous === null).map((row) => row.window),
+    notCompared: windows.flatMap((row) => (row.previous === null ? [row.window] : [])),
     union: union.size,
     images: images.length,
     missingImages,

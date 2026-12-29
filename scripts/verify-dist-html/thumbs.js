@@ -32,9 +32,10 @@ const findMissingCardThumbs = (dir = DIST_DIR, decks = loadThumbDecks(DATA_DIR))
 };
 
 const collectImagePreloads = (html) =>
-  [...html.matchAll(/<link\b[^>]*>/gi)]
-    .map((match) => match[0])
-    .filter((tag) => /rel=["']preload["']/i.test(tag) && /as=["']image["']/i.test(tag));
+  [...html.matchAll(/<link\b[^>]*>/gi)].flatMap((match) => {
+    const tag = match[0];
+    return /rel=["']preload["']/i.test(tag) && /as=["']image["']/i.test(tag) ? [tag] : [];
+  });
 
 const imageCandidates = (tag) =>
   (tag.match(/imagesrcset=["']([^"']*)["']/i)?.[1] ?? "")

@@ -41,9 +41,10 @@ const optionValues = () =>
   screen
     .getAllByRole("combobox")
     .map((select) =>
-      [...select.querySelectorAll("option")]
-        .map((option) => option.getAttribute("value") ?? "")
-        .filter((value) => value !== "")
+      [...select.querySelectorAll("option")].flatMap((option) => {
+        const value = option.getAttribute("value") ?? "";
+        return value !== "" ? [value] : [];
+      })
     );
 
 const jsonResponse = (body: unknown) =>

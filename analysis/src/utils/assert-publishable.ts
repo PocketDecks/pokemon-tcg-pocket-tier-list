@@ -24,7 +24,7 @@ export interface WindowSnapshot {
 }
 
 export const windowsWithoutComparison = (windows: readonly WindowSnapshot[]): string[] =>
-  windows.filter((window) => window.previousArchetypeCount === null).map((window) => window.id);
+  windows.flatMap((window) => (window.previousArchetypeCount === null ? [window.id] : []));
 
 export interface UnmatchedDeckSnapshot {
   decks: number;

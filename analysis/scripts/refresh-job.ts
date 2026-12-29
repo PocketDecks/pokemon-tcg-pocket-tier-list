@@ -241,8 +241,10 @@ const MAX_ERROR_REPORT_CHARS = 3000;
 const firstErrorReport = (entries: string[]): string[] => {
   const lines = entries
     .flatMap((entry) => entry.split(/\r?\n/))
-    .map((line) => line.trim())
-    .filter(Boolean);
+    .flatMap((line) => {
+      const trimmed = line.trim();
+      return trimmed ? [trimmed] : [];
+    });
   const isInstruction = (line: string): boolean => /^yarn(?:\.cmd)?\s/.test(line);
   const instruction = lines.filter(isInstruction);
   const instructionSet = new Set(instruction);

@@ -42,7 +42,7 @@ describe("expansion policy", () => {
   });
 
   it("keeps promo pools listed and drops deluxe sets", () => {
-    expect(fixture.filter(isListedExpansion).map((e) => e.id)).toEqual([
+    expect(fixture.flatMap((e) => (isListedExpansion(e) ? [e.id] : []))).toEqual([
       "b4",
       "pa",
       "pb",

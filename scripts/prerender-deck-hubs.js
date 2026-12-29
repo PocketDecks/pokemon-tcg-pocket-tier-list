@@ -26,15 +26,18 @@ const HUB_OG_IMAGE = `${SITE_URL}/og-image.webp`;
 
 const buildHubJobs = (archive, liveDecks) => {
   const live = new Set(liveDecks.map((deck) => deckSlug(deck.name)));
-  return [...new Set(archive.map((entry) => entry.hub))].filter((hub) => !live.has(hub)).map((hub) => {
+  return [...new Set(archive.map((entry) => entry.hub))].flatMap((hub) => {
+    if (live.has(hub)) return [];
     const entries = archive.filter((entry) => entry.hub === hub);
-    return {
-      hub,
-      name: hubDisplayName(entries),
-      entries,
-      live: entries.filter((entry) => live.has(entry.variant)),
-      indexed: shouldIndexHub(entries),
-    };
+    return [
+      {
+        hub,
+        name: hubDisplayName(entries),
+        entries,
+        live: entries.filter((entry) => live.has(entry.variant)),
+        indexed: shouldIndexHub(entries),
+      },
+    ];
   });
 };
 

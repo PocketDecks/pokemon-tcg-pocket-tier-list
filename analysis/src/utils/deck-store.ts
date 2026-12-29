@@ -158,7 +158,10 @@ export const findStagingFiles = (dir: string, processed?: string): string[] => {
         .map((name) => path.join(dir, name))
     : [];
   const besideProcessed = processed
-    ? STAGING_SUFFIXES.map((suffix) => `${processed}${suffix}`).filter((file) => fs.existsSync(file))
+    ? STAGING_SUFFIXES.flatMap((suffix) => {
+        const file = `${processed}${suffix}`;
+        return fs.existsSync(file) ? [file] : [];
+      })
     : [];
   return [...inStore, ...besideProcessed];
 };

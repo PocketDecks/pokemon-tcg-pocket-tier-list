@@ -48,7 +48,6 @@ const jsxA11yRules = {
 const disabledRules = {
   "eslint/no-console": "off",
   "import/consistent-type-specifier-style": "off",
-  "quality/no-array-filter-map": "off",
   "quality/no-chained-type-assertions": "off",
   "quality/no-known-value-widening": "off",
   "quality/no-unsafe-dictionary-type": "off",
@@ -187,6 +186,7 @@ export default defineConfig({
     "quality/no-object-parameters": "error",
     "quality/no-unknown-returns": "error",
     "quality/no-reflect-get": "error",
+    "quality/no-array-filter-map": "error",
     "typescript/array-type": "error",
     "typescript/await-thenable": "error",
     "typescript/no-import-type-side-effects": "error",

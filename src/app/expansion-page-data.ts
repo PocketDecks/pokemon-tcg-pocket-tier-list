@@ -43,9 +43,11 @@ export const expansionPageData = (
   const activePack =
     expansion.packs.length > 1 && expansion.packs.some((pack) => pack.name === packName) ? packName : undefined;
   const expansionCards = new Map(
-    cards
-      .filter((card) => card.set === expansion.id && (activePack === undefined || inPack(card, activePack)))
-      .map((card) => [card.id, { ...card, cardNumber: card.id.slice(card.id.lastIndexOf("-") + 1) }])
+    cards.flatMap((card): [string, ExpansionLiveCard][] =>
+      card.set === expansion.id && (activePack === undefined || inPack(card, activePack))
+        ? [[card.id, { ...card, cardNumber: card.id.slice(card.id.lastIndexOf("-") + 1) }]]
+        : []
+    )
   );
   const qualifying = rawDecks.filter((deck) => bestListCardIds(deck).some((id) => expansionCards.has(id)));
   const liveDecks: ExpansionLiveDeck[] = qualifying
@@ -64,8 +66,10 @@ export const expansionPageData = (
   );
   return {
     cards: [...used]
-      .map((id) => expansionCards.get(id))
-      .filter((card): card is ExpansionLiveCard => card !== undefined)
+      .flatMap((id) => {
+        const card = expansionCards.get(id);
+        return card ? [card] : [];
+      })
       .sort((a, b) => a.cardNumber.localeCompare(b.cardNumber, undefined, { numeric: true })),
     decks: liveDecks,
   };

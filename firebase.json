@@ -3573,6 +3573,11 @@
         "type": 301
       },
       {
+        "source": "/deck/milotic-ex-b3b-015&lugia-ex-c2-079{,/**}",
+        "destination": "/deck/milotic-ex/",
+        "type": 301
+      },
+      {
         "source": "/deck/milotic-ex-b3b-015&mega-sharpedo-ex-b4-035{,/**}",
         "destination": "/deck/milotic-ex/",
         "type": 301
@@ -4708,17 +4713,7 @@
         "type": 301
       },
       {
-        "source": "/deck/umbreon-c1-084&hydreigon-b1-157{,/**}",
-        "destination": "/deck/umbreon/",
-        "type": 301
-      },
-      {
         "source": "/deck/umbreon-c1-084&mega-absol-ex-b1-151{,/**}",
-        "destination": "/deck/umbreon/",
-        "type": 301
-      },
-      {
-        "source": "/deck/umbreon-c1-084&mega-sableye-ex-b3b-041{,/**}",
         "destination": "/deck/umbreon/",
         "type": 301
       },
@@ -8438,6 +8433,11 @@
         "type": 301
       },
       {
+        "source": "/ja/deck/milotic-ex-b3b-015&lugia-ex-c2-079{,/**}",
+        "destination": "/ja/deck/milotic-ex/",
+        "type": 301
+      },
+      {
         "source": "/ja/deck/milotic-ex-b3b-015&mega-sharpedo-ex-b4-035{,/**}",
         "destination": "/ja/deck/milotic-ex/",
         "type": 301
@@ -9573,17 +9573,7 @@
         "type": 301
       },
       {
-        "source": "/ja/deck/umbreon-c1-084&hydreigon-b1-157{,/**}",
-        "destination": "/ja/deck/umbreon/",
-        "type": 301
-      },
-      {
         "source": "/ja/deck/umbreon-c1-084&mega-absol-ex-b1-151{,/**}",
-        "destination": "/ja/deck/umbreon/",
-        "type": 301
-      },
-      {
-        "source": "/ja/deck/umbreon-c1-084&mega-sableye-ex-b3b-041{,/**}",
         "destination": "/ja/deck/umbreon/",
         "type": 301
       },

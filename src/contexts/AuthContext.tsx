@@ -32,6 +32,14 @@ const isCancelledSignIn = (error: unknown) =>
 
 export const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
+const signOut = async () => {
+  try {
+    await firebaseSignOut(auth);
+  } catch (error) {
+    console.error("Error signing out:", error);
+  }
+};
+
 export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
   children,
 }) => {
@@ -77,14 +85,6 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
     } catch (error) {
       console.error("Error signing in with Google:", error);
       if (current === attempt.current && !isCancelledSignIn(error)) setSignInFailed(true);
-    }
-  };
-
-  const signOut = async () => {
-    try {
-      await firebaseSignOut(auth);
-    } catch (error) {
-      console.error("Error signing out:", error);
     }
   };
 

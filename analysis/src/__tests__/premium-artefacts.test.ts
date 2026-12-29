@@ -10,6 +10,13 @@ import { WindowMetaShare } from "../utils/build-meta-share";
 import { WindowArtefacts } from "../utils/build-window-artefacts";
 import { PREMIUM_ARTEFACT_NAMES, PREMIUM_DIR, loadPremiumSnapshotForVersion, premiumFilePath, premiumVersion, prunePremiumSnapshots, previousPremiumDir, renderDataVersion, splitWindowArtefacts, snapshotPremiumVersion } from "../utils/premium-artefacts";
 
+const keys = (shared: { decks: { name: string }[] }, name: string) =>
+      Object.keys(shared.decks.find((entry) => entry.name === name) ?? {});
+const files = (): Record<string, string> => ({
+    "best-decks-30d": "a",
+    "best-decks-all": "b",
+    "matchup-data-30d": "c",
+  });
 const DECKS = Array.from({ length: 12 }, (_, index) => `deck-${index}`);
 
 const bestDecks = (reverse: boolean): PipelinePartialDeck[] =>
@@ -169,8 +176,6 @@ describe("splitWindowArtefacts", () => {
     const { publicFiles } = splitWindowArtefacts(artefacts());
     const thirtyDay = JSON.parse(publicFiles[`${DIR}meta-share-30d.json`]);
     const twentyDay = JSON.parse(publicFiles[`${DIR}meta-share-20d.json`]);
-    const keys = (shared: { decks: { name: string }[] }, name: string) =>
-      Object.keys(shared.decks.find((entry) => entry.name === name) ?? {});
 
     expect(keys(thirtyDay, "deck-0")).toContain("delta");
     expect(keys(twentyDay, "deck-0")).toEqual(["name", "share", "windowGames"]);
@@ -194,11 +199,6 @@ describe("splitWindowArtefacts", () => {
 });
 
 describe("premiumVersion", () => {
-  const files = (): Record<string, string> => ({
-    "best-decks-30d": "a",
-    "best-decks-all": "b",
-    "matchup-data-30d": "c",
-  });
 
   it("is sixteen lowercase hex characters", () => {
     expect(premiumVersion(files())).toMatch(/^[0-9a-f]{16}$/);

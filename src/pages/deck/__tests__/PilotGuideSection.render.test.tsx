@@ -9,6 +9,16 @@ import { cardImageFromHref } from "../../../app/card-preview";
 import type { PilotGuideRecord } from "../../../app/pilot-guide-contract";
 import PilotGuideSection from "../PilotGuideSection";
 
+const tableAnchor = (marker: string): HTMLAnchorElement => {
+    const table = screen.getByTestId("pilot-guide-article-table");
+    const row = [...table.querySelectorAll("tbody tr")].find((entry) =>
+      entry.textContent?.includes(marker)
+    );
+    if (!row) throw new Error(`missing table row ${marker}`);
+    const anchor = row.querySelector("a");
+    if (!anchor) throw new Error(`missing table anchor ${marker}`);
+    return anchor;
+  };
 const hoopaCards = [
   "2:b4-103", "1:a1-087", "2:c1-041", "2:a1-089", "1:b1-151", "2:pa-007",
   "2:a2-150", "1:b1-223", "1:b1-225", "1:c1-127", "2:pa-005", "1:pa-002",
@@ -282,16 +292,6 @@ describe("card reference eye previews", () => {
     );
   };
 
-  const tableAnchor = (marker: string): HTMLAnchorElement => {
-    const table = screen.getByTestId("pilot-guide-article-table");
-    const row = [...table.querySelectorAll("tbody tr")].find((entry) =>
-      entry.textContent?.includes(marker)
-    );
-    if (!row) throw new Error(`missing table row ${marker}`);
-    const anchor = row.querySelector("a");
-    if (!anchor) throw new Error(`missing table anchor ${marker}`);
-    return anchor;
-  };
 
   beforeAll(async () => {
     if (!i18n.isInitialized) await i18n.init();

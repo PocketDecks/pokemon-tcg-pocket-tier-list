@@ -41,6 +41,17 @@ import { commandText, fixtureRoot, harness, ok, publishingClassify, realJson, re
 import type { Harness } from "./refresh-job-fixture";
 
 
+const publishWithPrState = async (state: string): Promise<Harness> => {
+    const h = harness((c) => {
+      const text = commandText(c);
+      if (text.includes("headRefOid,url")) return ok(`${JSON.stringify({ headRefOid: "headsha", url: "https://github.com/pr/2" })}\n`);
+      if (text.startsWith("pr view") && text.includes("number,state")) return ok(prJson(42, state));
+      return publishingClassify(c);
+    });
+    await runJob({ root: h.root, runner: h.runner, date: "2026-11-23" });
+    return h;
+  };
+const prJson = (number: number, state: string): string => `${JSON.stringify({ number, state })}\n`;
 const PARITY = "union: 3 deck names, 3 OG images, 0 missing, 0 orphan";
 const WINDOWS = "10d: 1, 20d: 1, 30d: 1, all: 1";
 const VERSION = realJson<{ premium: string }>("public/data/data-version.json").premium;
@@ -686,18 +697,7 @@ describe("refresh job decisions with a fake runner", () => {
     }
   });
 
-  const prJson = (number: number, state: string): string => `${JSON.stringify({ number, state })}\n`;
 
-  const publishWithPrState = async (state: string): Promise<Harness> => {
-    const h = harness((c) => {
-      const text = commandText(c);
-      if (text.includes("headRefOid,url")) return ok(`${JSON.stringify({ headRefOid: "headsha", url: "https://github.com/pr/2" })}\n`);
-      if (text.startsWith("pr view") && text.includes("number,state")) return ok(prJson(42, state));
-      return publishingClassify(c);
-    });
-    await runJob({ root: h.root, runner: h.runner, date: "2026-11-23" });
-    return h;
-  };
 
   it("edits an OPEN pull request on a publishing day", async () => {
     const h = await publishWithPrState("OPEN");

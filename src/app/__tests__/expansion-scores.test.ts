@@ -2,6 +2,17 @@ import { describe, expect, it } from "vitest";
 import { buildExpansionData, buildExpansionPackData, isSharedPack } from "../expansion-scores";
 import { expansionFixture } from "../__fixtures__/expansion";
 
+const expansion = (
+    id: string,
+    name: string,
+    packs: { id: string; name: string; image: string | null }[]
+  ) => expansionFixture({ id, name, release_date: null, packs });
+const tied = (id: string, name: string, pack: string) => expansionFixture({
+    id,
+    name,
+    release_date: null,
+    packs: [{ id: `${id}-${pack.toLowerCase()}`, name: pack, image: `${id}-${pack.toLowerCase()}.webp` }],
+  });
 describe("buildExpansionPackData", () => {
   it("maps a single-pack set by its expansion name", () => {
     const packs = buildExpansionPackData(
@@ -82,11 +93,6 @@ describe("buildExpansionPackData", () => {
 });
 
 describe("buildExpansionData", () => {
-  const expansion = (
-    id: string,
-    name: string,
-    packs: { id: string; name: string; image: string | null }[]
-  ) => expansionFixture({ id, name, release_date: null, packs });
 
   it("averages every card of a multi-pack expansion once, shared cards included", () => {
     const [entry] = buildExpansionData(
@@ -170,12 +176,6 @@ describe("isSharedPack", () => {
 });
 
 describe("score ties", () => {
-  const tied = (id: string, name: string, pack: string) => expansionFixture({
-    id,
-    name,
-    release_date: null,
-    packs: [{ id: `${id}-${pack.toLowerCase()}`, name: pack, image: `${id}-${pack.toLowerCase()}.webp` }],
-  });
 
   it("orders equal-score expansions by id whatever the input order", () => {
     const scores = [

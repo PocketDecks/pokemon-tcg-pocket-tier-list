@@ -21,6 +21,36 @@ import {
   renderDataVersion,
 } from "../utils/premium-artefacts";
 
+const makeRepo = (): { dir: string; git: (...args: string[]) => string } => {
+    const dir = tmp();
+    const git = (...args: string[]) => execFileSync(
+      "git",
+      ["-c", "user.name=test", "-c", "user.email=test@example.com", "-c", "commit.gpgsign=false", ...args],
+      { cwd: dir, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] }
+    );
+    git("init", "-q");
+    git("remote", "add", "origin", "https://github.com/chase-mew/pokemon-tcg-pocket-tier-list.git");
+    git("remote", "add", "pocketdecks", "https://github.com/PocketDecks/pokemon-tcg-pocket-tier-list.git");
+    return { dir, git };
+  };
+const commitVersion = (dir: string, git: (...args: string[]) => string, version: string): void => {
+    fs.mkdirSync(path.join(dir, "public", "data"), { recursive: true });
+    fs.writeFileSync(path.join(dir, "public", "data", "data-version.json"), renderDataVersion(version));
+    git("add", "-A");
+    git("commit", "-q", "-m", `version ${version}`);
+  };
+const showVersion = (version: string | null) => {
+    const content = version === null ? "{}" : renderDataVersion(version);
+    return (args: string[]): string => {
+      if (args[0] === "ls-tree") return "public/data/data-version.json\n";
+      return content;
+    };
+  };
+const throwingGit = (): string => {
+    throw new Error("exit status 128");
+  };
+const git2 = (args: string[]): string => args[0] === "ls-tree" ? "" : "{}";
+const git = (args: string[]): string => args[0] === "ls-tree" ? "public/data/data-version.json\n" : "{";
 const created: string[] = [];
 
 const tmp = (): string => {
@@ -85,25 +115,7 @@ describe("readCommittedVersion", () => {
 });
 
 describe("readPremiumVersionAtRef", () => {
-  const makeRepo = (): { dir: string; git: (...args: string[]) => string } => {
-    const dir = tmp();
-    const git = (...args: string[]) => execFileSync(
-      "git",
-      ["-c", "user.name=test", "-c", "user.email=test@example.com", "-c", "commit.gpgsign=false", ...args],
-      { cwd: dir, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] }
-    );
-    git("init", "-q");
-    git("remote", "add", "origin", "https://github.com/chase-mew/pokemon-tcg-pocket-tier-list.git");
-    git("remote", "add", "pocketdecks", "https://github.com/PocketDecks/pokemon-tcg-pocket-tier-list.git");
-    return { dir, git };
-  };
 
-  const commitVersion = (dir: string, git: (...args: string[]) => string, version: string): void => {
-    fs.mkdirSync(path.join(dir, "public", "data"), { recursive: true });
-    fs.writeFileSync(path.join(dir, "public", "data", "data-version.json"), renderDataVersion(version));
-    git("add", "-A");
-    git("commit", "-q", "-m", `version ${version}`);
-  };
 
   it("uses the remote whose URL is the canonical repository", () => {
     const { dir, git } = makeRepo();
@@ -155,16 +167,6 @@ describe("readPremiumVersionAtRef", () => {
 });
 
 describe("inspectMainPremiumVersion", () => {
-  const showVersion = (version: string | null) => {
-    const content = version === null ? "{}" : renderDataVersion(version);
-    return (args: string[]): string => {
-      if (args[0] === "ls-tree") return "public/data/data-version.json\n";
-      return content;
-    };
-  };
-  const throwingGit = (): string => {
-    throw new Error("exit status 128");
-  };
 
   it("reports the committed version as found", () => {
     expect(
@@ -179,9 +181,8 @@ describe("inspectMainPremiumVersion", () => {
   });
 
   it("reports absent when the committed version file is missing", () => {
-    const git = (args: string[]): string => args[0] === "ls-tree" ? "" : "{}";
 
-    expect(inspectMainPremiumVersion("/repo", "refs/remotes/pocketdecks/main", git)).toEqual({ status: "absent" });
+    expect(inspectMainPremiumVersion("/repo", "refs/remotes/pocketdecks/main", git2)).toEqual({ status: "absent" });
   });
 
   it("reports unreadable when git fails", () => {
@@ -205,7 +206,6 @@ describe("inspectPremiumVersionAtRef", () => {
   });
 
   it("reports unreadable, not thrown, when the version file is not valid JSON", () => {
-    const git = (args: string[]): string => args[0] === "ls-tree" ? "public/data/data-version.json\n" : "{";
 
     expect(inspectPremiumVersionAtRef("/repo", "refs/remotes/pocketdecks/automated/a", git)).toEqual({
       status: "unreadable",

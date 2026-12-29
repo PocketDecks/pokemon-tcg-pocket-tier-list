@@ -3,6 +3,33 @@ import { UpstreamError } from "../src/errors";
 import { createTokenProvider, parseServiceAccount, signJwt } from "../src/google-auth";
 import { generateTestKeys, serviceAccountJson, type TestKeys } from "./keys";
 
+const setup = () => {
+    let clock = 1_800_000_000_000;
+    let counter = 0;
+    const fetchMock = vi.fn<typeof fetch>(async () => {
+      counter += 1;
+      return new Response(
+        JSON.stringify({
+          access_token: `token-${counter}`,
+          expires_in: 3600,
+          token_type: "Bearer",
+        }),
+        { status: 200, headers: { "content-type": "application/json" } },
+      );
+    });
+    const provider = createTokenProvider({
+      serviceAccount: parseServiceAccount(serviceAccountJson(keys.privateKeyPem)),
+      fetch: fetchMock,
+      now: () => clock,
+    });
+    return {
+      provider,
+      fetchMock,
+      advance: (ms: number) => {
+        clock += ms;
+      },
+    };
+  };
 let keys: TestKeys;
 
 beforeAll(async () => {
@@ -79,33 +106,6 @@ describe("signJwt", () => {
 });
 
 describe("createTokenProvider", () => {
-  const setup = () => {
-    let clock = 1_800_000_000_000;
-    let counter = 0;
-    const fetchMock = vi.fn<typeof fetch>(async () => {
-      counter += 1;
-      return new Response(
-        JSON.stringify({
-          access_token: `token-${counter}`,
-          expires_in: 3600,
-          token_type: "Bearer",
-        }),
-        { status: 200, headers: { "content-type": "application/json" } },
-      );
-    });
-    const provider = createTokenProvider({
-      serviceAccount: parseServiceAccount(serviceAccountJson(keys.privateKeyPem)),
-      fetch: fetchMock,
-      now: () => clock,
-    });
-    return {
-      provider,
-      fetchMock,
-      advance: (ms: number) => {
-        clock += ms;
-      },
-    };
-  };
 
   it("posts the assertion to the token endpoint", async () => {
     const { provider, fetchMock } = setup();

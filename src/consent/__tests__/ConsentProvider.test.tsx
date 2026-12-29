@@ -372,11 +372,12 @@ describe("consentTheme", () => {
 describe("ConsentProvider", () => {
   it("switches the c15t colour scheme and theme variables with the app theme", async () => {
     window.localStorage.setItem("theme", "dark");
+    const themeButtonLabel = "Current theme";
 
     const Probe = () => {
       const { theme, toggle } = useTheme();
       return (
-        <button type="button" aria-label="Current theme" onClick={toggle}>
+        <button type="button" aria-label={themeButtonLabel} onClick={toggle}>
           {theme}
         </button>
       );
@@ -390,7 +391,7 @@ describe("ConsentProvider", () => {
       </ThemeProvider>
     );
 
-    expect(screen.getByRole("button", { name: "Current theme" })).toHaveTextContent("dark");
+    expect(screen.getByRole("button", { name: themeButtonLabel })).toHaveTextContent("dark");
     await waitFor(() => expect(screen.getByTestId("consent-banner-card")).toBeInTheDocument());
     expect(screen.getByTestId("consent-banner-title")).toHaveTextContent("We value your privacy");
     expect(document.querySelector("#consent-dialog-root")).not.toBeInTheDocument();
@@ -398,10 +399,10 @@ describe("ConsentProvider", () => {
     expect(themeStyleElement()).toContain(`--c15t-surface: ${themeTokens.dark.bg}`);
 
     await act(async () => {
-      screen.getByRole("button", { name: "Current theme" }).click();
+      screen.getByRole("button", { name: themeButtonLabel }).click();
     });
 
-    expect(screen.getByRole("button", { name: "Current theme" })).toHaveTextContent("light");
+    expect(screen.getByRole("button", { name: themeButtonLabel })).toHaveTextContent("light");
     await waitFor(() => expect(screen.getByTestId("consent-banner-card")).toBeInTheDocument());
     expect(screen.getByTestId("consent-banner-title")).toHaveTextContent("We value your privacy");
     expect(document.documentElement.classList.contains("c15t-dark")).toBe(false);

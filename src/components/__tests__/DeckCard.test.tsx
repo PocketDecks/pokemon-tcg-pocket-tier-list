@@ -8,6 +8,33 @@ import type { FullDeckType } from "../../contexts/DecksContext";
 import type { MetaShareEntry } from "../../types/pipeline-data";
 import { settleAllNewShares } from "../../app/meta-share-window";
 
+const stubRects = (tileTop: number, bubbleHeight: number) => {
+    vi.spyOn(Element.prototype, "getBoundingClientRect").mockImplementation(function (this: Element) {
+      if (this.getAttribute("aria-hidden") === "true" && this.textContent) {
+        return rect({ width: 240, height: bubbleHeight });
+      }
+      return rect({ top: tileTop, left: 100, width: 200, height: 200, bottom: tileTop + 200 });
+    });
+  };
+const hover = () => {
+    render(
+      <MemoryRouter>
+        <DeckCard deck={deck} />
+      </MemoryRouter>
+    );
+    const link = screen.getByRole("link", { name: "Card One" });
+    fireEvent.mouseEnter(link);
+    return link;
+  };
+const allNew = (name: string, share: number): MetaShareEntry => ({
+    name,
+    share,
+    sharePrev: 0,
+    delta: share,
+    windowGames: 100,
+    firstSeen: "2026-10-30",
+    isNew: true,
+  });
 beforeAll(async () => {
   await i18n.changeLanguage("en");
 });
@@ -302,25 +329,7 @@ describe("DeckCard name label geometry", () => {
     vi.restoreAllMocks();
   });
 
-  const stubRects = (tileTop: number, bubbleHeight: number) => {
-    vi.spyOn(Element.prototype, "getBoundingClientRect").mockImplementation(function (this: Element) {
-      if (this.getAttribute("aria-hidden") === "true" && this.textContent) {
-        return rect({ width: 240, height: bubbleHeight });
-      }
-      return rect({ top: tileTop, left: 100, width: 200, height: 200, bottom: tileTop + 200 });
-    });
-  };
 
-  const hover = () => {
-    render(
-      <MemoryRouter>
-        <DeckCard deck={deck} />
-      </MemoryRouter>
-    );
-    const link = screen.getByRole("link", { name: "Card One" });
-    fireEvent.mouseEnter(link);
-    return link;
-  };
 
   it("places the label above the tile and clamps it near the viewport top", () => {
     stubRects(15, 40);
@@ -428,15 +437,6 @@ describe("DeckCard guide badge", () => {
 });
 
 describe("DeckCard meta share for a window", () => {
-  const allNew = (name: string, share: number): MetaShareEntry => ({
-    name,
-    share,
-    sharePrev: 0,
-    delta: share,
-    windowGames: 100,
-    firstSeen: "2026-10-30",
-    isNew: true,
-  });
 
   it("shows the share with no NEW text and no arrow when every deck in the window is new", () => {
     const [settled] = settleAllNewShares([allNew("Test Deck", 0.1)]);

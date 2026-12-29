@@ -1,3 +1,22 @@
+const actionUse = (file, prefix) => {
+    const workflow = loadYaml(".github", "workflows", file);
+    return Object.values(workflow.jobs ?? {})
+      .flatMap((job) => job.steps ?? [])
+      .find((step) => step.uses?.startsWith(prefix))?.uses;
+  };
+const evaluate = (condition, context) => {
+    const expression = condition.replaceAll(/^\$\{\{\s*|\s*\}\}$/g, "").trim();
+    return expression.split(/\s*&&\s*/).every((term) => {
+      const match = term.match(/^([a-zA-Z0-9_.]+)\s*(==|!=)\s*([a-zA-Z0-9_.]+|'[^']*')$/);
+      assert.ok(match, `Unsupported condition term: ${term}`);
+      const right = match[3].startsWith("'")
+        ? match[3].slice(1, -1)
+        : context[match[3]];
+      return match[2] === "=="
+        ? context[match[1]] === right
+        : context[match[1]] !== right;
+    });
+  };
 const assert = require("node:assert/strict");
 const { spawnSync } = require("node:child_process");
 const { root, runWorkflowCommand } = require("./workflow-command");
@@ -325,12 +344,6 @@ test("third-party actions use lowercase commit SHAs", () => {
 });
 
 test("Firebase deploy actions use full commit SHAs and match across workflows", () => {
-  const actionUse = (file, prefix) => {
-    const workflow = loadYaml(".github", "workflows", file);
-    return Object.values(workflow.jobs ?? {})
-      .flatMap((job) => job.steps ?? [])
-      .find((step) => step.uses?.startsWith(prefix))?.uses;
-  };
   const mergeDeploy = actionUse(
     "deploy.yml",
     "FirebaseExtended/action-hosting-deploy@"
@@ -412,19 +425,6 @@ test("only same-repository human pull requests can deploy a preview", () => {
   const deploy = job.steps.find((step) =>
     step.uses?.startsWith("FirebaseExtended/action-hosting-deploy@")
   );
-  const evaluate = (condition, context) => {
-    const expression = condition.replaceAll(/^\$\{\{\s*|\s*\}\}$/g, "").trim();
-    return expression.split(/\s*&&\s*/).every((term) => {
-      const match = term.match(/^([a-zA-Z0-9_.]+)\s*(==|!=)\s*([a-zA-Z0-9_.]+|'[^']*')$/);
-      assert.ok(match, `Unsupported condition term: ${term}`);
-      const right = match[3].startsWith("'")
-        ? match[3].slice(1, -1)
-        : context[match[3]];
-      return match[2] === "=="
-        ? context[match[1]] === right
-        : context[match[1]] !== right;
-    });
-  };
   const repository = "PocketDecks/pokemon-tcg-pocket-tier-list";
   const events = [
     { repo: repository, actor: "octocat", job: true, deploy: true },

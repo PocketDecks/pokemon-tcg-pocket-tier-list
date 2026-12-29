@@ -119,13 +119,14 @@ describe.each(
     // Card names repeat across printings, so the tile is located by its
     // image URL, which is unique per id. The tile is the button holding the
     // img, with the copy count as its text.
+    const expectedImage = cutCardImage;
     const tileOf = () =>
       screen
         .getAllByRole("button")
         .find((b) =>
           within(b)
             .queryAllByRole("img")
-            .some((img) => img.getAttribute("src") === cutCardImage)
+            .some((img) => img.getAttribute("src") === expectedImage)
         );
     const tile = await waitFor(() => {
       const found = tileOf();

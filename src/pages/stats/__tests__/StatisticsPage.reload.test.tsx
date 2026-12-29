@@ -7,6 +7,18 @@ import { ThemeProvider } from "../../../contexts/ThemeContext";
 import { ContentReadyProvider } from "../../../ads/ContentReadyContext";
 import StatisticsPage from "../StatisticsPage";
 
+const reloadWindow = (rerender: (ui: React.ReactElement) => void) => {
+    useDecks.mockReturnValue(loading);
+    rerender(tree());
+    useDecks.mockReturnValue(ready);
+    rerender(tree());
+  };
+const setup = () => {
+    useMatchups.mockReturnValue({ matchupsByName: {}, loading: false, error: null });
+    usePipelineTrends.mockReturnValue({ rows: [], isLoading: false, failed: false, locked: false });
+    useDecks.mockReturnValue(ready);
+    return render(tree());
+  };
 const { useDecks, useMatchups, usePipelineTrends } = vi.hoisted(() => ({
   useDecks: vi.fn(),
   useMatchups: vi.fn(),
@@ -69,19 +81,7 @@ describe("StatisticsPage state across a window load", () => {
     });
   });
 
-  const reloadWindow = (rerender: (ui: React.ReactElement) => void) => {
-    useDecks.mockReturnValue(loading);
-    rerender(tree());
-    useDecks.mockReturnValue(ready);
-    rerender(tree());
-  };
 
-  const setup = () => {
-    useMatchups.mockReturnValue({ matchupsByName: {}, loading: false, error: null });
-    usePipelineTrends.mockReturnValue({ rows: [], isLoading: false, failed: false, locked: false });
-    useDecks.mockReturnValue(ready);
-    return render(tree());
-  };
 
   it("keeps the chosen movement view", () => {
     const { rerender } = setup();

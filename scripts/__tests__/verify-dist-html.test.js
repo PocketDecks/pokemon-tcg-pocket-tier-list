@@ -1,3 +1,6 @@
+const preload = (href) => `<head><link rel="preload" as="image" href="${href}" /></head>`;
+const page2 = (title, robots, h1, canonical) => `<title>${title}</title><meta name="description" content="${title} cards"><meta name="robots" content="${robots}"><h1>${h1}</h1><link rel="canonical" href="${canonical}"><script type="application/ld+json">{"@type":"BreadcrumbList"}</script>`;
+const page = (title, robots, h1, canonical) => `<title>${title}</title><meta name="description" content="${title} cards"><meta name="robots" content="${robots}"><h1>${h1}</h1><link rel="canonical" href="${canonical}">`;
 const test = require("node:test");
 const assert = require("node:assert");
 const fs = require("node:fs");
@@ -369,7 +372,6 @@ test("flags an image preload outside /thumbs/", () => {
 });
 
 test("checks the href of an image preload that has no imagesrcset", () => {
-  const preload = (href) => `<head><link rel="preload" as="image" href="${href}" /></head>`;
   const built = makeDist({
     "deck/x/index.html": preload("/thumbs/v3/cards/b1-184-240.webp?v=3"),
     "thumbs/v3/cards/b1-184-240.webp": "x",
@@ -587,14 +589,13 @@ test("findExpansionListIssues rejects a tile that links to a pack filter on eith
 });
 
 test("expansion page verification requires every listed page and its robots policy", () => {
-  const page = (title, robots, h1, canonical) => `<title>${title}</title><meta name="description" content="${title} cards"><meta name="robots" content="${robots}"><h1>${h1}</h1><link rel="canonical" href="${canonical}"><script type="application/ld+json">{"@type":"BreadcrumbList"}</script>`;
   const pages = {
-    "expansion-list/c1/index.html": page("Dual Fusion", "index, follow", "Dual Fusion (C1)", "https://pocketdecks.top/expansion-list/c1/"),
-    "ja/expansion-list/c1/index.html": page("デュアルフュージョン", "index, follow", "デュアルフュージョン (C1)", "https://pocketdecks.top/ja/expansion-list/c1/"),
-    "expansion-list/b4a/index.html": page("Team Rocket's Ambition", "noindex, follow", "Team Rocket's Ambition (B4a)", "https://pocketdecks.top/expansion-list/b4a/"),
-    "ja/expansion-list/b4a/index.html": page("ロケット団の栄光", "noindex, follow", "ロケット団の栄光 (B4a)", "https://pocketdecks.top/ja/expansion-list/b4a/"),
-    "expansion-list/a1/index.html": page("Genetic Apex", "noindex, follow", "Genetic Apex (A1)", "https://pocketdecks.top/expansion-list/a1/"),
-    "ja/expansion-list/a1/index.html": page("最強の遺伝子", "noindex, follow", "最強の遺伝子 (A1)", "https://pocketdecks.top/ja/expansion-list/a1/"),
+    "expansion-list/c1/index.html": page2("Dual Fusion", "index, follow", "Dual Fusion (C1)", "https://pocketdecks.top/expansion-list/c1/"),
+    "ja/expansion-list/c1/index.html": page2("デュアルフュージョン", "index, follow", "デュアルフュージョン (C1)", "https://pocketdecks.top/ja/expansion-list/c1/"),
+    "expansion-list/b4a/index.html": page2("Team Rocket's Ambition", "noindex, follow", "Team Rocket's Ambition (B4a)", "https://pocketdecks.top/expansion-list/b4a/"),
+    "ja/expansion-list/b4a/index.html": page2("ロケット団の栄光", "noindex, follow", "ロケット団の栄光 (B4a)", "https://pocketdecks.top/ja/expansion-list/b4a/"),
+    "expansion-list/a1/index.html": page2("Genetic Apex", "noindex, follow", "Genetic Apex (A1)", "https://pocketdecks.top/expansion-list/a1/"),
+    "ja/expansion-list/a1/index.html": page2("最強の遺伝子", "noindex, follow", "最強の遺伝子 (A1)", "https://pocketdecks.top/ja/expansion-list/a1/"),
   };
   const dir = makeDist(pages);
   const expansions = [
@@ -611,7 +612,7 @@ test("expansion page verification requires every listed page and its robots poli
   );
   const b4aIndexed = {
     ...pages,
-    "expansion-list/b4a/index.html": page("Team Rocket's Ambition", "index, follow", "Team Rocket's Ambition (B4a)", "https://pocketdecks.top/expansion-list/b4a/"),
+    "expansion-list/b4a/index.html": page2("Team Rocket's Ambition", "index, follow", "Team Rocket's Ambition (B4a)", "https://pocketdecks.top/expansion-list/b4a/"),
   };
   assert.ok(
     findExpansionPageIssues(makeDist(b4aIndexed), expansions, decks).includes(
@@ -621,7 +622,6 @@ test("expansion page verification requires every listed page and its robots poli
 });
 
 test("expansion page verification flags a page without BreadcrumbList structured data", () => {
-  const page = (title, robots, h1, canonical) => `<title>${title}</title><meta name="description" content="${title} cards"><meta name="robots" content="${robots}"><h1>${h1}</h1><link rel="canonical" href="${canonical}">`;
   const dir = makeDist({
     "expansion-list/c1/index.html": page("Dual Fusion", "index, follow", "Dual Fusion (C1)", "https://pocketdecks.top/expansion-list/c1/"),
   });

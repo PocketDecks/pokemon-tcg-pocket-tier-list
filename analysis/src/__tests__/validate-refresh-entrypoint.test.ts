@@ -4,6 +4,7 @@ import { runValidateRefreshCli } from "../../scripts/validate-refresh";
 import type { PremiumGitRunner } from "../utils/premium-files";
 import type { RefreshReport, validateRefresh } from "../utils/validate-refresh";
 
+const git: PremiumGitRunner = (args) => (args.length === 1 && args[0] === "remote" ? "" : "");
 const CANONICAL_URL = "https://github.com/PocketDecks/pokemon-tcg-pocket-tier-list.git\n";
 
 const gitWith = (versionFile: string | null): PremiumGitRunner => (args) => {
@@ -64,7 +65,6 @@ describe("validate:refresh entry point", () => {
   });
 
   it("stops when no remote points at the canonical repository", () => {
-    const git: PremiumGitRunner = (args) => (args.length === 1 && args[0] === "remote" ? "" : "");
     const { code, errors, validate } = run([], { git });
 
     expect(code).toBe(1);

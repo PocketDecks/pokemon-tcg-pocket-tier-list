@@ -7,6 +7,8 @@ import { createCanvas } from "canvas";
 import { stageOgImages } from "../utils/generate-og-images";
 import { renameWithRetry } from "../utils/rename-with-retry";
 
+const tempStagingDirs = (): string[] =>
+      fs.readdirSync(os.tmpdir()).filter((name) => name.startsWith("og-stage-")).sort();
 const PNG_SIGNATURE = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
 const ONE_PIXEL_PNG = Buffer.from(
   "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=",
@@ -239,8 +241,6 @@ describe("stageOgImages", () => {
   });
 
   it("stages beside the target and leaves the OS temp directory alone", async () => {
-    const tempStagingDirs = (): string[] =>
-      fs.readdirSync(os.tmpdir()).filter((name) => name.startsWith("og-stage-")).sort();
     const tempBefore = tempStagingDirs();
     const staged = await stageOgImages([
       { slug: "deck-a", name: "Charizard ex", iconUrls: [fixtureUrl] },

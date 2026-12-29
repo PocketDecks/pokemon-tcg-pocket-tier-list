@@ -16,6 +16,10 @@ import AdBlockerNotice from "../AdBlockerNotice";
 import i18n from "../../i18n";
 import { resetPageDraw } from "../../ads/adblock-draw";
 
+const clickWithoutAct = async (element: HTMLElement) => {
+      element.click();
+      await new Promise((resolve) => { setTimeout(resolve, 120); });
+    };
 const state = vi.hoisted(() => ({ blocked: true }));
 
 vi.mock("../../ads/useAdsState", () => ({
@@ -147,10 +151,6 @@ describe("the notice's draw survives uncommitted and repeated renders", () => {
     // transition never completes and the notice must neither change nor
     // redraw. The click runs outside act on purpose: act would force the
     // suspended transition to commit, which the real browser never does.
-    const clickWithoutAct = async (element: HTMLElement) => {
-      element.click();
-      await new Promise((resolve) => { setTimeout(resolve, 120); });
-    };
     await clickWithoutAct(screen.getByText("to the tier list"));
     expect(drawOf()).toBe("0:shiny");
     expect(randomCalls.length).toBe(callsBefore);

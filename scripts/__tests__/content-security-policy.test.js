@@ -1,3 +1,7 @@
+const cacheRule = (source, value, key = "Cache-Control") => ({
+    source,
+    headers: [{ key, value }],
+  });
 const test = require("node:test");
 const assert = require("node:assert");
 const fs = require("node:fs");
@@ -96,10 +100,6 @@ test("uses a hash-trusted bootstrap and strict-dynamic for the application", () 
 });
 
 test("matches ordered Firebase cache rules with exact, wildcard, brace and extglob sources", () => {
-  const cacheRule = (source, value) => ({
-    source,
-    headers: [{ key: "Cache-Control", value }],
-  });
   const rules = [
     cacheRule("**", "global"),
     cacheRule("app.js", "exact"),
@@ -117,10 +117,6 @@ test("matches ordered Firebase cache rules with exact, wildcard, brace and extgl
 });
 
 test("matches Firebase negated globs, negative extglobs and regular-expression sources", () => {
-  const cacheRule = (source, value) => ({
-    source,
-    headers: [{ key: "Cache-Control", value }],
-  });
   const rules = [
     cacheRule("**", "global"),
     cacheRule("!/@(js|css)/**", "outside js and css"),
@@ -142,10 +138,6 @@ test("matches Firebase negated globs, negative extglobs and regular-expression s
 });
 
 test("rejects later unsafe app-entry cache overrides but honours unrelated and restored rules", () => {
-  const cacheRule = (source, value, key = "Cache-Control") => ({
-    source,
-    headers: [{ key, value }],
-  });
   const assertAppEntryNoCache = (rules) => assert.equal(
     cacheControlFor(rules, "/app.js"),
     "no-cache"

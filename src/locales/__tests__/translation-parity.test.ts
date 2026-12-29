@@ -15,6 +15,15 @@ import enSeo from "../en_seo.json";
 import jaSeo from "../ja_seo.json";
 import { isJsonObject, type JsonObject } from "../../app/json";
 
+const withoutOldSubscriptionLabel = (localeData: unknown) => {
+    const copy = structuredClone(localeData) as {
+      feedback?: { categories?: Record<string, string> };
+    };
+    if (copy.feedback?.categories) delete copy.feedback.categories.stripe;
+    return copy;
+  };
+const readStats = (localeData: LocaleData, key: string): string =>
+    (localeData.statistics as Record<string, string>)[key];
 const locales: Record<string, JsonObject> = {
   en,
   de,
@@ -85,13 +94,6 @@ describe("translation key parity", () => {
     }
   });
 
-  const withoutOldSubscriptionLabel = (localeData: unknown) => {
-    const copy = structuredClone(localeData) as {
-      feedback?: { categories?: Record<string, string> };
-    };
-    if (copy.feedback?.categories) delete copy.feedback.categories.stripe;
-    return copy;
-  };
 
   it("names Stripe in the old subscription feedback label of every locale", () => {
     for (const [path, localeData] of Object.entries(locales)) {
@@ -280,8 +282,6 @@ describe("plural families", () => {
 });
 
 describe("statistics matrix labels", () => {
-  const readStats = (localeData: LocaleData, key: string): string =>
-    (localeData.statistics as Record<string, string>)[key];
 
   it.each(Object.entries(locales).filter(([locale]) => locale !== "en"))(
     "%s labels the archetype column in its own words",

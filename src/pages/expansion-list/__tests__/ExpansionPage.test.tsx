@@ -18,19 +18,22 @@ import { useMarkContentReady } from "../../../ads/ContentReadyContext";
 import { cardThumbUrl } from "../../../app/deck-thumb";
 
 const fixtures = vi.hoisted(() => {
-  const card = (id: string, name: string) => ({
-    id,
-    name,
+  const baseCard = {
     rarity: "Common",
     pack: "Test",
     type: "Pokemon",
     supertype: "Pokemon",
     health: 100,
     stage: "Basic",
-    image: `/cards/${id}.webp`,
     ex: false,
     set: "c1",
     deckBuilderNr: 1,
+  };
+  const card = (id: string, name: string) => ({
+    ...baseCard,
+    id,
+    name,
+    image: `/cards/${id}.webp`,
   });
   const higher = card("c1-001", "Higher");
   const lower = card("c1-002", "Lower");
@@ -39,7 +42,8 @@ const fixtures = vi.hoisted(() => {
   const greninja = inA1("a1-089", "Greninja", "Charizard");
   const mewtwoCard = inA1("a1-050", "Mewtwo Card", "Mewtwo");
   const sharedCard = inA1("a1-200", "Shared Card", "Shared(Genetic Apex)");
-  const list = (cards: unknown[]) => ({ cards, score: 1, strength: 1, energyIds: [], deckCode: null });
+  const baseList = { score: 1, strength: 1, energyIds: [], deckCode: null };
+  const list = (cards: unknown[]) => ({ ...baseList, cards });
   const deck = {
     id: "mega-lucario-ex-c1-001",
     name: "mega-lucario-ex-c1-001",

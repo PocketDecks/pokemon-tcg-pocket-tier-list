@@ -4,6 +4,10 @@ import { expectTypeOf, vi } from "vitest";
 import { lockFileFor, SyncResult, withStoreLock } from "../utils/store-lock";
 import { useStoreLockFixture, liveForeignPid, thrownError, thrownMessage, runInWorker } from "./store-lock-fixture";
 
+const lateCallback = async () => {
+      await Promise.resolve();
+      throw new Error("late failure");
+    };
 describe("withStoreLock", () => {
   const fixture = useStoreLockFixture();
 
@@ -39,10 +43,6 @@ describe("withStoreLock", () => {
   it("keeps a late rejection from a promise-returning callback from becoming unhandled", async () => {
     const unhandled = vi.fn();
     const consoleError = vi.spyOn(console, "error").mockImplementation(() => undefined);
-    const lateCallback = async () => {
-      await Promise.resolve();
-      throw new Error("late failure");
-    };
     process.on("unhandledRejection", unhandled);
     try {
       expect(() => withStoreLock<unknown>(fixture.store, lateCallback)).toThrow(TypeError);

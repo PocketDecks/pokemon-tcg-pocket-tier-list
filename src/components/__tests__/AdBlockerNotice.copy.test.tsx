@@ -23,6 +23,8 @@ import ro from "../../locales/ro_translation.json";
 import zhCN from "../../locales/zh-CN_translation.json";
 import zhTW from "../../locales/zh-TW_translation.json";
 
+const noop = () => {};
+
 const state = vi.hoisted(() => ({
   useReal: true,
   blocked: true,
@@ -423,7 +425,7 @@ describe("shiny actions", () => {
     // the request is held open so the assertions run against the pending
     // state, not against a feed that has already resolved
     const { fetchBestDecks } = await import("../../app/deck-payload");
-    let releaseRanking: (value: unknown[]) => void = () => {};
+    let releaseRanking: (value: unknown[]) => void = noop;
     const pending = new Promise<unknown[]>((resolve) => {
       releaseRanking = resolve;
     });

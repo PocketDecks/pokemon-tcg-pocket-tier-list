@@ -14,6 +14,27 @@ import i18n from "../../../i18n";
 import { isStyleRule } from "../../../test-utils/css-rules";
 import { SwapLabel, SwapName } from "../deck-page.styles";
 
+const Probe = () => {
+      const { canUndo, undoMissing } = useContext(MissingContext);
+      const fired = useRef(false);
+      useEffect(() => {
+        if (fired.current || !canUndo) return;
+        fired.current = true;
+        undoMissing();
+      }, [canUndo, undoMissing]);
+      return <button type="button" onClick={undoMissing}>undo</button>;
+    };
+const assertNoTransportDom = (section: HTMLElement) => {
+      // the section must contain no transport-capable DOM: no scripts, no
+      // pixel images, no frames and no tracking-shaped attributes
+      expect(section.querySelectorAll("script")).toHaveLength(0);
+      expect(section.querySelectorAll("img")).toHaveLength(0);
+      expect(section.querySelectorAll("iframe")).toHaveLength(0);
+      for (const el of section.querySelectorAll("*")) {
+        const attrs = [...el.attributes].map((a) => a.name);
+        expect(attrs.some((n) => /pixel|analytics|beacon|track/i.test(n))).toBe(false);
+      }
+    };
 const CHARMANDER = "a1-033";
 const CHARMANDER_ALT = "b2b-007";
 const HOOPA = "b4-103";
@@ -337,16 +358,6 @@ describe("deck missing section (T06)", () => {
     // clears that dead batch, keeps the marks, and a second undo removes them
     window.localStorage.setItem("pd-missing-v1", JSON.stringify([CHARMANDER, CHARMANDER]));
     window.localStorage.setItem("pd-missing-history-v1", JSON.stringify([["zz-999"]]));
-    const Probe = () => {
-      const { canUndo, undoMissing } = useContext(MissingContext);
-      const fired = useRef(false);
-      useEffect(() => {
-        if (fired.current || !canUndo) return;
-        fired.current = true;
-        undoMissing();
-      }, [canUndo, undoMissing]);
-      return <button type="button" onClick={undoMissing}>undo</button>;
-    };
     render(
       <MissingContextProvider>
         <Probe />
@@ -449,17 +460,6 @@ describe("deck missing section (T06)", () => {
       throw new Error("transport must not be used");
     });
     const send = "sendBeacon" in navigator ? vi.spyOn(navigator, "sendBeacon").mockImplementation(() => true) : null;
-    const assertNoTransportDom = (section: HTMLElement) => {
-      // the section must contain no transport-capable DOM: no scripts, no
-      // pixel images, no frames and no tracking-shaped attributes
-      expect(section.querySelectorAll("script")).toHaveLength(0);
-      expect(section.querySelectorAll("img")).toHaveLength(0);
-      expect(section.querySelectorAll("iframe")).toHaveLength(0);
-      for (const el of section.querySelectorAll("*")) {
-        const attrs = [...el.attributes].map((a) => a.name);
-        expect(attrs.some((n) => /pixel|analytics|beacon|track/i.test(n))).toBe(false);
-      }
-    };
     const first = renderSection([CHARMANDER], [CHARMANDER]);
     await waitFor(() => expect(first.getByTestId("deck-missing-section")).toBeTruthy());
     assertNoTransportDom(first.getByTestId("deck-missing-section"));

@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { addCalendarMonths, monthKey, monthsForPayment, parseAmountPence } from "../src/months";
 
+const add = (iso: string, months: number) =>
+    addCalendarMonths(new Date(iso), months).toISOString();
 describe("parseAmountPence", () => {
   it("converts decimal strings to pence", () => {
     expect(parseAmountPence("5.00")).toBe(500);
@@ -36,8 +38,6 @@ describe("monthsForPayment", () => {
 });
 
 describe("addCalendarMonths", () => {
-  const add = (iso: string, months: number) =>
-    addCalendarMonths(new Date(iso), months).toISOString();
 
   it("adds whole calendar months", () => {
     expect(add("2026-11-08T12:00:00.000Z", 5)).toBe("2027-04-08T12:00:00.000Z");

@@ -4,6 +4,18 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { DecksProvider, sanitiseMatchupData, useDecks, useMatchups } from "../DecksContext";
 import rawCards from "../../app/__fixtures__/cards.json";
 
+const renderMatchups = () =>
+    render(
+      <QueryClientProvider
+        client={
+          new QueryClient({
+            defaultOptions: { queries: { retry: false, retryDelay: 0 } },
+          })
+        }
+      >
+        <MatchupsProbe />
+      </QueryClientProvider>
+    );
 // The only dependency that reaches for Firebase.
 vi.mock("../../app/use-is-premium", () => ({
   
@@ -421,18 +433,6 @@ describe("useMatchups", () => {
     vi.restoreAllMocks();
   });
 
-  const renderMatchups = () =>
-    render(
-      <QueryClientProvider
-        client={
-          new QueryClient({
-            defaultOptions: { queries: { retry: false, retryDelay: 0 } },
-          })
-        }
-      >
-        <MatchupsProbe />
-      </QueryClientProvider>
-    );
 
   it("returns the matchup map from its query", async () => {
     vi.spyOn(global, "fetch").mockImplementation(() =>

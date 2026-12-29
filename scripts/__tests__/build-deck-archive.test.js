@@ -1,3 +1,4 @@
+const deck = (percentOfGames) => ({ name: "Alpha-B1-001", lists: [{ cards: ["2:b1-001"] }], percentOfGames });
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
@@ -174,7 +175,6 @@ test("hub file checks report missing, stale and orphan files", () => {
 
 test("a peak measured outside the sighting range is ignored", () => {
   const ranges = new Map([["alpha-b1-001", { firstSeen: "2026-10-30", lastSeen: "2026-11-02" }]]);
-  const deck = (percentOfGames) => ({ name: "Alpha-B1-001", lists: [{ cards: ["2:b1-001"] }], percentOfGames });
   const state = variantStateFromSnapshots(
     [
       { date: "2026-11-02", decks: [deck(0.05)] },

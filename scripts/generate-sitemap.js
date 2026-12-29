@@ -33,6 +33,15 @@ const expansionRoutes = (expansions, decks) => {
     .map((expansion) => `/expansion-list/${expansion.id}`);
 };
 
+const alternateLines = (route) =>
+  [
+    ...localesFor(route).map(
+      (locale) =>
+        `      <xhtml:link rel="alternate" hreflang="${escapeXml(locale)}" href="${escapeXml(urlFor(locale, route))}" />`
+    ),
+    `      <xhtml:link rel="alternate" hreflang="x-default" href="${escapeXml(urlFor(DEFAULT_LOCALE, route))}" />`,
+  ].join("\n");
+
 const buildSitemap = ({ decks, staticRoutes = STATIC_ROUTES, archive = [], expansions = [], lastmod }) => {
   const grouped = new Map(archive.map((entry) => [entry.hub, []]));
   for (const entry of archive) grouped.get(entry.hub).push(entry);
@@ -46,15 +55,6 @@ const buildSitemap = ({ decks, staticRoutes = STATIC_ROUTES, archive = [], expan
     ...decks.map((deck) => `/deck/${deckSlug(deck.name)}`),
     ...hubRoutes,
   ];
-
-  const alternateLines = (route) =>
-    [
-      ...localesFor(route).map(
-        (locale) =>
-          `      <xhtml:link rel="alternate" hreflang="${escapeXml(locale)}" href="${escapeXml(urlFor(locale, route))}" />`
-      ),
-      `      <xhtml:link rel="alternate" hreflang="x-default" href="${escapeXml(urlFor(DEFAULT_LOCALE, route))}" />`,
-    ].join("\n");
 
   const urlEntries = baseRoutes
     .flatMap((route) => localesFor(route).map((locale) => ({ route, locale })))

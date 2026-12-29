@@ -18,6 +18,8 @@ import {
 import { inspectMainPremiumVersion, readPremiumVersionAtRef } from "../utils/premium-files";
 import { isDocumentMap, type DocumentValue } from "../utils/document-value";
 
+const noop = () => {};
+
 const premiumPayloads = (): Record<string, string> =>
   Object.fromEntries(PREMIUM_ARTEFACT_NAMES.map((name) => [name, `{"name":"${name}"}`]));
 
@@ -105,7 +107,7 @@ const fakeFilesDb = (
 };
 
 const deferred = (): { promise: Promise<void>; resolve: () => void } => {
-  let resolve = () => {};
+  let resolve = noop;
   const promise = new Promise<void>((done) => {
     resolve = done;
   });

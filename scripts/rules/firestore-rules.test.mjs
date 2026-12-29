@@ -8,6 +8,32 @@ import { Timestamp, collection, deleteDoc, doc, getDoc, serverTimestamp, setDoc,
 
 import { ENTITLEMENT_COLLECTION } from "../entitlement-contract.mjs";
 
+const submit = (db, uid, overrides = {}) => {
+    const batch = writeBatch(db);
+    const feedback = doc(collection(db, "feedback"));
+    batch.set(feedback, message(uid, overrides));
+    batch.set(doc(db, "feedbackThrottle", uid), { lastAt: serverTimestamp(), feedbackId: feedback.id });
+    return batch.commit();
+  };
+const google = (uid, token = {}) =>
+    env
+      .authenticatedContext(uid, {
+        email: `${uid}@example.com`,
+        email_verified: true,
+        firebase: { sign_in_provider: "google.com" },
+        ...token,
+      })
+      .firestore();
+const message = (uid, overrides = {}) => ({
+    uid,
+    email: `${uid}@example.com`,
+    category: "idea",
+    message: "A message long enough",
+    contactOk: true,
+    page: "",
+    createdAt: serverTimestamp(),
+    ...overrides,
+  });
 const rules = readFileSync(new URL("../../firestore.rules", import.meta.url), "utf8");
 
 let env;
@@ -166,32 +192,6 @@ describe("premiumData/**", () => {
 
 describe("feedback", () => {
   // The same batch src/app/feedback-api.ts commits.
-  const google = (uid, token = {}) =>
-    env
-      .authenticatedContext(uid, {
-        email: `${uid}@example.com`,
-        email_verified: true,
-        firebase: { sign_in_provider: "google.com" },
-        ...token,
-      })
-      .firestore();
-  const message = (uid, overrides = {}) => ({
-    uid,
-    email: `${uid}@example.com`,
-    category: "idea",
-    message: "A message long enough",
-    contactOk: true,
-    page: "",
-    createdAt: serverTimestamp(),
-    ...overrides,
-  });
-  const submit = (db, uid, overrides = {}) => {
-    const batch = writeBatch(db);
-    const feedback = doc(collection(db, "feedback"));
-    batch.set(feedback, message(uid, overrides));
-    batch.set(doc(db, "feedbackThrottle", uid), { lastAt: serverTimestamp(), feedbackId: feedback.id });
-    return batch.commit();
-  };
 
   test("a Google user can send one message as themselves", async () => {
     await assertSucceeds(submit(google("alice"), "alice"));

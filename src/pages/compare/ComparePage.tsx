@@ -114,6 +114,23 @@ const DeckPanel = ({ deck, name, tier, label, controlId, options, href, onChange
   );
 };
 
+const diffRow = (entry: ComparedCard, counts: string) => (
+  <CardRow key={entry.card.id}>
+    <CardThumb
+      src={cardThumbUrl(entry.card.id, THUMB_WIDTH)}
+      srcSet={cardThumbSrcSet(entry.card.id)}
+      sizes="24px"
+      width={THUMB_WIDTH}
+      height={cardThumbHeight(THUMB_WIDTH)}
+      alt=""
+      loading="lazy"
+      onError={onDeckThumbError(entry.card.image)}
+    />
+    <CountBadge>{counts}</CountBadge>
+    <span>{entry.card.name}</span>
+  </CardRow>
+);
+
 const ComparePage = () => {
   const { t } = useTranslation();
   const { theme } = useTheme();
@@ -361,22 +378,6 @@ const ComparePage = () => {
 
 
 
-  const diffRow = (entry: ComparedCard, counts: string) => (
-    <CardRow key={entry.card.id}>
-      <CardThumb
-        src={cardThumbUrl(entry.card.id, THUMB_WIDTH)}
-        srcSet={cardThumbSrcSet(entry.card.id)}
-        sizes="24px"
-        width={THUMB_WIDTH}
-        height={cardThumbHeight(THUMB_WIDTH)}
-        alt=""
-        loading="lazy"
-        onError={onDeckThumbError(entry.card.image)}
-      />
-      <CountBadge>{counts}</CountBadge>
-      <span>{entry.card.name}</span>
-    </CardRow>
-  );
 
   return (
     <>

@@ -4,6 +4,15 @@ import { windowArtefacts } from "./window-fixture";
 import { Deck } from "../utils/types";
 import { EXPANSION_RELEASE_DATE } from "../settings";
 
+const day = (days: number) =>
+      new Date(EXPANSION_RELEASE_DATE.getTime() + (days - 1) * 24 * 60 * 60 * 1000)
+        .toISOString()
+        .slice(0, 10);
+const games = (w: (typeof WINDOW_IDS)[number]) =>
+      windowArtefacts(spread, w, TODAY).metaShare.decks.reduce(
+        (sum, entry) => sum + entry.windowGames,
+        0
+      );
 const TODAY = new Date("2026-10-10T12:00:00Z");
 
 const CARD = { name: "Bulbasaur", count: 2, set: "A1", number: "1" };
@@ -117,10 +126,6 @@ describe("buildWindowArtefacts flat weighting", () => {
   });
 
   it("advances scores when the latest data date advances", () => {
-    const day = (days: number) =>
-      new Date(EXPANSION_RELEASE_DATE.getTime() + (days - 1) * 24 * 60 * 60 * 1000)
-        .toISOString()
-        .slice(0, 10);
     const runDate = new Date(EXPANSION_RELEASE_DATE.getTime() + 14 * 24 * 60 * 60 * 1000);
     const scoreAt = (days: number) =>
       windowArtefacts(
@@ -164,21 +169,22 @@ describe("buildWindowArtefacts empty window", () => {
   });
 });
 
+const spread = [
+  makeDeck({ id: "a1", name: "Alpha", date: "2026-10-10", winCount: 40, totalGames: 40, wins: Array(40).fill("Beta") }),
+  makeDeck({ id: "a2", name: "Alpha", date: "2026-09-20", winCount: 40, totalGames: 40, wins: Array(40).fill("Gamma") }),
+  makeDeck({ id: "b1", name: "Beta", date: "2026-10-05", winCount: 40, totalGames: 40, wins: Array(40).fill("Alpha") }),
+  makeDeck({ id: "b2", name: "Beta", date: "2026-09-15", winCount: 40, totalGames: 40, wins: Array(40).fill("Gamma") }),
+  makeDeck({ id: "g1", name: "Gamma", date: "2026-10-08", winCount: 40, totalGames: 40, wins: Array(40).fill("Alpha") }),
+  makeDeck({ id: "g2", name: "Gamma", date: "2026-09-25", winCount: 40, totalGames: 40, wins: Array(40).fill("Beta") }),
+  // Older than 30 days, so only the all-time window keeps it.
+  makeDeck({ id: "d1", name: "Delta", date: "2026-08-20", winCount: 40, totalGames: 40, wins: Array(40).fill("Alpha") }),
+  makeDeck({ id: "d2", name: "Delta", date: "2026-08-25", winCount: 40, totalGames: 40, wins: Array(40).fill("Beta") }),
+];
+
 describe("buildWindowArtefacts across windows", () => {
   // A three-archetype field with games spread over a month: the 10d window
   // drops the oldest, the 30d and all-time windows keep it. Enough games per
   // archetype to clear MIN_ARCHETYPE_QUALIFIED_GAMES in every window.
-  const spread = [
-    makeDeck({ id: "a1", name: "Alpha", date: "2026-10-10", winCount: 40, totalGames: 40, wins: Array(40).fill("Beta") }),
-    makeDeck({ id: "a2", name: "Alpha", date: "2026-09-20", winCount: 40, totalGames: 40, wins: Array(40).fill("Gamma") }),
-    makeDeck({ id: "b1", name: "Beta", date: "2026-10-05", winCount: 40, totalGames: 40, wins: Array(40).fill("Alpha") }),
-    makeDeck({ id: "b2", name: "Beta", date: "2026-09-15", winCount: 40, totalGames: 40, wins: Array(40).fill("Gamma") }),
-    makeDeck({ id: "g1", name: "Gamma", date: "2026-10-08", winCount: 40, totalGames: 40, wins: Array(40).fill("Alpha") }),
-    makeDeck({ id: "g2", name: "Gamma", date: "2026-09-25", winCount: 40, totalGames: 40, wins: Array(40).fill("Beta") }),
-    // Older than 30 days, so only the all-time window keeps it.
-    makeDeck({ id: "d1", name: "Delta", date: "2026-08-20", winCount: 40, totalGames: 40, wins: Array(40).fill("Alpha") }),
-    makeDeck({ id: "d2", name: "Delta", date: "2026-08-25", winCount: 40, totalGames: 40, wins: Array(40).fill("Beta") }),
-  ];
 
   it("scores a finite Power Score and positive games in every window", () => {
     for (const w of WINDOW_IDS) {
@@ -197,11 +203,6 @@ describe("buildWindowArtefacts across windows", () => {
   });
 
   it("carries fewer games in the shorter window", () => {
-    const games = (w: (typeof WINDOW_IDS)[number]) =>
-      windowArtefacts(spread, w, TODAY).metaShare.decks.reduce(
-        (sum, entry) => sum + entry.windowGames,
-        0
-      );
 
     expect(games("10d")).toBeLessThan(games("30d"));
     expect(games("30d")).toBeLessThan(games("all"));

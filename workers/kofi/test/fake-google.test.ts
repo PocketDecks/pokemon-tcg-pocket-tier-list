@@ -3,6 +3,7 @@ import { parseServiceAccount, signJwt } from "../src/google-auth";
 import { createFakeGoogle } from "./fake-google";
 import { generateTestKeys, serviceAccountJson, type TestKeys } from "./keys";
 
+const setup = () => createFakeGoogle({ publicKey: keys.publicKey, now: () => NOW_MS });
 const NOW_MS = 1_800_000_000_000;
 const TOKEN_URI = "https://oauth2.googleapis.com/token";
 const SCOPES = [
@@ -73,7 +74,6 @@ const claimsAt = (iat: number, lifetime: number) => ({
 });
 
 describe("fake token endpoint", () => {
-  const setup = () => createFakeGoogle({ publicKey: keys.publicKey, now: () => NOW_MS });
 
   it("accepts an assertion issued now for one hour", async () => {
     const account = parseServiceAccount(serviceAccountJson(keys.privateKeyPem));

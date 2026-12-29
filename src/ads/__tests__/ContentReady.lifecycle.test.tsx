@@ -6,6 +6,27 @@ import { ContentReadyProvider, useMarkContentReady } from "../ContentReadyContex
 import useAdsState from "../useAdsState";
 import { Layout } from "../../App";
 
+const tree2 = (ready: boolean) => (
+      <MemoryRouter initialEntries={["/cards-list"]}>
+        <ContentReadyProvider>
+          <ReadyOwner ready={ready} />
+          <Ads />
+        </ContentReadyProvider>
+      </MemoryRouter>
+    );
+const Owner = ({ name }: { name: string }) => {
+      useMarkContentReady(true);
+      return <span>{name}</span>;
+    };
+const tree = (showOldOwner: boolean, showNewOwner: boolean) => (
+      <MemoryRouter initialEntries={["/cards-list"]}>
+        <ContentReadyProvider>
+          {showOldOwner && <Owner key="old" name="old" />}
+          {showNewOwner && <Owner key="new" name="new" />}
+          <Ads />
+        </ContentReadyProvider>
+      </MemoryRouter>
+    );
 const fault = vi.hoisted(() => ({ reached: vi.fn() }));
 const i18n = vi.hoisted(() => ({ language: "en", changeLanguage: vi.fn() }));
 const originalGpcDescriptor = Object.getOwnPropertyDescriptor(navigator, "globalPrivacyControl");
@@ -68,36 +89,15 @@ afterEach(() => {
 
 describe("content readiness ownership", () => {
   it("clears ads when the active owner becomes unready", () => {
-    const tree = (ready: boolean) => (
-      <MemoryRouter initialEntries={["/cards-list"]}>
-        <ContentReadyProvider>
-          <ReadyOwner ready={ready} />
-          <Ads />
-        </ContentReadyProvider>
-      </MemoryRouter>
-    );
-    const { rerender } = render(tree(true));
+    const { rerender } = render(tree2(true));
     expect(screen.getByTestId("ads")).toHaveTextContent("true");
 
-    rerender(tree(false));
+    rerender(tree2(false));
 
     expect(screen.getByTestId("ads")).toHaveTextContent("false");
   });
 
   it("does not let an older owner's cleanup clear a newer owner on the same path", () => {
-    const Owner = ({ name }: { name: string }) => {
-      useMarkContentReady(true);
-      return <span>{name}</span>;
-    };
-    const tree = (showOldOwner: boolean, showNewOwner: boolean) => (
-      <MemoryRouter initialEntries={["/cards-list"]}>
-        <ContentReadyProvider>
-          {showOldOwner && <Owner key="old" name="old" />}
-          {showNewOwner && <Owner key="new" name="new" />}
-          <Ads />
-        </ContentReadyProvider>
-      </MemoryRouter>
-    );
     const { rerender } = render(tree(true, false));
     rerender(tree(true, true));
     expect(screen.getByTestId("ads")).toHaveTextContent("true");

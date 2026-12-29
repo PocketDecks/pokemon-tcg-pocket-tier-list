@@ -5,13 +5,14 @@ type ExpansionFixture = Omit<Partial<ExpansionType>, "packs"> & {
   packs?: Partial<PackType>[];
 };
 
+const pack = (value: Partial<PackType>): PackType => ({
+  ...ALL_EXPANSIONS[0].packs[0],
+    image_png: null,
+  ...value,
+});
+
 export const expansionFixture = ({ packs = ALL_EXPANSIONS[0].packs, ...fields }: ExpansionFixture): ExpansionType => {
   const [first, ...rest] = packs;
   if (!first) throw new Error("An expansion fixture needs a pack");
-  const pack = (value: Partial<PackType>): PackType => ({
-    ...ALL_EXPANSIONS[0].packs[0],
-    image_png: null,
-    ...value,
-  });
   return { ...ALL_EXPANSIONS[0], ...fields, packs: [pack(first), ...rest.map(pack)] };
 };

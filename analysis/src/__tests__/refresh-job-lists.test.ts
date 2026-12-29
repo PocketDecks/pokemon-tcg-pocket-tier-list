@@ -8,6 +8,11 @@ import { buildRunFiles } from "../utils/build-run-files";
 import { PREMIUM_DIR, PREMIUM_ARTEFACT_NAMES } from "../utils/premium-artefacts";
 import { REFRESH_OUTPUT_FILES, REFRESH_OUTPUT_TREES } from "../../scripts/refresh-outputs";
 
+const artefact = (): WindowArtefacts => ({
+    bestDecks: [],
+    metaShare: { generatedAt: "", windowDays: null, decks: [] },
+    matchupData: {},
+  });
 const job = fs.readFileSync(
   path.join(__dirname, "../../../docs/how-to/running-the-scheduled-refresh.md"),
   "utf8"
@@ -15,11 +20,6 @@ const job = fs.readFileSync(
 const premiumGuide = fs.readFileSync(path.join(__dirname, "../../../docs/how-to/publish-premium-data.md"), "utf8");
 
 const writeArtefactKeys = (): string[] => {
-  const artefact = (): WindowArtefacts => ({
-    bestDecks: [],
-    metaShare: { generatedAt: "", windowDays: null, decks: [] },
-    matchupData: {},
-  });
   const artefacts: Parameters<typeof buildRunFiles>[0]["artefacts"] = {
     "10d": artefact(),
     "20d": artefact(),

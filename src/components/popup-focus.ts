@@ -1,5 +1,12 @@
 import { isElement, isHtmlElement, isNode } from "./dom-guards";
 
+const remember = (event: PointerEvent) => {
+    const element =
+      isElement(event.target)
+        ? event.target.closest<HTMLElement>(FOCUSABLE_SELECTOR)
+        : null;
+    lastPressed = element ? { element, at: Date.now() } : null;
+  };
 const FOCUSABLE_SELECTOR = [
   "a[href]",
   "button:not([disabled])",
@@ -138,17 +145,22 @@ export const trapFocus = (dialog: HTMLElement, onEscape: () => void) => {
 
 const PRESS_WINDOW_MS = 1000;
 let lastPressed: { element: HTMLElement; at: number } | null = null;
+let pressSubscriberCount = 0;
 
 export const trackPresses = () => {
-  const remember = (event: PointerEvent) => {
-    const element =
-      isElement(event.target)
-        ? event.target.closest<HTMLElement>(FOCUSABLE_SELECTOR)
-        : null;
-    lastPressed = element ? { element, at: Date.now() } : null;
+  pressSubscriberCount += 1;
+  if (pressSubscriberCount === 1) {
+    document.addEventListener("pointerdown", remember, true);
+  }
+  let active = true;
+  return () => {
+    if (!active) return;
+    active = false;
+    pressSubscriberCount -= 1;
+    if (pressSubscriberCount === 0) {
+      document.removeEventListener("pointerdown", remember, true);
+    }
   };
-  document.addEventListener("pointerdown", remember, true);
-  return () => document.removeEventListener("pointerdown", remember, true);
 };
 
 // Safari does not focus a button when it is clicked, so the control under the

@@ -52,7 +52,6 @@ const disabledRules = {
   "typescript/consistent-type-imports": "off",
   "typescript/no-floating-promises": "off",
   "typescript/no-unsafe-type-assertion": "off",
-  "unicorn/consistent-function-scoping": "off",
   "unicorn/prefer-top-level-await": "off",} as const;
 
 export default defineConfig({
@@ -204,6 +203,7 @@ export default defineConfig({
     "unicorn/prefer-single-call": "error",
     "unicorn/prefer-string-raw": "error",
     "unicorn/prefer-string-replace-all": "error",
+    "unicorn/consistent-function-scoping": "error",
     "eslint/eqeqeq": ["error", "always", { "null": "ignore" }],
     "eslint/no-promise-executor-return": "error",
     "oxc/approx-constant": "error",

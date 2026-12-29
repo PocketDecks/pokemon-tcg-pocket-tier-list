@@ -1,11 +1,13 @@
 import { CONSENT_PENDING_ATTRIBUTE } from "../src/consent/consent-pending-keys.mjs";
 
 const acceptedButtons = (page) =>
-  page.evaluate(() =>
-    [...document.querySelectorAll("button")]
-      .filter((button) => /Accept All/i.test(button.textContent ?? ""))
-      .map((button, index) => index)
-  );
+  page.evaluate(() => {
+    const accepted = [];
+    for (const button of document.querySelectorAll("button")) {
+      if (/Accept All/i.test(button.textContent ?? "")) accepted.push(accepted.length);
+    }
+    return accepted;
+  });
 
 const hasAcceptButton = async (page) => (await acceptedButtons(page)).length > 0;
 

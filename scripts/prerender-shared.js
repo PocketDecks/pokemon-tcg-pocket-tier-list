@@ -133,11 +133,12 @@ const readTemplate = (html) => ({
   html,
   themeColor:
     html.match(/<meta\s+name=["']theme-color["']\s+content=["']([^"']*)["']/i)?.[1] ?? "#121210",
-  preloads: [...html.matchAll(/<link\b[^>]*>/gi)]
-    .map((match) => match[0])
-    .filter((tag) => /rel=["']modulepreload["']/i.test(tag))
-    .map((tag) => (tag.match(/href=["']([^"']*)["']/i) || [])[1])
-    .filter((href) => href !== undefined),
+  preloads: [...html.matchAll(/<link\b[^>]*>/gi)].flatMap((match) => {
+    const tag = match[0];
+    if (!/rel=["']modulepreload["']/i.test(tag)) return [];
+    const href = (tag.match(/href=["']([^"']*)["']/i) || [])[1];
+    return href !== undefined ? [href] : [];
+  }),
   scripts: [...html.matchAll(/<script\b[^>]*\bsrc=["']([^"']*)["'][^>]*>/gi)].map(
     (match) => match[1]
   ),

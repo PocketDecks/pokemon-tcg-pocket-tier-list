@@ -10,7 +10,7 @@ const decks = [
 
 describe("ranked decks", () => {
   it("treats a deck with a power score of 0 as ranked", () => {
-    expect(decks.filter(isRanked).map((deck) => deck.name)).toEqual(["a", "c", "d"]);
+    expect(decks.flatMap((deck) => (isRanked(deck) ? [deck.name] : []))).toEqual(["a", "c", "d"]);
     expect(rankedDecks(decks)).toHaveLength(3);
   });
 

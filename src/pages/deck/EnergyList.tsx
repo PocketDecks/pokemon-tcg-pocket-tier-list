@@ -47,9 +47,10 @@ const Icon = styled.img`
 
 const EnergyList = ({ energyIds }: { energyIds: number[] }) => {
   const { t } = useTranslation();
-  const energies = [...new Set(energyIds)]
-    .map((id) => ENERGIES[id])
-    .filter((energy): energy is { name: string; icon: string } => !!energy);
+  const energies = [...new Set(energyIds)].flatMap((id) => {
+    const energy = ENERGIES[id];
+    return energy ? [energy] : [];
+  });
 
   return (
     <List>

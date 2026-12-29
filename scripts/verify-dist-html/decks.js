@@ -4,9 +4,9 @@ const { EMPTY_ROOT, deckDetailEntries, premiumDeckSlugList } = require("./shared
 
 const emptyStyledTags = (dist) =>
   dist.htmlFiles().flatMap((entry) =>
-    [...dist.read(entry).matchAll(/<style\b[^>]*data-styled(?:=["'][^"']*["'])?[^>]*>([\s\S]*?)<\/style>/gi)]
-      .filter((match) => match[1].trim() === "")
-      .map(() => entry)
+    [...dist.read(entry).matchAll(/<style\b[^>]*data-styled(?:=["'][^"']*["'])?[^>]*>([\s\S]*?)<\/style>/gi)].flatMap(
+      (match) => (match[1].trim() === "" ? [entry] : [])
+    )
   );
 
 const BAKED_APP_STATE = ["data-app-visible", "data-consent-pending"];
@@ -14,8 +14,8 @@ const BAKED_APP_STATE = ["data-app-visible", "data-consent-pending"];
 const bakedAppState = (dist) =>
   dist.htmlFiles().flatMap((entry) => {
     const tag = dist.read(entry).match(/<html(?:\s[^>]*)?>/i)?.[0] ?? "";
-    return BAKED_APP_STATE.filter((name) => tag.includes(name)).map(
-      (name) => `${entry}: ${name}`
+    return BAKED_APP_STATE.flatMap((name) =>
+      tag.includes(name) ? [`${entry}: ${name}`] : []
     );
   });
 

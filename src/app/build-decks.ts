@@ -66,7 +66,7 @@ export const buildDecks = (
   };
 
   const decksFiltered = decks
-    .map((deck) => {
+    .flatMap((deck) => {
       const filteredLists = deck.lists
         .filter((list: PipelineDeckList) => {
           const unresolved = findUnresolvedCardIds(list.cards);
@@ -90,9 +90,8 @@ export const buildDecks = (
           )
         );
 
-      return { ...deck, lists: filteredLists };
+      return filteredLists.length > 0 ? [{ ...deck, lists: filteredLists }] : [];
     })
-    .filter((deck) => deck.lists.length > 0)
     .filter((deck) => canResolveIcon(deckNameToIconIds(deck.name)[0]))
     .sort((a, b) => b.percentOfGames - a.percentOfGames)
     .slice(0, deckAmount);

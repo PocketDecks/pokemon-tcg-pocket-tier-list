@@ -10,7 +10,10 @@ export const cardToCount = (card: string): number =>
 
 /** Cards and deck lists are versioned separately, so ids can fall out of step. */
 export const findUnresolvedCardIds = (cards: string[]): string[] =>
-  cards.map(cardToId).filter((id: string) => !CARDS_BY_ID.has(id));
+  cards.flatMap((card) => {
+    const id = cardToId(card);
+    return CARDS_BY_ID.has(id) ? [] : [id];
+  });
 
 /** Only for lists that passed findUnresolvedCardIds. */
 const cardOf = (card: string): CardType =>

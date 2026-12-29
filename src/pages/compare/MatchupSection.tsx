@@ -37,29 +37,26 @@ const coreName = (part: string): string =>
   part.replace(/^Mega\s+/i, "").replace(/\s+ex$/i, "").trim();
 
 export const buildProfilePoints = (rows: MatchupComparisonRow[]): RadarPoint[] => {
-  const profileRows = rows
-    .map((row, index) => ({ row, index }))
-    .filter(
-      (entry): entry is { row: MatchupComparisonRow & { a: WinRateSample; b: WinRateSample }; index: number } =>
-        entry.row.a !== null && entry.row.b !== null
-    );
+  const profileRows = rows.flatMap((row, index) =>
+    row.a !== null && row.b !== null ? [{ row, index, a: row.a, b: row.b }] : []
+  );
   const displayNames = profileRows.map((entry) => variantDisplayName(entry.row.opponent).split(" / "));
   const coreCounts = new Map<string, number>();
   for (const [first] of displayNames) {
     const core = coreName(first ?? "");
     coreCounts.set(core, (coreCounts.get(core) ?? 0) + 1);
   }
-  return profileRows.map(({ row, index }, position) => {
+  return profileRows.map(({ row, index, a, b }, position) => {
     const [first, second] = displayNames[position];
     const core = coreName(first ?? "");
     const label = (coreCounts.get(core) ?? 0) > 1 && second ? `${core}/${coreName(second)}` : core;
     return {
       label: `${index + 1} ${label}`,
       opponent: variantDisplayName(row.opponent),
-      a: Math.round(row.a.winRate * 100),
-      b: Math.round(row.b.winRate * 100),
-      aGames: row.a.games,
-      bGames: row.b.games,
+      a: Math.round(a.winRate * 100),
+      b: Math.round(b.winRate * 100),
+      aGames: a.games,
+      bGames: b.games,
       share: row.share === null ? null : percentText(row.share),
     };
   });

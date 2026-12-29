@@ -10,9 +10,11 @@ const openGraphIssues = (dist) =>
     const canonicals = head.match(CANONICAL_TAG) ?? [];
     if (canonicals.length === 0) return [];
     const metas = [...head.matchAll(/<meta\b[^>]*>/gi)].map((match) => match[0]);
-    const urls = metas
-      .filter((tag) => /\bproperty=["']og:url["']/i.test(tag))
-      .map((tag) => decodeXmlEntities(tag.match(/\bcontent=["']([^"']*)["']/i)?.[1] ?? ""));
+    const urls = metas.flatMap((tag) =>
+      /\bproperty=["']og:url["']/i.test(tag)
+        ? [decodeXmlEntities(tag.match(/\bcontent=["']([^"']*)["']/i)?.[1] ?? "")]
+        : []
+    );
     const titles = metas.filter((tag) => /\bproperty=["']og:title["']/i.test(tag));
     const images = metas.filter((tag) => /\bproperty=["']og:image["']/i.test(tag));
     const cards = metas.filter((tag) => /\bname=["']twitter:card["']/i.test(tag));

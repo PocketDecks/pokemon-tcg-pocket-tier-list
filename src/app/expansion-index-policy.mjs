@@ -12,7 +12,7 @@ export const expansionIndexPolicy = (expansions, decks) => {
     .sort((a, b) => b.release_date.localeCompare(a.release_date));
   const previous = ordered.find((expansion) => expansion.id !== newest?.id && hasEnoughCards(expansion)) ?? null;
   const indexable = new Set(
-    [newest, previous].filter((expansion) => expansion && hasEnoughCards(expansion)).map((expansion) => expansion.id)
+    [newest, previous].flatMap((expansion) => (expansion && hasEnoughCards(expansion) ? [expansion.id] : []))
   );
   return {
     newest,

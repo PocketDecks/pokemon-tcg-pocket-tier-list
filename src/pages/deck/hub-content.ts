@@ -151,12 +151,13 @@ export const similarDecks = (
   limit: number
 ): SimilarDeck[] =>
   decks
-    .filter((deck) => deckArchetypeSlug(deck.name) !== hub)
-    .map((deck) => ({
-      deck,
-      shared: new Set(deck.bestList.cards.map((card) => card.id).filter((id) => core.has(id))).size,
-    }))
-    .filter((entry) => entry.shared > 0)
+    .flatMap((deck) => {
+      if (deckArchetypeSlug(deck.name) === hub) return [];
+      const shared = new Set(
+        deck.bestList.cards.flatMap((card) => (core.has(card.id) ? [card.id] : []))
+      ).size;
+      return shared > 0 ? [{ deck, shared }] : [];
+    })
     .sort((a, b) => b.shared - a.shared || byText(a.deck.name, b.deck.name))
     .slice(0, limit);
 

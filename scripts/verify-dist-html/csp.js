@@ -13,10 +13,12 @@ const isExternalHost = (src) => {
 
 const externalScripts = (dist) =>
   dist.htmlFiles().flatMap((entry) => {
-    return [...dist.read(entry).matchAll(/<script\b[^>]*\bsrc=["']([^"']*)["'][^>]*>/gi)]
-      .map((match) => match[1])
-      .filter(isExternalHost)
-      .map((src) => `${entry}: ${src}`);
+    return [...dist.read(entry).matchAll(/<script\b[^>]*\bsrc=["']([^"']*)["'][^>]*>/gi)].flatMap(
+      (match) => {
+        const src = match[1];
+        return isExternalHost(src) ? [`${entry}: ${src}`] : [];
+      }
+    );
   });
 
 const cspHashIssues = (

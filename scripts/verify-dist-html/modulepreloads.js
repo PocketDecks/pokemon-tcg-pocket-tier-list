@@ -4,11 +4,12 @@ const { deckDetailEntries } = require("./shared");
 const { byCodeUnit } = require("../compare");
 
 const collectModulepreloads = (html) =>
-  [...html.matchAll(/<link\b[^>]*>/gi)]
-    .map((match) => match[0])
-    .filter((tag) => /rel=["']modulepreload["']/i.test(tag))
-    .map((tag) => (tag.match(/href=["']([^"']*)["']/i) || [])[1])
-    .filter((href) => href !== undefined);
+  [...html.matchAll(/<link\b[^>]*>/gi)].flatMap((match) => {
+    const tag = match[0];
+    if (!/rel=["']modulepreload["']/i.test(tag)) return [];
+    const href = (tag.match(/href=["']([^"']*)["']/i) || [])[1];
+    return href !== undefined ? [href] : [];
+  });
 
 const templateModulepreloads = (dist) => {
   const template = deckDetailEntries(dist)[0] ?? (dist.has("index.html") ? "index.html" : undefined);

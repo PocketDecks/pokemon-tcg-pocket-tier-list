@@ -45,11 +45,12 @@ export const oneSwapAlternatives = <L extends { cards: CardType[]; score: number
   limit: number
 ): { list: L; diff: ListDiff }[] =>
   lists
-    .map((list) => ({ list, diff: diffLists(bestList.cards, list.cards) }))
-    .filter(
-      ({ diff }) =>
-        new Set(diff.removed.map((c) => c.id)).size === 1 &&
+    .flatMap((list) => {
+      const diff = diffLists(bestList.cards, list.cards);
+      return new Set(diff.removed.map((c) => c.id)).size === 1 &&
         new Set(diff.added.map((c) => c.id)).size === 1
-    )
+        ? [{ list, diff }]
+        : [];
+    })
     .sort((a, b) => b.list.score - a.list.score)
     .slice(0, limit);

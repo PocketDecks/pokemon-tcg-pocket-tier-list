@@ -8,9 +8,8 @@ describe("EXPANSION_RELEASE_DATE", () => {
   const list = expansions as { id: string; release_date: string | null }[];
 
   it("matches the newest dated non-reprint expansion in the package", () => {
-    const expected = [...list]
-      .filter((e) => e.release_date && !EXCLUDED_SET_IDS.has(e.id))
-      .map((e) => e.release_date as string)
+    const expected = list
+      .flatMap((e) => (e.release_date && !EXCLUDED_SET_IDS.has(e.id) ? [e.release_date] : []))
       .sort()
       .pop();
 

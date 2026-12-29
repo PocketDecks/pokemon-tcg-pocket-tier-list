@@ -79,7 +79,7 @@ const getTournamentDecks = async (tournament: Tournament) => {
 
   const malformedRow = standings.findIndex((row) => !isRecord(row));
   if (malformedRow !== -1) {
-    const row = standings[malformedRow];
+    const row: unknown = standings[malformedRow];
     throw new LimitlessError(
       `Tournament ${tournament.id}: standings row ${malformedRow} was ${row === null ? "null" : typeof row}, expected an object`
     );

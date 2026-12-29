@@ -37,7 +37,9 @@ vi.mock("../../../app/use-meta-window", () => ({
 }));
 
 vi.mock("../../../ads/ContentReadyContext", () => ({
-  useMarkContentReady: (ready: boolean) => readiness.markContentReady(ready),
+  useMarkContentReady: (ready: boolean) => {
+    readiness.markContentReady(ready);
+  },
 }));
 
 vi.mock("../../not-found/NotFoundPage", () => ({

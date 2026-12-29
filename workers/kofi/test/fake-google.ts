@@ -52,8 +52,14 @@ const fromBase64Url = (segment: string): Uint8Array => {
   return Uint8Array.from(binary, (char) => char.charCodeAt(0));
 };
 
-const decodeJson = (segment: string): Record<string, unknown> =>
-  JSON.parse(new TextDecoder().decode(fromBase64Url(segment)));
+const isRecord = (value: unknown): value is Record<string, unknown> =>
+  typeof value === "object" && value !== null && !Array.isArray(value);
+
+const decodeJson = (segment: string): Record<string, unknown> => {
+  const value: unknown = JSON.parse(new TextDecoder().decode(fromBase64Url(segment)));
+  if (!isRecord(value)) throw new Error("JWT segment is not a JSON object");
+  return value;
+};
 
 interface TransformWrite {
   document: string;
@@ -236,7 +242,7 @@ export const createFakeGoogle = (options: FakeGoogleOptions) => {
     const method = init?.method ?? "GET";
     const headers = new Headers(init?.headers);
     const raw = init?.body;
-    const body = typeof raw === "string" && raw.startsWith("{") ? JSON.parse(raw) : raw;
+    const body: unknown = typeof raw === "string" && raw.startsWith("{") ? JSON.parse(raw) : raw;
     calls.push({ method, url, body, authorization: headers.get("authorization") });
 
     if (url === tokenUri && method === "POST") return exchangeToken(raw, headers);

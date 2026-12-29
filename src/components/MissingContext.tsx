@@ -30,7 +30,7 @@ const loadMissing = (): string[] => {
   try {
     const raw = window.localStorage.getItem(STORAGE_KEY);
     if (!raw) return [];
-    const parsed = JSON.parse(raw);
+    const parsed: unknown = JSON.parse(raw);
     return Array.isArray(parsed) && parsed.every((id) => typeof id === "string") ? parsed : [];
   } catch {
     return [];
@@ -41,7 +41,7 @@ const loadHistory = (): string[][] => {
   try {
     const raw = window.localStorage.getItem(HISTORY_KEY);
     if (!raw) return [];
-    const parsed = JSON.parse(raw);
+    const parsed: unknown = JSON.parse(raw);
     return Array.isArray(parsed) && parsed.every((batch) => Array.isArray(batch) && batch.every((id) => typeof id === "string"))
       ? parsed
       : [];

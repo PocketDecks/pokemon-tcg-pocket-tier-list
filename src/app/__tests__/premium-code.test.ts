@@ -6,7 +6,7 @@ const firestore = vi.hoisted(() => ({
   getDocs: vi.fn(),
   getFirestore: vi.fn(() => ({ kind: "db" })),
   query: vi.fn((...args: unknown[]) => args),
-  setDoc: vi.fn(),
+  setDoc: vi.fn<(reference: { path: string }, data: { uid: string }) => Promise<void>>(),
   where: vi.fn((...args: unknown[]) => args),
 }));
 

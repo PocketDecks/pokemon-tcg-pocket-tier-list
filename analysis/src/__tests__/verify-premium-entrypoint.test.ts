@@ -96,7 +96,7 @@ describe("verify-premium entry point", () => {
     try {
       await runVerifyPremium({ db, version, projectId: "demo-project" }, exit);
       expect(exit).toHaveBeenCalledExactlyOnceWith(1);
-      expect(error.mock.calls.map(([line]) => line)).toEqual([
+      expect(error.mock.calls.map(([line]: unknown[]) => line)).toEqual([
         `artefact ${missing[0]} is missing`,
         `artefact ${corrupt[0]} hash mismatch`,
         `artefact ${missing[1]} is missing`,

@@ -5,3 +5,19 @@ export type JsonValue =
   | null
   | JsonValue[]
   | { [key: string]: JsonValue };
+
+const isRecord = (value: unknown): value is Record<string, unknown> =>
+  typeof value === "object" && value !== null && !Array.isArray(value);
+
+export const isJsonValue = (value: unknown): value is JsonValue => {
+  if (value === null) return true;
+  if (typeof value === "string" || typeof value === "number" || typeof value === "boolean") return true;
+  if (Array.isArray(value)) return value.every(isJsonValue);
+  return isRecord(value) && Object.values(value).every(isJsonValue);
+};
+
+export const parseJsonValue = (text: string): JsonValue => {
+  const value: unknown = JSON.parse(text);
+  if (!isJsonValue(value)) throw new Error("Value is not valid JSON data");
+  return value;
+};

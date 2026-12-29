@@ -141,7 +141,7 @@ describe("the shiny CTA opens the default feed's leader", () => {
     expect(screen.getByTestId("deck-path")).toHaveTextContent(`/deck/${leaderId}`);
     // a value only the default feed can produce
     expect(screen.getByTestId("deck-games")).toHaveTextContent("Games (30 days): 2");
-    const windows = payload.fetchBestDecks.mock.calls.map(([window]) => window);
+    const windows = payload.fetchBestDecks.mock.calls.map(([window]: unknown[]) => window);
     expect(windows).toContain(DEFAULT_WINDOW);
     expect(windows.slice(windows.indexOf(DEFAULT_WINDOW))).not.toContain("10d");
   });

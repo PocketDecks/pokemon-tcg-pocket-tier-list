@@ -117,10 +117,8 @@ export const sanitiseMatchupData = (
     }
     const validRows: MatchupType[] = [];
     for (const row of rows) {
-      const valid =
-        row !== null &&
-        typeof row === "object" &&
-        !Array.isArray(row) &&
+      if (
+        isRecord(row) &&
         typeof row.name === "string" &&
         typeof row.winRate === "number" &&
         Number.isFinite(row.winRate) &&
@@ -128,9 +126,12 @@ export const sanitiseMatchupData = (
         row.winRate <= 1 &&
         typeof row.totalGames === "number" &&
         Number.isFinite(row.totalGames) &&
-        row.totalGames >= 0;
-      if (valid) validRows.push(row as MatchupType);
-      else dropped += 1;
+        row.totalGames >= 0
+      ) {
+        validRows.push({ name: row.name, winRate: row.winRate, totalGames: row.totalGames });
+      } else {
+        dropped += 1;
+      }
     }
     if (validRows.length === 0 && rows.length > 0) {
       dropped += 1;

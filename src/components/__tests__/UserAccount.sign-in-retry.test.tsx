@@ -8,7 +8,7 @@ const authState = vi.hoisted(() => ({
 }));
 
 vi.mock("firebase/auth", () => ({
-  onAuthStateChanged: vi.fn((_auth, callback) => {
+  onAuthStateChanged: vi.fn((_auth: unknown, callback: (user: { uid: string; displayName: string; photoURL: null } | null) => void) => {
     authState.callback = callback;
     callback(null);
     return vi.fn();

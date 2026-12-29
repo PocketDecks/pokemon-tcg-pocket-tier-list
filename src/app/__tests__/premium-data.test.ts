@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi, type MockInstance } from "vitest";
 
 const firestore = vi.hoisted(() => ({
   getDoc: vi.fn(),
@@ -43,7 +43,7 @@ const snapshot = (payload: string, hash: string) => ({
 
 const permissionDenied = () => Object.assign(new Error("denied"), { code: "permission-denied" });
 
-let fetchSpy: ReturnType<typeof vi.spyOn>;
+let fetchSpy: MockInstance<typeof fetch>;
 
 beforeEach(() => {
   queryClient.clear();
@@ -74,17 +74,14 @@ describe("loadDataVersion", () => {
   });
 
   it("does not remember a failure", async () => {
-    fetchSpy.mockResolvedValueOnce({ ok: false, status: 500, statusText: "Boom" });
+    fetchSpy.mockResolvedValueOnce(new Response(null, { status: 500, statusText: "Boom" }));
 
     await expect(loadDataVersion()).rejects.toThrow(/data-version\.json: 500 Boom/);
     await expect(loadDataVersion()).resolves.toBe("abcdef0123456789");
   });
 
   it("rejects a file without a premium version", async () => {
-    fetchSpy.mockResolvedValueOnce({
-      ok: true,
-      json: () => Promise.resolve({ premium: 7 }),
-    });
+    fetchSpy.mockResolvedValueOnce(new Response(JSON.stringify({ premium: 7 })));
 
     await expect(loadDataVersion()).rejects.toThrow(/premium version/);
   });
@@ -157,14 +154,8 @@ describe("loadPremiumArtefact", () => {
     const oldPayload = '{"version":"old"}';
     const newPayload = '{"version":"new"}';
     fetchSpy
-      .mockResolvedValueOnce({
-        ok: true,
-        json: () => Promise.resolve({ premium: "abcdef0123456789" }),
-      })
-      .mockResolvedValueOnce({
-        ok: true,
-        json: () => Promise.resolve({ premium: "0123456789abcdef" }),
-      });
+      .mockResolvedValueOnce(new Response(JSON.stringify({ premium: "abcdef0123456789" })))
+      .mockResolvedValueOnce(new Response(JSON.stringify({ premium: "0123456789abcdef" })));
     firestore.getDoc
       .mockResolvedValueOnce(snapshot(oldPayload, await sha256(oldPayload)))
       .mockResolvedValueOnce({ exists: () => false })
@@ -184,14 +175,8 @@ describe("loadPremiumArtefact", () => {
 
   it("coalesces concurrent missing-artefact refreshes into one no-store fetch", async () => {
     fetchSpy
-      .mockResolvedValueOnce({
-        ok: true,
-        json: () => Promise.resolve({ premium: "abcdef0123456789" }),
-      })
-      .mockResolvedValueOnce({
-        ok: true,
-        json: () => Promise.resolve({ premium: "0123456789abcdef" }),
-      });
+      .mockResolvedValueOnce(new Response(JSON.stringify({ premium: "abcdef0123456789" })))
+      .mockResolvedValueOnce(new Response(JSON.stringify({ premium: "0123456789abcdef" })));
     firestore.getDoc.mockResolvedValue({ exists: () => false });
 
     const settled = await Promise.allSettled([
@@ -217,14 +202,8 @@ describe("loadPremiumArtefact", () => {
 
   it("only retries a missing artefact once", async () => {
     fetchSpy
-      .mockResolvedValueOnce({
-        ok: true,
-        json: () => Promise.resolve({ premium: "abcdef0123456789" }),
-      })
-      .mockResolvedValueOnce({
-        ok: true,
-        json: () => Promise.resolve({ premium: "0123456789abcdef" }),
-      });
+      .mockResolvedValueOnce(new Response(JSON.stringify({ premium: "abcdef0123456789" })))
+      .mockResolvedValueOnce(new Response(JSON.stringify({ premium: "0123456789abcdef" })));
     firestore.getDoc.mockResolvedValue({ exists: () => false });
 
     await expect(loadPremiumArtefact("best-decks-30d")).rejects.toThrow(/best-decks-30d.*missing/);
@@ -255,7 +234,7 @@ describe("loadPremiumArtefact", () => {
       if (version === C) return Promise.resolve(snapshot(payload, digest));
       return Promise.resolve({ exists: () => false });
     });
-    fetchSpy.mockImplementation((_url: string, options?: RequestInit) => {
+    fetchSpy.mockImplementation((_url, options) => {
       const premium = options?.cache === "no-store" ? (++noStore === 1 ? B : C) : A;
       return Promise.resolve(new Response(JSON.stringify({ premium })));
     });

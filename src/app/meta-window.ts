@@ -6,7 +6,7 @@ import {
   type WindowId,
 } from "../types/meta-windows";
 import { loadPremiumArtefact } from "./premium-data";
-import type { JsonValue } from "./json";
+import { isJsonValue, type JsonValue } from "./json";
 
 export const parseMetaWindow = (value: string | null): WindowId | null =>
   WINDOW_IDS.find((window) => window === value) ?? null;
@@ -33,7 +33,11 @@ export const loadWindowArtefact = async (
   if (!response.ok) {
     throw new Error(`Failed to fetch ${file}: ${response.status} ${response.statusText}`);
   }
-  return response.json();
+  const data: unknown = await response.json();
+  if (!isJsonValue(data)) {
+    throw new Error(`${file} is not valid JSON data`);
+  }
+  return data;
 };
 
 export type ArtefactTier = "full" | "public";

@@ -1,6 +1,6 @@
 import { queryClient } from "./query-client";
 import { dataVersionKey } from "./query-keys";
-import type { JsonValue } from "./json";
+import { parseJsonValue, type JsonValue } from "./json";
 
 export class PremiumAccessError extends Error {
   constructor(name: string) {
@@ -101,7 +101,7 @@ const loadArtefactAtVersion = async (
     console.error(message);
     throw new Error(message);
   }
-  return { found: true, value: JSON.parse(payload) };
+  return { found: true, value: parseJsonValue(payload) };
 };
 
 export const loadPremiumArtefact = async (name: string): Promise<JsonValue> => {

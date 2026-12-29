@@ -51,12 +51,18 @@ i18n
         ) {
             const load = () =>
                 import(`./locales/${language}_${namespace}.json`).then(
-                    (resources) => resources.default || resources
+                    (resources: unknown) =>
+                        typeof resources === "object" && resources !== null && "default" in resources
+                            ? resources.default
+                            : resources
                 );
             const fallback = () =>
                 namespace === SEO_NAMESPACE && language !== "en"
                     ? import("./locales/en_seo.json").then(
-                          (resources) => resources.default || resources
+                          (resources: unknown) =>
+                              typeof resources === "object" && resources !== null && "default" in resources
+                                  ? resources.default
+                                  : resources
                       )
                     : Promise.reject(new Error(`missing ${language}_${namespace}`));
 

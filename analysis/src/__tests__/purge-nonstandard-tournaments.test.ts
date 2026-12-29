@@ -134,7 +134,7 @@ describe("purge-nonstandard-tournaments", () => {
         deckCount: 2,
       })
     );
-    const printed = vi.mocked(console.log).mock.calls.map((call) => call[0]).join("\n");
+    const printed = vi.mocked(console.log).mock.calls.map((call: unknown[]) => call[0]).join("\n");
     expect(printed).toContain("cus");
     expect(printed).toContain("format CUSTOM");
     expect(printed).toContain("(2 decks)");
@@ -180,7 +180,13 @@ describe("purge-nonstandard-tournaments", () => {
       .readFileSync(path.join(dir, SHARD_FILE), "utf8")
       .split("\n")
       .filter((line) => line.length > 0)
-      .map((line) => JSON.parse(line).id);
+      .map((line: string) => {
+        const deck: unknown = JSON.parse(line);
+        if (typeof deck !== "object" || deck === null || !("id" in deck) || typeof deck.id !== "string") {
+          throw new Error("stored deck has no id");
+        }
+        return deck.id;
+      });
     expect(remaining.sort(byCodeUnit)).toEqual(["std-alice", "std-bob"]);
 
     const manifest = JSON.parse(fs.readFileSync(path.join(dir, "manifest.json"), "utf8"));

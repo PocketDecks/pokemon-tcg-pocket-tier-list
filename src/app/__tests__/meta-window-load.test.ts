@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi, type MockInstance } from "vitest";
 
 const spies = vi.hoisted(() => ({
   firestoreImported: vi.fn(),
@@ -21,7 +21,7 @@ import { PremiumAccessError } from "../premium-data";
 const okResponse = (body: unknown): Response =>
   new Response(JSON.stringify(body));
 
-let fetchSpy: ReturnType<typeof vi.spyOn>;
+let fetchSpy: MockInstance<typeof fetch>;
 
 beforeEach(() => {
   fetchSpy = vi.spyOn(globalThis, "fetch").mockResolvedValue(okResponse([{ name: "public" }]));
@@ -62,7 +62,7 @@ describe("loadWindowArtefact", () => {
   );
 
   it("reports the status of a failed public fetch by file name", async () => {
-    fetchSpy.mockResolvedValue({ ok: false, status: 500, statusText: "Internal Server Error" });
+    fetchSpy.mockResolvedValue(new Response(null, { status: 500, statusText: "Internal Server Error" }));
 
     await expect(loadWindowArtefact("matchup-data", "20d")).rejects.toThrow(
       "Failed to fetch matchup-data-20d.json: 500 Internal Server Error"
@@ -114,7 +114,7 @@ describe("loadTieredArtefact", () => {
 
   it("rejects when the public fallback fails too", async () => {
     spies.loadPremiumArtefact.mockRejectedValue(new Error("offline"));
-    fetchSpy.mockResolvedValue({ ok: false, status: 500, statusText: "Boom" });
+    fetchSpy.mockResolvedValue(new Response(null, { status: 500, statusText: "Boom" }));
 
     await expect(loadTieredArtefact("meta-share", "20d", "full")).rejects.toThrow(
       "Failed to fetch meta-share-20d.json: 500 Boom"

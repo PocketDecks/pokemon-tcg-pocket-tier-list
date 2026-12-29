@@ -211,7 +211,7 @@ describe("getTournamentDecks", () => {
 
     await getTournamentDecks(mockTournament);
 
-    expect(fetchMock.mock.calls.map((call) => call[0])).toEqual([
+    expect(fetchMock.mock.calls.map((call: unknown[]) => call[0])).toEqual([
       expect.stringContaining("/tournaments/tournament1/details"),
       expect.stringContaining("/tournaments/tournament1/standings"),
     ]);

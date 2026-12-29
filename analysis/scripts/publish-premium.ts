@@ -3,7 +3,7 @@ import os from "node:os";
 import path from "node:path";
 
 import { applicationDefault, initializeApp } from "firebase-admin/app";
-import { Firestore, getFirestore, Timestamp } from "firebase-admin/firestore";
+import { Firestore, getFirestore, Timestamp, type DocumentReference } from "firebase-admin/firestore";
 import type { DocumentValue } from "../src/utils/document-value";
 
 import {
@@ -99,9 +99,8 @@ export const adaptPremiumDb = (firestore: PremiumFirestore): PremiumDb => ({
   recursiveDelete: (ref) => firestore.recursiveDelete(ref as never),
   runTransaction: (callback) => firestore.runTransaction((transaction) => callback({
     get: async (ref) => {
-      const snapshot = await transaction.get(ref as never);
-      const doc = snapshot as unknown as { exists: boolean; get(field: string): DocumentValue | undefined };
-      return { exists: doc.exists, get: (field: string) => doc.get(field) };
+      const snapshot = await transaction.get(ref as DocumentReference);
+      return { exists: snapshot.exists, get: (field: string) => snapshot.get(field) };
     },
     create: (ref, data) => {
       transaction.create(ref as never, data);

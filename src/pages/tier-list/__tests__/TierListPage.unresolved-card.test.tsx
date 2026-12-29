@@ -48,7 +48,7 @@ const optionValues = () =>
     );
 
 const jsonResponse = (body: unknown) =>
-  Promise.resolve({ ok: true, json: () => Promise.resolve(body) } as unknown as Response);
+  Promise.resolve(new Response(JSON.stringify(body)));
 
 let client: QueryClient;
 
@@ -109,7 +109,7 @@ afterEach(() => {
 
 describe("TierListPage with an unresolved card id", () => {
   it("keeps resolved decks and filter choices when one published list names an unknown card", async () => {
-    const healthy = publishedDecks as unknown as {
+    const healthy = publishedDecks as {
       name: string;
       lists: { cards: string[]; score: number; strength: number }[];
       [key: string]: unknown;

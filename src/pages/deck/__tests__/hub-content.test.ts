@@ -33,7 +33,7 @@ const deck = (name: string, cardIds: string[]) =>
   ({
     name,
     bestList: { cards: cardIds.map((id) => ({ id })) },
-  }) as unknown as FullDeckType;
+  }) as FullDeckType;
 
 describe("parseCardEntry", () => {
   it("splits a count and card id", () => {

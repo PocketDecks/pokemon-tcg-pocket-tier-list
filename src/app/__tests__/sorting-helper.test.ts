@@ -3,20 +3,37 @@ import { getSortValue } from "../sorting-helper";
 import { SortBy } from "../../components/FilterContext";
 import { FullDeckType } from "../../contexts/DecksContext";
 
-const buildDeck = (overrides: Partial<FullDeckType>): FullDeckType =>
-  ({
-    id: "deck",
-    name: "deck",
-    lists: [],
-    bestList: { cards: [], score: 0, strength: 0 },
-    score: 1,
-    popularity: 2,
-    strength: 3,
-    percentOfGames: 4,
-    iconPrimary: null,
-    iconSecondary: null,
-    ...overrides,
-  } as unknown as FullDeckType);
+const buildDeck = (overrides: Partial<FullDeckType>): FullDeckType => ({
+  id: "deck",
+  name: "deck",
+  lists: [],
+  bestList: { cards: [], score: 0, strength: 0, energyIds: [], deckCode: null },
+  score: 1,
+  popularity: 2,
+  strength: 3,
+  percentOfGames: 4,
+  expectedWinRate: 0,
+  fieldCoverage: 0,
+  powerScore: null,
+  freqScore: 0,
+  metaScore: null,
+  iconPrimary: {
+    id: "card",
+    name: "card",
+    rarity: "Common",
+    pack: "Pack",
+    type: "Basic",
+    supertype: "Pokemon",
+    health: 100,
+    stage: "Basic",
+    image: "/card.png",
+    ex: false,
+    set: "A1",
+    deckBuilderNr: 1,
+  },
+  iconSecondary: null,
+  ...overrides,
+});
 
 describe("getSortValue", () => {
   it("reads the matching field for each sort option", () => {
@@ -33,11 +50,11 @@ describe("getSortValue", () => {
 });
 
 describe("getSortValue for the power metrics", () => {
-  const deck = {
+  const deck = buildDeck({
     powerScore: 72.5,
     metaScore: 61.25,
     freqScore: 50,
-  } as unknown as Parameters<typeof getSortValue>[0];
+  });
 
   it("sorts on power score", () => {
     expect(getSortValue(deck, SortBy.POWER)).toBe(72.5);
@@ -48,11 +65,11 @@ describe("getSortValue for the power metrics", () => {
   });
 
   it("sinks unranked decks to the bottom rather than treating null as zero-ish", () => {
-    const unranked = {
+    const unranked = buildDeck({
       powerScore: null,
       metaScore: null,
       freqScore: 90,
-    } as unknown as Parameters<typeof getSortValue>[0];
+    });
     expect(getSortValue(unranked, SortBy.POWER)).toBe(-1);
     expect(getSortValue(unranked, SortBy.META)).toBe(-1);
   });

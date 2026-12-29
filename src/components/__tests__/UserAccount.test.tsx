@@ -60,21 +60,22 @@ const accountTree = () =>
     </MemoryRouter>
   );
 
-const signedInUser = {
+type AuthUserFields = Pick<NonNullable<ReturnType<typeof useAuth>["user"]>, "uid" | "displayName" | "email" | "photoURL">;
+
+const signedInUser: AuthUserFields = {
   uid: "user-1",
   displayName: "Ada Lovelace",
   email: "ada@example.com",
   photoURL: null,
 };
 
-const authValue = (user: typeof signedInUser | null, signInFailed = false) =>
-  ({
-    user,
-    loading: false,
-    signInFailed,
-    signOut: vi.fn(),
-    signInWithGoogle: vi.fn(),
-  }) as unknown as ReturnType<typeof useAuth>;
+const authValue = (user: AuthUserFields | null, signInFailed = false): ReturnType<typeof useAuth> => ({
+  user: user as ReturnType<typeof useAuth>["user"],
+  loading: false,
+  signInFailed,
+  signOut: vi.fn(),
+  signInWithGoogle: vi.fn(),
+});
 
 beforeEach(() => {
   vi.mocked(loadPremiumCode).mockResolvedValue("PD-ABC234");

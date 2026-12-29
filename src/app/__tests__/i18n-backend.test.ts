@@ -8,11 +8,7 @@ type ReadFn = (
 ) => void;
 
 const backendRead = (): ReadFn =>
-  (
-    i18n.services as unknown as {
-      backendConnector: { backend: { read: ReadFn } };
-    }
-  ).backendConnector.backend.read;
+  (i18n.services as { backendConnector: { backend: { read: ReadFn } } }).backendConnector.backend.read;
 
 const read = (language: string, namespace: string) =>
   new Promise<{ error: unknown; value: unknown }>((resolve) => {

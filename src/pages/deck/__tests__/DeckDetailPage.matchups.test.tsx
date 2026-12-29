@@ -64,7 +64,7 @@ const rowsFor = (index: number) => [
 const matchups = Object.fromEntries(names.map((name, index) => [name, rowsFor(index)]));
 
 const jsonResponse = (body: unknown) =>
-  Promise.resolve({ ok: true, json: () => Promise.resolve(body) } as unknown as Response);
+  Promise.resolve(new Response(JSON.stringify(body)));
 
 const renderDetailPage = (deck: string) =>
   render(

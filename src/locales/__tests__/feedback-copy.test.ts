@@ -4,6 +4,7 @@ interface FeedbackBlock {
   categories: Record<string, string>;
   consent: string;
   consentRequired: string;
+  [key: string]: unknown;
 }
 
 const locales = import.meta.glob<{ feedback: FeedbackBlock }>("../*_translation.json", {
@@ -44,7 +45,7 @@ describe("feedback copy", () => {
 
   it.each(Object.entries(locales))("%s uses the right rate limit keys", (path, data) => {
     const locale = path.replace(/^.*\//, "").replace(/_translation\.json$/, "");
-    const feedback = data.feedback as unknown as Record<string, string>;
+    const feedback = data.feedback;
     expect(feedback).not.toHaveProperty("rateLimited");
 
     const keys = Object.keys(feedback).filter((key) => key.startsWith("rateLimitedFor"));
@@ -55,8 +56,7 @@ describe("feedback copy", () => {
       : ["rateLimitedFor"];
     expect(keys.sort()).toEqual(expected);
 
-    const english = (locales["../en_translation.json"].feedback as unknown as Record<string, string>)
-      .rateLimitedFor_other;
+    const english = locales["../en_translation.json"].feedback.rateLimitedFor_other;
     for (const key of keys) {
       expect(feedback[key]).toContain("{{minutes}}");
       if (locale !== "en") expect(feedback[key]).not.toBe(english);

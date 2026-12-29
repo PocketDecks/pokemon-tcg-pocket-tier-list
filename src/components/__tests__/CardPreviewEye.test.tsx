@@ -1095,7 +1095,7 @@ describe("card preview eye", () => {
           removeListener() {},
           onchange: null,
           dispatchEvent: () => false,
-        }) as unknown as MediaQueryList,
+        }) satisfies MediaQueryList,
       configurable: true,
     });
     try {
@@ -1152,7 +1152,7 @@ describe("card preview eye", () => {
           removeListener() {},
           onchange: null,
           dispatchEvent: () => false,
-        }) as unknown as MediaQueryList,
+        }) satisfies MediaQueryList,
       configurable: true,
     });
     try {

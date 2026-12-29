@@ -12,7 +12,7 @@ const decksState = vi.hoisted(() => ({
     decks: unknown[] | null;
     rawDecks?: unknown[] | null;
     currentDeckIds?: readonly string[] | null;
-    metaShareBySlug: object;
+    metaShareBySlug: object | null;
     metaShareUnavailable?: boolean;
     status: "ready" | "loading" | "error";
     error?: Error;
@@ -85,17 +85,17 @@ const liveDeck = (name: string, powerScore: number, icons: [string, string | nul
   bestList: { cards: cardIds.map((id) => ({ id })) },
 });
 
-const hubResponse = (body: unknown) =>
+const hubResponse = (body: unknown): Response =>
   body === undefined
-    ? { ok: false, status: 404, statusText: "Not Found" }
-    : { ok: true, json: () => Promise.resolve(body) };
+    ? new Response(null, { status: 404, statusText: "Not Found" })
+    : new Response(JSON.stringify(body));
 
 const stubHubFiles = (files: Record<string, unknown>) =>
   vi.stubGlobal(
     "fetch",
     vi.fn((url: string) => {
       const hub = url.match(/\/data\/hubs\/([^/]+)\.json$/)?.[1] ?? "";
-      return Promise.resolve(hubResponse(files[hub]) as unknown as Response);
+      return Promise.resolve(hubResponse(files[hub]));
     })
   );
 
@@ -569,7 +569,7 @@ describe("DeckHubPage content", () => {
   it("omits the combined share stat entirely when meta-share data is absent", async () => {
     decksState.value = {
       decks: [liveGreninja],
-      metaShareBySlug: null as unknown as object,
+      metaShareBySlug: null,
       status: "ready",
     };
     matchupsState.value = {
@@ -587,7 +587,7 @@ describe("DeckHubPage content", () => {
   it("describes a present combined win rate as observed even when share data is absent", async () => {
     decksState.value = {
       decks: [liveGreninja],
-      metaShareBySlug: null as unknown as object,
+      metaShareBySlug: null,
       status: "ready",
     };
     matchupsState.value = {

@@ -40,10 +40,7 @@ vi.mock("../../../app/use-expansions", () => ({
 }));
 
 const jsonResponse = (body: unknown) =>
-  Promise.resolve({
-    ok: true,
-    json: () => Promise.resolve(body),
-  } as unknown as Response);
+  Promise.resolve(new Response(JSON.stringify(body)));
 
 beforeAll(async () => {
   await i18n.init();

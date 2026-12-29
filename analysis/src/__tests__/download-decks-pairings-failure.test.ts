@@ -35,17 +35,12 @@ const STATUS_TEXT: Record<number, string> = {
   503: "Service Unavailable",
 };
 
-const respond = (status: number, body: unknown) => ({
-  ok: status >= 200 && status < 300,
-  status,
-  statusText: STATUS_TEXT[status] ?? "Unknown",
-  headers: new Headers(),
-  json: async () => body,
-});
+const respond = (status: number, body: unknown): Response =>
+  new Response(JSON.stringify(body), { status, statusText: STATUS_TEXT[status] ?? "Unknown" });
 
 const route =
-  (ids: string[], failPairingsFor: string | null, failStatus = 503) =>
-  async (input: string): Promise<ReturnType<typeof respond>> => {
+  (ids: string[], failPairingsFor: string | null, failStatus = 503): typeof fetch =>
+  async (input) => {
     const url = String(input);
     if (url.includes("/pairings")) {
       const id = /tournaments\/([^/]+)\/pairings/.exec(url)?.[1] ?? "";
@@ -105,7 +100,7 @@ describe("downloadDecks when a pairings request fails", () => {
   it.each([401, 429, 503])(
     "fails the run and writes nothing for a %i pairings response",
     async (status) => {
-      global.fetch = route(["t1"], "t1", status) as unknown as typeof fetch;
+      global.fetch = route(["t1"], "t1", status);
       vi.useFakeTimers();
 
       const error = await settle(downloadDecks());
@@ -122,12 +117,12 @@ describe("downloadDecks when a pairings request fails", () => {
   );
 
   it("leaves the tournament retryable", async () => {
-    global.fetch = route(["t1"], null) as unknown as typeof fetch;
+    global.fetch = route(["t1"], null);
     await downloadDecks();
     expect(processedIds()).toEqual(["t1"]);
     const beforeFailure = snapshot();
 
-    global.fetch = route(["t1", "t2"], "t2") as unknown as typeof fetch;
+    global.fetch = route(["t1", "t2"], "t2");
     vi.useFakeTimers();
     const error = await settle(downloadDecks());
     vi.useRealTimers();
@@ -139,7 +134,7 @@ describe("downloadDecks when a pairings request fails", () => {
       "t1-p1",
     ]);
 
-    global.fetch = route(["t1", "t2"], null) as unknown as typeof fetch;
+    global.fetch = route(["t1", "t2"], null);
     await downloadDecks();
 
     expect(processedIds()).toEqual(["t1", "t2"]);

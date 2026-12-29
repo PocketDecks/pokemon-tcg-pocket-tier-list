@@ -15,8 +15,16 @@ const DECKS = Array.from({ length: 12 }, (_, index) => `deck-${index}`);
 const bestDecks = (reverse: boolean): PipelinePartialDeck[] =>
   DECKS.map((name, index) => ({
     name,
+    lists: [],
+    popularity: 0,
+    percentOfGames: 0,
+    score: 0,
+    expectedWinRate: 0,
+    fieldCoverage: 0,
     powerScore: reverse ? index : 100 - index,
-  })) as unknown as PipelinePartialDeck[];
+    freqScore: 0,
+    metaScore: null,
+  }));
 
 const matchupData = (): PipelineMatchupData =>
   Object.fromEntries(

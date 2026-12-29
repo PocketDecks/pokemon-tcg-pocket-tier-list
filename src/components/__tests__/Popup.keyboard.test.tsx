@@ -344,9 +344,10 @@ describe("Popup keyboard accessibility", () => {
     const user = userEvent.setup();
     const checkVisibility = Element.prototype.checkVisibility;
     Reflect.deleteProperty(Element.prototype, "checkVisibility");
+    const rect = document.createElement("div").getBoundingClientRect();
     const rects = vi
       .spyOn(Element.prototype, "getClientRects")
-      .mockReturnValue([{}] as unknown as DOMRectList);
+      .mockReturnValue(Object.assign([rect], { item: (index: number) => (index === 0 ? rect : null) }));
     try {
       render(
         <Popup isOpen header="panel.title" close={() => {}}>

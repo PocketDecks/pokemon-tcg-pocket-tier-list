@@ -1,8 +1,8 @@
-import { WINDOW_IDS } from "../../../src/types/meta-windows";
 import fs from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 
+import type { WindowArtefacts } from "../utils/build-window-artefacts";
 import { buildRunFiles } from "../utils/build-run-files";
 
 import { PREMIUM_DIR, PREMIUM_ARTEFACT_NAMES } from "../utils/premium-artefacts";
@@ -15,16 +15,17 @@ const job = fs.readFileSync(
 const premiumGuide = fs.readFileSync(path.join(__dirname, "../../../docs/how-to/publish-premium-data.md"), "utf8");
 
 const writeArtefactKeys = (): string[] => {
-  const artefacts = Object.fromEntries(
-    WINDOW_IDS.map((window) => [
-      window,
-      {
-        bestDecks: [],
-        metaShare: { decks: [], windowGames: 0, windowDays: 0 },
-        matchupData: { rows: [] },
-      },
-    ])
-  ) as unknown as Parameters<typeof buildRunFiles>[0]["artefacts"];
+  const artefact = (): WindowArtefacts => ({
+    bestDecks: [],
+    metaShare: { generatedAt: "", windowDays: null, decks: [] },
+    matchupData: {},
+  });
+  const artefacts: Parameters<typeof buildRunFiles>[0]["artefacts"] = {
+    "10d": artefact(),
+    "20d": artefact(),
+    "30d": artefact(),
+    all: artefact(),
+  };
   const files = buildRunFiles({
     artefacts,
     trendsByWindow: { "10d": [], "20d": [], "30d": [], all: [] },

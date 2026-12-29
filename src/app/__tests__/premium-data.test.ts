@@ -50,10 +50,9 @@ beforeEach(() => {
   firestore.getDoc.mockReset();
   firebase.getIdToken.mockResolvedValue("token");
   firebase.currentUser.current = { getIdToken: firebase.getIdToken };
-  fetchSpy = vi.spyOn(globalThis, "fetch").mockResolvedValue({
-    ok: true,
-    json: () => Promise.resolve({ premium: "abcdef0123456789" }),
-  } as unknown as Response);
+  fetchSpy = vi.spyOn(globalThis, "fetch").mockImplementation(async () =>
+    new Response(JSON.stringify({ premium: "abcdef0123456789" }))
+  );
 });
 
 afterEach(() => {
@@ -258,10 +257,7 @@ describe("loadPremiumArtefact", () => {
     });
     fetchSpy.mockImplementation((_url: string, options?: RequestInit) => {
       const premium = options?.cache === "no-store" ? (++noStore === 1 ? B : C) : A;
-      return Promise.resolve({
-        ok: true,
-        json: () => Promise.resolve({ premium }),
-      } as unknown as Response);
+      return Promise.resolve(new Response(JSON.stringify({ premium })));
     });
 
     const delayed = loadPremiumArtefact("best-decks-30d");

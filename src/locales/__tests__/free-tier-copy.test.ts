@@ -4,7 +4,7 @@ import en from "../en_translation.json";
 type Copy = { statistics: Record<string, string> };
 
 const locales = import.meta.glob<Copy>("../*_translation.json", { eager: true, import: "default" });
-const english = en as unknown as Copy;
+const english: Copy = en;
 const keys = [
   ["statistics", "movementPremium"],
 ] as const;

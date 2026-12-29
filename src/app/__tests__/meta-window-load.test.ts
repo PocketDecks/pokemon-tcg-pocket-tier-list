@@ -18,8 +18,8 @@ vi.mock("../premium-data", async (importOriginal) => {
 import { loadTieredArtefact, loadWindowArtefact } from "../meta-window";
 import { PremiumAccessError } from "../premium-data";
 
-const okResponse = (body: unknown) =>
-  ({ ok: true, json: () => Promise.resolve(body) }) as unknown as Response;
+const okResponse = (body: unknown): Response =>
+  new Response(JSON.stringify(body));
 
 let fetchSpy: ReturnType<typeof vi.spyOn>;
 

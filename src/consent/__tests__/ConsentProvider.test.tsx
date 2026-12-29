@@ -54,7 +54,7 @@ const restoreGpc = () => {
 const gpcMatrix = [false, true].flatMap((gpc) => rows.map((row) => ({ ...row, gpc })));
 
 const dataLayer = (): DataLayerEntry[] =>
-  (window as unknown as { dataLayer?: DataLayerEntry[] }).dataLayer ?? [];
+  (window.dataLayer ?? []) as DataLayerEntry[];
 
 const consentCommands = (): unknown[][] =>
   dataLayer()
@@ -96,8 +96,8 @@ describe("ConsentProvider region policy", () => {
     });
     clearCookies();
     localStorage.clear();
-    delete (window as unknown as { dataLayer?: unknown; gtag?: unknown }).dataLayer;
-    delete (window as unknown as { dataLayer?: unknown; gtag?: unknown }).gtag;
+    Reflect.deleteProperty(window, "dataLayer");
+    Reflect.deleteProperty(window, "gtag");
     document.querySelectorAll("script").forEach((script) => script.remove());
   });
 

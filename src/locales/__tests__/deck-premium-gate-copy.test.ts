@@ -5,7 +5,7 @@ type GateCopy = { deckPage: Record<string, string> };
 
 const locales = import.meta.glob<GateCopy>("../*_translation.json", { eager: true, import: "default" });
 const keys = ["premiumGateTitle", "premiumGateBody", "premiumGateAction"] as const;
-const english = en as unknown as GateCopy;
+const english: GateCopy = en;
 
 describe("deck premium gate copy", () => {
   it("is written in English", () => {

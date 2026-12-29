@@ -22,7 +22,7 @@ const run = (
   response: Response | Error,
   overrides: Partial<Parameters<typeof runRemoteGrant>[0]> = {},
 ) => {
-  const fetchSpy = vi.fn(async () => {
+  const fetchSpy = vi.fn<typeof fetch>(async () => {
     if (response instanceof Error) throw response;
     return response;
   });
@@ -44,7 +44,8 @@ describe("runRemoteGrant", () => {
   it("posts the request with the bearer token", async () => {
     const { promise, fetchSpy } = run(respond(200, outcomeBody), { months: 5 });
     await promise;
-    const [url, init] = fetchSpy.mock.calls[0] as unknown as [string, RequestInit];
+    const [url, init] = fetchSpy.mock.calls[0];
+    if (!init) throw new Error("expected a request init");
     expect(url).toBe(`${BASE}/admin/grant`);
     expect(init.method).toBe("POST");
     expect((init.headers as Record<string, string>).authorization).toBe(`Bearer ${TOKEN}`);
@@ -62,7 +63,8 @@ describe("runRemoteGrant", () => {
       email: "a@b.co",
     });
     await promise;
-    const [, init] = fetchSpy.mock.calls[0] as unknown as [string, RequestInit];
+    const [, init] = fetchSpy.mock.calls[0];
+    if (!init) throw new Error("expected a request init");
     expect(JSON.parse(init.body as string)).toEqual({
       payment: "p1",
       email: "a@b.co",

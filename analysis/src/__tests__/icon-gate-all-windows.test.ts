@@ -4,16 +4,34 @@ import type { PipelinePartialDeck } from "../../../src/types/pipeline-data";
 import type { WindowId } from "../../../src/types/meta-windows";
 import type { WindowArtefacts } from "../utils/build-window-artefacts";
 
-const healthy = { name: "greninja-ex-b1-073&greninja-a1-089", lists: [] } as unknown as PipelinePartialDeck;
-const invalid = { name: "qa-unknown-zz-999&greninja-a1-089", lists: [] } as unknown as PipelinePartialDeck;
+const deck = (name: string): PipelinePartialDeck => ({
+  name,
+  lists: [],
+  popularity: 0,
+  percentOfGames: 0,
+  score: 0,
+  expectedWinRate: 0,
+  fieldCoverage: 0,
+  powerScore: null,
+  freqScore: 0,
+  metaScore: null,
+});
 
-const artefacts = (invalidWindows: readonly WindowId[]): Record<WindowId, WindowArtefacts> =>
-  Object.fromEntries(
-    (["10d", "20d", "30d", "all"] as const).map((window) => [
-      window,
-      { bestDecks: invalidWindows.includes(window) ? [healthy, invalid] : [healthy] },
-    ])
-  ) as unknown as Record<WindowId, WindowArtefacts>;
+const healthy = deck("greninja-ex-b1-073&greninja-a1-089");
+const invalid = deck("qa-unknown-zz-999&greninja-a1-089");
+
+const artefact = (invalidWindows: readonly WindowId[], window: WindowId): WindowArtefacts => ({
+  bestDecks: invalidWindows.includes(window) ? [healthy, invalid] : [healthy],
+  metaShare: { generatedAt: "", windowDays: null, decks: [] },
+  matchupData: {},
+});
+
+const artefacts = (invalidWindows: readonly WindowId[]): Record<WindowId, WindowArtefacts> => ({
+  "10d": artefact(invalidWindows, "10d"),
+  "20d": artefact(invalidWindows, "20d"),
+  "30d": artefact(invalidWindows, "30d"),
+  all: artefact(invalidWindows, "all"),
+});
 
 it("accepts a snapshot with known icon ids in every window", () => {
   expect(() => assertAllWindowIconIdsKnown(artefacts([]))).not.toThrow();

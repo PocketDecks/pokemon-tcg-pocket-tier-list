@@ -53,7 +53,7 @@ const decks: import("../../../app/json").JsonValue = [
 ];
 
 const jsonResponse = (body: unknown) =>
-  Promise.resolve({ ok: true, json: () => Promise.resolve(body) } as unknown as Response);
+  Promise.resolve(new Response(JSON.stringify(body)));
 
 const renderPage = (metaShareDecks: import("../../../app/json").JsonValue[], initialWindow?: "10d") => {
   premiumData.current = async (name: string): Promise<import("../../../app/json").JsonValue> => {

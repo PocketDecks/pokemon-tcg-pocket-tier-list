@@ -33,15 +33,10 @@ const seed = {
 };
 
 const fetchFor = (bodies: Record<string, string>): typeof fetch =>
-  (async (input: string) => {
-    const set = new URL(input).searchParams.get("set") ?? "";
-    return {
-      ok: true,
-      status: 200,
-      statusText: "OK",
-      text: async () => bodies[set] ?? NOTICE,
-    };
-  }) as unknown as typeof fetch;
+  async (input) => {
+    const set = new URL(String(input)).searchParams.get("set") ?? "";
+    return new Response(bodies[set] ?? NOTICE, { status: 200, statusText: "OK" });
+  };
 
 describe("sync-pairings set page validation", () => {
   let storePath: string;

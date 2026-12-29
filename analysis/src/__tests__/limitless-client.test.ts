@@ -9,23 +9,11 @@ import {
 
 const KEY = "secret-test-key";
 
-const ok = (body: unknown) => ({
-  ok: true,
-  status: 200,
-  statusText: "OK",
-  headers: new Headers(),
-  json: async () => body,
-});
+const ok = (body: unknown): Response =>
+  new Response(JSON.stringify(body), { status: 200, statusText: "OK" });
 
-const fail = (status: number, headers: Record<string, string> = {}) => ({
-  ok: false,
-  status,
-  statusText: "Failure",
-  headers: new Headers(headers),
-  json: async () => ({}),
-});
-
-const asFetch = (mock: ReturnType<typeof vi.fn>) => mock as unknown as typeof fetch;
+const fail = (status: number, headers: Record<string, string> = {}): Response =>
+  new Response(JSON.stringify({}), { status, statusText: "Failure", headers });
 
 describe("fetchLimitless", () => {
   beforeEach(() => {
@@ -37,13 +25,14 @@ describe("fetchLimitless", () => {
   });
 
   it("sends the key in a header and never in the URL", async () => {
-    const fetchImpl = vi.fn().mockResolvedValue(ok([1]));
+    const fetchImpl = vi.fn<typeof fetch>().mockResolvedValue(ok([1]));
     const body = await fetchLimitless<number[]>("/tournaments", { limit: 5, game: "POCKET" }, {
-      fetchImpl: asFetch(fetchImpl),
+      fetchImpl,
     });
 
     expect(body).toEqual([1]);
     const [url, init] = fetchImpl.mock.calls[0];
+    if (!init) throw new Error("expected request init");
     expect(url).toBe("https://play.limitlesstcg.com/api/tournaments?limit=5&game=POCKET");
     expect(String(url)).not.toContain(KEY);
     expect(init.headers).toEqual({ "X-Access-Key": KEY });
@@ -51,20 +40,20 @@ describe("fetchLimitless", () => {
   });
 
   it("omits the query string when there is none", async () => {
-    const fetchImpl = vi.fn().mockResolvedValue(ok({}));
-    await fetchLimitless("/tournaments/abc/pairings", {}, { fetchImpl: asFetch(fetchImpl) });
+    const fetchImpl = vi.fn<typeof fetch>().mockResolvedValue(ok({}));
+    await fetchLimitless("/tournaments/abc/pairings", {}, { fetchImpl });
     expect(fetchImpl.mock.calls[0][0]).toBe("https://play.limitlesstcg.com/api/tournaments/abc/pairings");
   });
 
   it("retries a 503 with exponential backoff and then succeeds", async () => {
     const fetchImpl = vi
-      .fn()
+      .fn<typeof fetch>()
       .mockResolvedValueOnce(fail(503))
       .mockResolvedValueOnce(fail(502))
       .mockResolvedValueOnce(ok("done"));
     const sleep = vi.fn().mockResolvedValue(undefined);
 
-    const body = await fetchLimitless("/x", {}, { fetchImpl: asFetch(fetchImpl), sleep });
+    const body = await fetchLimitless("/x", {}, { fetchImpl, sleep });
 
     expect(body).toBe("done");
     expect(fetchImpl).toHaveBeenCalledTimes(3);
@@ -73,32 +62,32 @@ describe("fetchLimitless", () => {
 
   it("waits for the Retry-After header on a 429", async () => {
     const fetchImpl = vi
-      .fn()
+      .fn<typeof fetch>()
       .mockResolvedValueOnce(fail(429, { "retry-after": "3" }))
       .mockResolvedValueOnce(ok("done"));
     const sleep = vi.fn().mockResolvedValue(undefined);
 
-    await fetchLimitless("/x", {}, { fetchImpl: asFetch(fetchImpl), sleep });
+    await fetchLimitless("/x", {}, { fetchImpl, sleep });
 
     expect(sleep.mock.calls[0][0]).toBe(3000);
   });
 
   it("retries a network failure", async () => {
     const fetchImpl = vi
-      .fn()
+      .fn<typeof fetch>()
       .mockRejectedValueOnce(new TypeError("fetch failed"))
       .mockResolvedValueOnce(ok("done"));
     const sleep = vi.fn().mockResolvedValue(undefined);
 
-    expect(await fetchLimitless("/x", {}, { fetchImpl: asFetch(fetchImpl), sleep })).toBe("done");
+    expect(await fetchLimitless("/x", {}, { fetchImpl, sleep })).toBe("done");
     expect(fetchImpl).toHaveBeenCalledTimes(2);
   });
 
   it("does not retry a client error", async () => {
-    const fetchImpl = vi.fn().mockResolvedValue(fail(404));
+    const fetchImpl = vi.fn<typeof fetch>().mockResolvedValue(fail(404));
     const sleep = vi.fn().mockResolvedValue(undefined);
 
-    const failure = await fetchLimitless<never>("/x", {}, { fetchImpl: asFetch(fetchImpl), sleep }).catch(
+    const failure = await fetchLimitless<never>("/x", {}, { fetchImpl, sleep }).catch(
       (error: unknown) => error
     );
 
@@ -109,10 +98,10 @@ describe("fetchLimitless", () => {
   });
 
   it("gives up after the maximum attempts without leaking the key", async () => {
-    const fetchImpl = vi.fn().mockResolvedValue(fail(500));
+    const fetchImpl = vi.fn<typeof fetch>().mockResolvedValue(fail(500));
     const sleep = vi.fn().mockResolvedValue(undefined);
 
-    const failure = await fetchLimitless<never>("/x", {}, { fetchImpl: asFetch(fetchImpl), sleep }).catch(
+    const failure = await fetchLimitless<never>("/x", {}, { fetchImpl, sleep }).catch(
       (error: unknown) => error
     );
 
@@ -128,9 +117,11 @@ describe("fetchLimitless", () => {
     async (_label, value) => {
       if (value === undefined) vi.stubEnv("LIMITLESS_API_KEY", undefined);
       else vi.stubEnv("LIMITLESS_API_KEY", value);
-      const fetchImpl = vi.fn().mockResolvedValue(ok([1]));
-      await expect(fetchLimitless("/x", {}, { fetchImpl: asFetch(fetchImpl) })).resolves.toEqual([1]);
-      expect(fetchImpl.mock.calls[0][1].headers).toEqual({});
+      const fetchImpl = vi.fn<typeof fetch>().mockResolvedValue(ok([1]));
+      await expect(fetchLimitless("/x", {}, { fetchImpl })).resolves.toEqual([1]);
+      const init = fetchImpl.mock.calls[0][1];
+      if (!init) throw new Error("expected request init");
+      expect(init.headers).toEqual({});
     }
   );
 });

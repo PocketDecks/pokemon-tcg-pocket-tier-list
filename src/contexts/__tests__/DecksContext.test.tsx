@@ -40,20 +40,12 @@ const decks = [
 
 
 const jsonResponse = (body: unknown) =>
-  Promise.resolve({
-    ok: true,
-    json: () => Promise.resolve(body),
-  } as unknown as Response);
+  Promise.resolve(new Response(JSON.stringify(body)));
 
 // A non-OK response exercises DecksContext's `!response.ok` guard (it throws,
 // which react-query surfaces as an error rather than a hanging loader).
 const errorResponse = (status: number, statusText: string) =>
-  Promise.resolve({
-    ok: false,
-    status,
-    statusText,
-    json: () => Promise.resolve({}),
-  } as unknown as Response);
+  Promise.resolve(new Response(JSON.stringify({}), { status, statusText }));
 
 const ErrorProbe = () => {
   const state = useDecks();

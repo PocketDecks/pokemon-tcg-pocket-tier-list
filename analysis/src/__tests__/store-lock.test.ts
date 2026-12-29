@@ -19,9 +19,9 @@ describe("withStoreLock", () => {
   });
 
   it("rejects a callback that returns a promise and leaves no lock or claim", () => {
-    const asyncCallback = vi.fn(async () => "ran") as unknown as () => string;
+    const asyncCallback = vi.fn(async () => "ran");
 
-    const thrown = thrownError(() => withStoreLock(fixture.store, asyncCallback));
+    const thrown = thrownError(() => withStoreLock<unknown>(fixture.store, asyncCallback));
 
     expect(thrown).toBeInstanceOf(TypeError);
     expect((thrown).message).toContain("synchronous");
@@ -39,13 +39,13 @@ describe("withStoreLock", () => {
   it("keeps a late rejection from a promise-returning callback from becoming unhandled", async () => {
     const unhandled = vi.fn();
     const consoleError = vi.spyOn(console, "error").mockImplementation(() => undefined);
-    const lateCallback = (async () => {
+    const lateCallback = async () => {
       await Promise.resolve();
       throw new Error("late failure");
-    }) as unknown as () => string;
+    };
     process.on("unhandledRejection", unhandled);
     try {
-      expect(() => withStoreLock(fixture.store, lateCallback)).toThrow(TypeError);
+      expect(() => withStoreLock<unknown>(fixture.store, lateCallback)).toThrow(TypeError);
       await new Promise((resolve) => { setImmediate(resolve); });
     } finally {
       process.off("unhandledRejection", unhandled);

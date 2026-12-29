@@ -123,7 +123,15 @@ describe("refresh job decisions with a fake runner", () => {
     process.env.npm_execpath = "/tools/yarn.js";
     try {
       const expected = commandSpecFor(process.execPath, "/tools/yarn.js", ["refresh:outputs", "begin"], "/work");
-      vi.mocked(spawnSync).mockReturnValue({ status: 0, stdout: "", stderr: "", signal: null } as unknown as ReturnType<typeof spawnSync>);
+      const spawnResult: ReturnType<typeof spawnSync> = {
+        pid: 0,
+        output: ["", "", ""],
+        stdout: "",
+        stderr: "",
+        status: 0,
+        signal: null,
+      };
+      vi.mocked(spawnSync).mockReturnValue(spawnResult);
       defaultRunner({ file: "yarn", args: ["refresh:outputs", "begin"], cwd: "/work" });
       expect(spawnSync).toHaveBeenCalledWith(expected.file, expected.args, expect.objectContaining({ cwd: "/work" }));
     } finally {

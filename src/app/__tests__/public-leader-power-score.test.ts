@@ -12,7 +12,7 @@ import { publicLeaderDeck } from "../../ads/public-leader";
 import { rankedDecks } from "../ranked-deck";
 import type { PipelinePartialDeck } from "../../types/pipeline-data";
 
-const deck = (name: string, powerScore: unknown): Record<string, unknown> => ({
+const deck = (name: string, powerScore: unknown): PipelinePartialDeck => ({
   name,
   lists: [{ cards: ["2:c1-010"], score: 1, strength: 1 }],
   popularity: 10,
@@ -20,12 +20,12 @@ const deck = (name: string, powerScore: unknown): Record<string, unknown> => ({
   score: 0.5,
   expectedWinRate: 0.5,
   fieldCoverage: 1,
-  powerScore,
+  powerScore: powerScore as number | null,
   freqScore: 10,
   metaScore: null,
 });
 
-const feed = (rows: Record<string, unknown>[]) => parseBestDecks(rows, "best-decks.json");
+const feed = (rows: PipelinePartialDeck[]) => parseBestDecks(rows, "best-decks.json");
 
 describe("malformed Power scores cannot become the shiny CTA destination", () => {
   it("normalises a missing field, a numeric string and Infinity to unranked", () => {
@@ -85,9 +85,9 @@ describe("malformed Power scores cannot become the shiny CTA destination", () =>
       deck("string-b1-002", "90"),
       deck("infinite-b1-003", Number.POSITIVE_INFINITY),
       deck("missing-b1-001", undefined),
-    ] as unknown as PipelinePartialDeck[];
+    ];
     expect(publicLeaderDeck(unparsed, null)).toBeNull();
-    const mixed = [deck("zero-b1-004", 0), ...unparsed] as unknown as PipelinePartialDeck[];
+    const mixed = [deck("zero-b1-004", 0), ...unparsed];
     expect(publicLeaderDeck(mixed, null)?.id).toBe("zero-b1-004");
   });
 

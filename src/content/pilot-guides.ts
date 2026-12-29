@@ -6,7 +6,7 @@
 import type { PilotGuideArticle, PilotGuideRecord } from "../app/pilot-guide-contract";
 import guideData from "./mega-charizard-y-guide.json";
 
-const article = guideData as unknown as PilotGuideArticle;
+const article = guideData as PilotGuideArticle;
 
 export const publishedPilotGuides: Record<string, PilotGuideRecord> = {
   "mega-charizard-y-ex-b1a-014&charizard-c1-018::en": {

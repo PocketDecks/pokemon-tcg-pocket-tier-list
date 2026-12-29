@@ -87,10 +87,7 @@ const GLOBAL_DECKS_JSON = [
 ];
 
 const jsonResponse = (body: unknown) =>
-  Promise.resolve({
-    ok: true,
-    json: () => Promise.resolve(body),
-  } as unknown as Response);
+  Promise.resolve(new Response(JSON.stringify(body)));
 
 const renderFinder = (entry = "/deck") =>
   render(
@@ -169,7 +166,7 @@ describe("DeckFinderPage", () => {
     expect(placeholder).toHaveAttribute("aria-hidden", "true");
     expect(screen.queryAllByLabelText("Loading matchup")).toHaveLength(0);
 
-    resolveMatchups(jsonResponse(MATCHUP_JSON) as unknown as Response);
+    resolveMatchups(await jsonResponse(MATCHUP_JSON));
   });
 
   it("shows an unavailable message when matchup data fails", async () => {

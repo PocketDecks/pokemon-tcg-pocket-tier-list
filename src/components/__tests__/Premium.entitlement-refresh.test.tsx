@@ -43,14 +43,18 @@ const granted = (expiresAt = Date.now() + DAY) => ({
 
 let client: QueryClient;
 
+const fakeUser = (email: string | null): NonNullable<ReturnType<typeof useAuth>["user"]> =>
+  ({ uid: "user-1", email } as NonNullable<ReturnType<typeof useAuth>["user"]>);
+
 beforeEach(() => {
   client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   vi.mocked(useAuth).mockReturnValue({
-    user: { uid: "user-1", email: "player@example.com" },
+    user: fakeUser("player@example.com"),
     loading: false,
+    signInFailed: false,
     signInWithGoogle: vi.fn(),
     signOut: vi.fn(),
-  } as unknown as ReturnType<typeof useAuth>);
+  });
   firestore.getDoc
     .mockReset()
     .mockResolvedValueOnce(absent)

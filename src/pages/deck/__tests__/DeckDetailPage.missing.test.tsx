@@ -52,10 +52,7 @@ let decks = [
 ];
 
 const jsonResponse = (body: unknown) =>
-  Promise.resolve({
-    ok: true,
-    json: () => Promise.resolve(body),
-  } as unknown as Response);
+  Promise.resolve(new Response(JSON.stringify(body)));
 
 const renderDetailPage = (entry = "/deck/venusaur-a1-004&bulbasaur-a1-001") =>
   render(
@@ -147,7 +144,7 @@ describe("DeckDetailPage with a cut card", () => {
     expect(screen.getByTestId("win-rate-placeholder")).toHaveAttribute("aria-hidden", "true");
     expect(screen.queryAllByLabelText("Loading matchup")).toHaveLength(0);
 
-    resolveMatchups(jsonResponse({ [GOOD_DECK]: [] }) as unknown as Response);
+    resolveMatchups(await jsonResponse({ [GOOD_DECK]: [] }));
   });
 
   it("shows an unavailable message when matchup data fails", async () => {

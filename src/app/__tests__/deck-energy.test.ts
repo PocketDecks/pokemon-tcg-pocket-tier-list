@@ -21,9 +21,10 @@ const asCards = (rows: [number, string][]): CaseCard[] =>
   }));
 
 describe("inferEnergyIds", () => {
-  it.each(Object.entries(cases as unknown as Record<string, { pokemon: [number, string][]; expected: number[] }>))(
+  it.each(Object.entries(cases))(
     "matches the recorded outcome for %s",
-    (_slug, testCase) => {
+    (_slug, raw) => {
+      const testCase = raw as { pokemon: [number, string][]; expected: number[] };
       expect(inferEnergyIds(asCards(testCase.pokemon))).toEqual(testCase.expected);
     }
   );

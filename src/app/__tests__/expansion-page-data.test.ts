@@ -21,13 +21,15 @@ const card = (id: string, name: string, set = "c1") => ({
 
 const rawDeck = (name: string, lists: { score: number; cards: string[] }[]) => ({ name, lists });
 
-const resolvedDeck = (name: string, iconName: string) =>
-  ({
+const resolvedDeck = (name: string, iconName: string) => {
+  const deck: Pick<FullDeckType, "id" | "name" | "iconPrimary" | "iconSecondary"> = {
     id: name,
     name,
     iconPrimary: card(`${name}-icon`, iconName),
     iconSecondary: null,
-  }) as unknown as FullDeckType;
+  };
+  return deck as FullDeckType;
+};
 
 const C1 = expansionFixture({
   id: "c1",

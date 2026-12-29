@@ -79,7 +79,7 @@ const readScopedShards = (dir: string): ScopedShard[] => {
   const since = EXPANSION_RELEASE_DATE.getTime();
   return Object.keys(manifest.shards)
     .sort()
-    .filter((id) => new Date(manifest.shards[id].maxDate).getTime() >= since)
+    .filter((id) => new Date(manifest.shards[id].maxDate ?? Number.NaN).getTime() >= since)
     .map((id) => {
       const entry = manifest.shards[id];
       const target = path.join(dir, entry.file);

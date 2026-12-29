@@ -51,10 +51,7 @@ const DECKS_JSON = [
 const MATCHUP_JSON = { [DECK_ID]: [] };
 
 const jsonResponse = (body: unknown) =>
-  Promise.resolve({
-    ok: true,
-    json: () => Promise.resolve(body),
-  } as unknown as Response);
+  Promise.resolve(new Response(JSON.stringify(body)));
 
 const metaContent = (selector: string, match?: string): string | null => {
   const nodes = Array.from(document.head.querySelectorAll(selector));

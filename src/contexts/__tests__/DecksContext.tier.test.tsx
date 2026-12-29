@@ -57,7 +57,7 @@ const FULL_SHARE = {
 };
 
 const jsonResponse = (body: unknown) =>
-  Promise.resolve({ ok: true, json: () => Promise.resolve(body) } as unknown as Response);
+  Promise.resolve(new Response(JSON.stringify(body)));
 
 const Probe = () => {
   const { metaShare } = useDecks();

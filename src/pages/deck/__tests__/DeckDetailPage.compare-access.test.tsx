@@ -59,7 +59,7 @@ const decks = [
 ];
 
 const jsonResponse = (body: unknown) =>
-  Promise.resolve({ ok: true, json: () => Promise.resolve(body) } as unknown as Response);
+  Promise.resolve(new Response(JSON.stringify(body)));
 
 const PathProbe = () => <p data-testid="path">{useLocation().pathname}</p>;
 

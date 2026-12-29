@@ -8,8 +8,8 @@ export type StoredDeck = Omit<Deck, "name">;
 export interface ShardEntry {
   file: string;
   count: number;
-  minDate: string;
-  maxDate: string;
+  minDate?: string;
+  maxDate?: string;
 }
 
 export interface Manifest {
@@ -45,7 +45,7 @@ export const readDecks = (dir: string, since?: Date): Deck[] => {
   const sinceTime = since ? since.getTime() : Number.NEGATIVE_INFINITY;
   const decks = Object.keys(manifest.shards)
     .sort()
-    .filter((id) => new Date(manifest.shards[id].maxDate).getTime() >= sinceTime)
+    .filter((id) => new Date(manifest.shards[id].maxDate ?? Number.NaN).getTime() >= sinceTime)
     .flatMap((id) => readShard(dir, manifest.shards[id]));
   // A deck read twice is counted twice in every share it reaches.
   const seen = new Set<string>();
@@ -56,7 +56,7 @@ export const readDecks = (dir: string, since?: Date): Deck[] => {
   return decks;
 };
 
-const dateRange = (decks: readonly StoredDeck[]): { minDate: string; maxDate: string } => {
+const dateRange = (decks: readonly StoredDeck[]): { minDate?: string; maxDate?: string } => {
   let minTime = Infinity;
   let maxTime = -Infinity;
   let minDate: string | undefined;
@@ -79,7 +79,7 @@ const dateRange = (decks: readonly StoredDeck[]): { minDate: string; maxDate: st
   }
   // An empty group, or one holding an unparseable date, reports no range.
   if (unparsed || minDate === undefined || maxDate === undefined) {
-    return { minDate: undefined as unknown as string, maxDate: undefined as unknown as string };
+    return { minDate: undefined, maxDate: undefined };
   }
   return { minDate, maxDate };
 };
@@ -90,8 +90,8 @@ const widen = (entry: ShardEntry | undefined, decks: readonly StoredDeck[], file
   return {
     file,
     count,
-    minDate: new Date(range.minDate) < new Date(entry.minDate) ? range.minDate : entry.minDate,
-    maxDate: new Date(range.maxDate) > new Date(entry.maxDate) ? range.maxDate : entry.maxDate,
+    minDate: new Date(range.minDate ?? Number.NaN) < new Date(entry.minDate ?? Number.NaN) ? range.minDate : entry.minDate,
+    maxDate: new Date(range.maxDate ?? Number.NaN) > new Date(entry.maxDate ?? Number.NaN) ? range.maxDate : entry.maxDate,
   };
 };
 

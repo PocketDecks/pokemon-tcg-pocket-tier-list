@@ -1,8 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { loadMetaShare } from "../deck-payload";
 
-const okResponse = (body: unknown) =>
-  ({ ok: true, json: () => Promise.resolve(body) }) as unknown as Response;
+const okResponse = (body: unknown): Response =>
+  new Response(JSON.stringify(body));
 
 const entry = (overrides: Record<string, unknown> = {}) => ({
   name: "venusaur-a1-004",

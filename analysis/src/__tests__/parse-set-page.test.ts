@@ -5,12 +5,12 @@ const row = (slug: string, name: string, count: string) =>
   `<tr><td>1</td><td></td><td><a href="/decks/${slug}?game=pocket&set=B4a">${name}</a></td><td>${count}</td><td>5%</td><td>1-1</td><td>50%</td></tr>`;
 
 const respond = (body: string, ok = true) =>
-  vi.fn().mockResolvedValue({
-    ok,
-    status: ok ? 200 : 503,
-    statusText: ok ? "OK" : "Service Unavailable",
-    text: async () => body,
-  }) as unknown as typeof fetch;
+  vi.fn<typeof fetch>().mockResolvedValue(
+    new Response(body, {
+      status: ok ? 200 : 503,
+      statusText: ok ? "OK" : "Service Unavailable",
+    })
+  );
 
 const page = (set: string, rows: string) =>
   `<html><head><title>Decks - ${set} - Pokémon TCG Pocket | Limitless</title></head>` +

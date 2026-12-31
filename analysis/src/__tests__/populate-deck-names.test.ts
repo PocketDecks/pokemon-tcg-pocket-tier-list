@@ -1,4 +1,5 @@
 import { populateDeckNames } from "../utils/populate-deck-names";
+import { StoredDeck } from "../utils/deck-store";
 import { Deck } from "../utils/types";
 import { UNMATCHED_DECK } from "../utils/get-deck-name";
 
@@ -34,7 +35,7 @@ describe("populateDeckNames", () => {
 
   it("should populate deck names and create idToName mapping", () => {
     vi.mocked(getDeckName).mockImplementation(
-      (deck: Deck) => (deck.id === "valid-id" ? "Test Deck Name" : UNMATCHED_DECK)
+      (deck: StoredDeck) => (deck.id === "valid-id" ? "Test Deck Name" : UNMATCHED_DECK)
     );
     const validDeck: Deck = {
       ...mockDeck,
@@ -82,7 +83,7 @@ describe("populateDeckNames", () => {
     // truthiness guard here would silently drop these decks if the sentinel
     // ever became falsy.
     vi.mocked(getDeckName).mockImplementation(
-      (deck: Deck) => (deck.id === "valid-id" ? "Test Deck Name" : UNMATCHED_DECK)
+      (deck: StoredDeck) => (deck.id === "valid-id" ? "Test Deck Name" : UNMATCHED_DECK)
     );
     const deck = { ...mockDeck, id: "unmatched-id" };
     const { decks, idToName } = populateDeckNames([deck]);

@@ -74,9 +74,12 @@ const defaultMatchups = () => ({
   gamma: matchupRows(0.6),
 });
 
-const writeFixture = (matchups: unknown = defaultMatchups()): string => {
+const writeFixture = (
+  matchups: unknown = defaultMatchups(),
+  decks: unknown = published
+): string => {
   const dataDir = mkdtempSync(join(tmpdir(), "power-report-"));
-  writeFileSync(join(dataDir, "best-decks.json"), JSON.stringify(published));
+  writeFileSync(join(dataDir, "best-decks.json"), JSON.stringify(decks));
   writeFileSync(join(dataDir, "meta-share.json"), JSON.stringify(share));
   writeFileSync(join(dataDir, "matchup-data.json"), JSON.stringify(matchups));
   return dataDir;
@@ -125,5 +128,23 @@ describe("power report", () => {
     expect(log).toHaveBeenCalledWith(formatPowerReport(report));
     expect(report.ranked).toHaveLength(2);
     log.mockRestore();
+  });
+
+  it("rejects published rows with a malformed list or numeric field", () => {
+    const base = deck({ name: "broken" });
+    const cases = [
+      { ...base, lists: null },
+      { ...base, popularity: "0" },
+      { ...base, percentOfGames: null },
+      { ...base, score: null },
+      { ...base, expectedWinRate: "0.5" },
+    ];
+
+    for (const row of cases) {
+      const dataDir = writeFixture(defaultMatchups(), [row]);
+      expect(() => readPowerReport({ dataDir })).toThrow(
+        "best-decks.json is not a valid power report input"
+      );
+    }
   });
 });

@@ -1,12 +1,13 @@
+import { StoredDeck } from "./deck-store";
 import getDeckName from "./get-deck-name";
 import { Deck } from "./types";
 
 // Names every deck via getDeckName and returns the id-to-name lookup used to resolve results.
 export const populateDeckNames = (
-  decks: Deck[]
+  decks: StoredDeck[]
 ) => {
   const idToName: Record<string, string> = {};
-  const decksWithNames = [];
+  const decksWithNames: Deck[] = [];
 
   for (const deck of decks) {
     const name = getDeckName(deck);

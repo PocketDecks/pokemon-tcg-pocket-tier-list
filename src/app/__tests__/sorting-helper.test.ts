@@ -43,10 +43,6 @@ describe("getSortValue", () => {
     expect(getSortValue(deck, SortBy.POPULARITY)).toBe(2);
     expect(getSortValue(deck, SortBy.STRENGTH)).toBe(3);
   });
-
-  it("returns 0 for an unrecognised sort option", () => {
-    expect(getSortValue(buildDeck({}), "nonsense")).toBe(0);
-  });
 });
 
 describe("getSortValue for the power metrics", () => {

@@ -29,6 +29,11 @@ export interface PowerReportOptions {
 const isPartialDeck = (value: unknown): value is PipelinePartialDeck =>
   isJsonObject(value) &&
   typeof value.name === "string" &&
+  Array.isArray(value.lists) &&
+  typeof value.popularity === "number" &&
+  typeof value.percentOfGames === "number" &&
+  typeof value.score === "number" &&
+  typeof value.expectedWinRate === "number" &&
   (value.powerScore === null || typeof value.powerScore === "number") &&
   typeof value.freqScore === "number" &&
   (value.metaScore === null || typeof value.metaScore === "number") &&

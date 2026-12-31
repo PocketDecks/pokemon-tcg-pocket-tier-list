@@ -1,4 +1,4 @@
-import { Deck } from "./types";
+import { StoredDeck } from "./deck-store";
 import formatName from "./format-name";
 import { cardKey, SET_CODES } from "./set-codes";
 import listings from "../data/limitless-decks.json";
@@ -148,7 +148,7 @@ const outclassed = (name: string, presentNames: Set<string>): boolean => {
 const isLineBase = (name: string, presentNames: Set<string>): boolean =>
   [...presentNames].some((other) => other !== name && reachesSpecies(other, speciesOf(name)));
 
-const getDeckName = (deck: Deck): string => {
+const getDeckName = (deck: StoredDeck): string => {
   // A deck holds a card by its name, not its printing: a Magnezone A2 deck is
   // the same archetype Limitless lists as "Magnezone" in B1a, so reprints must
   // not split one pairing into separate buckets.

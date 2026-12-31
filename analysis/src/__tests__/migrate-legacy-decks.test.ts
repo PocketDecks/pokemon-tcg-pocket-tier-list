@@ -6,6 +6,7 @@ import { migrateLegacyDecks } from "../utils/migrate-legacy-decks";
 
 const deck = (id: string, date: string) => ({
   id,
+  name: "",
   cards: [],
   pokemon: 0,
   differentPokemon: 0,
@@ -101,5 +102,23 @@ describe("migrateLegacyDecks", () => {
       JSON.stringify([deck("a", "2026-09-01T00:00:00.000Z"), deck("a", "2026-09-02T00:00:00.000Z")])
     );
     expect(() => migrateLegacyDecks(legacy, target)).toThrow("appears twice in one batch");
+  });
+
+  it("rejects a legacy row with a malformed deck field", () => {
+    const base = deck("a", "2026-09-01T00:00:00.000Z");
+    const cases = [
+      { ...base, name: null },
+      { ...base, cards: "none" },
+      { ...base, wins: ["ok", 1] },
+      { ...base, losses: null },
+      { ...base, totalGames: "2" },
+      { ...base, tournamentExPercent: "0.5" },
+    ];
+
+    for (const row of cases) {
+      fs.rmSync(target, { recursive: true, force: true });
+      fs.writeFileSync(legacy, JSON.stringify([row]));
+      expect(() => migrateLegacyDecks(legacy, target)).toThrow(`${legacy}: row 0 is not a valid deck`);
+    }
   });
 });

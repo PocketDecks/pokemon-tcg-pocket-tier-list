@@ -33,12 +33,23 @@ const isManifest = (value: unknown): value is Manifest =>
   isJsonObject(value.shards) &&
   Object.values(value.shards).every(isShardEntry);
 
-const isDeck = (value: unknown): value is Deck =>
+const isStringArray = (value: unknown): value is string[] =>
+  Array.isArray(value) && value.every((entry) => typeof entry === "string");
+
+const isDeck = (value: unknown): value is StoredDeck =>
   isJsonObject(value) &&
   typeof value.id === "string" &&
-  (value.name === undefined || typeof value.name === "string") &&
   typeof value.date === "string" &&
-  Array.isArray(value.cards);
+  Array.isArray(value.cards) &&
+  typeof value.pokemon === "number" &&
+  typeof value.differentPokemon === "number" &&
+  typeof value.winCount === "number" &&
+  typeof value.lossCount === "number" &&
+  typeof value.totalGames === "number" &&
+  typeof value.tournamentExPercent === "number" &&
+  typeof value.noTrainerPercent === "number" &&
+  isStringArray(value.wins) &&
+  isStringArray(value.losses);
 
 export const emptyManifest = (): Manifest => ({ schema: 1, shards: {} });
 
@@ -52,7 +63,7 @@ export const readManifest = (dir: string): Manifest => {
   return parsed;
 };
 
-const parseLines = (text: string): Deck[] =>
+const parseLines = (text: string): StoredDeck[] =>
   text
     .split("\n")
     .filter((line) => line.length > 0)
@@ -62,10 +73,10 @@ const parseLines = (text: string): Deck[] =>
       return deck;
     });
 
-export const readShard = (dir: string, entry: ShardEntry): Deck[] =>
+export const readShard = (dir: string, entry: ShardEntry): StoredDeck[] =>
   parseLines(fs.readFileSync(path.join(dir, entry.file), "utf8"));
 
-export const readDecks = (dir: string, since?: Date): Deck[] => {
+export const readDecks = (dir: string, since?: Date): StoredDeck[] => {
   const manifest = readManifest(dir);
   const sinceTime = since ? since.getTime() : Number.NEGATIVE_INFINITY;
   const decks = Object.keys(manifest.shards)

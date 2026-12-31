@@ -1,12 +1,12 @@
 import { EXPANSION_RELEASE_DATE } from "../settings";
 import { decksDir } from "./data-paths";
-import { readDecks } from "./deck-store";
+import { readDecks, StoredDeck } from "./deck-store";
 import { filterDecks } from "./filter-decks";
 import { populateDeckNames } from "./populate-deck-names";
 import { updateDeckResults } from "./update-deck-results";
 import { Deck } from "./types";
 
-const readDecksFromStore = (): Deck[] => {
+const readDecksFromStore = (): StoredDeck[] => {
   try {
     return readDecks(decksDir(), EXPANSION_RELEASE_DATE);
   } catch (error) {

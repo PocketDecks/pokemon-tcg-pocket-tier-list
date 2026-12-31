@@ -2,6 +2,7 @@ import fs from "node:fs";
 import { planDeckWrites, readManifest, StoreProblem, verifyStore } from "./deck-store";
 import { writeArtefacts } from "./write-artifacts";
 import { Deck } from "./types";
+import { isJsonObject } from "../../../src/app/json";
 
 export interface MigrationResult {
   legacy: number;
@@ -10,15 +11,26 @@ export interface MigrationResult {
   problems: StoreProblem[];
 }
 
+const isStringArray = (value: unknown): value is string[] =>
+  Array.isArray(value) && value.every((entry) => typeof entry === "string");
+
 const isLegacyDeck = (value: unknown): value is Deck =>
-  typeof value === "object" &&
-  value !== null &&
-  "id" in value &&
+  isJsonObject(value) &&
   typeof value.id === "string" &&
   value.id !== "" &&
-  "date" in value &&
+  typeof value.name === "string" &&
+  Array.isArray(value.cards) &&
+  typeof value.pokemon === "number" &&
+  typeof value.differentPokemon === "number" &&
+  typeof value.winCount === "number" &&
+  typeof value.lossCount === "number" &&
+  typeof value.totalGames === "number" &&
   typeof value.date === "string" &&
-  !Number.isNaN(new Date(value.date).getTime());
+  !Number.isNaN(new Date(value.date).getTime()) &&
+  typeof value.tournamentExPercent === "number" &&
+  typeof value.noTrainerPercent === "number" &&
+  isStringArray(value.wins) &&
+  isStringArray(value.losses);
 
 export const migrateLegacyDecks = (from: string, to: string): MigrationResult => {
   if (!fs.existsSync(from)) throw new Error(`Legacy decks file not found: ${from}`);

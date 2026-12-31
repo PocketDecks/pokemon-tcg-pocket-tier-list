@@ -29,12 +29,16 @@ vi.mock("react-i18next", () => ({
         {
           "a11y.switchToLight": "Switch to light mode",
           "a11y.switchToDark": "Switch to dark mode",
-        } as Record<string, string>
+        } as Copy
       )[key] ?? key,
   }),
 }));
 
 import ThemeToggle from "../ThemeToggle";
+
+interface Copy {
+  [key: string]: string;
+}
 
 beforeEach(() => {
   themeHarness.initialTheme = "dark";

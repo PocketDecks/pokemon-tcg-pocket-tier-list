@@ -9,6 +9,14 @@ import { isDate } from "./values";
 
 export { entitlementStatus, isSafeUid };
 
+interface EntitlementFields {
+  [key: string]: FieldValue;
+  premium: boolean;
+  source: string;
+  expiresAt: Date;
+  updatedAt: Date;
+}
+
 const EXPIRED_MS = 0;
 
 const expiryOf = (value: unknown): number | null => {
@@ -37,12 +45,7 @@ export const entitlementWrite = (
   now: Date,
   email: string | null = null,
 ): DocumentWrite => {
-  const fields: Record<string, FieldValue> = {
-    premium: true,
-    source,
-    expiresAt,
-    updatedAt: now,
-  };
+  const fields: EntitlementFields = { premium: true, source, expiresAt, updatedAt: now };
   if (email) fields.email = email;
   return { kind: "merge", path: entitlementPath(uid), fields };
 };

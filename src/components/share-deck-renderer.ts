@@ -6,7 +6,11 @@ import {
 } from "../app/share-overview";
 import { shareCardTokens, themeTokens } from "../styles/theme-tokens";
 
-const TIER_HEX: Record<string, string> = {
+interface TierHex {
+  [tier: string]: string;
+}
+
+const TIER_HEX: TierHex = {
   "var(--s)": themeTokens.dark.s,
   "var(--a)": themeTokens.dark.a,
   "var(--b)": themeTokens.dark.b,
@@ -61,7 +65,7 @@ export const wrapText = (
     }
     return `${cut.trimEnd()}…`;
   };
-  const takeToken = (word: string, available: number): { text: string; taken: string; rest: string } => {
+  const takeToken = (word: string, available: number) => {
     if (ctx.measureText(word).width <= available) return { text: word, taken: word, rest: "" };
     let cut = word;
     while (cut.length > 1 && ctx.measureText(cut).width > available) cut = cut.slice(0, -1);

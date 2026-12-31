@@ -24,7 +24,7 @@ const withoutOldSubscriptionLabel = (localeData: unknown) => {
   };
 const readStats = (localeData: LocaleData, key: string): string =>
     (localeData.statistics as Record<string, string>)[key];
-const locales: Record<string, JsonObject> = {
+const locales = {
   en,
   de,
   es,
@@ -40,7 +40,11 @@ const locales: Record<string, JsonObject> = {
 
 type LocaleData = JsonObject;
 
-const canadaNames: Record<string, string> = {
+interface CanadaNames {
+  [locale: string]: string;
+}
+
+const canadaNames: CanadaNames = {
   de: "Kanada",
   en: "Canada",
   es: "Canadá",
@@ -128,7 +132,11 @@ describe("translation key parity", () => {
     expect(consent.body).toContain(canadaNames[locale]);
   });
 
-  const adFreeSupporterCopy: Record<string, string> = {
+  interface AdFreeSupporterCopy {
+    [locale: string]: string;
+  }
+
+  const adFreeSupporterCopy: AdFreeSupporterCopy = {
     de: "Unterstützer sehen keine Werbung.",
     en: "Supporters do not see ads.",
     es: "Los colaboradores no ven anuncios.",
@@ -170,7 +178,11 @@ describe("weeklyUpdates copy", () => {
   const MONDAY =
     /monday|montag|lunes|lundi|lunedì|segunda|luni|月曜|월요일|星期一|週一/i;
 
-  const CADENCE: Record<string, RegExp> = {
+  interface Cadence {
+    [locale: string]: RegExp;
+  }
+
+  const CADENCE: Cadence = {
     en: /four times a week/,
     de: /viermal pro Woche/,
     es: /cuatro veces por semana/,

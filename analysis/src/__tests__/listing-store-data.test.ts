@@ -30,7 +30,7 @@ for (const [set, deckSet] of Object.entries(deckStore)) {
 }
 const STORE_KEYS = [...pairingKeys];
 
-const splitKey = (key: string): { name: string; set: string; number: string } => {
+const splitKey = (key: string) => {
   const parts = key.split(" ");
   const number = parts.pop() ?? "";
   const set = parts.pop() ?? "";

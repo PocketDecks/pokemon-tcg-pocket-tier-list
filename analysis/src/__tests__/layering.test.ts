@@ -1,7 +1,11 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { join, relative } from "node:path";
 
-const PERMITTED_CROSSINGS: Record<string, { specifier: string; reason: string }> = {
+interface PermittedCrossings {
+  [file: string]: { specifier: string; reason: string };
+}
+
+const PERMITTED_CROSSINGS: PermittedCrossings = {
   "src/__tests__/refresh-job-locale.test.ts": {
     specifier: "../../scripts/refresh-job",
     reason: "the locale guard sits at the runner's spawn boundary, so the test calls the real defaultRunner against a throwaway git repository",

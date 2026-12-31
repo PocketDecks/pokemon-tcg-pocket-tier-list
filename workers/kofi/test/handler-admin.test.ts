@@ -1,6 +1,10 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { NOW, setup } from "./handler-fixtures";
 
+interface RequestHeaders {
+  [name: string]: string;
+}
+
 const ADMIN = "test-admin-token-0123456789abcdef-test";
 const PAYMENT = "txn-1-msg-1";
 const UID = "uid123";
@@ -24,10 +28,7 @@ const prepare = () => {
   });
   const call = (body: unknown, options: CallOptions = {}) => {
     const token = options.token === undefined ? ADMIN : options.token;
-    const headers: Record<string, string> = {
-      "content-type": "application/json",
-      ...options.headers,
-    };
+    const headers: RequestHeaders = { "content-type": "application/json", ...options.headers };
     if (token !== null) headers.authorization = `Bearer ${token}`;
     const env = {
       ...ctx.env,

@@ -5,6 +5,10 @@ import { useState } from "react";
 import Popup from "../Popup";
 import { heldInertCount, openPopupCount } from "../popup-state";
 
+interface Copy {
+  [key: string]: string;
+}
+
 vi.mock("react-i18next", () => ({
   useTranslation: () => ({
     t: (key: string) =>
@@ -13,7 +17,7 @@ vi.mock("react-i18next", () => ({
           "a11y.closePopup": "Close panel",
           "panel.title": "Panel title",
           "inner.title": "Inner panel",
-        } as Record<string, string>
+        } as Copy
       )[key] ?? key,
   }),
 }));

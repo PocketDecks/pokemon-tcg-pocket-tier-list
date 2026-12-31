@@ -3,12 +3,14 @@ import { render, screen } from "@testing-library/react";
 import { MemoryRouter, Route, Routes, useLocation } from "react-router";
 import DeckRoute from "../DeckRoute";
 
+interface DecksStateValue {
+  decks: { id: string; name: string }[] | null;
+  status: "ready" | "loading" | "error";
+  error?: Error;
+}
+
 const decksState = vi.hoisted(() => ({
-  value: { decks: [], status: "ready" } as {
-    decks: { id: string; name: string }[] | null;
-    status: "ready" | "loading" | "error";
-    error?: Error;
-  },
+  value: { decks: [], status: "ready" } as DecksStateValue,
 }));
 
 vi.mock("../../../app/use-decks", () => ({

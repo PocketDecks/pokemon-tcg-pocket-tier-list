@@ -66,11 +66,17 @@ const pemToDer = (pem: string): Uint8Array => {
   return Uint8Array.from(binary, (char) => char.charCodeAt(0));
 };
 
+interface JwtHeader {
+  [name: string]: string;
+  alg: string;
+  typ: string;
+}
+
 export const signJwt = async (
   account: ServiceAccount,
   nowSeconds: number,
 ): Promise<string> => {
-  const header: Record<string, string> = { alg: "RS256", typ: "JWT" };
+  const header: JwtHeader = { alg: "RS256", typ: "JWT" };
   if (account.privateKeyId) header.kid = account.privateKeyId;
   const claims = {
     iss: account.clientEmail,

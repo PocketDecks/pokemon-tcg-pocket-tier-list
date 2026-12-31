@@ -56,7 +56,7 @@ const deckOf = (keys: string[], counts?: readonly number[]): Deck => {
 };
 
 // Every listing row named as a deck of its own resolved cards.
-const buildListingCases = (): { decks: { key: string; deck: Deck }[] } => {
+const buildListingCases = () => {
   const decks: { key: string; deck: Deck }[] = [];
   for (const [set, listing] of Object.entries(store)) {
     for (const row of listing.decks) {
@@ -73,7 +73,7 @@ const buildListingCases = (): { decks: { key: string; deck: Deck }[] } => {
 
 // Seeded archetypes never appear as listings, so name the seed with one
 // reference partner card the way a real list would pair it.
-const buildSeededCases = (): { decks: { key: string; deck: Deck }[] } => {
+const buildSeededCases = () => {
   const reference = Object.values(store)
     .flatMap((listing) => listing.decks)
     .map((row) => resolveSlug(row.slug).map((c) => cardKey(c.name, c.set, c.number)))
@@ -99,7 +99,7 @@ const buildSeededCases = (): { decks: { key: string; deck: Deck }[] } => {
   return { decks };
 };
 
-export const buildGolden = (): Record<string, string | null> => {
+export const buildGolden = () => {
   const golden: Record<string, string | null> = {};
   for (const { key, deck } of buildListingCases().decks) {
     golden[key] = getDeckName(deck);
@@ -168,10 +168,7 @@ const resolveList = (
   };
 };
 
-const buildRealDecks = (): {
-  decks: { key: string; deck: Deck }[];
-  skipped: number;
-} => {
+const buildRealDecks = () => {
   const decks: { key: string; deck: Deck }[] = [];
   let skipped = 0;
   for (const archetype of realDeckLists as BestDeckArchetype[]) {

@@ -8,6 +8,10 @@ import {
   resolveCanonicalMainRef,
 } from "../src/utils/premium-files";
 
+interface RequestHeaders {
+  [name: string]: string;
+}
+
 export interface PremiumRetentionSources {
   canonicalMainVersion: string;
   deployedVersion: string;
@@ -194,7 +198,7 @@ export const discoverPremiumRetentionSources = async ({
     const deployedVersion = await contentVersion(deployed);
 
     const token = process.env.GITHUB_TOKEN;
-    const headers: Record<string, string> = { accept: "application/vnd.github+json" };
+    const headers: RequestHeaders = { accept: "application/vnd.github+json" };
     if (token) headers.authorization = `Bearer ${token}`;
     const firstPage = new URL(`https://api.github.com/repos/${CANONICAL_PREMIUM_REPOSITORY}/pulls`);
     firstPage.search = new URLSearchParams({ state: "open", base: "main", per_page: "100" }).toString();

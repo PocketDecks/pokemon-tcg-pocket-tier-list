@@ -39,7 +39,11 @@ const commit = (files: Record<string, string>) => {
 };
 
 // Every file in the store, keyed by name, so a dry run can be proved byte-identical.
-const readTree = (dir: string): Record<string, string> => {
+interface FileTree {
+  [name: string]: string;
+}
+
+const readTree = (dir: string): FileTree => {
   const tree: Record<string, string> = {};
   for (const name of fs.readdirSync(dir).sort()) {
     tree[name] = fs.readFileSync(path.join(dir, name), "utf8");

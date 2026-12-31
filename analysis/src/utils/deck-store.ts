@@ -56,7 +56,7 @@ export const readDecks = (dir: string, since?: Date): Deck[] => {
   return decks;
 };
 
-const dateRange = (decks: readonly StoredDeck[]): { minDate?: string; maxDate?: string } => {
+const dateRange = (decks: readonly StoredDeck[]) => {
   let minTime = Infinity;
   let maxTime = -Infinity;
   let minDate: string | undefined;
@@ -109,7 +109,7 @@ export const groupByShard = (decks: readonly StoredDeck[]): Map<string, StoredDe
 export const toLines = (decks: readonly StoredDeck[]): string =>
   decks.map((deck) => `${JSON.stringify(deck)}\n`).join("");
 
-export const planDeckWrites = (dir: string, incoming: readonly StoredDeck[]): Record<string, string> => {
+export const planDeckWrites = (dir: string, incoming: readonly StoredDeck[]) => {
   const manifest = readManifest(dir);
   const files: Record<string, string> = {};
 

@@ -17,7 +17,9 @@ export interface RouteHead {
   description: string;
 }
 
-type HeadCopy = Record<string, RouteHead>;
+interface HeadCopy {
+  [path: string]: RouteHead;
+}
 
 const EN_COPY: HeadCopy = {
   "/": {

@@ -106,7 +106,7 @@ const fakeFilesDb = (
   };
 };
 
-const deferred = (): { promise: Promise<void>; resolve: () => void } => {
+const deferred = () => {
   let resolve = noop;
   const promise = new Promise<void>((done) => {
     resolve = done;
@@ -551,7 +551,7 @@ describe("premium entry points", () => {
       createdAt: Timestamp.fromMillis(1),
       artefacts: Object.fromEntries(PREMIUM_ARTEFACT_NAMES.map((name) => [name, sha256Hex(files[name])])),
     };
-    let manifest: unknown = originalManifest;
+    let manifest = originalManifest;
     const enteredArtefact = deferred();
     const resumeArtefact = deferred();
     let paused = false;
@@ -563,7 +563,7 @@ describe("premium entry points", () => {
           enteredArtefact.resolve();
           await resumeArtefact.promise;
         }
-        if (writePath === `premiumData/${version}`) manifest = data;
+        if (writePath === `premiumData/${version}`) manifest = data as typeof originalManifest;
       },
     });
     const publish = publishPremium({

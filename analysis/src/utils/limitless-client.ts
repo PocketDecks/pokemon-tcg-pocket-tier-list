@@ -31,7 +31,7 @@ const defaultSleep = (ms: number): Promise<void> =>
 const withAuth = (
   path: string,
   query: Record<string, string | number>
-): { url: string; headers: Record<string, string> } => {
+) => {
   const search = new URLSearchParams(
     Object.entries(query).map(([name, value]): [string, string] => [name, String(value)])
   ).toString();

@@ -1,7 +1,11 @@
 export const TRAINER_OFFSET = 1_000_000;
 export const SPECIAL_THRESHOLD = 100_000;
 
-export const ENERGY_IDS: Record<string, number> = {
+interface EnergyIds {
+  [letter: string]: number;
+}
+
+export const ENERGY_IDS: EnergyIds = {
   G: 1,
   R: 2,
   W: 3,

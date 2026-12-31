@@ -149,7 +149,7 @@ describe("DeckDetailPage matchups", () => {
   it("renders a published pilot guide inside the real deck page", async () => {
     await i18n.changeLanguage("en");
     const guide = approvedEnGuide();
-    const records: Record<string, PilotGuideRecord> = {
+    const records = {
       [`${FREE_DECK}::en`]: guide,
       ["venusaur-a1-004&pikachu-a1-010::en"]: guide,
       ["venusaur-a1-004&beedrill-a1-030::en"]: guide,

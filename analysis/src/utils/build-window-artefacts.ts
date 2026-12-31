@@ -109,7 +109,7 @@ type RankedDeck = Omit<PipelinePartialDeck, PowerFields>;
 const rankDecks = (
   qualifiedDecks: Deck[],
   weights: ScoringWeights
-): { rankedDecks: RankedDeck[]; rankedNames: string[] } => {
+) => {
   const totalQualifiedGames = qualifiedDecks.reduce(
     (sum, deck) => sum + deck.totalGames,
     0

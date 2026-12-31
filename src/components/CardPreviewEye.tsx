@@ -32,6 +32,8 @@ import {
   subscribeToActivePreview,
 } from "./card-preview-store";
 
+import { isNode } from "./dom-guards";
+
 interface Props {
   image: string;
   alt: string;
@@ -599,7 +601,7 @@ const CardPreviewEye = ({ image, alt, linkRef }: Props) => {
       window.clearTimeout(closeTimer.current);
     };
     const focusOut = (event: FocusEvent) => {
-      const next = event.relatedTarget as Node | null;
+      const next = isNode(event.relatedTarget) ? event.relatedTarget : null;
       if (next !== null && wrap.contains(next)) {
         window.clearTimeout(closeTimer.current);
         return;
@@ -676,7 +678,7 @@ const CardPreviewEye = ({ image, alt, linkRef }: Props) => {
   useEffect(() => {
     if (!open || pinned) return;
     const outside = (event: PointerEvent) => {
-      const target = event.target as Node | null;
+      const target = isNode(event.target) ? event.target : null;
       if (panelRef.current?.contains(target) || wrapRef.current?.contains(target)) return;
       window.clearTimeout(closeTimer.current);
       setTransient(false);

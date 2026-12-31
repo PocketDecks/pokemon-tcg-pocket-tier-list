@@ -100,7 +100,7 @@ describe("useAdsState marketing consent", () => {
 describe("useAdsState Global Privacy Control", () => {
 
   afterEach(() => {
-    delete (window.navigator as { globalPrivacyControl?: boolean }).globalPrivacyControl;
+    Reflect.deleteProperty(window.navigator, "globalPrivacyControl");
   });
 
   it("keeps ads hidden with GPC when marketing consent was not given", () => {

@@ -1,6 +1,6 @@
 import { queryClient } from "./query-client";
 import { dataVersionKey } from "./query-keys";
-import { parseJsonValue } from "./json";
+import { parseJsonValue, isJsonObject } from "./json";
 import type { JsonValue } from "./json";
 
 export class PremiumAccessError extends Error {
@@ -23,7 +23,7 @@ const requestDataVersion = async (fresh = false): Promise<string> => {
     );
   }
   const data: unknown = await response.json();
-  const premium = (data as { premium?: unknown } | null)?.premium;
+  const premium = isJsonObject(data) ? data.premium : undefined;
   if (typeof premium !== "string" || !DATA_VERSION_PATTERN.test(premium)) {
     throw new Error("data-version.json has no premium version");
   }
@@ -71,7 +71,22 @@ const sha256Hex = async (text: string): Promise<string> => {
 };
 
 const isPermissionDenied = (error: unknown): boolean =>
-  (error as { code?: unknown } | null)?.code === "permission-denied";
+  typeof error === "object" &&
+  error !== null &&
+  "code" in error &&
+  error.code === "permission-denied";
+
+interface StoredArtefact {
+  payload: string;
+  sha256: string;
+}
+
+const parseStoredArtefact = (value: unknown): StoredArtefact | null => {
+  if (typeof value !== "object" || value === null) return null;
+  if (!("payload" in value) || typeof value.payload !== "string") return null;
+  if (!("sha256" in value) || typeof value.sha256 !== "string") return null;
+  return { payload: value.payload, sha256: value.sha256 };
+};
 
 const loadArtefactAtVersion = async (
   name: string,
@@ -96,7 +111,9 @@ const loadArtefactAtVersion = async (
   if (!snapshot.exists()) {
     return { found: false };
   }
-  const { payload, sha256 } = snapshot.data() as { payload: string; sha256: string };
+  const artefact = parseStoredArtefact(snapshot.data());
+  if (!artefact) throw new Error(`Premium artefact ${name} has an invalid shape`);
+  const { payload, sha256 } = artefact;
   if ((await sha256Hex(payload)) !== sha256) {
     const message = `Premium artefact ${name} failed its hash check`;
     console.error(message);

@@ -9,6 +9,7 @@ import { useMetaWindow } from "./use-meta-window";
 import { useAccountState, windowAllowedForAccount } from "./use-is-premium";
 import { cardScoresKey } from "./query-keys";
 import { ALL_EXPANSIONS } from "./constants";
+import type { WindowId } from "../types/meta-windows";
 
 const knownSets = new Set(ALL_EXPANSIONS.map((entry) => entry.id));
 
@@ -64,8 +65,8 @@ export const parseCardScores = (payload: unknown): ScoreRow[] => {
   return rows;
 };
 
-export const fetchCardScores = async (window: string = "30d"): Promise<ScoreRow[]> => {
-  const data = await loadWindowArtefact("card-scores", window as never);
+export const fetchCardScores = async (window: WindowId = "30d"): Promise<ScoreRow[]> => {
+  const data = await loadWindowArtefact("card-scores", window);
   return parseCardScores(data);
 };
 

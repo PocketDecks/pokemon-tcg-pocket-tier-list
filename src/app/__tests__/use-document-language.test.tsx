@@ -3,6 +3,7 @@ import { MemoryRouter, Route, Routes, useNavigate } from "react-router";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import i18n from "../../i18n";
 import { useDocumentLanguage } from "../use-document-language";
+import { requireElement } from "../../test-utils/dom";
 
 const buttons = () => Array.from(document.querySelectorAll("button"));
 const renderAt = (path: string) =>
@@ -131,7 +132,7 @@ describe("useDocumentLanguage", () => {
     await waitFor(() => expect(i18n.language).toBe("ja"));
     expect(document.documentElement.lang).toBe("ja");
 
-    fireEvent.click(document.querySelector("button") as HTMLButtonElement);
+    fireEvent.click(requireElement(document.querySelector("button")));
 
     await waitFor(() => expect(document.documentElement.lang).toBe("en"));
     expect(i18n.language).toBe("en");

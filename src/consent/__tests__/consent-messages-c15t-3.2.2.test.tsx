@@ -58,9 +58,12 @@ const usedSections = (translations: (typeof baseTranslations)["en"]) => ({
 
 describe("consent messages bundled from @c15t/translations 3.2.2", () => {
   it("is generated from the installed @c15t/translations version", () => {
-    const packageJson = JSON.parse(
+    const packageJson: unknown = JSON.parse(
       readFileSync(resolve(process.cwd(), "node_modules/@c15t/translations/package.json"), "utf8")
-    ) as { version: string };
+    );
+    if (typeof packageJson !== "object" || packageJson === null || !("version" in packageJson) || typeof packageJson.version !== "string") {
+      throw new Error("@c15t/translations/package.json has no version");
+    }
 
     expect(packageJson.version).toBe(BUNDLED_TRANSLATIONS_VERSION);
   });

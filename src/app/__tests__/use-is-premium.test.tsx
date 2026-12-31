@@ -4,6 +4,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import useIsPremium, { usePremiumExpiry } from "../use-is-premium";
 import { EntitlementProvider } from "../../contexts/EntitlementContext";
 import { useAuth } from "../../contexts/AuthContext";
+import { testAuthValue } from "../../test-utils/auth";
 import { queryClientOptions } from "../../App";
 
 const firestore = vi.hoisted(() => ({
@@ -16,7 +17,7 @@ vi.mock("firebase/firestore/lite", () => firestore);
 vi.mock("../../contexts/AuthContext", () => ({ useAuth: vi.fn() }));
 vi.mock("../../config/firebase", () => ({ default: { name: "app" } }));
 
-const mockAuth = useAuth as ReturnType<typeof vi.fn>;
+const mockAuth = vi.mocked(useAuth);
 const DAY = 24 * 60 * 60 * 1000;
 interface EntitlementSnapshotData {
   premium?: unknown;
@@ -45,7 +46,7 @@ beforeEach(() => {
       queries: { ...queryClientOptions.defaultOptions.queries, retry: false },
     },
   });
-  mockAuth.mockReturnValue({ user: { uid: "u1" }, loading: false });
+  mockAuth.mockReturnValue(testAuthValue({ user: { uid: "u1" }, loading: false }));
   firestore.getDoc.mockResolvedValue(snapshot(null));
   vi.spyOn(console, "error").mockImplementation(() => {});
 });
@@ -91,7 +92,7 @@ describe("entitlement access", () => {
   });
 
   it("keeps the null loading contract", () => {
-    mockAuth.mockReturnValue({ user: null, loading: true });
+    mockAuth.mockReturnValue(testAuthValue({ user: null, loading: true }));
     renderProbe();
     expect(screen.getByText("pending:none")).toBeInTheDocument();
     expect(firestore.getDoc).not.toHaveBeenCalled();

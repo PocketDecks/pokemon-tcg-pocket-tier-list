@@ -10,11 +10,20 @@ import { SortBy } from "../app/sort-by";
 import type { FullDeckType } from "../app/deck-types";
 import type { PipelinePartialDeck } from "../types/pipeline-data";
 
+interface PowerScoredDeck extends Omit<PipelinePartialDeck, "powerScore"> {
+  powerScore?: unknown;
+}
+
 export const publicLeaderDeck = (
-  rawDecks: PipelinePartialDeck[],
+  rawDecks: readonly PowerScoredDeck[],
   latestExpansionId: string | null
 ): FullDeckType | null => {
-  const decks = buildDecks(rawDecks, {
+  const decks = buildDecks(
+    rawDecks.map((raw) => ({
+      ...raw,
+      powerScore: typeof raw.powerScore === "number" && Number.isFinite(raw.powerScore) ? raw.powerScore : null,
+    })),
+    {
     missingCounts: {},
     energy: null,
     includeEx: true,

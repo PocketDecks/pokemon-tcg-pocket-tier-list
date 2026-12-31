@@ -5,8 +5,38 @@ import { beforeAll, describe, expect, it } from "vitest";
 import i18n from "../../../i18n";
 import DeckHeadTags from "../DeckHeadTags";
 
-const { deckJob } = createRequire(import.meta.url)("../../../../scripts/prerender-decks.js") as {
-  deckJob: (deck: { name: string }) => { title: string; description: string };
+interface DeckHead {
+  title: string;
+  description: string;
+}
+
+interface DeckJobModule {
+  deckJob: (deck: { name: string }) => object;
+}
+
+const isDeckJobModule = (value: unknown): value is DeckJobModule =>
+  typeof value === "object" &&
+  value !== null &&
+  "deckJob" in value &&
+  typeof value.deckJob === "function";
+
+const deckModule: unknown = createRequire(import.meta.url)("../../../../scripts/prerender-decks.js");
+if (!isDeckJobModule(deckModule)) throw new Error("prerender-decks.js has no deckJob export");
+const { deckJob: rawDeckJob } = deckModule;
+
+const deckJob = (deck: { name: string }): DeckHead => {
+  const result = rawDeckJob(deck);
+  if (
+    typeof result !== "object" ||
+    result === null ||
+    !("title" in result) ||
+    typeof result.title !== "string" ||
+    !("description" in result) ||
+    typeof result.description !== "string"
+  ) {
+    throw new Error("prerender-decks.js deckJob returned an invalid head");
+  }
+  return { title: result.title, description: result.description };
 };
 
 // Literal expectations on purpose: deriving them from the shared helpers would

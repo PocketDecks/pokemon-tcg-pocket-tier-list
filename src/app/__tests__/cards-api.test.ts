@@ -2,8 +2,48 @@ import { describe, expect, it } from "vitest";
 import { RawCardType, normaliseCard, normaliseMultipleCards } from "../cards-api";
 import fixture from "../__fixtures__/cards.json";
 
+const RARITIES = new Set(["◊", "◊◊", "◊◊◊", "◊◊◊◊", "☆", "☆☆", "Promo", "???"]);
+
+const isRawCard = (value: unknown): value is RawCardType => {
+  if (typeof value !== "object" || value === null) return false;
+  if (!("id" in value) || typeof value.id !== "string") return false;
+  if (!("name" in value) || typeof value.name !== "string") return false;
+  if (!("set_code" in value) || typeof value.set_code !== "string") return false;
+  if (!("pack" in value) || typeof value.pack !== "string") return false;
+  if (!("type" in value) || typeof value.type !== "string") return false;
+  if (!("subtype" in value) || typeof value.subtype !== "string") return false;
+  if (!("rarity" in value) || typeof value.rarity !== "string" || !RARITIES.has(value.rarity)) return false;
+  if (!("deckBuilderNr" in value) || typeof value.deckBuilderNr !== "number") return false;
+  if (!("image" in value) || typeof value.image !== "string") return false;
+  if ("subtype_2" in value && value.subtype_2 !== undefined && value.subtype_2 !== null && typeof value.subtype_2 !== "string") return false;
+  if ("stage" in value && value.stage !== undefined && value.stage !== null && typeof value.stage !== "string") return false;
+  if ("ex" in value && value.ex !== undefined && value.ex !== null && typeof value.ex !== "boolean") return false;
+  if ("mega" in value && value.mega !== undefined && value.mega !== null && typeof value.mega !== "boolean") return false;
+  if ("health" in value && value.health !== undefined && value.health !== null && typeof value.health !== "number") return false;
+  if ("points" in value && value.points !== undefined && value.points !== null && typeof value.points !== "number") return false;
+  if (
+    "special_tags" in value &&
+    value.special_tags !== undefined &&
+    value.special_tags !== null &&
+    (!Array.isArray(value.special_tags) || !value.special_tags.every((tag) => typeof tag === "string"))
+  ) return false;
+  return true;
+};
+
+const parseCards = (value: unknown): RawCardType[] => {
+  if (!Array.isArray(value)) throw new Error("Card fixture is not an array");
+  const cards: RawCardType[] = [];
+  for (const card of value) {
+    if (!isRawCard(card)) throw new Error("Card fixture contains an invalid card");
+    cards.push(card);
+  }
+  return cards;
+};
+
+const fixtureCards = parseCards(fixture);
+
 // Copied from the live v5.1.0 payload: a Pokémon, a Trainer, an ex Pokémon.
-const [bulbasaur, erika, venusaurEx] = fixture as RawCardType[];
+const [bulbasaur, erika, venusaurEx] = fixtureCards;
 
 describe("normaliseCard", () => {
   it("maps set_code to set", () => {
@@ -48,7 +88,7 @@ describe("normaliseCard", () => {
   });
 
   it("normalises every record in a payload", () => {
-    expect(normaliseMultipleCards(fixture as RawCardType[])).toHaveLength(fixture.length);
+    expect(normaliseMultipleCards(fixtureCards)).toHaveLength(fixtureCards.length);
   });
 
   it("carries deckBuilderNr through from the payload", () => {
@@ -78,7 +118,7 @@ describe("normaliseCard", () => {
 });
 
 describe("filter predicates against normalised cards", () => {
-  const cards = normaliseMultipleCards(fixture as RawCardType[]);
+  const cards = normaliseMultipleCards(fixtureCards);
   const matchesEnergy = (energy: string) =>
     cards.filter((c) => c.type === energy || c.supertype === "Trainer");
   const withoutEx = () =>

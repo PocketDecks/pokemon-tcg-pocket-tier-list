@@ -11,7 +11,7 @@ const Probe = () => {
   );
 };
 
-const mediaListeners: ((event: MediaQueryListEvent) => void)[] = [];
+const mediaListeners: (() => void)[] = [];
 let systemMatches = false;
 
 beforeEach(() => {
@@ -23,10 +23,10 @@ beforeEach(() => {
     configurable: true,
     value: vi.fn(() => ({
       matches: systemMatches,
-      addEventListener: (_: string, listener: (event: MediaQueryListEvent) => void) => {
+      addEventListener: (_: string, listener: () => void) => {
         mediaListeners.push(listener);
       },
-      removeEventListener: (_: string, listener: (event: MediaQueryListEvent) => void) => {
+      removeEventListener: (_: string, listener: () => void) => {
         const index = mediaListeners.indexOf(listener);
         if (index >= 0) mediaListeners.splice(index, 1);
       },
@@ -65,7 +65,7 @@ describe("ThemeProvider", () => {
     expect(button).toHaveTextContent("light");
 
     systemMatches = false;
-    mediaListeners.forEach((listener) => listener({ matches: false } as MediaQueryListEvent));
+    mediaListeners.forEach((listener) => listener());
     expect(button).toHaveTextContent("light");
   });
 
@@ -78,13 +78,13 @@ describe("ThemeProvider", () => {
 
     expect(screen.getByRole("button")).toHaveTextContent("dark");
     systemMatches = true;
-    mediaListeners.forEach((listener) => listener({ matches: true } as MediaQueryListEvent));
+    mediaListeners.forEach((listener) => listener());
     await waitFor(() => expect(screen.getByRole("button")).toHaveTextContent("light"));
 
     fireEvent.click(screen.getByRole("button"));
     expect(screen.getByRole("button")).toHaveTextContent("dark");
     systemMatches = true;
-    mediaListeners.forEach((listener) => listener({ matches: true } as MediaQueryListEvent));
+    mediaListeners.forEach((listener) => listener());
     expect(screen.getByRole("button")).toHaveTextContent("dark");
   });
 });

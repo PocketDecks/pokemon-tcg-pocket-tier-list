@@ -24,9 +24,10 @@ export const makeOutsideInert = (target: Element) => {
   const observer = new MutationObserver((records) => {
     for (const record of records) {
       for (const removed of Array.from(record.removedNodes)) {
-        const index = claimed.indexOf(removed as Element);
+        if (!isElement(removed)) continue;
+        const index = claimed.indexOf(removed);
         if (index === -1) continue;
-        releaseInert(removed as Element);
+        releaseInert(removed);
         claimed.splice(index, 1);
       }
       for (const added of Array.from(record.addedNodes)) {

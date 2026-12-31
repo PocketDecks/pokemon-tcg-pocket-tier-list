@@ -326,5 +326,9 @@ const oklabToHex = ([L, a, b]: [number, number, number]): string => {
 export const mixOklab = (from: string, to: string, weight: number): string => {
   const a = hexToOklab(from);
   const b = hexToOklab(to);
-  return oklabToHex(a.map((value, index) => value * (1 - weight) + b[index] * weight) as [number, number, number]);
+  return oklabToHex([
+    a[0] * (1 - weight) + b[0] * weight,
+    a[1] * (1 - weight) + b[1] * weight,
+    a[2] * (1 - weight) + b[2] * weight,
+  ]);
 };

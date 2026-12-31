@@ -301,7 +301,9 @@ const FeedbackPage = () => {
 
   useMarkContentReady(true);
 
-  const fromState = (location.state as { from?: unknown } | null)?.from;
+  const state: unknown = location.state;
+  const fromState =
+    typeof state === "object" && state !== null && "from" in state ? state.from : undefined;
   const fromPage = typeof fromState === "string" ? fromState.slice(0, FEEDBACK_PAGE_MAX_LENGTH) : "";
   const trimmedLength = message.trim().length;
   const tooShort = trimmedLength < FEEDBACK_MIN_LENGTH;

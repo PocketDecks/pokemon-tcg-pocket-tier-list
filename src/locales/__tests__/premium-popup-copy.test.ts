@@ -32,10 +32,10 @@ const englishEntry = Object.entries(locales).find(([path]) => localeName(path) =
 if (!englishEntry) throw new Error("missing en locale");
 const english = englishEntry[1].premium;
 
-const stringOf = (premium: PremiumBlock, key: string) => {
+const stringOf = (premium: PremiumBlock, key: string): string => {
   const value = premium[key];
-  expect(typeof value).toBe("string");
-  return value as string;
+  if (typeof value !== "string") throw new Error(`Expected a string at premium.${key}`);
+  return value;
 };
 
 describe("Supporter popup copy", () => {
@@ -46,8 +46,7 @@ describe("Supporter popup copy", () => {
   it("adds every new key in every locale", () => {
     for (const [, data] of Object.entries(locales)) {
       for (const key of NEW_KEYS) {
-        expect(typeof data.premium[key]).toBe("string");
-        expect((data.premium[key] as string).trim()).not.toBe("");
+        expect(stringOf(data.premium, key).trim()).not.toBe("");
       }
     }
   });

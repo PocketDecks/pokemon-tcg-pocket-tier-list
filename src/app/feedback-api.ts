@@ -2,10 +2,16 @@ import { collection, doc, getDoc, getFirestore, serverTimestamp, writeBatch } fr
 import app from "../config/firebase";
 import type { FeedbackSubmission } from "./feedback";
 
+const isTimestamp = (value: unknown): value is { toMillis: () => number } =>
+  typeof value === "object" &&
+  value !== null &&
+  "toMillis" in value &&
+  typeof value.toMillis === "function";
+
 export const readFeedbackThrottle = async (uid: string): Promise<number | null> => {
   const snapshot = await getDoc(doc(getFirestore(app), "feedbackThrottle", uid));
-  const lastAt = snapshot.data()?.lastAt as { toMillis?: () => number } | undefined;
-  return lastAt && typeof lastAt.toMillis === "function" ? lastAt.toMillis() : null;
+  const lastAt: unknown = snapshot.data()?.lastAt;
+  return isTimestamp(lastAt) ? lastAt.toMillis() : null;
 };
 
 export const submitFeedback = async (submission: FeedbackSubmission): Promise<void> => {

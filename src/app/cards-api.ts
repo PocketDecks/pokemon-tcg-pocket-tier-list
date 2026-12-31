@@ -50,6 +50,12 @@ export const CARDS_BY_ID: ReadonlyMap<string, CardType> = new Map(
   CARDS.map((card) => [card.id, card])
 );
 
+export const requireCard = (id: string): CardType => {
+  const card = CARDS_BY_ID.get(id);
+  if (!card) throw new Error(`Unknown card id: ${id}`);
+  return card;
+};
+
 export const ATTACKS_BY_DECK_BUILDER_NR: AttacksByDeckBuilderNr = new Map(
   Object.entries(attackCosts).map(([nr, costs]) => [Number(nr), costs])
 );

@@ -7,6 +7,7 @@ import type { PipelineMatchupData } from "../../../types/pipeline-data";
 import { EntitlementContext } from "../../../contexts/entitlement-state";
 import { AuthContext } from "../../../contexts/AuthContext";
 import DeckHubPage from "../DeckHubPage";
+import { testUser } from "../../../test-utils/auth";
 
 const variantRows = () => {
       const heading = screen.getByText("Variant history");
@@ -116,7 +117,7 @@ const renderAt = (path: string, entitlementStatus: "free" | "supporter" = "free"
       <EntitlementContext.Provider value={{ status: entitlementStatus, expiresAt: null }}>
         <AuthContext.Provider
           value={{
-            user: entitlementStatus === "supporter" ? ({ uid: "supporter-1" } as never) : null,
+            user: entitlementStatus === "supporter" ? testUser({ uid: "supporter-1" }) : null,
             loading: false,
             signInFailed: false,
             signInWithGoogle: async () => {},

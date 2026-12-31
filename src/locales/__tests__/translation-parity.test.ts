@@ -16,15 +16,26 @@ import jaSeo from "../ja_seo.json";
 import { isJsonObject } from "../../app/json";
 import type { JsonObject } from "../../app/json";
 
+const jsonObjectOf = (value: unknown, label: string): JsonObject => {
+  if (!isJsonObject(value)) throw new Error(`${label} is not an object`);
+  return value;
+};
+
 const withoutOldSubscriptionLabel = (localeData: unknown) => {
-    const copy = structuredClone(localeData) as {
-      feedback?: { categories?: Record<string, string> };
-    };
-    if (copy.feedback?.categories) delete copy.feedback.categories.stripe;
-    return copy;
-  };
-const readStats = (localeData: LocaleData, key: string): string =>
-    (localeData.statistics as Record<string, string>)[key];
+  const copy = structuredClone(jsonObjectOf(localeData, "locale"));
+  const feedback = copy.feedback;
+  if (isJsonObject(feedback)) {
+    const categories = feedback.categories;
+    if (isJsonObject(categories)) delete categories.stripe;
+  }
+  return copy;
+};
+const readStats = (localeData: LocaleData, key: string): string => {
+  const statistics = jsonObjectOf(localeData.statistics, "statistics");
+  const value = statistics[key];
+  if (typeof value !== "string") throw new Error(`statistics.${key} is not a string`);
+  return value;
+};
 const locales = {
   en,
   de,
@@ -109,13 +120,13 @@ describe("translation key parity", () => {
   });
 
   it("contains no removed payment processor or wind-down copy outside that label", () => {
-    const localeDataSet = [
-      ...Object.entries(locales).map(([path, data]) => [path, withoutOldSubscriptionLabel(data)]),
+    const localeDataSet: [string, unknown][] = [
+      ...Object.entries(locales).map(([path, data]): [string, unknown] => [path, withoutOldSubscriptionLabel(data)]),
       ["en_seo", enSeo],
       ["ja_seo", jaSeo],
     ];
-    for (const [, localeData] of localeDataSet) {
-      const strings = Object.values(localeData as JsonObject);
+    for (const [path, localeData] of localeDataSet) {
+      const strings = Object.values(jsonObjectOf(localeData, path));
       const collect = (value: unknown): string[] =>
         typeof value === "string"
           ? [value]
@@ -323,8 +334,12 @@ describe("compare section headings", () => {
 describe("hub stat labels", () => {
   const STAT_KEYS = ["statWinRate", "statMetaShare"] as const;
 
-  const readLabel = (localeData: LocaleData, key: (typeof STAT_KEYS)[number]): string =>
-    (localeData.deckHub as Record<string, string>)[key];
+  const readLabel = (localeData: LocaleData, key: (typeof STAT_KEYS)[number]): string => {
+    const deckHub = jsonObjectOf(localeData.deckHub, "deckHub");
+    const value = deckHub[key];
+    if (typeof value !== "string") throw new Error(`deckHub.${key} is not a string`);
+    return value;
+  };
 
   it.each(Object.entries(locales).filter(([locale]) => locale !== "en"))(
     "%s names the top-ranked variant instead of the English superlative",

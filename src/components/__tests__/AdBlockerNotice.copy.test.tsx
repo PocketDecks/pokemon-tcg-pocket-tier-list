@@ -11,6 +11,7 @@ import AdBlockerNotice from "../AdBlockerNotice";
 import { DRAW_BOUNDS, resetPageDraw } from "../../ads/adblock-draw";
 import i18n from "../../i18n";
 import type { PipelinePartialDeck } from "../../types/pipeline-data";
+import { requireUint32Array } from "../../test-utils/crypto";
 import en from "../../locales/en_translation.json";
 import ja from "../../locales/ja_translation.json";
 import de from "../../locales/de_translation.json";
@@ -107,7 +108,7 @@ const forceDraw = (message: number, ctaValue: number) => {
   resetPageDraw();
   let call = 0;
   vi.spyOn(globalThis.crypto, "getRandomValues").mockImplementation((array) => {
-    const view = array as Uint32Array;
+    const view = requireUint32Array(array);
     view.set([call++ === 0 ? message : ctaValue]);
     return view;
   });
@@ -260,7 +261,7 @@ describe("adblocker notice messages and CTAs", () => {
     let call = 0;
     vi.spyOn(globalThis.crypto, "getRandomValues").mockImplementation((array) => {
       const [message, cta] = pairs[Math.min(Math.floor(call / 2), pairs.length - 1)];
-      const view = array as Uint32Array;
+      const view = requireUint32Array(array);
       view.set([call % 2 === 0 ? message : cta]);
       call += 1;
       return view;
@@ -303,7 +304,7 @@ describe("adblocker notice messages and CTAs", () => {
     let call = 0;
     vi.spyOn(globalThis.crypto, "getRandomValues").mockImplementation((array) => {
       const [message, cta] = pairs[Math.min(Math.floor(call / 2), pairs.length - 1)];
-      const view = array as Uint32Array;
+      const view = requireUint32Array(array);
       view.set([call % 2 === 0 ? message : cta]);
       call += 1;
       return view;
@@ -430,16 +431,17 @@ describe("shiny actions", () => {
     // the request is held open so the assertions run against the pending
     // state, not against a feed that has already resolved
     const { fetchBestDecks } = await import("../../app/deck-payload");
-    let releaseRanking: (value: unknown[]) => void = noop;
-    const pending = new Promise<unknown[]>((resolve) => {
+    let releaseRanking: (value: PipelinePartialDeck[]) => void = noop;
+    const pending = new Promise<PipelinePartialDeck[]>((resolve) => {
       releaseRanking = resolve;
     });
-    decks.current = [
+    const ranking = [
       leaderDeck("share-leader-a1-004", 0.9, { powerScore: 70, metaScore: 60, popularity: 10 }),
       leaderDeck("meta-leader-b2-005", 0.5, { powerScore: 80, metaScore: 100, popularity: 100 }),
       leaderDeck("power-leader-c1-010", 0.1, { powerScore: 100, metaScore: 50, popularity: 10 }),
     ];
-    vi.mocked(fetchBestDecks).mockImplementationOnce(() => pending as never);
+    decks.current = ranking;
+    vi.mocked(fetchBestDecks).mockImplementationOnce(() => pending);
     await renderNotice("en");
     expect(screen.getByRole("link", { name: "FIGHT" })).toBeTruthy();
     expect(screen.getByRole("link", { name: "BAG" })).toBeTruthy();
@@ -447,7 +449,7 @@ describe("shiny actions", () => {
     expect(screen.queryByRole("link", { name: "POKéMON" })).toBeNull();
     // the held request resolves: the POKéMON target is the feed's own leader
     await act(async () => {
-      releaseRanking(decks.current);
+      releaseRanking(ranking);
     });
     await waitFor(() => expect(screen.getByRole("link", { name: "POKéMON" })).toBeTruthy());
     expect(screen.getByRole("link", { name: "POKéMON" }).getAttribute("href")).toBe(
@@ -547,7 +549,7 @@ describe("shiny actions", () => {
     resetPageDraw();
     let call = 0;
     vi.spyOn(globalThis.crypto, "getRandomValues").mockImplementation((array) => {
-      const view = array as Uint32Array;
+      const view = requireUint32Array(array);
       view.set([call++ === 0 ? 3 : DRAW_BOUNDS.share[0]]);
       return view;
     });

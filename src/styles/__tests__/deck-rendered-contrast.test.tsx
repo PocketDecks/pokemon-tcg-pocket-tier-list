@@ -26,14 +26,23 @@ const resolveToken = (value: string, themeName: ThemeName): string => {
 
 const parseRgb = (value: string): Rgb => {
   const hex = value.match(/^#([0-9a-f]{6})$/i);
-  if (hex) return [0, 2, 4].map((offset) => Number.parseInt(hex[1].slice(offset, offset + 2), 16)) as Rgb;
+  if (hex) {
+    return [
+      Number.parseInt(hex[1].slice(0, 2), 16),
+      Number.parseInt(hex[1].slice(2, 4), 16),
+      Number.parseInt(hex[1].slice(4, 6), 16),
+    ];
+  }
   const rgba = value.match(/^rgba?\(\s*([\d.]+),\s*([\d.]+),\s*([\d.]+)/i);
   if (rgba) return [Number(rgba[1]), Number(rgba[2]), Number(rgba[3])];
   throw new Error(`cannot parse colour ${value}`);
 };
 
-const composite = (fg: Rgb, alpha: number, bg: Rgb): Rgb =>
-  fg.map((channel, index) => channel * alpha + bg[index] * (1 - alpha)) as Rgb;
+const composite = (fg: Rgb, alpha: number, bg: Rgb): Rgb => [
+  fg[0] * alpha + bg[0] * (1 - alpha),
+  fg[1] * alpha + bg[1] * (1 - alpha),
+  fg[2] * alpha + bg[2] * (1 - alpha),
+];
 
 const luminance = (colour: Rgb): number => {
   const linear = colour.map((channel) => {

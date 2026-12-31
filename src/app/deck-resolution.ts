@@ -1,6 +1,7 @@
 import {
   ATTACKS_BY_DECK_BUILDER_NR,
   CARDS_BY_ID,
+  requireCard,
 } from "./cards-api";
 import type { CardType } from "./cards-api";
 import {
@@ -40,7 +41,7 @@ export interface ResolvedDeck {
   powerScore: number | null;
   freqScore: number;
   metaScore: number | null;
-  iconPrimary: CardType;
+  iconPrimary: CardType | null;
   iconSecondary: CardType | null;
 }
 
@@ -53,7 +54,7 @@ export const buildFullLists = (lists: PipelineDeckList[]): FullList[] =>
     const newCards: CardType[] = [];
     for (const oldCard of oldList.cards) {
       const amount = cardToCount(oldCard);
-      const card = CARDS_BY_ID.get(cardToId(oldCard)) as CardType;
+      const card = requireCard(cardToId(oldCard));
       for (let i = 0; i < amount; i++) newCards.push(card);
     }
     return {
@@ -69,18 +70,23 @@ export const buildFullLists = (lists: PipelineDeckList[]): FullList[] =>
 /// Cards without a deckBuilderNr carry neither.
 export const pickBestList = (lists: FullList[]): FullList => {
   const best = [...lists].sort((a, b) => b.score - a.score)[0];
-  const deckBuilderNrs = best.cards.map((card) => card.deckBuilderNr);
-  if (deckBuilderNrs.some((nr) => nr == null)) {
+  const entries = best.cards.flatMap((card) => {
+    if (card.deckBuilderNr == null) return [];
+    return [{
+      supertype: card.supertype,
+      deckBuilderNr: card.deckBuilderNr,
+      attacks: ATTACKS_BY_DECK_BUILDER_NR.get(card.deckBuilderNr),
+    }];
+  });
+  if (entries.length !== best.cards.length) {
     return { ...best, energyIds: [], deckCode: null };
   }
-  const energyIds = inferEnergyIds(
-    best.cards.map((card) => ({
-      supertype: card.supertype,
-      deckBuilderNr: card.deckBuilderNr as number,
-      attacks: ATTACKS_BY_DECK_BUILDER_NR.get(card.deckBuilderNr as number),
-    }))
-  );
-  return { ...best, energyIds, deckCode: createDeckCode(deckBuilderNrs as number[], energyIds) };
+  const energyIds = inferEnergyIds(entries);
+  return {
+    ...best,
+    energyIds,
+    deckCode: createDeckCode(entries.map((entry) => entry.deckBuilderNr), energyIds),
+  };
 };
 
 /// The id a pipeline deck gets once resolved, for matching raw decks to a slug.
@@ -106,7 +112,7 @@ export const resolveDeck = (
     powerScore: raw.powerScore,
     freqScore: raw.freqScore,
     metaScore: raw.metaScore,
-    iconPrimary: CARDS_BY_ID.get(cardIds[0]) as CardType,
+    iconPrimary: CARDS_BY_ID.get(cardIds[0]) ?? null,
     iconSecondary: cardIds[1] ? CARDS_BY_ID.get(cardIds[1]) ?? null : null,
   };
 };

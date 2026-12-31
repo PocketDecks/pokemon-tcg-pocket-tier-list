@@ -48,7 +48,6 @@ const jsxA11yRules = {
 const disabledRules = {
   "eslint/no-console": "off",
   "typescript/consistent-type-imports": "off",
-  "typescript/no-unsafe-type-assertion": "off",
   "unicorn/prefer-top-level-await": "off",} as const;
 
 export default defineConfig({
@@ -187,6 +186,7 @@ export default defineConfig({
     "typescript/no-floating-promises": "error",
     "typescript/no-misused-spread": "error",
     "typescript/no-non-null-assertion": "error",
+    "typescript/no-unsafe-type-assertion": "error",
     "typescript/no-unsafe-argument": "error",
     "typescript/no-unsafe-assignment": "error",
     "typescript/no-unsafe-call": "error",

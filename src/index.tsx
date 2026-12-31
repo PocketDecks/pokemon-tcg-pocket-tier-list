@@ -18,7 +18,8 @@ import "./i18n";
 
 window.addEventListener("vite:preloadError", handlePreloadError);
 
-const rootElement = document.getElementById("root") as HTMLElement;
+const rootElement = document.getElementById("root");
+if (!rootElement) throw new Error("Root element not found");
 const appMount = prepareAppMount(rootElement);
 
 if (appMount.prerendered) {

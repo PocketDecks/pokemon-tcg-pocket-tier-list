@@ -3,6 +3,7 @@ import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import i18n from "../../i18n";
 import ShareDeckCode from "../ShareDeckCode";
+import { requireAnchorElement } from "../../test-utils/dom";
 
 vi.mock("qrcode.react", () => ({
   QRCodeCanvas: (props: { title?: string }) => (
@@ -35,7 +36,7 @@ describe("ShareDeckCode", () => {
     vi.spyOn(document, "createElement").mockImplementation((tag: string) => {
       const element = originalCreate(tag);
       if (tag === "a") {
-        const anchor = element as HTMLAnchorElement;
+        const anchor = requireAnchorElement(element);
         anchor.click = () => clicked.push({ href: anchor.href, download: anchor.download });
       }
       return element;
@@ -57,7 +58,7 @@ describe("ShareDeckCode", () => {
     vi.spyOn(document, "createElement").mockImplementation((tag: string) => {
       const element = originalCreate(tag);
       if (tag === "a") {
-        const anchor = element as HTMLAnchorElement;
+        const anchor = requireAnchorElement(element);
         anchor.click = () => clicked.push({ href: anchor.href, download: anchor.download });
       }
       return element;

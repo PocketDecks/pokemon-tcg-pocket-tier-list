@@ -2,6 +2,7 @@ import { render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router";
 import { describe, expect, it, vi } from "vitest";
 import { declaredStyle } from "../../../test-utils/declared-style";
+import { requireElement } from "../../../test-utils/dom";
 import BestDeckFinder from "../BestDeckFinder";
 
 const deck = {
@@ -53,7 +54,7 @@ describe("BestDeckFinder", () => {
       </MemoryRouter>
     );
 
-    const image = container.querySelector("img");
+    const image = requireElement(container.querySelector("img"));
     expect(image).toHaveAttribute("src", "/thumbs/v3/cards/card-1-240.webp?v=3");
     expect(image).toHaveAttribute(
       "srcset",
@@ -61,6 +62,6 @@ describe("BestDeckFinder", () => {
     );
     expect(image).toHaveAttribute("width", "240");
     expect(image).toHaveAttribute("height", "335");
-    expect(declaredStyle(image as Element, "height")).toBe("auto");
+    expect(declaredStyle(image, "height")).toBe("auto");
   });
 });

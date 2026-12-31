@@ -44,6 +44,12 @@ const snapshot = (payload: string, hash: string) => ({
 
 const permissionDenied = () => Object.assign(new Error("denied"), { code: "permission-denied" });
 
+const hasMessage = (value: unknown): value is { message: string } =>
+  typeof value === "object" &&
+  value !== null &&
+  "message" in value &&
+  typeof value.message === "string";
+
 let fetchSpy: MockInstance<typeof fetch>;
 
 beforeEach(() => {
@@ -132,7 +138,8 @@ describe("loadPremiumArtefact", () => {
 
     expect(failure).toBeInstanceOf(Error);
     expect(failure).not.toBeInstanceOf(PremiumAccessError);
-    expect((failure as Error).message).toMatch(/best-decks-30d.*hash/);
+    if (!hasMessage(failure)) throw new Error("Expected an Error with a message");
+    expect(failure.message).toMatch(/best-decks-30d.*hash/);
   });
 
   it("logs a failed hash check once before throwing", async () => {
@@ -187,7 +194,9 @@ describe("loadPremiumArtefact", () => {
 
     expect(settled.map((result) => result.status)).toEqual(["rejected", "rejected"]);
     for (const result of settled) {
-      expect(String((result as PromiseRejectedResult).reason)).toContain(
+      expect(result.status).toBe("rejected");
+      if (result.status !== "rejected") continue;
+      expect(String(result.reason)).toContain(
         "Premium artefact best-decks-30d is missing for version"
       );
     }

@@ -39,8 +39,9 @@ const contrast = (fgValue: string, bgValue: string): number => {
   const fg = parse(fgValue);
   const bg = parse(bgValue);
   const bgRgb: [number, number, number] = [bg[0], bg[1], bg[2]];
-  const effective = fg[3] === 1 ? [fg[0], fg[1], fg[2]] : blend(fg, bgRgb);
-  const fgLum = luminance(effective as [number, number, number]);
+  const effective: [number, number, number] =
+    fg[3] === 1 ? [fg[0], fg[1], fg[2]] : blend(fg, bgRgb);
+  const fgLum = luminance(effective);
   const bgLum = luminance(bgRgb);
   return (Math.max(fgLum, bgLum) + 0.05) / (Math.min(fgLum, bgLum) + 0.05);
 };

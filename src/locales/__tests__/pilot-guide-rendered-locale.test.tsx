@@ -5,6 +5,7 @@
  * fails here instead of shipping. */
 import { afterEach, describe, expect, it } from "vitest";
 import { act, cleanup, render, screen } from "@testing-library/react";
+import type { RefObject } from "react";
 import CardPreviewEye from "../../components/CardPreviewEye";
 import i18n from "../../i18n";
 import en from "../en_translation.json";
@@ -14,7 +15,7 @@ const mountEye = async (locale: string) => {
   await i18n.changeLanguage(locale);
   if (!i18n.isInitialized) await i18n.init();
   await i18n.loadNamespaces("translation");
-  const linkRef = { current: null } as never;
+  const linkRef: RefObject<HTMLElement | null> = { current: null };
   const view = render(<CardPreviewEye image="https://x/y.webp" alt="Charmander" linkRef={linkRef} />);
   return view;
 };

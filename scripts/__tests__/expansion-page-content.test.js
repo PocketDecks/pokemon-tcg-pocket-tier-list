@@ -20,7 +20,7 @@ const expansionPages = () =>
 
 const robotsOf = (html) => html.match(/<meta name="robots" content="([^"]*)"/)?.[1] ?? null;
 
-test("every indexed expansion page renders at least one card and one deck", { skip: !hasDist && "dist/ is not built" }, () => {
+void test("every indexed expansion page renders at least one card and one deck", { skip: !hasDist && "dist/ is not built" }, () => {
   const indexed = expansionPages().filter((entry) => (robotsOf(fs.readFileSync(path.join(DIST_DIR, entry), "utf8")) ?? "").startsWith("index"));
   assert.ok(indexed.length > 0, "no indexed expansion pages");
   for (const entry of indexed) {
@@ -32,7 +32,7 @@ test("every indexed expansion page renders at least one card and one deck", { sk
   }
 });
 
-test("card links on the C1 page resolve to rendered archetype hubs", { skip: !hasDist && "dist/ is not built" }, () => {
+void test("card links on the C1 page resolve to rendered archetype hubs", { skip: !hasDist && "dist/ is not built" }, () => {
   const html = fs.readFileSync(path.join(DIST_DIR, "expansion-list", "c1", "index.html"), "utf8");
   const cardHubs = [...html.matchAll(/<a [^>]*href="\/deck\/([^"]+)"[^>]*>([\s\S]*?)<\/a>/g)].flatMap(
     (match) => (match[2].includes("/thumbs/v3/cards/") ? [match[1]] : [])
@@ -43,7 +43,7 @@ test("card links on the C1 page resolve to rendered archetype hubs", { skip: !ha
   }
 });
 
-test("an empty set page shows the shrug, stays noindex and renders no card thumbnails", { skip: !hasDist && "dist/ is not built" }, async (t) => {
+void test("an empty set page shows the shrug, stays noindex and renders no card thumbnails", { skip: !hasDist && "dist/ is not built" }, async (t) => {
   const { coveredCardIdsBySet } = await import("../../src/app/expansion-feed.mjs");
   const decks = JSON.parse(
     fs.readFileSync(path.join(__dirname, "..", "..", "public", "data", "best-decks.json"), "utf8")

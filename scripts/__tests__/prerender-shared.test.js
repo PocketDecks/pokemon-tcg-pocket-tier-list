@@ -47,7 +47,7 @@ const makeFakeRequest = (url) => {
   };
 };
 
-test("maps every item with no more lanes running than the concurrency", async () => {
+void test("maps every item with no more lanes running than the concurrency", async () => {
   let active = 0;
   let peak = 0;
   const seen = [];
@@ -62,7 +62,7 @@ test("maps every item with no more lanes running than the concurrency", async ()
   assert.strictEqual(peak, 3);
 });
 
-test("rethrows the first failure and starts no further items", async () => {
+void test("rethrows the first failure and starts no further items", async () => {
   const started = [];
   await assert.rejects(
     mapWithConcurrency([1, 2, 3, 4, 5, 6], 2, async (item) => {
@@ -75,7 +75,7 @@ test("rethrows the first failure and starts no further items", async () => {
   assert.deepStrictEqual(started, [1, 2]);
 });
 
-test("reads the theme colour, modulepreloads and scripts from the template", () => {
+void test("reads the theme colour, modulepreloads and scripts from the template", () => {
   const template = readTemplate(
     '<head><meta name="theme-color" content="#abcdef">' +
       '<link rel="modulepreload" href="/assets/a.js">' +
@@ -87,7 +87,7 @@ test("reads the theme colour, modulepreloads and scripts from the template", () 
   assert.deepStrictEqual(template.scripts, ["/assets/index.js"]);
 });
 
-test("buildRouteError keeps route diagnostics and omits empty sections", () => {
+void test("buildRouteError keeps route diagnostics and omits empty sections", () => {
   const route = "/deck/failing/";
   const cause = new Error("navigation timed out");
   const consoleMessages = Array.from({ length: 12 }, (_, index) => ({
@@ -128,7 +128,7 @@ test("buildRouteError keeps route diagnostics and omits empty sections", () => {
   assert.doesNotMatch(empty.message, /Page errors:|Console messages:|Failed requests:/);
 });
 
-test("openDocument sets the explicit selector timeout", async () => {
+void test("openDocument sets the explicit selector timeout", async () => {
   const calls = [];
   const page = {
     goto: async (url) => calls.push(["goto", url]),
@@ -142,7 +142,7 @@ test("openDocument sets the explicit selector timeout", async () => {
   ]);
 });
 
-test("openDocument adds route, page, console and request details to failures", async () => {
+void test("openDocument adds route, page, console and request details to failures", async () => {
   const route = "/deck/failing/";
   const pageErrors = [];
   const page = makeFakePage(`http://127.0.0.1:4173${route}`);
@@ -189,7 +189,7 @@ const captureWarnings = async (work) => {
   }
 };
 
-test("retryOnce returns the first result without retrying", async () => {
+void test("retryOnce returns the first result without retrying", async () => {
   let calls = 0;
   const warnings = [];
   const result = await retryOnce(
@@ -204,7 +204,7 @@ test("retryOnce returns the first result without retrying", async () => {
   assert.deepStrictEqual(warnings, []);
 });
 
-test("retryOnce runs one retry after the first failure", async () => {
+void test("retryOnce runs one retry after the first failure", async () => {
   let calls = 0;
   const warnings = [];
   const result = await retryOnce(
@@ -220,7 +220,7 @@ test("retryOnce runs one retry after the first failure", async () => {
   assert.deepStrictEqual(warnings, ["first failure"]);
 });
 
-test("retryOnce rejects with the second failure", async () => {
+void test("retryOnce rejects with the second failure", async () => {
   let calls = 0;
   const first = new Error("first failure");
   const second = new Error("second failure");
@@ -239,7 +239,7 @@ test("retryOnce rejects with the second failure", async () => {
   assert.deepStrictEqual(warnings, [first]);
 });
 
-test("openDocument retries and removes only its failed page errors", async () => {
+void test("openDocument retries and removes only its failed page errors", async () => {
   const route = "/deck/retry/";
   const pageErrors = [];
   const page = makeFakePage(`http://127.0.0.1:4173${route}`);
@@ -267,7 +267,7 @@ test("openDocument retries and removes only its failed page errors", async () =>
   assert.ok(warnings[0].includes("connection reset"));
 });
 
-test("openDocument keeps earlier route errors when a retry succeeds", async () => {
+void test("openDocument keeps earlier route errors when a retry succeeds", async () => {
   const pageErrors = [];
   let currentUrl = "http://127.0.0.1:4173/a/";
   const page = makeFakePage(currentUrl);
@@ -291,7 +291,7 @@ test("openDocument keeps earlier route errors when a retry succeeds", async () =
   ]);
 });
 
-test("a revisited route preserves earlier errors and readiness uses its opened route", async () => {
+void test("a revisited route preserves earlier errors and readiness uses its opened route", async () => {
   const pageErrors = [];
   let currentUrl = "http://127.0.0.1:4173/x/";
   let reportedUrl = currentUrl;
@@ -352,7 +352,7 @@ test("a revisited route preserves earlier errors and readiness uses its opened r
   ]);
 });
 
-test("a page error before DOMContentLoaded clears after a clean retry", async () => {
+void test("a page error before DOMContentLoaded clears after a clean retry", async () => {
   const pageErrors = [];
   const route = "/same/";
   const page = makeFakePage(`http://127.0.0.1:4173${route}`);
@@ -375,7 +375,7 @@ test("a page error before DOMContentLoaded clears after a clean retry", async ()
   assert.deepStrictEqual(pageErrors, []);
 });
 
-test("a retry without a new document keeps errors from its earlier attempt", async () => {
+void test("a retry without a new document keeps errors from its earlier attempt", async () => {
   const pageErrors = [];
   const route = "/same/";
   const page = makeFakePage(`http://127.0.0.1:4173${route}`);
@@ -400,7 +400,7 @@ test("a retry without a new document keeps errors from its earlier attempt", asy
   ]);
 });
 
-test("readiness keeps prior errors when its retry does not load a new document", async () => {
+void test("readiness keeps prior errors when its retry does not load a new document", async () => {
   const pageErrors = [];
   const route = "/same/";
   const currentUrl = `http://127.0.0.1:4173${route}`;
@@ -437,7 +437,7 @@ test("readiness keeps prior errors when its retry does not load a new document",
   assert.deepStrictEqual(pageErrors, expectedErrors);
 });
 
-test("waitForRouteReady keeps a live-page error when its retry reloads no document", async () => {
+void test("waitForRouteReady keeps a live-page error when its retry reloads no document", async () => {
   const pageErrors = [];
   const route = "/self-reload/";
   const page = makeFakePage(`http://127.0.0.1:4173${route}`);
@@ -472,7 +472,7 @@ test("waitForRouteReady keeps a live-page error when its retry reloads no docume
   ]);
 });
 
-test("openDocument reports console and request diagnostics only from its route", async () => {
+void test("openDocument reports console and request diagnostics only from its route", async () => {
   let currentUrl = "http://127.0.0.1:4173/";
   const page = makeFakePage(currentUrl);
   page.url = () => currentUrl;
@@ -503,7 +503,7 @@ test("openDocument reports console and request diagnostics only from its route",
   });
 });
 
-test("waitForRouteReady keeps a main-page error when a child frame navigates on retry", async () => {
+void test("waitForRouteReady keeps a main-page error when a child frame navigates on retry", async () => {
   const pageErrors = [];
   const route = "/child-frame/";
   const page = makeFakePage(`http://127.0.0.1:4173${route}`);
@@ -535,7 +535,7 @@ test("waitForRouteReady keeps a main-page error when a child frame navigates on 
   ]);
 });
 
-test("openDocument excludes earlier route errors from retries and preserves shared page error history", async () => {
+void test("openDocument excludes earlier route errors from retries and preserves shared page error history", async () => {
   const pageErrors = [];
   let currentUrl = "http://127.0.0.1:4173/a/";
   const page = makeFakePage(currentUrl);
@@ -562,7 +562,7 @@ test("openDocument excludes earlier route errors from retries and preserves shar
   ]);
 });
 
-test("openDocument caps failed request diagnostics", async () => {
+void test("openDocument caps failed request diagnostics", async () => {
   const page = makeFakePage("http://127.0.0.1:4173/many/");
   await createPrerenderPage({ newPage: async () => page });
   let gotoCalls = 0;
@@ -588,7 +588,7 @@ test("openDocument caps failed request diagnostics", async () => {
   });
 });
 
-test("openDocument retains old document errors when its replacement reports an error", async () => {
+void test("openDocument retains old document errors when its replacement reports an error", async () => {
   const route = "/deck/retry-error/";
   const pageErrors = [];
   const page = makeFakePage(`http://127.0.0.1:4173${route}`);
@@ -608,7 +608,7 @@ test("openDocument retains old document errors when its replacement reports an e
   ]);
 });
 
-test("a clean reload clears errors from discarded route documents only", async () => {
+void test("a clean reload clears errors from discarded route documents only", async () => {
   const pageErrors = [];
   let currentUrl = "http://127.0.0.1:4173/a/";
   const page = makeFakePage(currentUrl);
@@ -655,7 +655,7 @@ test("a clean reload clears errors from discarded route documents only", async (
   ]);
 });
 
-test("openDocument includes both page attempts when retry also fails", async () => {
+void test("openDocument includes both page attempts when retry also fails", async () => {
   const route = "/deck/retry-fails/";
   const pageErrors = [];
   const page = makeFakePage(`http://127.0.0.1:4173${route}`);
@@ -690,7 +690,7 @@ test("openDocument includes both page attempts when retry also fails", async () 
   ]);
 });
 
-test("waitForRouteReady reloads once after its first timeout", async () => {
+void test("waitForRouteReady reloads once after its first timeout", async () => {
   const route = "/deck/ready/";
   const pageErrors = [];
   const page = makeFakePage(`http://127.0.0.1:4173${route}`);
@@ -722,7 +722,7 @@ test("waitForRouteReady reloads once after its first timeout", async () => {
   assert.ok(warnings[0].includes("route wait timed out"));
 });
 
-test("waitForRouteReady retains page errors from the successful document load", async () => {
+void test("waitForRouteReady retains page errors from the successful document load", async () => {
   const route = "/deck/page-error/";
   const pageErrors = [];
   const page = makeFakePage(`http://127.0.0.1:4173${route}`);
@@ -758,7 +758,7 @@ test("waitForRouteReady retains page errors from the successful document load", 
   ]);
 });
 
-test("request interception continues local files, stubs card images and aborts other hosts", async () => {
+void test("request interception continues local files, stubs card images and aborts other hosts", async () => {
   const page = makeFakePage("http://127.0.0.1:4173/deck/cards/");
   await createPrerenderPage({ newPage: async () => page }, []);
   const [requestHandler] = page.handlersFor("request");

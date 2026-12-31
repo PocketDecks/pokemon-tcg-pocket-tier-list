@@ -4,7 +4,7 @@ const { execFileSync } = require("node:child_process");
 const fs = require("node:fs");
 const path = require("node:path");
 
-test("seeded archive preserves the latest sighting and legacy slugs", () => {
+void test("seeded archive preserves the latest sighting and legacy slugs", () => {
   const archive = JSON.parse(
     fs.readFileSync(path.join(__dirname, "..", "..", "public", "data", "deck-archive.json"), "utf8")
   );
@@ -17,7 +17,7 @@ test("seeded archive preserves the latest sighting and legacy slugs", () => {
   );
 });
 
-test("every archive entry is first seen no later than it was last seen", () => {
+void test("every archive entry is first seen no later than it was last seen", () => {
   const archive = JSON.parse(
     fs.readFileSync(path.join(__dirname, "..", "..", "public", "data", "deck-archive.json"), "utf8")
   );
@@ -25,7 +25,7 @@ test("every archive entry is first seen no later than it was last seen", () => {
   assert.deepEqual(inverted, []);
 });
 
-test("a brand-new live variant is first seen on the trends snapshot date", () => {
+void test("a brand-new live variant is first seen on the trends snapshot date", () => {
   const { mergeCurrent } = require("../build-deck-archive.mjs");
   const trends = JSON.parse(
     fs.readFileSync(path.join(__dirname, "..", "..", "public", "data", "historical-trends.json"), "utf8")
@@ -39,7 +39,7 @@ test("a brand-new live variant is first seen on the trends snapshot date", () =>
   }
 });
 
-test("merging clamps a first-seen date that falls after the last-seen date", () => {
+void test("merging clamps a first-seen date that falls after the last-seen date", () => {
   const { mergeCurrent } = require("../build-deck-archive.mjs");
   const merged = mergeCurrent([
     {
@@ -54,7 +54,7 @@ test("merging clamps a first-seen date that falls after the last-seen date", () 
   assert.equal(ghost.firstSeen, "2000-01-01");
 });
 
-test("archive check works when git is unavailable", () => {
+void test("archive check works when git is unavailable", () => {
   const script = path.join(__dirname, "..", "build-deck-archive.mjs");
   assert.doesNotThrow(() =>
     execFileSync(process.execPath, [script, "--check"], {
@@ -65,7 +65,7 @@ test("archive check works when git is unavailable", () => {
   );
 });
 
-test("committed hub eras hold one dated publish per era inside its window", () => {
+void test("committed hub eras hold one dated publish per era inside its window", () => {
   const fs2 = require("node:fs");
   const path2 = require("node:path");
   const hubsDir = path2.join(__dirname, "..", "..", "public", "data", "hubs");

@@ -49,7 +49,6 @@ const disabledRules = {
   "eslint/no-console": "off",
   "import/consistent-type-specifier-style": "off",
   "typescript/consistent-type-imports": "off",
-  "typescript/no-floating-promises": "off",
   "typescript/no-unsafe-type-assertion": "off",
   "unicorn/prefer-top-level-await": "off",} as const;
 
@@ -185,6 +184,7 @@ export default defineConfig({
     "typescript/await-thenable": "error",
     "typescript/no-import-type-side-effects": "error",
     "typescript/no-misused-promises": "error",
+    "typescript/no-floating-promises": "error",
     "typescript/no-misused-spread": "error",
     "typescript/no-non-null-assertion": "error",
     "typescript/no-unsafe-argument": "error",

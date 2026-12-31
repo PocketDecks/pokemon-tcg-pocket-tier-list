@@ -71,7 +71,7 @@ const parseRobots = (text) => {
 const robots = parseRobots(read(PUBLIC_DIR, "robots.txt"));
 const groupFor = (agent) => robots.groups.find((group) => group.agents.includes(agent));
 
-test("robots.txt gives the AI search and user-triggered bots their own allow group", () => {
+void test("robots.txt gives the AI search and user-triggered bots their own allow group", () => {
   const group = robots.groups.find((candidate) =>
     AI_SEARCH_BOTS.every((bot) => candidate.agents.includes(bot))
   );
@@ -80,30 +80,30 @@ test("robots.txt gives the AI search and user-triggered bots their own allow gro
   assert.deepStrictEqual(group.rules, [{ field: "allow", value: "/" }]);
 });
 
-test("robots.txt keeps every training crawler disallowed", () => {
+void test("robots.txt keeps every training crawler disallowed", () => {
   for (const bot of TRAINING_CRAWLERS) {
     assert.deepStrictEqual(groupFor(bot)?.rules, [{ field: "disallow", value: "/" }], bot);
   }
 });
 
-test("robots.txt leaves the never-listed agents to the wildcard allowance", () => {
+void test("robots.txt leaves the never-listed agents to the wildcard allowance", () => {
   for (const agent of NEVER_LISTED) {
     assert.strictEqual(groupFor(agent), undefined, agent);
   }
 });
 
-test("robots.txt keeps the wildcard allowance and the sitemap", () => {
+void test("robots.txt keeps the wildcard allowance and the sitemap", () => {
   assert.deepStrictEqual(groupFor("*")?.rules, [{ field: "allow", value: "/" }]);
   assert.deepStrictEqual(robots.sitemaps, [`${SITE}/sitemap.xml`]);
 });
 
-test("robots.txt keeps the upstream MIT notice", () => {
+void test("robots.txt keeps the upstream MIT notice", () => {
   const text = read(PUBLIC_DIR, "robots.txt");
   assert.ok(text.startsWith("# https://raw.githubusercontent.com/ai-robots-txt/ai.robots.txt"));
   assert.match(text, /MIT License/);
 });
 
-test("llms.txt opens with an H1 site name and a one-paragraph summary", () => {
+void test("llms.txt opens with an H1 site name and a one-paragraph summary", () => {
   const [heading, blank, summary] = read(PUBLIC_DIR, "llms.txt").split("\n");
   assert.strictEqual(heading, "# Top Pocket Decks");
   assert.strictEqual(blank, "");
@@ -113,7 +113,7 @@ test("llms.txt opens with an H1 site name and a one-paragraph summary", () => {
   assert.strictEqual(blocks.length, 2);
 });
 
-test("llms.txt links the public sections and the sitemap", () => {
+void test("llms.txt links the public sections and the sitemap", () => {
   const links = [...read(PUBLIC_DIR, "llms.txt").matchAll(/\]\((https:\/\/pocketdecks\.top[^)\s]*)\)/g)].map(
     (match) => match[1]
   );
@@ -137,7 +137,7 @@ test("llms.txt links the public sections and the sitemap", () => {
   ]);
 });
 
-test("llms.txt closes with the use and security policy", () => {
+void test("llms.txt closes with the use and security policy", () => {
   const text = read(PUBLIC_DIR, "llms.txt");
   const headings = text.match(/^## .+$/gm);
   assert.strictEqual(headings.at(-1), "## Use and security policy");
@@ -164,19 +164,19 @@ const readSecurityFields = () =>
   );
 const securityAddress = read(ROOT, "SECURITY.md").match(/[\w.+-]+@[\w-]+(?:\.[\w-]+)+/)[0];
 
-test("security.txt names the reporting address from SECURITY.md", () => {
+void test("security.txt names the reporting address from SECURITY.md", () => {
   assert.strictEqual(readSecurityFields().Contact, `mailto:${securityAddress}`);
 });
 
-test("security.txt points Policy at SECURITY.md on GitHub", () => {
+void test("security.txt points Policy at SECURITY.md on GitHub", () => {
   assert.strictEqual(readSecurityFields().Policy, SECURITY_POLICY_URL);
 });
 
-test("security.txt declares English as the preferred language", () => {
+void test("security.txt declares English as the preferred language", () => {
   assert.strictEqual(readSecurityFields()["Preferred-Languages"], "en");
 });
 
-test("security.txt carries an ISO 8601 UTC expiry that is still in the future", () => {
+void test("security.txt carries an ISO 8601 UTC expiry that is still in the future", () => {
   const expires = readSecurityFields().Expires;
   assert.match(expires, /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/);
   assert.ok(Date.parse(expires) > Date.now(), `${expires} has already passed`);

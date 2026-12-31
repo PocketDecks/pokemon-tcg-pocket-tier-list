@@ -23,11 +23,11 @@ const rejects = (candidate, reason) => {
   assert.match(result.reasons.join("\n"), reason);
 };
 
-test("a current successful main CI build is trusted", () => {
+void test("a current successful main CI build is trusted", () => {
   assert.deepEqual(validateArtifactCandidate(base()), { ok: true, reasons: [] });
 });
 
-test("stale, failed, superseded and non-main candidates are rejected", () => {
+void test("stale, failed, superseded and non-main candidates are rejected", () => {
   const stale = base();
   stale.latestMainSha = "1111111111111111111111111111111111111111";
   rejects(stale, /superseded/);

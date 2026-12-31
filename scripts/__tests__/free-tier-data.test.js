@@ -26,7 +26,7 @@ const WINDOWS = [
 for (const { label, suffix, ranking } of WINDOWS) {
   const free = freeNamesOf(readJson(ranking));
 
-  test(`${label} matchup data keeps every row of every deck`, () => {
+  void test(`${label} matchup data keeps every row of every deck`, () => {
     const matchups = readJson(`matchup-data${suffix}.json`);
     const decks = readJson(ranking);
     for (const { name } of decks) {
@@ -37,7 +37,7 @@ for (const { label, suffix, ranking } of WINDOWS) {
     }
   });
 
-  test(`${label} meta share carries movement fields only for the free decks`, () => {
+  void test(`${label} meta share carries movement fields only for the free decks`, () => {
     const decks = readJson(`meta-share${suffix}.json`).decks;
     const leaking = decks
       .filter((entry) => !free.has(entry.name))
@@ -46,7 +46,7 @@ for (const { label, suffix, ranking } of WINDOWS) {
     assert.deepStrictEqual(leaking, []);
   });
 
-  test(`${label} meta share keeps share and window games for every deck and movement for the free ones`, () => {
+  void test(`${label} meta share keeps share and window games for every deck and movement for the free ones`, () => {
     const decks = readJson(`meta-share${suffix}.json`).decks;
     for (const entry of decks) {
       assert.equal(typeof entry.share, "number");
@@ -58,13 +58,13 @@ for (const { label, suffix, ranking } of WINDOWS) {
   });
 }
 
-test("the default files match the 30d files", () => {
+void test("the default files match the 30d files", () => {
   for (const base of ["matchup-data", "meta-share"]) {
     assert.deepStrictEqual(readJson(`${base}.json`), readJson(`${base}-30d.json`));
   }
 });
 
-test("the default 30d card scores and trends have no separate -30d copies", () => {
+void test("the default 30d card scores and trends have no separate -30d copies", () => {
   for (const base of ["card-scores", "historical-trends"]) {
     assert.equal(fs.existsSync(path.join(PUBLIC_DATA, `${base}-30d.json`)), false);
   }

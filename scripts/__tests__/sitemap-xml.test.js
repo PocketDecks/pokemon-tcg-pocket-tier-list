@@ -10,7 +10,7 @@ const FIXTURE_DECKS = [
 ];
 const LASTMOD = "2026-08-22";
 
-test("sitemap is well-formed XML with balanced url/loc tags", () => {
+void test("sitemap is well-formed XML with balanced url/loc tags", () => {
   const xml = buildSitemap({ decks: FIXTURE_DECKS, lastmod: LASTMOD });
   const urlOpen = (xml.match(/<url>/g) || []).length;
   const urlClose = (xml.match(/<\/url>/g) || []).length;
@@ -21,7 +21,7 @@ test("sitemap is well-formed XML with balanced url/loc tags", () => {
   assert.strictEqual(urlOpen, locOpen);
 });
 
-test("deck slugs with '&' are XML-escaped and no raw ampersands remain", () => {
+void test("deck slugs with '&' are XML-escaped and no raw ampersands remain", () => {
   const xml = buildSitemap({ decks: FIXTURE_DECKS, lastmod: LASTMOD });
   const rawAmp = xml.match(/&(?!amp;|lt;|gt;|quot;|apos;|#)/g) || [];
   assert.strictEqual(rawAmp.length, 0);

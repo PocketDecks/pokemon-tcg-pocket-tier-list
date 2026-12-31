@@ -25,7 +25,7 @@ export const useDocumentLanguage = (): void => {
       remembered ??
       (entered && navigationType === "POP" ? "en" : i18n.language);
     entryLanguages.current.set(key, target);
-    if (target !== i18n.language) i18n.changeLanguage(target);
+    if (target !== i18n.language) void i18n.changeLanguage(target);
     document.documentElement.lang = target;
   }, [pathname, key, navigationType, i18n, i18n.language]);
 };

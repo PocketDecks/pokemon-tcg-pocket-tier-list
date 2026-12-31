@@ -31,7 +31,7 @@ const HOSTING_WITH_FEEDBACK_REDIRECT = {
   },
 };
 
-test("flags app routes with no file, redirect, rewrite or deck page", () => {
+void test("flags app routes with no file, redirect, rewrite or deck page", () => {
   const dir = makeDist({
     "index.html": "",
     "tier-list/index.html": "",
@@ -49,7 +49,7 @@ test("flags app routes with no file, redirect, rewrite or deck page", () => {
   );
 });
 
-test("passes app routes served by a file, a redirect or a built rewrite", () => {
+void test("passes app routes served by a file, a redirect or a built rewrite", () => {
   const dir = makeDist({
     "index.html": "",
     "tier-list/index.html": "",
@@ -65,7 +65,7 @@ test("passes app routes served by a file, a redirect or a built rewrite", () => 
   );
 });
 
-test("flags a bare route that only a slashed rewrite serves", () => {
+void test("flags a bare route that only a slashed rewrite serves", () => {
   const dir = makeDist({
     "index.html": "",
     "tier-list/index.html": "",
@@ -81,7 +81,7 @@ test("flags a bare route that only a slashed rewrite serves", () => {
   );
 });
 
-test("flags a missing slashed route when its bare route resolves to a file", () => {
+void test("flags a missing slashed route when its bare route resolves to a file", () => {
   const dir = makeDist({ "index.html": "", feedback: "" });
   const firebase = { hosting: { redirects: [], rewrites: [] } };
   assert.equal(resolveHosting(firebase, new Set(["feedback"]), "/feedback").kind, "file");
@@ -94,7 +94,7 @@ test("flags a missing slashed route when its bare route resolves to a file", () 
   );
 });
 
-test("flags a missing slashed rewrite target when its bare route resolves to a file", () => {
+void test("flags a missing slashed rewrite target when its bare route resolves to a file", () => {
   const dir = makeDist({ "index.html": "", feedback: "" });
   const firebase = {
     hosting: { redirects: [], rewrites: [{ source: "/feedback/**", destination: "/app-shell.html" }] },
@@ -115,7 +115,7 @@ test("flags a missing slashed rewrite target when its bare route resolves to a f
   );
 });
 
-test("flags a redirect whose destination does not resolve", () => {
+void test("flags a redirect whose destination does not resolve", () => {
   const dir = makeDist({
     "index.html": "",
     "tier-list/index.html": "",
@@ -140,7 +140,7 @@ test("flags a redirect whose destination does not resolve", () => {
   );
 });
 
-test("flags a rewrite whose target is not built", () => {
+void test("flags a rewrite whose target is not built", () => {
   const dir = makeDist({
     "index.html": "",
     "tier-list/index.html": "",
@@ -172,7 +172,7 @@ const FEEDBACK_HOSTING = {
   },
 };
 
-test("checks the Japanese feedback redirect, rewrite and destination", () => {
+void test("checks the Japanese feedback redirect, rewrite and destination", () => {
   const dir = makeDist({ "index.html": "", "ja/index.html": "", "app-shell.html": "" });
   assert.deepStrictEqual(findUnresolvedAppRoutes(dir, { routes: FEEDBACK_APP_ROUTES, firebase: FEEDBACK_HOSTING }), []);
 
@@ -190,7 +190,7 @@ test("checks the Japanese feedback redirect, rewrite and destination", () => {
   );
 });
 
-test("flags a locale dynamic route with no prerendered page under it", () => {
+void test("flags a locale dynamic route with no prerendered page under it", () => {
   const dir = makeDist({
     "index.html": "",
     "deck/index.html": "",
@@ -204,7 +204,7 @@ test("flags a locale dynamic route with no prerendered page under it", () => {
   );
 });
 
-test("passes a locale dynamic route once its pages are built", () => {
+void test("passes a locale dynamic route once its pages are built", () => {
   const dir = makeDist({
     "index.html": "",
     "deck/index.html": "",
@@ -219,7 +219,7 @@ test("passes a locale dynamic route once its pages are built", () => {
   );
 });
 
-test("flags a dynamic route whose built deck page hosting redirects to a missing destination", () => {
+void test("flags a dynamic route whose built deck page hosting redirects to a missing destination", () => {
   const dir = makeDist({ "index.html": "", "deck/index.html": "", "deck/x/index.html": "" });
   const firebase = {
     hosting: { redirects: [{ source: "/deck/**", destination: "/missing/", type: 301 }], rewrites: [] },
@@ -229,13 +229,13 @@ test("flags a dynamic route whose built deck page hosting redirects to a missing
   ]);
 });
 
-test("passes a dynamic route whose built deck page hosting serves directly", () => {
+void test("passes a dynamic route whose built deck page hosting serves directly", () => {
   const dir = makeDist({ "index.html": "", "deck/index.html": "", "deck/x/index.html": "" });
   const firebase = { hosting: { redirects: [], rewrites: [] } };
   assert.deepStrictEqual(findEnglishRoutes(dir, { routes: ["/deck/:deckId"], firebase }), []);
 });
 
-test("flags a slashed route that redirects to a missing destination", () => {
+void test("flags a slashed route that redirects to a missing destination", () => {
   const dir = makeDist({ "index.html": "", "app-shell.html": "" });
   const firebase = {
     hosting: {
@@ -248,7 +248,7 @@ test("flags a slashed route that redirects to a missing destination", () => {
   ]);
 });
 
-test("lists the routes under every locale prefix", () => {
+void test("lists the routes under every locale prefix", () => {
   assert.deepStrictEqual(appRoutePaths(LOCALE_APP_ROUTES), [
     "/",
     "/deck",
@@ -259,7 +259,7 @@ test("lists the routes under every locale prefix", () => {
   ]);
 });
 
-test("lists every manifest route, in both locales", () => {
+void test("lists every manifest route, in both locales", () => {
   const pages = PAGE_ROUTES.map(({ route }) => route).filter((route) => route !== "/");
   assert.deepStrictEqual(appRoutePaths(), ["/", ...pages, "/ja", ...pages.map((page) => `/ja${page}`)]);
 });

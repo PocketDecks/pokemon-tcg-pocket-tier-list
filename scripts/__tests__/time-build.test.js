@@ -33,7 +33,7 @@ const runTimedBuild = (scripts) => {
   return { status: result.status, recorded };
 };
 
-test("timed build runs the manifest stages in order", () => {
+void test("timed build runs the manifest stages in order", () => {
   const { status, recorded } = runTimedBuild({
     "prebuild:site": "node record.mjs pre-1 && node record.mjs pre-2",
     "build:site": "build-vite",
@@ -44,7 +44,7 @@ test("timed build runs the manifest stages in order", () => {
   assert.deepEqual(recorded, ["pre-1", "pre-2", "vite", "post-1", "post-2"]);
 });
 
-test("timed build stops after a failing stage and exits non-zero", () => {
+void test("timed build stops after a failing stage and exits non-zero", () => {
   const { status, recorded } = runTimedBuild({
     "prebuild:site": "node record.mjs pre-1 && node record.mjs fail-prebuild && node record.mjs pre-2",
     "build:site": "build-vite",

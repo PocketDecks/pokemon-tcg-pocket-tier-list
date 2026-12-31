@@ -16,7 +16,7 @@ const sourceFiles = (directory) =>
     return /\.(ts|tsx)$/.test(entry.name) && !/\.test\.(ts|tsx)$/.test(entry.name) ? [target] : [];
   });
 
-test("source code imports only the lite Firestore entry", () => {
+void test("source code imports only the lite Firestore entry", () => {
   const offenders = [];
   for (const file of sourceFiles(sourceRoot)) {
     const text = fs.readFileSync(file, "utf8");

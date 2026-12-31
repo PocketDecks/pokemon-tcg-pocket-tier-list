@@ -23,7 +23,7 @@ const FILES = new Set([
 const resolve = (requestPath) => resolveHosting(config, FILES, requestPath);
 const NOT_FOUND = { kind: "not-found", status: 404, file: "404.html" };
 
-test("a double-star tail matches the slashed path and below, never the bare path", () => {
+void test("a double-star tail matches the slashed path and below, never the bare path", () => {
   const feedback = sourceMatcher("/feedback/**");
   assert.equal(feedback("/feedback"), false);
   assert.equal(feedback("/feedback/"), true);
@@ -34,7 +34,7 @@ test("a double-star tail matches the slashed path and below, never the bare path
   assert.equal(deck("/deck/x/y"), true);
 });
 
-test("a plain Hosting source also matches a slash, but an anchored regex excludes it", () => {
+void test("a plain Hosting source also matches a slash, but an anchored regex excludes it", () => {
   assert.equal(sourceMatcher("/feedback")("/feedback/"), true);
   const feedbackConfig = {
     hosting: {
@@ -130,7 +130,7 @@ const SEARCH_CONSOLE_404S_2026_11_09 = [
   "/deck/future-booster-energy-capsule-b3a-070",
 ];
 
-test("retired deck URLs and stray CRA paths get a real 404", () => {
+void test("retired deck URLs and stray CRA paths get a real 404", () => {
   assert.deepStrictEqual(resolve("/deck/hydreigon-b1-157/"), {
     kind: "redirect",
     status: 301,
@@ -148,7 +148,7 @@ test("retired deck URLs and stray CRA paths get a real 404", () => {
   );
 });
 
-test("unknown paths and missing assets never fall back to the home page", () => {
+void test("unknown paths and missing assets never fall back to the home page", () => {
   assert.deepStrictEqual(resolve("/does-not-exist"), NOT_FOUND);
   assert.deepStrictEqual(resolve("/assets/missing.js"), NOT_FOUND);
   assert.ok(
@@ -157,7 +157,7 @@ test("unknown paths and missing assets never fall back to the home page", () => 
   );
 });
 
-test("punctuated deck URLs permanently redirect to the hub", () => {
+void test("punctuated deck URLs permanently redirect to the hub", () => {
   const redirect = {
     kind: "redirect",
     status: 301,
@@ -167,7 +167,7 @@ test("punctuated deck URLs permanently redirect to the hub", () => {
   assert.deepStrictEqual(resolve("/deck/professor's-research-pa-007/"), redirect);
 });
 
-test("archived variant redirects match slashless and trailing-slash paths", () => {
+void test("archived variant redirects match slashless and trailing-slash paths", () => {
   const redirect = {
     kind: "redirect",
     status: 301,
@@ -177,13 +177,13 @@ test("archived variant redirects match slashless and trailing-slash paths", () =
   assert.deepStrictEqual(resolve("/deck/umbreon-ex-a4-112&greninja-a1-089/"), redirect);
 });
 
-test("stats permanently redirects to statistics", () => {
+void test("stats permanently redirects to statistics", () => {
   const redirect = { kind: "redirect", status: 301, location: "/statistics/" };
   assert.deepStrictEqual(resolve("/stats"), redirect);
   assert.deepStrictEqual(resolve("/stats/"), redirect);
 });
 
-test("legacy card and expansion paths permanently redirect", () => {
+void test("legacy card and expansion paths permanently redirect", () => {
   assert.deepStrictEqual(resolve("/cards"), {
     kind: "redirect",
     status: 301,
@@ -206,7 +206,7 @@ test("legacy card and expansion paths permanently redirect", () => {
   });
 });
 
-test("feedback bare paths permanently redirect to the slashed page served by the app shell", () => {
+void test("feedback bare paths permanently redirect to the slashed page served by the app shell", () => {
   const rewrite = { kind: "rewrite", status: 200, file: "app-shell.html" };
   assert.deepStrictEqual(resolve("/feedback"), {
     kind: "redirect",
@@ -222,7 +222,7 @@ test("feedback bare paths permanently redirect to the slashed page served by the
   assert.deepStrictEqual(resolve("/ja/feedback/"), rewrite);
 });
 
-test("crawler policy and security policy files resolve to their own static files", () => {
+void test("crawler policy and security policy files resolve to their own static files", () => {
   for (const file of ["robots.txt", "llms.txt", ".well-known/security.txt"]) {
     assert.ok(
       fs.existsSync(path.join(__dirname, "..", "..", "public", file)),
@@ -236,7 +236,7 @@ test("crawler policy and security policy files resolve to their own static files
   }
 });
 
-test("prerendered routes resolve to their own files", () => {
+void test("prerendered routes resolve to their own files", () => {
   assert.deepStrictEqual(resolve("/"), { kind: "file", file: "index.html", status: 200 });
   assert.deepStrictEqual(resolve("/tier-list/"), {
     kind: "file",
@@ -255,7 +255,7 @@ test("prerendered routes resolve to their own files", () => {
   });
 });
 
-test("search console 404 deck URLs in both locales resolve to a redirect or a page", () => {
+void test("search console 404 deck URLs in both locales resolve to a redirect or a page", () => {
   for (const url of [...SEARCH_CONSOLE_404S, ...JAPANESE_404S, ...SEARCH_CONSOLE_404S_2026_11_09]) {
     const result = resolveDeck(url);
     assert.ok(
@@ -266,7 +266,7 @@ test("search console 404 deck URLs in both locales resolve to a redirect or a pa
   }
 });
 
-test("every old-formula deck slug permanently redirects to its live variant or hub in both locales", () => {
+void test("every old-formula deck slug permanently redirects to its live variant or hub in both locales", () => {
   const legacy = archive.flatMap((entry) =>
     (entry.legacySlugs ?? []).map((slug) => ({ slug, entry }))
   );
@@ -286,7 +286,7 @@ test("every old-formula deck slug permanently redirects to its live variant or h
   }
 });
 
-test("live variants and hubs serve pages in both locales", () => {
+void test("live variants and hubs serve pages in both locales", () => {
   for (const prefix of ["", "/ja"]) {
     for (const slug of [...liveSlugs, ...hubs]) {
       const url = `${prefix}/deck/${slug}/`;
@@ -295,7 +295,7 @@ test("live variants and hubs serve pages in both locales", () => {
   }
 });
 
-test("generated deck redirects are never self-loops and always land on a page", () => {
+void test("generated deck redirects are never self-loops and always land on a page", () => {
   for (const rule of config.hosting.redirects) {
     if (!rule.source?.includes("/deck/") || !rule.source.endsWith("{,/**}")) continue;
     const base = rule.source.slice(0, -"{,/**}".length);
@@ -304,14 +304,14 @@ test("generated deck redirects are never self-loops and always land on a page", 
   }
 });
 
-test("professor's research legacy URLs no longer need hand-kept rules", () => {
+void test("professor's research legacy URLs no longer need hand-kept rules", () => {
   assert.ok(
     !config.hosting.redirects.some((rule) => rule.source?.startsWith("/deck/professor's-research-pa-007") && !rule.source.endsWith("{,/**}")),
     "hand-kept Professor's Research rules must be generated"
   );
 });
 
-test("generated deck redirects refuse sources with glob metacharacters", () => {
+void test("generated deck redirects refuse sources with glob metacharacters", () => {
   assert.throws(
     () =>
       redirectRules(

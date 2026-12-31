@@ -182,11 +182,15 @@ describe("card preview eye", () => {
     act(() => link().focus());
     expect(panel()).toBeTruthy();
     act(() => eye().focus());
-    act(() => vi.advanceTimersByTime(1000));
+    act(() => {
+      vi.advanceTimersByTime(1000);
+    });
     // the pointer never moved; the preview stays while the eye holds focus
     expect(screen.getByTestId("card-preview")).toBeTruthy();
     act(() => screen.getByTestId("following-row").focus());
-    act(() => vi.advanceTimersByTime(1000));
+    act(() => {
+      vi.advanceTimersByTime(1000);
+    });
     expect(screen.queryByTestId("card-preview")).toBeNull();
   });
 
@@ -407,7 +411,9 @@ describe("card preview eye", () => {
     fireEvent.focus(link());
     expect(screen.getByTestId("card-preview")).toBeTruthy();
     fireEvent.blur(link());
-    act(() => vi.advanceTimersByTime(1000));
+    act(() => {
+      vi.advanceTimersByTime(1000);
+    });
     expect(screen.getByTestId("card-preview")).toBeTruthy();
   });
 
@@ -627,12 +633,18 @@ describe("card preview eye", () => {
       const initial = panel().style.top;
       expect(Number.parseFloat(initial)).toBeCloseTo(3126.265625, 3);
       scroll = { y: 2412 };
-      act(() => vi.advanceTimersByTime(250));
+      act(() => {
+        vi.advanceTimersByTime(250);
+      });
       expect(panel().style.top).toBe(initial);
-      act(() => vi.advanceTimersByTime(500));
+      act(() => {
+        vi.advanceTimersByTime(500);
+      });
       expect(panel().style.top).toBe(initial);
       scroll = { y: 2712 };
-      act(() => vi.advanceTimersByTime(250));
+      act(() => {
+        vi.advanceTimersByTime(250);
+      });
       expect(panel().style.top).toBe(initial);
       expect(Number.parseFloat(panel().style.top) - 2712).toBeGreaterThan(408.266);
     } finally {
@@ -680,7 +692,9 @@ describe("card preview eye", () => {
       });
       expect(panel().style.top).toBe(placed);
       scroll = { y: 2712 };
-      act(() => vi.advanceTimersByTime(250));
+      act(() => {
+        vi.advanceTimersByTime(250);
+      });
       expect(panel().style.top).toBe(placed);
       expect(Number.parseFloat(panel().style.top) - 2712).toBeGreaterThan(408.266);
     } finally {
@@ -725,7 +739,9 @@ describe("card preview eye", () => {
         await Promise.resolve();
       });
       expect(panel().style.top).toBe(pendingTop);
-      act(() => vi.advanceTimersByTime(250));
+      act(() => {
+        vi.advanceTimersByTime(250);
+      });
       expect(panel().style.top).toBe(pendingTop);
     } finally {
       if (originalWidth) Object.defineProperty(window, "innerWidth", originalWidth);

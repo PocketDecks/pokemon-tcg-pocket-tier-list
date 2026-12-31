@@ -18,17 +18,17 @@ const withArgv1 = (value, assertion) => {
   }
 };
 
-test("returns true when invoked through the real module path", () => {
+void test("returns true when invoked through the real module path", () => {
   withArgv1(here, () => assert.equal(isMainModule(import.meta.url), true));
 });
 
-test("returns false when invoked through a different file", () => {
+void test("returns false when invoked through a different file", () => {
   withArgv1(fileURLToPath(new URL("../is-main-module.mjs", import.meta.url)), () => {
     assert.equal(isMainModule(import.meta.url), false);
   });
 });
 
-test("returns false when there is no entry script", () => {
+void test("returns false when there is no entry script", () => {
   withArgv1(undefined, () => assert.equal(isMainModule(import.meta.url), false));
 });
 
@@ -46,7 +46,7 @@ const symlinkSupported = (() => {
 })();
 
 if (symlinkSupported) {
-  test("returns true when invoked through a symlink or junction", () => {
+  void test("returns true when invoked through a symlink or junction", () => {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), "is-main-"));
     const link = path.join(dir, "link.mjs");
     fs.symlinkSync(here, link);
@@ -58,7 +58,7 @@ if (symlinkSupported) {
   });
 }
 
-test("returns true when invoked through a directory junction", () => {
+void test("returns true when invoked through a directory junction", () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "is-main-dir-"));
   const link = path.join(dir, "linked");
   fs.symlinkSync(import.meta.dirname, link, "junction");
@@ -70,7 +70,7 @@ test("returns true when invoked through a directory junction", () => {
 });
 
 if (process.platform === "win32") {
-  test("returns true when the entry path differs only in letter case", () => {
+  void test("returns true when the entry path differs only in letter case", () => {
     withArgv1(here.toUpperCase(), () => assert.equal(isMainModule(import.meta.url), true));
   });
 }

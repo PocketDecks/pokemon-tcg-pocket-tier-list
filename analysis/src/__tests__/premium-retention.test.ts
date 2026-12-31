@@ -32,12 +32,11 @@ const response = (
   body: unknown,
   status = 200,
   link: string | null = null
-): Response => ({
-  ok: status >= 200 && status < 300,
-  status,
-  headers: new Headers(link ? { Link: link } : undefined),
-  json: async () => body,
-} as Response);
+): Response =>
+  new Response(JSON.stringify(body), {
+    status,
+    headers: link ? { Link: link } : undefined,
+  });
 
 const pull = (
   headRepository: string,

@@ -9,7 +9,8 @@ export const renameWithRetry = (source: string, destination: string): void => {
       fs.renameSync(source, destination);
       return;
     } catch (error) {
-      if ((error as NodeJS.ErrnoException).code !== "EPERM" || attempt >= attempts) {
+      const code = typeof error === "object" && error !== null && "code" in error ? error.code : undefined;
+      if (code !== "EPERM" || attempt >= attempts) {
         throw error;
       }
       Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 50 * attempt);

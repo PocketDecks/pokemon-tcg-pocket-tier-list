@@ -3,6 +3,7 @@ import path from "node:path";
 import { vi } from "vitest";
 import { withStoreLock } from "../utils/store-lock";
 import { useStoreLockFixture, deadPid, liveForeignPid, thrownError } from "./store-lock-fixture";
+import { aggregateErrorOf } from "./test-values";
 
 describe("withStoreLock", () => {
   const fixture = useStoreLockFixture();
@@ -177,7 +178,7 @@ describe("withStoreLock", () => {
     const thrown = thrownError(() => withStoreLock(fixture.store, () => "ran"));
 
     expect(thrown).toBeInstanceOf(AggregateError);
-    const aggregate = thrown as AggregateError;
+    const aggregate = aggregateErrorOf(thrown);
     expect(aggregate.message).toContain("no space left on device");
     expect(aggregate.message).toContain("store lock cleanup also failed");
     expect(aggregate.errors).toEqual([writeError, cleanupError]);
@@ -210,7 +211,7 @@ describe("withStoreLock", () => {
     const thrown = thrownError(() => withStoreLock(fixture.store, () => "ran"));
 
     expect(thrown).toBeInstanceOf(AggregateError);
-    const aggregate = thrown as AggregateError;
+    const aggregate = aggregateErrorOf(thrown);
     expect(aggregate.message).toBe(
       "no space left on device; store lock cleanup also failed: lock removal denied; claim removal denied"
     );
@@ -250,7 +251,7 @@ describe("withStoreLock", () => {
     const thrown = thrownError(() => withStoreLock(fixture.store, () => "ran"));
 
     expect(thrown).toBeInstanceOf(AggregateError);
-    const aggregate = thrown as AggregateError;
+    const aggregate = aggregateErrorOf(thrown);
     expect(aggregate.message).toBe(
       "no space left on device; closing the store lock file also failed; store lock cleanup also failed: lock removal denied"
     );
@@ -282,7 +283,7 @@ describe("withStoreLock", () => {
     const thrown = thrownError(() => withStoreLock(fixture.store, () => "ran"));
 
     expect(thrown).toBeInstanceOf(AggregateError);
-    const aggregate = thrown as AggregateError;
+    const aggregate = aggregateErrorOf(thrown);
     expect(aggregate.message).toBe("no space left on device; closing the store lock file also failed");
     expect(aggregate.errors).toHaveLength(2);
     expect(aggregate.errors[0]).toBe(writeError);
@@ -307,7 +308,7 @@ describe("withStoreLock", () => {
     const thrown = thrownError(() => withStoreLock(fixture.store, ran));
 
     expect(thrown).toBeInstanceOf(AggregateError);
-    const aggregate = thrown as AggregateError;
+    const aggregate = aggregateErrorOf(thrown);
     expect(aggregate.message).toContain("conflicting owner pids");
     expect(aggregate.errors).toHaveLength(2);
     expect(aggregate.errors[1]).toBe(cleanupError);
@@ -329,7 +330,7 @@ describe("withStoreLock", () => {
     const thrown = thrownError(() => withStoreLock(fixture.store, ran));
 
     expect(thrown).toBeInstanceOf(AggregateError);
-    const aggregate = thrown as AggregateError;
+    const aggregate = aggregateErrorOf(thrown);
     expect(aggregate.message).toContain(`Store lock ${fixture.lockFile} is held by process ${live}`);
     expect(aggregate.errors).toHaveLength(2);
     expect(aggregate.errors[1]).toBe(cleanupError);
@@ -359,7 +360,7 @@ describe("withStoreLock", () => {
 
     expect(misreads).toHaveLength(1);
     expect(thrown).toBeInstanceOf(AggregateError);
-    const aggregate = thrown as AggregateError;
+    const aggregate = aggregateErrorOf(thrown);
     expect(aggregate.errors).toHaveLength(2);
     expect(aggregate.errors[0]).toBeInstanceOf(Error);
     expect(aggregate.errors[1]).toBe(cleanupError);
@@ -388,7 +389,7 @@ describe("withStoreLock", () => {
     });
 
     expect(thrown).toBeInstanceOf(AggregateError);
-    const aggregate = thrown as AggregateError;
+    const aggregate = aggregateErrorOf(thrown);
     expect(aggregate.errors).toHaveLength(3);
     expect(aggregate.errors[0]).toBe(first);
     expect(aggregate.errors[1]).toBe(second);
@@ -415,7 +416,7 @@ describe("withStoreLock", () => {
     });
 
     expect(thrown).toBeInstanceOf(AggregateError);
-    const aggregate = thrown as AggregateError;
+    const aggregate = aggregateErrorOf(thrown);
     expect(aggregate.errors).toHaveLength(3);
     expect(aggregate.errors[0]).toBe(callbackError);
     expect(aggregate.errors[1]).toBe(releaseError);
@@ -442,7 +443,7 @@ describe("withStoreLock", () => {
     });
 
     expect(thrown).toBeInstanceOf(AggregateError);
-    const aggregate = thrown as AggregateError;
+    const aggregate = aggregateErrorOf(thrown);
     expect(aggregate.message).toMatch(/^purge refused/);
     expect(aggregate.message).toContain("lock cleanup also failed");
     expect(aggregate.errors).toHaveLength(2);
@@ -467,7 +468,7 @@ describe("withStoreLock", () => {
     });
 
     expect(thrown).toBeInstanceOf(AggregateError);
-    const aggregate = thrown as AggregateError;
+    const aggregate = aggregateErrorOf(thrown);
     expect(aggregate.message).toBe(
       "purge; store lock cleanup also failed: old; store lock cleanup also failed: claim removal denied"
     );
@@ -518,11 +519,11 @@ describe("withStoreLock", () => {
       });
     });
 
-    expect(thrown).toBeInstanceOf(AggregateError);
-    expect((thrown as AggregateError).errors).toHaveLength(2);
-    expect((thrown as AggregateError).errors[0]).toBe(releaseError);
-    expect((thrown as AggregateError).errors[1]).toBe(claimError);
-    expect((thrown as AggregateError).message).toBe(
+    const aggregate = aggregateErrorOf(thrown);
+    expect(aggregate.errors).toHaveLength(2);
+    expect(aggregate.errors[0]).toBe(releaseError);
+    expect(aggregate.errors[1]).toBe(claimError);
+    expect(aggregate.message).toBe(
       `store lock cleanup failed: ${releaseError.message}; ${claimError.message}`
     );
   });

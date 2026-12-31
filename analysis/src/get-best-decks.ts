@@ -7,6 +7,7 @@ import { buildTrends, pickTrendNames } from "./utils/build-trends";
 import { modalCopies, tallyCards } from "./utils/tally-cards";
 import { buildDeckPopulation, buildWindowArtefacts, unmatchedDecksIn, WindowArtefacts } from "./utils/build-window-artefacts";
 import { buildRunFiles } from "./utils/build-run-files";
+import { windowRecord } from "./utils/window-record";
 import { StagedOgImages, stageOgImages } from "./utils/generate-og-images";
 import { assertPublishable, daysOfDataSince, newestDeckDate, readPreviousArchetypeCount, windowsWithoutComparison } from "./utils/assert-publishable";
 import { DeckListingStore } from "./utils/deck-listing-store";
@@ -223,9 +224,7 @@ export const run = async (): Promise<void> => {
   const today = new Date();
   const population = buildDeckPopulation(allDecks, today);
 
-  const artefacts = Object.fromEntries(
-    WINDOW_IDS.map((window) => [window, buildWindowArtefacts(population, window)])
-  ) as Record<WindowId, WindowArtefacts>;
+  const artefacts = windowRecord((window) => buildWindowArtefacts(population, window));
   for (const window of WINDOW_IDS) {
     console.log(
       `Window ${window}: ${artefacts[window].bestDecks.length} ranked archetypes`
@@ -236,21 +235,15 @@ export const run = async (): Promise<void> => {
 
   const allQualified = population.windows.all.qualified;
   const weights = scoringWeights(population.anchor);
-  const trendsByWindow = Object.fromEntries(
-    WINDOW_IDS.map((window) => [
-      window,
-      buildTrends(
-        population.windows[window].qualified,
-        pickTrendNames(artefacts[window].bestDecks)
-      ),
-    ])
-  ) as Record<WindowId, ReturnType<typeof buildTrends>>;
-  const cardScoresByWindow = Object.fromEntries(
-    WINDOW_IDS.map((window) => [
-      window,
-      buildCardScores(population.windows[window].qualified, weights),
-    ])
-  ) as Record<WindowId, ReturnType<typeof buildCardScores>>;
+  const trendsByWindow = windowRecord((window) =>
+    buildTrends(
+      population.windows[window].qualified,
+      pickTrendNames(artefacts[window].bestDecks)
+    )
+  );
+  const cardScoresByWindow = windowRecord((window) =>
+    buildCardScores(population.windows[window].qualified, weights)
+  );
 
   assertCardsKnown(artefacts[DEFAULT_WINDOW].bestDecks);
   assertAllWindowIconIdsKnown(artefacts);

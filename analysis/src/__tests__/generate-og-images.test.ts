@@ -2,7 +2,6 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import http from "node:http";
-import { AddressInfo } from "node:net";
 import { createCanvas } from "canvas";
 import { stageOgImages } from "../utils/generate-og-images";
 import { renameWithRetry } from "../utils/rename-with-retry";
@@ -41,7 +40,9 @@ describe("stageOgImages", () => {
       response.end(ONE_PIXEL_PNG);
     });
     await new Promise<void>((resolve) => { server.listen(0, "127.0.0.1", resolve); });
-    const base = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
+    const address = server.address();
+    if (address === null || typeof address === "string") throw new Error("expected a TCP address");
+    const base = `http://127.0.0.1:${address.port}`;
     fixtureUrl = `${base}/card.png`;
     missingUrl = `${base}/missing.png`;
   });

@@ -40,6 +40,18 @@ interface DetailsResponse extends TournamentDetails {
   date?: unknown;
 }
 
+const isListingTournament = (value: unknown): value is ListingTournament =>
+  typeof value === "object" &&
+  value !== null &&
+  "id" in value &&
+  typeof value.id === "string" &&
+  (!("name" in value) || value.name === undefined || typeof value.name === "string") &&
+  (!("format" in value) || value.format === undefined || value.format === null || typeof value.format === "string") &&
+  (!("date" in value) || value.date === undefined || typeof value.date === "string");
+
+const isDetailsResponse = (value: unknown): value is DetailsResponse =>
+  typeof value === "object" && value !== null;
+
 export interface PurgeOptions {
   dir: string;
   apply?: boolean;
@@ -141,10 +153,13 @@ export const purgeNonStandardTournaments = async ({
     else grouped.set(id, [deck]);
   }
 
-  const listing = await fetchLimitless<ListingTournament[]>("/tournaments", {
+  const listingResponse = await fetchLimitless("/tournaments", {
     limit: LISTING_LIMIT,
     game: GAME,
   });
+  if (!Array.isArray(listingResponse)) throw new Error("tournaments response was not an array");
+  const listingEntries: unknown[] = listingResponse;
+  const listing = listingEntries.filter(isListingTournament);
   const listingById = new Map(listing.map((row) => [row.id, row]));
 
   const ids = [...grouped.keys()].sort();
@@ -156,7 +171,8 @@ export const purgeNonStandardTournaments = async ({
   });
   const detailsById = new Map<string, DetailsResponse>();
   await mapWithConcurrency(needsDetails, CONCURRENCY, async (id) => {
-    const details = await fetchLimitless<DetailsResponse>(`/tournaments/${id}/details`);
+    const detailsResponse = await fetchLimitless(`/tournaments/${id}/details`);
+    const details: DetailsResponse = isDetailsResponse(detailsResponse) ? detailsResponse : {};
     detailsById.set(id, details);
     return details;
   });
@@ -172,7 +188,7 @@ export const purgeNonStandardTournaments = async ({
         ? `format ${listingRow.format}`
         : nonStandardReason({ ...details, id });
     if (!reason) continue;
-    const group = grouped.get(id) as Deck[];
+    const group = grouped.get(id) ?? [];
     entries.push({
       id,
       date: listingRow?.date ?? stringField(details.date) ?? group[0]?.date ?? "",

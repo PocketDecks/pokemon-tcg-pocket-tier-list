@@ -3,16 +3,16 @@ import path from "node:path";
 import getDeckName from "../utils/get-deck-name";
 import { canonSet, cardKey, SET_CODES } from "../utils/set-codes";
 import { resolveSlug } from "../utils/slug-cards";
-import { DeckListingStore } from "../utils/deck-listing-store";
+import { DeckListingStore, readStore } from "../utils/deck-listing-store";
 import { Deck } from "../utils/types";
 
 vi.mock("../data/limitless-decks.json", async () => ({
   default: (await import("../__fixtures__/limitless-decks-naming.json")).default,
 }));
 
-const decks = JSON.parse(
+const decks: DeckListingStore = readStore(
   readFileSync(path.resolve(__dirname, "../data/limitless-decks.json"), "utf8")
-) as DeckListingStore;
+);
 const deckStore = decks.sets;
 
 const unresolved: string[] = [];

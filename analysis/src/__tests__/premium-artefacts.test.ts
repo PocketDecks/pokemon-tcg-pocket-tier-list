@@ -1,4 +1,4 @@
-import { WINDOW_IDS, WindowId, PREMIUM_WINDOWS } from "../../../src/types/meta-windows";
+import { WindowId, PREMIUM_WINDOWS } from "../../../src/types/meta-windows";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -8,6 +8,7 @@ import { describe, expect, it, vi } from "vitest";
 import { PipelineMatchupData, PipelinePartialDeck } from "../../../src/types/pipeline-data";
 import { WindowMetaShare } from "../utils/build-meta-share";
 import { WindowArtefacts } from "../utils/build-window-artefacts";
+import { windowRecord } from "../utils/window-record";
 import { PREMIUM_ARTEFACT_NAMES, PREMIUM_DIR, loadPremiumSnapshotForVersion, premiumFilePath, premiumVersion, prunePremiumSnapshots, previousPremiumDir, renderDataVersion, splitWindowArtefacts, snapshotPremiumVersion } from "../utils/premium-artefacts";
 
 const keys = (shared: { decks: { name: string }[] }, name: string) =>
@@ -66,16 +67,11 @@ const metaShare = (window: string): WindowMetaShare =>
 const DIR = "../public/data/";
 
 const artefacts = (): Record<WindowId, WindowArtefacts> =>
-  Object.fromEntries(
-    WINDOW_IDS.map((window) => [
-      window,
-      {
-        bestDecks: bestDecks(window === "20d"),
-        matchupData: matchupData(),
-        metaShare: metaShare(window),
-      },
-    ])
-  ) as Record<WindowId, WindowArtefacts>;
+  windowRecord((window) => ({
+    bestDecks: bestDecks(window === "20d"),
+    matchupData: matchupData(),
+    metaShare: metaShare(window),
+  }));
 
 const render = (value: unknown): string => JSON.stringify(value, null, 2);
 

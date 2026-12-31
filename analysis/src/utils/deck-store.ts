@@ -2,6 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { Deck } from "./types";
 import { shardIdForDate } from "./expansion-shards";
+import { isJsonObject } from "../../../src/app/json";
 
 export type StoredDeck = Omit<Deck, "name">;
 
@@ -19,13 +20,33 @@ export interface Manifest {
 
 export const MANIFEST_FILE = "manifest.json";
 
+const isShardEntry = (value: unknown): value is ShardEntry =>
+  isJsonObject(value) &&
+  typeof value.file === "string" &&
+  typeof value.count === "number" &&
+  (value.minDate === undefined || typeof value.minDate === "string") &&
+  (value.maxDate === undefined || typeof value.maxDate === "string");
+
+const isManifest = (value: unknown): value is Manifest =>
+  isJsonObject(value) &&
+  value.schema === 1 &&
+  isJsonObject(value.shards) &&
+  Object.values(value.shards).every(isShardEntry);
+
+const isDeck = (value: unknown): value is Deck =>
+  isJsonObject(value) &&
+  typeof value.id === "string" &&
+  (value.name === undefined || typeof value.name === "string") &&
+  typeof value.date === "string" &&
+  Array.isArray(value.cards);
+
 export const emptyManifest = (): Manifest => ({ schema: 1, shards: {} });
 
 export const readManifest = (dir: string): Manifest => {
   const file = path.join(dir, MANIFEST_FILE);
   if (!fs.existsSync(file)) return emptyManifest();
-  const parsed = JSON.parse(fs.readFileSync(file, "utf8")) as Manifest;
-  if (parsed.schema !== 1 || typeof parsed.shards !== "object" || parsed.shards === null) {
+  const parsed: unknown = JSON.parse(fs.readFileSync(file, "utf8"));
+  if (!isManifest(parsed)) {
     throw new Error(`Unsupported deck store manifest at ${file}`);
   }
   return parsed;
@@ -35,7 +56,11 @@ const parseLines = (text: string): Deck[] =>
   text
     .split("\n")
     .filter((line) => line.length > 0)
-    .map((line) => JSON.parse(line) as Deck);
+    .map((line) => {
+      const deck: unknown = JSON.parse(line);
+      if (!isDeck(deck)) throw new Error("Invalid deck in store shard");
+      return deck;
+    });
 
 export const readShard = (dir: string, entry: ShardEntry): Deck[] =>
   parseLines(fs.readFileSync(path.join(dir, entry.file), "utf8"));
@@ -201,18 +226,25 @@ const verifyProcessedFile = (processed: string, hasShards: boolean): StoreProble
       if (!Array.isArray(value)) {
         problems.push({ shard: base, message: "processed-tournaments.json is not an array" });
       } else {
+        const entries: unknown[] = value;
         const ids = new Set<string>();
-        for (const entry of value) {
-          const record = entry as { id?: unknown; date?: unknown } | null;
-          if (!record || typeof record.id !== "string" || typeof record.date !== "string") {
+        for (const entry of entries) {
+          if (
+            typeof entry !== "object" ||
+            entry === null ||
+            !("id" in entry) ||
+            typeof entry.id !== "string" ||
+            !("date" in entry) ||
+            typeof entry.date !== "string"
+          ) {
             problems.push({ shard: base, message: "processed-tournaments.json has an invalid entry" });
             break;
           }
-          if (ids.has(record.id)) {
-            problems.push({ shard: base, message: `duplicate processed tournament ${record.id}` });
+          if (ids.has(entry.id)) {
+            problems.push({ shard: base, message: `duplicate processed tournament ${entry.id}` });
             break;
           }
-          ids.add(record.id);
+          ids.add(entry.id);
         }
       }
     } catch {

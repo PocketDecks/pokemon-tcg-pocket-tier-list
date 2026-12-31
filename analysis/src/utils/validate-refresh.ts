@@ -15,6 +15,7 @@ import {
 import { deckSlug } from "../../../src/app/deck-slug";
 import { isPremiumWindow, WINDOW_IDS, windowArtefactName } from "../../../src/types/meta-windows";
 import type { WindowId } from "../../../src/types/meta-windows";
+import { isJsonObject } from "../../../src/app/json";
 
 export const REFRESH_WINDOWS = WINDOW_IDS;
 export type RefreshWindow = WindowId;
@@ -36,10 +37,20 @@ export interface RefreshReport {
   failures: string[];
 }
 
+const isNamedDeck = (value: unknown): value is { name: string } =>
+  isJsonObject(value) && typeof value.name === "string";
+
 const readDecks = (dir: string, window: RefreshWindow): { name: string }[] => {
   const file = path.join(dir, `${windowArtefactName("best-decks", window)}.json`);
   if (!fs.existsSync(file)) throw new Error(`missing ${file}`);
-  return JSON.parse(fs.readFileSync(file, "utf8")) as { name: string }[];
+  const parsed: unknown = JSON.parse(fs.readFileSync(file, "utf8"));
+  if (!Array.isArray(parsed)) throw new Error(`${file} must contain an array`);
+  const decks: { name: string }[] = [];
+  for (const entry of parsed) {
+    if (!isNamedDeck(entry)) throw new Error(`${file} has a deck with no name`);
+    decks.push(entry);
+  }
+  return decks;
 };
 
 const readPreviousCount = (
@@ -71,7 +82,8 @@ const readNewestDeckDate = (dataDir: string, premiumDir: string): string | null 
   const dates = metaFiles
     .flatMap((file) => {
       if (!fs.existsSync(file)) return [];
-      const value = (JSON.parse(fs.readFileSync(file, "utf8")) as { generatedAt?: unknown }).generatedAt;
+      const parsed: unknown = JSON.parse(fs.readFileSync(file, "utf8"));
+      const value = isJsonObject(parsed) ? parsed.generatedAt : undefined;
       if (typeof value !== "string") throw new Error(`missing generatedAt in ${file}`);
       return [value];
     })
@@ -83,9 +95,10 @@ const readNewestDeckDate = (dataDir: string, premiumDir: string): string | null 
 const readLegacyTrendDate = (dataDir: string): string | null => {
   const file = path.join(dataDir, "historical-trends.json");
   if (!fs.existsSync(file)) return null;
-  const rows = JSON.parse(fs.readFileSync(file, "utf8")) as { date?: unknown }[];
-  const dates = rows
-    .map((row) => (typeof row.date === "string" ? row.date : null))
+  const parsed: unknown = JSON.parse(fs.readFileSync(file, "utf8"));
+  if (!Array.isArray(parsed)) throw new Error(`${file} must contain an array`);
+  const dates = parsed
+    .map((row) => (isJsonObject(row) && typeof row.date === "string" ? row.date : null))
     .filter((date): date is string => date !== null)
     .sort();
   if (dates.length === 0) return null;

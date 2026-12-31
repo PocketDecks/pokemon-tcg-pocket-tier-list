@@ -6,6 +6,8 @@ import { BATCH_SIZE, CONCURRENCY, downloadDecks, lockDelays, parseArgs, parseSin
 import { EXPANSION_RELEASE_DATE } from "../settings";
 import { readDecks, readManifest, verifyStore } from "../utils/deck-store";
 import { writeArtefacts } from "../utils/write-artifacts";
+import { isJsonObject } from "../../../src/app/json";
+import { errorOf, jsonArrayOf } from "./test-values";
 
 const noop = () => {};
 
@@ -78,9 +80,10 @@ const tournaments = (count: number) => Array.from({ length: count }, (_, n) => t
 
 let dataDir: string;
 const processedIds = (): string[] =>
-  (JSON.parse(fs.readFileSync(path.join(dataDir, "processed-tournaments.json"), "utf8")) as { id: string }[]).map(
-    (entry) => entry.id
-  );
+  jsonArrayOf(fs.readFileSync(path.join(dataDir, "processed-tournaments.json"), "utf8")).map((entry) => {
+    if (!isJsonObject(entry) || typeof entry.id !== "string") throw new Error("expected a processed tournament id");
+    return entry.id;
+  });
 
 
 describe("downloadDecks", () => {
@@ -349,7 +352,7 @@ describe("downloadDecks", () => {
       open();
       const error = await outcome;
 
-      expect((error as Error).message).toMatch(/interrupted write left staging files/);
+      expect(errorOf(error).message).toMatch(/interrupted write left staging files/);
       expect(processedIds()).toHaveLength(BATCH_SIZE);
     });
 
@@ -377,10 +380,10 @@ describe("downloadDecks", () => {
 
       const error = await downloadDecks().catch((error_: unknown) => error_);
 
-      expect((error as Error).message).toMatch(/interrupted write left staging files/);
-      expect((error as Error).message).toMatch(/commit completion is unknown: do not restore or delete staging files/);
-      expect((error as Error).message).toMatch(/; afterwards run store:verify$/);
-      expect((error as Error).message).not.toMatch(/already exists/);
+      expect(errorOf(error).message).toMatch(/interrupted write left staging files/);
+      expect(errorOf(error).message).toMatch(/commit completion is unknown: do not restore or delete staging files/);
+      expect(errorOf(error).message).toMatch(/; afterwards run store:verify$/);
+      expect(errorOf(error).message).not.toMatch(/already exists/);
       expect(processedIds()).toEqual([]);
     });
 
@@ -401,8 +404,8 @@ describe("downloadDecks", () => {
 
       const error = await downloadDecks().catch((error_: unknown) => error_);
 
-      expect((error as Error).message).toMatch(/commit completion is unknown: do not restore or delete staging files/);
-      expect((error as Error).message).not.toMatch(/delete the remaining cleanup files/);
+      expect(errorOf(error).message).toMatch(/commit completion is unknown: do not restore or delete staging files/);
+      expect(errorOf(error).message).not.toMatch(/delete the remaining cleanup files/);
       expect(fs.existsSync(`${manifest}.bak`)).toBe(true);
       expect(fs.existsSync(`${manifest}.committed`)).toBe(true);
     });
@@ -419,8 +422,8 @@ describe("downloadDecks", () => {
 
       const error = await downloadDecks().catch((error_: unknown) => error_);
 
-      expect((error as Error).message).toMatch(/commit completion is unknown: do not restore or delete staging files/);
-      expect((error as Error).message).not.toMatch(/delete the remaining cleanup files/);
+      expect(errorOf(error).message).toMatch(/commit completion is unknown: do not restore or delete staging files/);
+      expect(errorOf(error).message).not.toMatch(/delete the remaining cleanup files/);
       expect(fs.readdirSync(store).sort().map((file) => [file, fs.readFileSync(path.join(store, file), "utf8")])).toEqual(before);
     });
 
@@ -445,17 +448,17 @@ describe("downloadDecks", () => {
       } catch (error) {
         writeFailure = error;
       }
-      expect((writeFailure as Error).message).toContain("injected commit failure");
-      expect((writeFailure as Error).message).toContain(`rollback failed for ${manifest}`);
-      expect((writeFailure as Error).message).toContain(`${manifest}.bak`);
-      expect((writeFailure as Error).message).toContain(`${manifest}.tmp`);
+      expect(errorOf(writeFailure).message).toContain("injected commit failure");
+      expect(errorOf(writeFailure).message).toContain(`rollback failed for ${manifest}`);
+      expect(errorOf(writeFailure).message).toContain(`${manifest}.bak`);
+      expect(errorOf(writeFailure).message).toContain(`${manifest}.tmp`);
       expect(fs.existsSync(`${manifest}.bak`)).toBe(true);
       expect(fs.readFileSync(`${manifest}.tmp`, "utf8")).toBe(manifestContents);
       expect(fs.existsSync(`${manifest}.committed`)).toBe(false);
 
       const error = await downloadDecks().catch((error_: unknown) => error_);
 
-      expect((error as Error).message).toMatch(/commit completion is unknown: do not restore or delete staging files/);
+      expect(errorOf(error).message).toMatch(/commit completion is unknown: do not restore or delete staging files/);
     });
   });
 
@@ -489,7 +492,7 @@ describe("downloadDecks", () => {
     it("keeps a write from the other run that lands between two batches of one run", async () => {
       const first = tournaments(BATCH_SIZE + 2);
       const second = [tournament(BATCH_SIZE), tournament(BATCH_SIZE + 3)];
-      const secondBatchOfFirst = new Set(first.slice(BATCH_SIZE));
+      const secondBatchOfFirst = new Set<{ id: string }>(first.slice(BATCH_SIZE));
       let releaseFirst: () => void = noop;
       let releaseSecond: () => void = noop;
       const firstGate = new Promise<void>((resolve) => {
@@ -500,8 +503,8 @@ describe("downloadDecks", () => {
       });
       getTournaments.mockResolvedValueOnce(first).mockResolvedValueOnce(second);
       getTournamentDecks.mockImplementation(async (t: { id: string }) => {
-        if (second.includes(t as (typeof second)[number])) await secondGate;
-        if (secondBatchOfFirst.has(t as (typeof first)[number])) await firstGate;
+        if (second.some((entry) => entry === t)) await secondGate;
+        if (secondBatchOfFirst.has(t)) await firstGate;
         return [deck(`${t.id}-player`)];
       });
       const runs = [downloadDecks(), downloadDecks()];

@@ -1,14 +1,16 @@
-import { WINDOW_IDS, WindowId } from "../../../src/types/meta-windows";
+import { WINDOW_IDS } from "../../../src/types/meta-windows";
 import { createHash } from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 
 import { buildRunFiles } from "../utils/build-run-files";
-import { WindowArtefacts } from "../utils/build-window-artefacts";
+import { windowRecord } from "../utils/window-record";
 import { windowArtefacts } from "./window-fixture";
 import { Deck } from "../utils/types";
 import { FREE_DECK_LIMIT } from "../../../src/app/free-tier";
+import { isJsonObject } from "../../../src/app/json";
+import { jsonObjectOf } from "./test-values";
 
 const TODAY = new Date("2026-10-12T09:30:00Z");
 const ARCHETYPES = 14;
@@ -70,9 +72,7 @@ const digest = (content: string) => ({
 });
 
 describe("buildRunFiles characterisation", () => {
-  const artefacts = Object.fromEntries(
-    WINDOW_IDS.map((window) => [window, windowArtefacts(fixtureDecks(), window, TODAY)])
-  ) as Record<WindowId, WindowArtefacts>;
+  const artefacts = windowRecord((window) => windowArtefacts(fixtureDecks(), window, TODAY));
 
   it("ranks more than the free limit in every window", () => {
     for (const window of WINDOW_IDS) {
@@ -91,9 +91,16 @@ describe("buildRunFiles characterisation", () => {
     const actual = Object.fromEntries(
       Object.entries(files).map(([key, content]) => [key, digest(content)])
     );
-    const golden = JSON.parse(
+    const goldenObject = jsonObjectOf(
       fs.readFileSync(path.join(__dirname, "../__fixtures__/build-run-files-golden.json"), "utf8")
-    ) as Record<string, { bytes: number; sha256: string }>;
+    );
+    const golden: Record<string, { bytes: number; sha256: string }> = {};
+    for (const [key, entry] of Object.entries(goldenObject)) {
+      if (!isJsonObject(entry) || typeof entry.bytes !== "number" || typeof entry.sha256 !== "string") {
+        throw new Error("golden file entry is invalid");
+      }
+      golden[key] = { bytes: entry.bytes, sha256: entry.sha256 };
+    }
 
     expect(Object.keys(actual)).toEqual(Object.keys(golden));
     expect(actual).toEqual(golden);

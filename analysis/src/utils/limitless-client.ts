@@ -1,3 +1,6 @@
+import { isJsonValue } from "../../../src/app/json";
+import type { JsonValue } from "../../../src/app/json";
+
 const BASE = "https://play.limitlesstcg.com/api";
 
 export const MAX_ATTEMPTS = 4;
@@ -51,11 +54,11 @@ const retryDelay = (attempt: number, retryAfter: string | null): number => {
   return BASE_DELAY_MS * 2 ** (attempt - 1);
 };
 
-export const fetchLimitless = async <T>(
+export const fetchLimitless = async (
   path: string,
   query: Record<string, string | number> = {},
   { fetchImpl = fetch, sleep = defaultSleep }: ClientDeps = {}
-): Promise<T> => {
+): Promise<JsonValue> => {
   const { url, headers } = withAuth(path, query);
   let lastFailure = "no attempt made";
   let lastStatus: number | undefined;
@@ -67,7 +70,11 @@ export const fetchLimitless = async <T>(
         headers,
         signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
       });
-      if (res.ok) return (await res.json()) as T;
+      if (res.ok) {
+        const body: unknown = await res.json();
+        if (!isJsonValue(body)) throw new LimitlessError(`Limitless ${path} returned invalid JSON`);
+        return body;
+      }
       lastStatus = res.status;
       lastFailure = `${res.status} ${res.statusText}`;
       if (!retryable(res.status)) {

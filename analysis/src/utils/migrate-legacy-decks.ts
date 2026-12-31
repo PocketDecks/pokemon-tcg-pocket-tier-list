@@ -10,6 +10,16 @@ export interface MigrationResult {
   problems: StoreProblem[];
 }
 
+const isLegacyDeck = (value: unknown): value is Deck =>
+  typeof value === "object" &&
+  value !== null &&
+  "id" in value &&
+  typeof value.id === "string" &&
+  value.id !== "" &&
+  "date" in value &&
+  typeof value.date === "string" &&
+  !Number.isNaN(new Date(value.date).getTime());
+
 export const migrateLegacyDecks = (from: string, to: string): MigrationResult => {
   if (!fs.existsSync(from)) throw new Error(`Legacy decks file not found: ${from}`);
   if (Object.keys(readManifest(to).shards).length > 0) {
@@ -21,17 +31,24 @@ export const migrateLegacyDecks = (from: string, to: string): MigrationResult =>
 
   // planDeckWrites shards by date and keys by id, so a row missing either
   // fails deep inside the write with no way to find the bad row.
+  const decks: Deck[] = [];
   parsed.forEach((row: unknown, index: number) => {
-    const deck = row as Partial<Deck>;
-    if (typeof deck?.id !== "string" || deck.id === "") {
+    const record = typeof row === "object" && row !== null ? row : undefined;
+    const id = record && "id" in record && typeof record.id === "string" && record.id !== "" ? record.id : undefined;
+    if (id === undefined) {
       throw new Error(`${from}: row ${index} has no string id`);
     }
-    if (typeof deck?.date !== "string" || Number.isNaN(new Date(deck.date).getTime())) {
-      throw new Error(`${from}: row ${index} (${deck.id}) has no valid date`);
+    if (
+      !record ||
+      !("date" in record) ||
+      typeof record.date !== "string" ||
+      Number.isNaN(new Date(record.date).getTime())
+    ) {
+      throw new Error(`${from}: row ${index} (${id}) has no valid date`);
     }
+    if (!isLegacyDeck(row)) throw new Error(`${from}: row ${index} is not a valid deck`);
+    decks.push(row);
   });
-
-  const decks = parsed as Deck[];
 
   fs.mkdirSync(to, { recursive: true });
   writeArtefacts(planDeckWrites(to, decks));

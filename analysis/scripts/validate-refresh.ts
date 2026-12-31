@@ -109,7 +109,7 @@ export const runValidateRefreshCli = ({
     premiumDir = flag("--premium") ?? PREMIUM_DIR;
     previousDir = readPrevious(premiumDir);
   } catch (error) {
-    reportError((error as Error).message);
+    reportError(error instanceof Error ? error.message : String(error));
     return 1;
   }
 

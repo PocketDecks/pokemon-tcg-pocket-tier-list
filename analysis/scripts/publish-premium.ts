@@ -3,9 +3,8 @@ import os from "node:os";
 import path from "node:path";
 
 import { applicationDefault, initializeApp } from "firebase-admin/app";
-import { Firestore, getFirestore, Timestamp } from "firebase-admin/firestore";
-import type { DocumentReference } from "firebase-admin/firestore";
-import { isDocumentValue } from "../src/utils/document-value";
+import { getFirestore, Timestamp } from "firebase-admin/firestore";
+import { isDocumentMap, isDocumentValue } from "../src/utils/document-value";
 import type { DocumentValue } from "../src/utils/document-value";
 
 import {
@@ -51,10 +50,19 @@ export interface PremiumDb {
   runTransaction<T>(callback: (transaction: PremiumTransaction) => Promise<T>): Promise<T>;
 }
 
-export type PremiumFirestore = Pick<
-  Firestore,
-  "collection" | "doc" | "recursiveDelete" | "runTransaction"
->;
+type WriteOutcome = object | void;
+
+export interface PremiumFirestore {
+  collection(name: string): {
+    listDocuments(): Promise<{
+      id: string;
+      get(): Promise<{ exists: boolean; get(field: string): DocumentValue | undefined }>;
+    }[]>;
+  };
+  doc(path: string): { set(data: unknown): Promise<WriteOutcome> };
+  recursiveDelete(ref: unknown): Promise<void>;
+  runTransaction<T>(callback: (transaction: PremiumTransaction) => Promise<T>): Promise<T>;
+}
 
 const PUBLISH_LOCK = "premiumPublishLocks/global";
 
@@ -89,34 +97,40 @@ const releasePublishLock = async (db: PremiumDb, owner: string): Promise<void> =
 };
 
 export const adaptPremiumDb = (firestore: PremiumFirestore): PremiumDb => ({
-  collection: (name) =>
-    firestore.collection(name),
+  collection: (name) => firestore.collection(name),
   doc: (path) => {
-    const ref = firestore.doc(path);
+    const reference = firestore.doc(path);
     return {
-      ref,
-      set: (data: unknown) => ref.set(data as Parameters<typeof ref.set>[0]).then(() => {}),
+      ref: reference,
+      set: (data: unknown) => {
+        if (!isDocumentMap(data)) throw new Error("premium document data is not a document map");
+        return reference.set(data).then(() => {});
+      },
     };
   },
-  recursiveDelete: (ref) => firestore.recursiveDelete(ref as never),
-  runTransaction: (callback) => firestore.runTransaction((transaction) => callback({
-    get: async (ref) => {
-      const snapshot = await transaction.get(ref as DocumentReference);
-      return {
-        exists: snapshot.exists,
-        get: (field: string) => {
-          const value: unknown = snapshot.get(field);
-          return isDocumentValue(value) ? value : undefined;
+  recursiveDelete: (ref) => firestore.recursiveDelete(ref).then(() => {}),
+  runTransaction: (callback) =>
+    firestore.runTransaction((transaction) =>
+      callback({
+        get: async (ref) => {
+          const snapshot = await transaction.get(ref);
+          return {
+            exists: snapshot.exists,
+            get: (field: string) => {
+              const value: unknown = snapshot.get(field);
+              return isDocumentValue(value) ? value : undefined;
+            },
+          };
         },
-      };
-    },
-    create: (ref, data) => {
-      transaction.create(ref as never, data);
-    },
-    delete: (ref) => {
-      transaction.delete(ref as never);
-    },
-  })),
+        create: (ref, data) => {
+          if (!isDocumentMap(data)) throw new Error("premium document data is not a document map");
+          transaction.create(ref, data);
+        },
+        delete: (ref) => {
+          transaction.delete(ref);
+        },
+      })
+    ),
 });
 
 export const publishPremium = async (

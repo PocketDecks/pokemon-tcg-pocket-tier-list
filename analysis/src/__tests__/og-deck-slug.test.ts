@@ -3,6 +3,8 @@ import path from "node:path";
 import { describe, expect, it } from "vitest";
 
 import { deckSlug } from "../../../src/app/deck-slug";
+import { isJsonObject } from "../../../src/app/json";
+import { jsonArrayOf } from "./test-values";
 
 const publicData = path.join(__dirname, "../../../public/data");
 
@@ -11,9 +13,10 @@ const publishedNames = (): string[] =>
     .readdirSync(publicData)
     .filter((file) => /^best-decks.*\.json$/.test(file))
     .flatMap((file) =>
-      (JSON.parse(fs.readFileSync(path.join(publicData, file), "utf8")) as { name: string }[]).map(
-        (deck) => deck.name
-      )
+      jsonArrayOf(fs.readFileSync(path.join(publicData, file), "utf8")).map((deck) => {
+        if (!isJsonObject(deck) || typeof deck.name !== "string") throw new Error(`${file} has a deck with no name`);
+        return deck.name;
+      })
     );
 
 const URL_SAFE_SLUG = /^[a-z0-9&]+(-[a-z0-9&]+)*$/;

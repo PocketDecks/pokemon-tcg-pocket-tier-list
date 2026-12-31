@@ -2,6 +2,7 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { byCodeUnit } from "../src/utils/compare";
+import { isJsonObject } from "../../src/app/json";
 import {
   PipelineMetaShare,
   PipelinePartialDeck,
@@ -25,8 +26,27 @@ export interface PowerReportOptions {
   dataDir?: string;
 }
 
-const readJson = <T>(dataDir: string, name: string): T =>
-  JSON.parse(readFileSync(join(dataDir, name), "utf8")) as T;
+const isPartialDeck = (value: unknown): value is PipelinePartialDeck =>
+  isJsonObject(value) &&
+  typeof value.name === "string" &&
+  (value.powerScore === null || typeof value.powerScore === "number") &&
+  typeof value.freqScore === "number" &&
+  (value.metaScore === null || typeof value.metaScore === "number") &&
+  typeof value.fieldCoverage === "number";
+
+const isPartialDecks = (value: unknown): value is PipelinePartialDeck[] =>
+  Array.isArray(value) && value.every(isPartialDeck);
+
+const isMetaShare = (value: unknown): value is PipelineMetaShare =>
+  isJsonObject(value) &&
+  typeof value.generatedAt === "string" &&
+  (value.windowDays === null || typeof value.windowDays === "number");
+
+const readJson = <T>(dataDir: string, name: string, isValue: (value: unknown) => value is T): T => {
+  const value: unknown = JSON.parse(readFileSync(join(dataDir, name), "utf8"));
+  if (!isValue(value)) throw new Error(`${name} is not a valid power report input`);
+  return value;
+};
 
 const byRank = (a: PipelinePartialDeck, b: PipelinePartialDeck): number => {
   const power = (b.powerScore ?? 0) - (a.powerScore ?? 0);
@@ -52,8 +72,8 @@ export const readPowerReport = (
   options: PowerReportOptions = {}
 ): PowerReport => {
   const dataDir = options.dataDir ?? DEFAULT_DATA_DIR;
-  const decks = readJson<PipelinePartialDeck[]>(dataDir, "best-decks.json");
-  const share = readJson<PipelineMetaShare>(dataDir, "meta-share.json");
+  const decks = readJson(dataDir, "best-decks.json", isPartialDecks);
+  const share = readJson(dataDir, "meta-share.json", isMetaShare);
   return buildPowerReport(decks, {
     file: "best-decks.json",
     generatedAt: share.generatedAt,

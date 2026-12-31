@@ -10,7 +10,7 @@ const toPem = (der: ArrayBuffer): string => {
 };
 
 export const generateTestKeys = async (): Promise<TestKeys> => {
-  const pair = (await crypto.subtle.generateKey(
+  const generated = await crypto.subtle.generateKey(
     {
       name: "RSASSA-PKCS1-v1_5",
       modulusLength: 2048,
@@ -19,8 +19,11 @@ export const generateTestKeys = async (): Promise<TestKeys> => {
     },
     true,
     ["sign", "verify"],
-  )) as CryptoKeyPair;
-  const der = (await crypto.subtle.exportKey("pkcs8", pair.privateKey)) as ArrayBuffer;
+  );
+  if (!("privateKey" in generated)) throw new Error("expected a key pair");
+  const pair = generated;
+  const der = await crypto.subtle.exportKey("pkcs8", pair.privateKey);
+  if (!("byteLength" in der) || typeof der.byteLength !== "number") throw new Error("expected an ArrayBuffer");
   return { privateKeyPem: toPem(der), publicKey: pair.publicKey };
 };
 

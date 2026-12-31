@@ -6,6 +6,7 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { byCodeUnit } from "../src/utils/compare";
+import { isJsonObject } from "../../src/app/json";
 
 const SOURCE = resolve(__dirname, "../../public/data/best-decks.json");
 const OUT = resolve(__dirname, "../src/__fixtures__/real-deck-lists.json");
@@ -15,7 +16,22 @@ interface BestDeckArchetype {
   lists: { cards: string[] }[];
 }
 
-const bestDecks = JSON.parse(readFileSync(SOURCE, "utf8")) as BestDeckArchetype[];
+const isBestDeckArchetype = (value: unknown): value is BestDeckArchetype =>
+  isJsonObject(value) &&
+  typeof value.name === "string" &&
+  Array.isArray(value.lists) &&
+  value.lists.every(
+    (list) =>
+      isJsonObject(list) &&
+      Array.isArray(list.cards) &&
+      list.cards.every((card) => typeof card === "string")
+  );
+
+const parsed: unknown = JSON.parse(readFileSync(SOURCE, "utf8"));
+if (!Array.isArray(parsed) || !parsed.every(isBestDeckArchetype)) {
+  throw new Error(`${SOURCE} does not hold deck archetypes`);
+}
+const bestDecks = parsed;
 
 
 const snapshot = bestDecks

@@ -174,7 +174,8 @@ describe("createTokenProvider", () => {
     });
     const failure = await provider().catch((error: unknown) => error);
     expect(failure).toBeInstanceOf(UpstreamError);
-    expect((failure as Error).message).toBe("token exchange returned no token");
+    if (!(failure instanceof Error)) throw new Error("expected an Error");
+    expect(failure.message).toBe("token exchange returned no token");
   });
 
   it("throws when the token endpoint fails", async () => {

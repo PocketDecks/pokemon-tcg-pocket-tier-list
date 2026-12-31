@@ -5,6 +5,7 @@ import path from "node:path";
 import { vi } from "vitest";
 import { downloadDecks } from "../download-decks";
 import { readDecks } from "../utils/deck-store";
+import { errorOf } from "./test-values";
 
 const noop = () => {};
 
@@ -98,8 +99,8 @@ describe("downloadDecks startup", () => {
     const error = await downloadDecks().catch((error_: unknown) => error_);
 
     expect(error).toBeInstanceOf(Error);
-    expect((error as Error).message).toContain(`${processed}.tmp`);
-    expect((error as Error).message).toContain("commit completion is unknown");
+    expect(errorOf(error).message).toContain(`${processed}.tmp`);
+    expect(errorOf(error).message).toContain("commit completion is unknown");
     expect(fetchMock).not.toHaveBeenCalled();
     expect(fs.readFileSync(manifest, "utf8")).toBe(JSON.stringify({ schema: 1, shards: {} }));
     expect(fs.readFileSync(processed, "utf8")).toBe("[]");
@@ -117,9 +118,9 @@ describe("downloadDecks startup", () => {
 
     const error = await downloadDecks().catch((error_: unknown) => error_);
 
-    expect((error as Error).message).toContain(`${manifest}.bak`);
-    expect((error as Error).message).toContain("commit completion is unknown");
-    expect((error as Error).message).not.toContain("must exist together");
+    expect(errorOf(error).message).toContain(`${manifest}.bak`);
+    expect(errorOf(error).message).toContain("commit completion is unknown");
+    expect(errorOf(error).message).not.toContain("must exist together");
     expect(fetchMock).not.toHaveBeenCalled();
     expect(fs.readFileSync(manifest, "utf8")).toBe(JSON.stringify({ schema: 1, shards: {} }));
     expect(fs.readFileSync(`${manifest}.bak`, "utf8")).toBe("old manifest");

@@ -76,8 +76,9 @@ const installTemporary = (artefact: Artefact): void => {
   try {
     renameWithRetry(artefact.temporary, artefact.target);
   } catch (error) {
+    const code = typeof error === "object" && error !== null && "code" in error ? error.code : undefined;
     if (
-      (error as NodeJS.ErrnoException).code !== "EPERM" ||
+      code !== "EPERM" ||
       !artefact.hadTarget ||
       !fs.existsSync(artefact.backup)
     ) {

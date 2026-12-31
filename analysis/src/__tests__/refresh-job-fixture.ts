@@ -7,7 +7,11 @@ import type { CommandResult, CommandSpec, Runner } from "../../scripts/refresh-j
 
 export const repoRoot = path.resolve(__dirname, "..", "..", "..");
 export const realText = (relative: string): string => fs.readFileSync(path.join(repoRoot, relative), "utf8");
-export const realJson = <T>(relative: string): T => JSON.parse(realText(relative)) as T;
+export const realJson = <T>(relative: string, isValue: (value: unknown) => value is T): T => {
+  const value: unknown = JSON.parse(realText(relative));
+  if (!isValue(value)) throw new Error(`${relative} is not valid`);
+  return value;
+};
 
 const PARITY = "union: 3 deck names, 3 OG images, 0 missing, 0 orphan";
 
@@ -18,6 +22,25 @@ export const ok = (stdout = "", overrides: Partial<CommandResult> = {}): Command
   ...overrides,
 });
 
+const isArrayOf = <T>(isItem: (value: unknown) => value is T) =>
+  (value: unknown): value is T[] =>
+    Array.isArray(value) && value.every(isItem);
+
+const isUnknownArray = (value: unknown): value is unknown[] => Array.isArray(value);
+
+const isProcessedDeck = (value: unknown): value is { id: string; date: string } =>
+  typeof value === "object" && value !== null && "id" in value && typeof value.id === "string" && "date" in value && typeof value.date === "string";
+
+const isLimitlessDeckStore = (value: unknown): value is { sets: Record<string, { decks: unknown[] }> } =>
+  typeof value === "object" &&
+  value !== null &&
+  "sets" in value &&
+  typeof value.sets === "object" &&
+  value.sets !== null &&
+  Object.values(value.sets).every(
+    (set) => typeof set === "object" && set !== null && "decks" in set && Array.isArray(set.decks)
+  );
+
 export const writeFixture = (root: string, relative: string, value: string): void => {
   const target = path.join(root, relative);
   fs.mkdirSync(path.dirname(target), { recursive: true });
@@ -26,7 +49,7 @@ export const writeFixture = (root: string, relative: string, value: string): voi
 
 export const fixtureRoot = (): string => {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), "refresh-job-"));
-  const listings = realJson<{ sets: Record<string, { decks: unknown[] }> }>("analysis/src/data/limitless-decks.json");
+  const listings = realJson("analysis/src/data/limitless-decks.json", isLimitlessDeckStore);
   const [setId] = Object.keys(listings.sets);
   const trimmedListings = {
     ...listings,
@@ -34,7 +57,7 @@ export const fixtureRoot = (): string => {
   };
   writeFixture(root, "analysis/src/data/limitless-decks.json", JSON.stringify(trimmedListings));
 
-  const processed = realJson<{ id: string; date: string }[]>("analysis/src/__fixtures__/decks.json")
+  const processed = realJson("analysis/src/__fixtures__/decks.json", isArrayOf(isProcessedDeck))
     .slice(0, 1)
     .map(({ id, date }) => ({ id, date }));
   writeFixture(root, "analysis/data/processed-tournaments.json", JSON.stringify(processed));
@@ -50,10 +73,10 @@ export const fixtureRoot = (): string => {
   );
 
   for (const file of ["best-decks-20d.json", "best-decks-30d.json", "best-decks.json"]) {
-    const decks = realJson<unknown[]>(`public/data/${file}`).slice(0, 1);
+    const decks = realJson(`public/data/${file}`, isUnknownArray).slice(0, 1);
     writeFixture(root, `public/data/${file}`, JSON.stringify(decks));
   }
-  const premiumDecks = realJson<unknown[]>("public/data/best-decks-20d.json").slice(0, 1);
+  const premiumDecks = realJson("public/data/best-decks-20d.json", isUnknownArray).slice(0, 1);
   for (const file of ["best-decks-10d.json", "best-decks-all.json"]) {
     writeFixture(root, `analysis/out/premium/${file}`, JSON.stringify(premiumDecks));
   }

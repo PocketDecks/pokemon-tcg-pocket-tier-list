@@ -22,6 +22,12 @@ import type { DocumentValue } from "../utils/document-value";
 
 const noop = () => {};
 
+const isTimestamp = (value: unknown): value is Timestamp =>
+  typeof value === "object" &&
+  value !== null &&
+  "toMillis" in value &&
+  typeof value.toMillis === "function";
+
 const premiumPayloads = (): Record<string, string> =>
   Object.fromEntries(PREMIUM_ARTEFACT_NAMES.map((name) => [name, `{"name":"${name}"}`]));
 
@@ -129,7 +135,9 @@ it("prunes an orphan parent returned by the Firestore SDK adapter", async () => 
       },
     }),
     doc: (path: string) => ({ path, set: async () => {}, get: async () => ({ exists: false, get: () => undefined }) }),
-    recursiveDelete: async (ref: unknown) => deletes.push(ref),
+    recursiveDelete: async (ref: unknown) => {
+      deletes.push(ref);
+    },
     runTransaction: async <T>(callback: (transaction: PremiumTransaction) => Promise<T>): Promise<T> => callback({
       get: async () => ({ exists: lock !== undefined, get: (field) => lock?.[field] }),
       create: (_ref, data) => {
@@ -143,7 +151,7 @@ it("prunes an orphan parent returned by the Firestore SDK adapter", async () => 
   };
   const files = premiumPayloads();
   await publishPremium({
-    db: adaptPremiumDb(firestore as never),
+    db: adaptPremiumDb(firestore),
     dryRun: false,
     projectId: "test-project",
     files,
@@ -309,7 +317,8 @@ describe("premium entry points", () => {
       [...PREMIUM_ARTEFACT_NAMES].sort(byCodeUnit)
     );
     for (const write of artefactWrites) {
-      const name = write.path.split("/").pop() as string;
+      const name = write.path.split("/").pop();
+      if (name === undefined) throw new Error("expected an artefact name");
       expect(write.data).toEqual({ payload: files[name], sha256: sha256Hex(files[name]) });
     }
     expect(writes.filter((write) => write.path === `premiumData/${version}`)).toEqual([
@@ -565,7 +574,22 @@ describe("premium entry points", () => {
           enteredArtefact.resolve();
           await resumeArtefact.promise;
         }
-        if (writePath === `premiumData/${version}`) manifest = data as typeof originalManifest;
+        if (writePath === `premiumData/${version}`) {
+          if (typeof data !== "object" || data === null || !("createdAt" in data) || !("artefacts" in data)) {
+            throw new Error("expected a premium version manifest");
+          }
+          const createdAt = data.createdAt;
+          const rawArtefacts = data.artefacts;
+          if (!isTimestamp(createdAt) || !isDocumentMap(rawArtefacts)) {
+            throw new Error("expected a premium version manifest");
+          }
+          const artefacts: Record<string, string> = {};
+          for (const [name, value] of Object.entries(rawArtefacts)) {
+            if (typeof value !== "string") throw new Error("expected an artefact hash");
+            artefacts[name] = value;
+          }
+          manifest = { createdAt, artefacts };
+        }
       },
     });
     const publish = publishPremium({
@@ -716,9 +740,10 @@ describe("premium entry points", () => {
       expect(liveVersion).toBe(publishedVersion);
       const snapshotDir = path.join(repo, "analysis", "out", "premium");
       snapshotPremiumVersion(unmerged, unmergedVersion, snapshotDir);
-      expect(loadPremiumSnapshotForVersion(liveVersion as string, snapshotDir)).toBeUndefined();
+      if (liveVersion === undefined) throw new Error("expected a live premium version");
+      expect(loadPremiumSnapshotForVersion(liveVersion, snapshotDir)).toBeUndefined();
       snapshotPremiumVersion(published, publishedVersion, snapshotDir);
-      expect(loadPremiumSnapshotForVersion(liveVersion as string, snapshotDir)).toEqual(published);
+      expect(loadPremiumSnapshotForVersion(liveVersion, snapshotDir)).toEqual(published);
     } finally {
       fs.rmSync(repo, { recursive: true, force: true });
     }

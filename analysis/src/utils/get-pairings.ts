@@ -1,19 +1,30 @@
 import { Pairing, Tournament } from "./types";
-import { fetchLimitless } from "./limitless-client";
+import { fetchLimitless, LimitlessError } from "./limitless-client";
+
+const isPairing = (value: unknown): value is Pairing =>
+  typeof value === "object" &&
+  value !== null &&
+  "winner" in value &&
+  typeof value.winner === "string" &&
+  "player1" in value &&
+  typeof value.player1 === "string" &&
+  "player2" in value &&
+  typeof value.player2 === "string";
 
 // Fetches a tournament's pairings and tags each with its tournament id.
 export const getPairings = async (tournament: Tournament) => {
-  const pairings = await fetchLimitless<Pairing[]>(
-    `/tournaments/${tournament.id}/pairings`
-  );
-  return pairings
-    .filter((pairing) => typeof pairing.winner === "string" && pairing.winner !== "")
-    .map((pairing) => {
-      return {
+  const response = await fetchLimitless(`/tournaments/${tournament.id}/pairings`);
+  if (!Array.isArray(response)) throw new LimitlessError("pairings response was not an array");
+  const entries: unknown[] = response;
+  return entries.flatMap((pairing) => {
+    if (!isPairing(pairing) || pairing.winner === "") return [];
+    return [
+      {
         winner: `${tournament.id}-${pairing.winner}`,
         loser: `${tournament.id}-${
           pairing.player1 === pairing.winner ? pairing.player2 : pairing.player1
         }`,
-      };
-    });
+      },
+    ];
+  });
 };

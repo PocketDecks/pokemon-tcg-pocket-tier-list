@@ -21,7 +21,8 @@ export interface PremiumRetentionSources {
 
 const repositoryParts = (value: unknown): [string, string] | undefined => {
   if (typeof value !== "string" || !/^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/.test(value)) return undefined;
-  return value.split("/") as [string, string];
+  const [owner, repository] = value.split("/");
+  return owner !== undefined && repository !== undefined ? [owner, repository] : undefined;
 };
 
 const FETCH_TIMEOUT_MS = 15_000;
@@ -69,11 +70,13 @@ const readVersionFile = async (
   const response = await timedFetch(fetcher, url, { headers, cache: "no-store", redirect: "manual" });
   if (response.status === 404) return undefined;
   if (!response.ok) throw new Error("pull request version request failed");
-  const value = await response.json() as { encoding?: unknown; content?: unknown };
-  if (value.encoding !== "base64" || typeof value.content !== "string") {
+  const value: unknown = await response.json();
+  const encoding = typeof value === "object" && value !== null && "encoding" in value ? value.encoding : undefined;
+  const content = typeof value === "object" && value !== null && "content" in value ? value.content : undefined;
+  if (encoding !== "base64" || typeof content !== "string") {
     throw new Error("pull request version file is not base64 content");
   }
-  const encoded = value.content.replaceAll(/\s/g, "");
+  const encoded = content.replaceAll(/\s/g, "");
   if (!/^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$/.test(encoded)) {
     throw new Error("pull request version file has invalid base64 content");
   }
@@ -211,12 +214,13 @@ export const discoverPremiumRetentionSources = async ({
       visited.add(page.toString());
       const response = await timedFetch(fetcher, page, { headers, cache: "no-store", redirect: "manual" });
       if (!response.ok) throw new Error("pull request listing failed");
-      const pullRequests = await response.json();
-      if (!Array.isArray(pullRequests)) throw new Error("pull request listing is not an array");
+      const pullRequestsPayload: unknown = await response.json();
+      if (!Array.isArray(pullRequestsPayload)) throw new Error("pull request listing is not an array");
+      const pullRequests: unknown[] = pullRequestsPayload;
       const numbers = new Set<number>();
       for (const pullRequest of pullRequests) {
         if (typeof pullRequest === "object" && pullRequest !== null) {
-          const number = (pullRequest as { number?: unknown }).number;
+          const number = "number" in pullRequest ? pullRequest.number : undefined;
           if (typeof number === "number" && Number.isInteger(number)) numbers.add(number);
         }
         const version = await readPullRequestVersion(pullRequest, fetcher, headers);
@@ -230,11 +234,12 @@ export const discoverPremiumRetentionSources = async ({
       for (const { url, numbers } of pageNumbers) {
         const repeat = await timedFetch(fetcher, url, { headers, cache: "no-store", redirect: "manual" });
         if (!repeat.ok) throw new Error("pull request pagination stability check failed");
-        const current = await repeat.json();
-        if (!Array.isArray(current)) throw new Error("pull request listing is not an array");
+        const currentPayload: unknown = await repeat.json();
+        if (!Array.isArray(currentPayload)) throw new Error("pull request listing is not an array");
+        const current: unknown[] = currentPayload;
         const seen = new Set<number>();
         for (const entry of current) {
-          const number = (entry as { number?: unknown } | null)?.number;
+          const number = typeof entry === "object" && entry !== null && "number" in entry ? entry.number : undefined;
           if (typeof number === "number" && Number.isInteger(number)) seen.add(number);
         }
         if (seen.size !== numbers.size || [...seen].some((number) => !numbers.has(number))) {

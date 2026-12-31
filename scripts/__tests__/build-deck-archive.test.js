@@ -26,7 +26,7 @@ const {
 
 const legacyCard = (count, set, number, name) => ({ count, set, number, name });
 
-test("a current list yields its count and card id strings unchanged", () => {
+void test("a current list yields its count and card id strings unchanged", () => {
   const deck = {
     name: "mega-altaria-ex-b1-102",
     lists: [{ cards: ["2:b1-102", "1:b1-225"], score: 0.4, strength: 0.5 }],
@@ -34,7 +34,7 @@ test("a current list yields its count and card id strings unchanged", () => {
   assert.deepEqual(listCardIds(deck), ["2:b1-102", "1:b1-225"]);
 });
 
-test("a deck with object cards yields count and lower-case set-number ids", () => {
+void test("a deck with object cards yields count and lower-case set-number ids", () => {
   const deck = {
     name: "Togekiss-A2-065",
     cards: [legacyCard(2, "A2", "65", "Togekiss"), legacyCard(2, "P-A", "7", "Professor's Research")],
@@ -42,19 +42,19 @@ test("a deck with object cards yields count and lower-case set-number ids", () =
   assert.deepEqual(listCardIds(deck), ["2:a2-065", "2:pa-007"]);
 });
 
-test("a list that cannot be parsed yields no cards", () => {
+void test("a list that cannot be parsed yields no cards", () => {
   assert.deepEqual(listCardIds({ name: "x", lists: [{ cards: ["two:b1-102"] }] }), []);
   assert.deepEqual(listCardIds({ name: "x", cards: [{ count: 2, set: "A2" }] }), []);
   assert.deepEqual(listCardIds({ name: "x", percentOfGames: 0.1 }), []);
 });
 
-test("share is the percent of games, falling back to popularity", () => {
+void test("share is the percent of games, falling back to popularity", () => {
   assert.equal(deckShare({ percentOfGames: 0.2, popularity: 0.5 }), 0.2);
   assert.equal(deckShare({ popularity: 0.3 }), 0.3);
   assert.equal(deckShare({}), null);
 });
 
-test("snapshots keep the newest cards and the highest share with the date it was seen", () => {
+void test("snapshots keep the newest cards and the highest share with the date it was seen", () => {
   const state = variantStateFromSnapshots([
     {
       date: "2026-03-01",
@@ -84,7 +84,7 @@ test("snapshots keep the newest cards and the highest share with the date it was
   });
 });
 
-test("an unparseable newest list leaves the cards empty rather than falling back", () => {
+void test("an unparseable newest list leaves the cards empty rather than falling back", () => {
   const state = variantStateFromSnapshots([
     { date: "2026-03-01", decks: [{ name: "Vileplume-A1-001", lists: [{ cards: ["bad"] }], percentOfGames: 0.1 }] },
     { date: "2026-02-01", decks: [{ name: "Vileplume-A1-001", lists: [{ cards: ["2:a1-001"] }], percentOfGames: 0.1 }] },
@@ -92,7 +92,7 @@ test("an unparseable newest list leaves the cards empty rather than falling back
   assert.deepEqual(state.get("vileplume-a1-001").cards, []);
 });
 
-test("live decks refresh their cards and raise the peak only when the current share is higher", () => {
+void test("live decks refresh their cards and raise the peak only when the current share is higher", () => {
   const state = new Map([
     ["mega-altaria-ex-b1-102", { cards: ["2:b1-102"], peakShare: 0.3, peakDate: "2026-02-01" }],
   ]);
@@ -132,7 +132,7 @@ const state = new Map([
   ["mega-altaria-ex-b1-102&espeon-b3a-020", { cards: [], peakShare: null, peakDate: null }],
 ]);
 
-test("hub files list every variant with its name, dates, peak and cards", () => {
+void test("hub files list every variant with its name, dates, peak and cards", () => {
   const hub = hubFilesFromState(archive, state).get("mega-altaria-ex");
   assert.equal(hub.hub, "mega-altaria-ex");
   assert.equal(hub.name, "Mega Altaria ex");
@@ -149,14 +149,14 @@ test("hub files list every variant with its name, dates, peak and cards", () => 
   assert.deepEqual(hub.variants[1].cards, []);
 });
 
-test("state read back from hub files matches the state that wrote them", () => {
+void test("state read back from hub files matches the state that wrote them", () => {
   const restored = variantStateFromHubs([...hubFilesFromState(archive, state).values()]);
   for (const [variant, expected] of state) {
     assert.deepEqual(restored.get(variant), { ...expected, eras: [] }, variant);
   }
 });
 
-test("hub file checks report missing, stale and orphan files", () => {
+void test("hub file checks report missing, stale and orphan files", () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "hub-files-"));
   const expected = new Map([
     ["a", { hub: "a", name: "A", variants: [] }],
@@ -173,7 +173,7 @@ test("hub file checks report missing, stale and orphan files", () => {
   ]);
 });
 
-test("a peak measured outside the sighting range is ignored", () => {
+void test("a peak measured outside the sighting range is ignored", () => {
   const ranges = new Map([["alpha-b1-001", { firstSeen: "2026-10-30", lastSeen: "2026-11-02" }]]);
   const state = variantStateFromSnapshots(
     [
@@ -186,7 +186,7 @@ test("a peak measured outside the sighting range is ignored", () => {
   assert.deepEqual(state.get("alpha-b1-001"), { cards: ["2:b1-001"], peakShare: 0.08, peakDate: "2026-10-31" });
 });
 
-test("every committed hub file keeps each peak date inside its variant's sighting range", () => {
+void test("every committed hub file keeps each peak date inside its variant's sighting range", () => {
   const dir = path.join(__dirname, "..", "..", "public", "data", "hubs");
   const offenders = [];
   for (const name of fs.readdirSync(dir)) {
@@ -199,7 +199,7 @@ test("every committed hub file keeps each peak date inside its variant's sightin
   assert.deepEqual(offenders, []);
 });
 
-test("the core list is the highest-scoring list, not the first", () => {
+void test("the core list is the highest-scoring list, not the first", () => {
   const deck = {
     name: "Alpha-B1-001",
     lists: [
@@ -210,7 +210,7 @@ test("the core list is the highest-scoring list, not the first", () => {
   assert.deepEqual(listCardIds(deck), ["2:b1-002"]);
 });
 
-test("lists without scores keep the first list with cards", () => {
+void test("lists without scores keep the first list with cards", () => {
   const deck = {
     name: "Alpha-B1-001",
     lists: [{ cards: [] }, { cards: ["1:a1-001"] }, { cards: ["2:b1-002"] }],
@@ -218,7 +218,7 @@ test("lists without scores keep the first list with cards", () => {
   assert.deepEqual(listCardIds(deck), ["1:a1-001"]);
 });
 
-test("era boundaries skip Deluxe packs and chain end dates", () => {
+void test("era boundaries skip Deluxe packs and chain end dates", () => {
   const eras = eraBoundaries([
     { id: "a4b", release_date: "2025-09-30" },
     { id: "c1", release_date: "2026-10-29" },
@@ -230,7 +230,7 @@ test("era boundaries skip Deluxe packs and chain end dates", () => {
   ]);
 });
 
-test("era boundaries skip special packs sharing a release date", () => {
+void test("era boundaries skip special packs sharing a release date", () => {
   const eras = eraBoundaries([
     { id: "sp1", release_date: "2026-10-29" },
     { id: "c1", release_date: "2026-10-29" },
@@ -238,7 +238,7 @@ test("era boundaries skip special packs sharing a release date", () => {
   assert.deepEqual(eras, [{ id: "c1", start: "2026-10-29", end: null }]);
 });
 
-test("era boundaries skip promo sets sharing the published field", () => {
+void test("era boundaries skip promo sets sharing the published field", () => {
   const eras = eraBoundaries([
     { id: "pb", release_date: "2025-10-30" },
     { id: "c1", release_date: "2026-10-29" },
@@ -247,7 +247,7 @@ test("era boundaries skip promo sets sharing the published field", () => {
   assert.deepEqual(eras, [{ id: "c1", start: "2026-10-29", end: null }]);
 });
 
-test("one publish per era keeps the last deck file inside the era", () => {
+void test("one publish per era keeps the last deck file inside the era", () => {
   const eras = [
     { id: "b4a", start: "2026-08-27", end: "2026-10-29" },
     { id: "c1", start: "2026-10-29", end: null },
@@ -273,7 +273,7 @@ test("one publish per era keeps the last deck file inside the era", () => {
   ]);
 });
 
-test("routine era selection rejects an era whose stored markers are missing", () => {
+void test("routine era selection rejects an era whose stored markers are missing", () => {
   const eras = [
     { id: "b4a", start: "2026-08-27", end: "2026-10-29" },
     { id: "c1", start: "2026-10-29", end: null },
@@ -292,7 +292,7 @@ test("routine era selection rejects an era whose stored markers are missing", ()
   );
 });
 
-test("routine era selection without expansion data rejects a missing latest publication", () => {
+void test("routine era selection without expansion data rejects a missing latest publication", () => {
   const archive = [{ variant: "alpha-b1-001", lastSeen: "2026-12-11" }];
   const healthy = new Map([
     ["alpha-b1-001", { eras: [{ era: "c1", date: "2026-12-11" }] }],
@@ -307,7 +307,7 @@ test("routine era selection without expansion data rejects a missing latest publ
   );
 });
 
-test("full era rebuild clears memberships absent from every retained publication", () => {
+void test("full era rebuild clears memberships absent from every retained publication", () => {
   const state = new Map([
     ["alpha-b1-001", { eras: [{ era: "c1", date: "2026-12-11" }] }],
     ["ghost-b1-002", { eras: [{ era: "c1", date: "2026-12-11" }] }],
@@ -331,7 +331,7 @@ test("full era rebuild clears memberships absent from every retained publication
   assert.deepEqual(Object.keys(eraHashes(state)), ["c1"]);
 });
 
-test("routine era update replaces current membership and retains closed eras", () => {
+void test("routine era update replaces current membership and retains closed eras", () => {
   const state = new Map([
     ["alpha-b1-001", { eras: [{ era: "b4a", date: "2026-10-27" }, { era: "c1", date: "2026-12-11" }] }],
     ["removed-b1-002", { eras: [{ era: "b4a", date: "2026-10-27" }, { era: "c1", date: "2026-12-11" }] }],
@@ -354,7 +354,7 @@ test("routine era update replaces current membership and retains closed eras", (
   ]);
 });
 
-test("closed era membership hashes catch a removed or added marker but ignore the current era", () => {
+void test("closed era membership hashes catch a removed or added marker but ignore the current era", () => {
   const state = new Map([
     ["alpha-b1-001", { eras: [{ era: "b4a", date: "2026-10-27" }, { era: "c1", date: "2026-12-11" }] }],
     ["beta-b1-003", { eras: [{ era: "b4a", date: "2026-10-27" }] }],

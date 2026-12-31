@@ -58,7 +58,7 @@ const fakePage = ({ pending = false, button = false, showButtonAt = null, clearP
   };
 };
 
-test("valid saved consent and no-banner policies skip the wait", async () => {
+void test("valid saved consent and no-banner policies skip the wait", async () => {
   const saved = fakePage({ pending: false, button: false });
   assert.equal((await settleConsent(saved)).action, "skip");
   assert.equal(saved.state.waits, 0);
@@ -70,7 +70,7 @@ test("valid saved consent and no-banner policies skip the wait", async () => {
   assert.equal(noBanner.state.pending, false);
 });
 
-test("a delayed prompt still appears and is accepted with one real click", async () => {
+void test("a delayed prompt still appears and is accepted with one real click", async () => {
   const page = fakePage({ pending: true, button: false, showButtonAt: 4 });
   const outcome = await settleConsent(page);
   assert.equal(outcome.action, "click");
@@ -80,13 +80,13 @@ test("a delayed prompt still appears and is accepted with one real click", async
   assert.equal(page.state.pending, false);
 });
 
-test("an uncleared prompt fails after accept", async () => {
+void test("an uncleared prompt fails after accept", async () => {
   const page = fakePage({ pending: true, button: true, clearsOnClick: false });
   await assert.rejects(settleConsent(page), /consent banner remained after accept/);
   assert.equal(page.state.clicks, 1);
 });
 
-test("a pending prompt that never resolves fails instead of passing silently", async () => {
+void test("a pending prompt that never resolves fails instead of passing silently", async () => {
   const page = fakePage({ pending: true, button: false });
   await assert.rejects(settleConsent(page), /consent prompt did not settle/);
   assert.equal(page.state.clicks, 0);

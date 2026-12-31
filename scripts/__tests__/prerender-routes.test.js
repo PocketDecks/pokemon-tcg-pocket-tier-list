@@ -3,13 +3,13 @@ const assert = require("node:assert");
 const { captureAfterRouteReady, NOT_FOUND_META, resetPrerenderAppState, resetPrerenderTheme, ROUTES, ROUTE_META, ROUTE_READY_ROUTES } = require("../prerender-routes");
 const { LAST_UPDATED } = require("../../src/app/last-updated.ts");
 
-test("the 404 page is noindex with a title and no canonical", () => {
+void test("the 404 page is noindex with a title and no canonical", () => {
   assert.strictEqual(NOT_FOUND_META.robots, "noindex");
   assert.ok(NOT_FOUND_META.title.length > 0);
   assert.strictEqual(NOT_FOUND_META.canonical, undefined);
 });
 
-test("every route has unique title and description, plus self canonical", () => {
+void test("every route has unique title and description, plus self canonical", () => {
   const titles = new Set();
   const descriptions = new Set();
   for (const route of ROUTES) {
@@ -25,13 +25,13 @@ test("every route has unique title and description, plus self canonical", () => 
   assert.strictEqual(descriptions.size, ROUTES.length, "duplicate descriptions across routes");
 });
 
-test("waits for route content on data-backed pages", () => {
+void test("waits for route content on data-backed pages", () => {
   assert.deepStrictEqual([...ROUTE_READY_ROUTES], ["/", "/cards-list", "/statistics", "/deck", "/compare"]);
 });
 
 const { alternatesFor, localeMetaFor } = require("../prerender-routes");
 
-test("every locale route carries a complete, reciprocal hreflang set", () => {
+void test("every locale route carries a complete, reciprocal hreflang set", () => {
   for (const route of ROUTES) {
     const alternates = alternatesFor(route);
     assert.deepStrictEqual(
@@ -48,7 +48,7 @@ test("every locale route carries a complete, reciprocal hreflang set", () => {
   }
 });
 
-test("each locale canonical matches its own hreflang entry", () => {
+void test("each locale canonical matches its own hreflang entry", () => {
   for (const route of ROUTES) {
     const en = localeMetaFor("en", route);
     const ja = localeMetaFor("ja", route);
@@ -60,7 +60,7 @@ test("each locale canonical matches its own hreflang entry", () => {
   }
 });
 
-test("route social metadata uses its final title, canonical and absolute image", () => {
+void test("route social metadata uses its final title, canonical and absolute image", () => {
   for (const [locale, route] of [["en", "/tier-list"], ["ja", "/cards-list"]]) {
     const meta = localeMetaFor(locale, route);
     assert.ok(meta.metas.some((tag) => tag.includes(`property="og:url" content="${meta.canonical}"`)));
@@ -69,7 +69,7 @@ test("route social metadata uses its final title, canonical and absolute image",
   }
 });
 
-test("the Japanese home page carries a WebSite block of its own", () => {
+void test("the Japanese home page carries a WebSite block of its own", () => {
   const en = localeMetaFor("en", "/").jsonLd;
   const ja = localeMetaFor("ja", "/").jsonLd;
   assert.strictEqual(en.url, "https://pocketdecks.top/");
@@ -81,7 +81,7 @@ test("the Japanese home page carries a WebSite block of its own", () => {
   assert.strictEqual(ja.dateModified, en.dateModified);
 });
 
-test("only the home page and expansion pages carry structured data, in either locale", () => {
+void test("only the home page and expansion pages carry structured data, in either locale", () => {
   for (const route of ROUTES) {
     const expected = route === "/" || route.startsWith("/expansion-list/");
     for (const locale of ["en", "ja"]) {
@@ -94,7 +94,7 @@ test("only the home page and expansion pages carry structured data, in either lo
   }
 });
 
-test("Japanese routes carry Japanese titles and descriptions", () => {
+void test("Japanese routes carry Japanese titles and descriptions", () => {
   const titles = new Set();
   const descriptions = new Set();
   for (const route of ROUTES) {
@@ -109,14 +109,14 @@ test("Japanese routes carry Japanese titles and descriptions", () => {
   assert.strictEqual(descriptions.size, ROUTES.length, "duplicate ja descriptions across routes");
 });
 
-test("Japanese canonicals sit under /ja and keep the trailing slash", () => {
+void test("Japanese canonicals sit under /ja and keep the trailing slash", () => {
   assert.strictEqual(localeMetaFor("ja", "/tier-list").canonical, "https://pocketdecks.top/ja/tier-list/");
   assert.strictEqual(localeMetaFor("ja", "/").canonical, "https://pocketdecks.top/ja/");
   assert.strictEqual(localeMetaFor("en", "/tier-list").canonical, "https://pocketdecks.top/tier-list/");
   assert.strictEqual(localeMetaFor("en", "/").canonical, "https://pocketdecks.top/");
 });
 
-test("removes runtime theme state before prerender capture", () => {
+void test("removes runtime theme state before prerender capture", () => {
   const meta = {
     content: "#ff00ff",
     setAttribute: (_name, value) => {
@@ -152,7 +152,7 @@ test("removes runtime theme state before prerender capture", () => {
   assert.strictEqual(document.querySelector().getAttribute("content"), "#121210");
   delete global.document;
 });
-test("strips the live app state from the captured document", () => {
+void test("strips the live app state from the captured document", () => {
   const removed = [];
   global.document = {
     documentElement: {
@@ -168,7 +168,7 @@ test("strips the live app state from the captured document", () => {
   assert.strictEqual("routeReady" in document.documentElement.dataset, false);
   delete global.document;
 });
-test("captures data-backed routes after their pathname is ready", async () => {
+void test("captures data-backed routes after their pathname is ready", async () => {
   const events = [];
   const page = {
     waitForFunction: async (predicate, options) => {
@@ -193,7 +193,7 @@ test("captures data-backed routes after their pathname is ready", async () => {
   delete global.document;
   delete global.window;
 });
-test("captures the comparison route after its pathname is ready", async () => {
+void test("captures the comparison route after its pathname is ready", async () => {
   const events = [];
   const page = {
     waitForFunction: async (predicate, options) => {
@@ -226,21 +226,21 @@ const expansionList = require("pokemon-tcg-pocket-cards-core/expansions");
 
 const STUB = { id: "x9", name: "Test Set", release_date: "2027-01-01" };
 
-test("tier-list title names the newest expansion by name", () => {
+void test("tier-list title names the newest expansion by name", () => {
   assert.strictEqual(
     buildRouteMeta(STUB)["/tier-list"].title,
     "Pokemon TCG Pocket Tier List: Best Test Set Decks | Top Pocket Decks"
   );
 });
 
-test("tier-list description names the expansion and says the list is ranked by power score from tournament data and updated four times a week", () => {
+void test("tier-list description names the expansion and says the list is ranked by power score from tournament data and updated four times a week", () => {
   const { description } = buildRouteMeta(STUB)["/tier-list"];
   assert.match(description, /Test Set/);
   assert.match(description, /ranked by power score from tournament data/);
   assert.match(description, /updated four times a week/);
 });
 
-test("stamped tier-list head carries one title and the expansion description", () => {
+void test("stamped tier-list head carries one title and the expansion description", () => {
   const template = `<!doctype html><html><head><title>Template default</title></head><body></body></html>`;
   const meta = buildRouteMeta(STUB)["/tier-list"];
   const out = stampHead(template, { title: meta.title, description: meta.description });
@@ -250,18 +250,18 @@ test("stamped tier-list head carries one title and the expansion description", (
   assert.match(out, /<meta name="description" content="[^"]*Test Set/);
 });
 
-test("Japanese tier-list title names the expansion", () => {
+void test("Japanese tier-list title names the expansion", () => {
   assert.match(buildJaRouteMeta(STUB)["/tier-list"].title, /Test Set/);
   assert.match(buildJaRouteMeta(STUB)["/tier-list"].description, /Test Set/);
 });
 
-test("the shipped tier-list metadata names the newest listed expansion", () => {
+void test("the shipped tier-list metadata names the newest listed expansion", () => {
   const latest = newestCoveredExpansion(expansionList, require("../../public/data/best-decks.json"));
   assert.ok(ROUTE_META["/tier-list"].title.includes(latest.name));
   assert.ok(ROUTE_META["/tier-list"].description.includes(latest.name));
 });
 
-test("the homepage title covers best decks and the tier list", () => {
+void test("the homepage title covers best decks and the tier list", () => {
   assert.strictEqual(
     buildRouteMeta(STUB)["/"].title,
     "Pokemon TCG Pocket Best Decks & Tier List | Top Pocket Decks"
@@ -269,28 +269,28 @@ test("the homepage title covers best decks and the tier list", () => {
   assert.strictEqual(JA_ROUTE_META["/"].title.includes("最強デッキ"), true);
 });
 
-test("the homepage description names the newest expansion in both locales", () => {
+void test("the homepage description names the newest expansion in both locales", () => {
   assert.match(buildRouteMeta(STUB)["/"].description, /Test Set/);
   assert.match(buildJaRouteMeta(STUB)["/"].description, /Test Set/);
 });
 
-test("the homepage keeps its canonical", () => {
+void test("the homepage keeps its canonical", () => {
   assert.strictEqual(buildRouteMeta(STUB)["/"].canonical, "https://pocketdecks.top/");
 });
 
-test("tier-list copy states the four-times-a-week refresh in both locales", () => {
+void test("tier-list copy states the four-times-a-week refresh in both locales", () => {
   assert.match(ROUTE_META["/tier-list"].description, /updated four times a week/);
   assert.match(buildJaRouteMeta(STUB)["/tier-list"].description, /週4回/);
 });
 
-test("expansion names with regex punctuation are matched literally", () => {
+void test("expansion names with regex punctuation are matched literally", () => {
   const stub = { id: "x9", name: "Set (A1)", release_date: "2027-01-01" };
   const meta = buildRouteMeta(stub);
   assert.ok(meta["/tier-list"].title.includes("Set (A1)"));
   assert.ok(meta["/tier-list"].description.includes("Set (A1)"));
 });
 
-test("tier-list descriptions describe what every visitor sees, with no filter or sort control", () => {
+void test("tier-list descriptions describe what every visitor sees, with no filter or sort control", () => {
   const descriptions = [
     ROUTE_META["/tier-list"].description,
     JA_ROUTE_META["/tier-list"].description,
@@ -308,7 +308,7 @@ test("tier-list descriptions describe what every visitor sees, with no filter or
   assert.match(ja, /ティア/);
 });
 
-test("with no covered expansion the tier-list and homepage copy is generic", () => {
+void test("with no covered expansion the tier-list and homepage copy is generic", () => {
   const meta = buildRouteMeta(null);
   assert.strictEqual(meta["/tier-list"].title, "Pokemon TCG Pocket Tier List: Best Decks | Top Pocket Decks");
   assert.doesNotMatch(meta["/tier-list"].description, /for /);
@@ -319,7 +319,7 @@ test("with no covered expansion the tier-list and homepage copy is generic", () 
   assert.doesNotMatch(ja["/"].description, /のデッキ/);
 });
 
-test("shipped copy names the expansion the decks feed covers", () => {
+void test("shipped copy names the expansion the decks feed covers", () => {
   const decks = require("../../public/data/best-decks.json");
   const covered = newestCoveredExpansion(expansionList, decks);
   assert.ok(covered);
@@ -327,7 +327,7 @@ test("shipped copy names the expansion the decks feed covers", () => {
   assert.ok(ROUTE_META["/"].description.includes(covered.name));
 });
 
-test("a 30-character expansion name keeps name-bearing titles and descriptions within limits in both locales", () => {
+void test("a 30-character expansion name keeps name-bearing titles and descriptions within limits in both locales", () => {
   const LONG = "Abcdefghijklmnopqrstuvwxyzabcd";
   assert.strictEqual(LONG.length, 30);
   const en = buildRouteMeta({ id: "x9", name: LONG });
@@ -339,7 +339,7 @@ test("a 30-character expansion name keeps name-bearing titles and descriptions w
   assert.ok(en["/tier-list"].title.includes(LONG));
 });
 
-test("expansion titles drop Best and fall back when the full title is too long", () => {
+void test("expansion titles drop Best and fall back when the full title is too long", () => {
   assert.strictEqual(
     ROUTE_META["/expansion-list/c1"].title,
     "Pokemon TCG Pocket Dual Fusion (C1): Cards & Decks | Top Pocket Decks"
@@ -353,7 +353,7 @@ test("expansion titles drop Best and fall back when the full title is too long",
   }
 });
 
-test("expansion pages carry a BreadcrumbList of Home, Expansions and the set", () => {
+void test("expansion pages carry a BreadcrumbList of Home, Expansions and the set", () => {
   assert.deepStrictEqual(localeMetaFor("en", "/expansion-list/c1").jsonLd, {
     "@context": "https://schema.org",
     "@type": "BreadcrumbList",
@@ -374,7 +374,7 @@ test("expansion pages carry a BreadcrumbList of Home, Expansions and the set", (
   );
 });
 
-test("expansion breadcrumb labels equal the locale file values", () => {
+void test("expansion breadcrumb labels equal the locale file values", () => {
   const en = require("../../src/locales/en_translation.json").expansionPage;
   const ja = require("../../src/locales/ja_translation.json").expansionPage;
   const enItems = localeMetaFor("en", "/expansion-list/c1").jsonLd.itemListElement;

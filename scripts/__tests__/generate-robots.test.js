@@ -37,7 +37,7 @@ const parseGroups = (text) => {
 
 const FIXTURE = ["GPTBot", "CCBot", "Bytespider", ...ALLOW_GROUP, ...NEVER_LISTED];
 
-test("the block group never holds an allow-group or never-listed agent", () => {
+void test("the block group never holds an allow-group or never-listed agent", () => {
   const { groups } = parseGroups(renderRobots(FIXTURE));
   const blocked = groups
     .filter((group) => group.rules.some((rule) => rule.field === "disallow"))
@@ -49,7 +49,7 @@ test("the block group never holds an allow-group or never-listed agent", () => {
   assert.deepStrictEqual(blocked.sort(byCodeUnit), ["Bytespider", "CCBot", "GPTBot"]);
 });
 
-test("every allow-group agent sits under Allow: / and nothing else", () => {
+void test("every allow-group agent sits under Allow: / and nothing else", () => {
   const { groups } = parseGroups(renderRobots(FIXTURE));
   for (const agent of ALLOW_GROUP) {
     const group = groups.find((candidate) => candidate.agents.includes(agent));
@@ -57,19 +57,19 @@ test("every allow-group agent sits under Allow: / and nothing else", () => {
   }
 });
 
-test("generation is deterministic whatever order the upstream names arrive in", () => {
+void test("generation is deterministic whatever order the upstream names arrive in", () => {
   const output = renderRobots(FIXTURE);
   assert.strictEqual(renderRobots(FIXTURE), output);
   assert.strictEqual(renderRobots([...FIXTURE].reverse()), output);
 });
 
-test("every allow-group and never-listed name exists in the pinned upstream list", () => {
+void test("every allow-group and never-listed name exists in the pinned upstream list", () => {
   for (const agent of [...ALLOW_GROUP, ...NEVER_LISTED]) {
     assert.ok(upstreamNames.includes(agent), `${agent} is not upstream`);
   }
 });
 
-test("the pinned source record names the repository, path, commit and fetch date", () => {
+void test("the pinned source record names the repository, path, commit and fetch date", () => {
   const source = JSON.parse(fs.readFileSync(SOURCE_FILE, "utf8"));
   assert.strictEqual(source.repo, "ai-robots-txt/ai.robots.txt");
   assert.strictEqual(source.path, "robots.json");
@@ -77,25 +77,25 @@ test("the pinned source record names the repository, path, commit and fetch date
   assert.match(source.fetched, /^\d{4}-\d{2}-\d{2}$/);
 });
 
-test("the check passes for a file that matches the generator output", () => {
+void test("the check passes for a file that matches the generator output", () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "robots-check-"));
   const file = path.join(dir, "robots.txt");
   fs.writeFileSync(file, buildRobotsOutput());
   assert.strictEqual(runCheck(file), true);
 });
 
-test("the check fails when the robots file is edited by hand", () => {
+void test("the check fails when the robots file is edited by hand", () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "robots-check-"));
   const file = path.join(dir, "robots.txt");
   fs.writeFileSync(file, `${buildRobotsOutput()}Disallow: /extra\n`);
   assert.strictEqual(runCheck(file), false);
 });
 
-test("the check fails when the robots file is missing", () => {
+void test("the check fails when the robots file is missing", () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "robots-check-"));
   assert.strictEqual(runCheck(path.join(dir, "robots.txt")), false);
 });
 
-test("the committed public/robots.txt equals the generator output", () => {
+void test("the committed public/robots.txt equals the generator output", () => {
   assert.strictEqual(fs.readFileSync(ROBOTS_FILE, "utf8"), buildRobotsOutput());
 });

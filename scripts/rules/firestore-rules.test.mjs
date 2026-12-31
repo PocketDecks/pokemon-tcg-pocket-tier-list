@@ -74,25 +74,25 @@ beforeEach(async () => {
   await env.clearFirestore();
 });
 
-describe("entitlements/{uid}", () => {
+void describe("entitlements/{uid}", () => {
   beforeEach(() => seed({ [`${ENTITLEMENT_COLLECTION}/alice`]: entitlements.noExpiry }));
 
-  test("the owner can read their document", async () => {
+  void test("the owner can read their document", async () => {
     const db = env.authenticatedContext("alice").firestore();
     await assertSucceeds(getDoc(doc(db, ENTITLEMENT_COLLECTION, "alice")));
   });
 
-  test("another user cannot read it", async () => {
+  void test("another user cannot read it", async () => {
     const db = env.authenticatedContext("bob").firestore();
     await assertFails(getDoc(doc(db, ENTITLEMENT_COLLECTION, "alice")));
   });
 
-  test("a signed-out visitor cannot read it", async () => {
+  void test("a signed-out visitor cannot read it", async () => {
     const db = env.unauthenticatedContext().firestore();
     await assertFails(getDoc(doc(db, ENTITLEMENT_COLLECTION, "alice")));
   });
 
-  test("no client can write, including the owner", async () => {
+  void test("no client can write, including the owner", async () => {
     const owner = env.authenticatedContext("alice").firestore();
     const other = env.authenticatedContext("bob").firestore();
     const anon = env.unauthenticatedContext().firestore();
@@ -106,21 +106,21 @@ describe("entitlements/{uid}", () => {
   });
 });
 
-describe("premiumCodes/{code}", () => {
+void describe("premiumCodes/{code}", () => {
   beforeEach(() => seed({ "premiumCodes/PD-ABC123": { uid: "alice" } }));
 
-  test("the owner reads their code, others and signed-out visitors do not", async () => {
+  void test("the owner reads their code, others and signed-out visitors do not", async () => {
     await assertSucceeds(getDoc(doc(env.authenticatedContext("alice").firestore(), "premiumCodes/PD-ABC123")));
     await assertFails(getDoc(doc(env.authenticatedContext("bob").firestore(), "premiumCodes/PD-ABC123")));
     await assertFails(getDoc(doc(env.unauthenticatedContext().firestore(), "premiumCodes/PD-ABC123")));
   });
 
-  test("a user can create a well-formed code for themselves", async () => {
+  void test("a user can create a well-formed code for themselves", async () => {
     const db = env.authenticatedContext("bob").firestore();
     await assertSucceeds(setDoc(doc(db, "premiumCodes/PD-ZZZ999"), { uid: "bob" }));
   });
 
-  test("malformed or foreign creates are denied", async () => {
+  void test("malformed or foreign creates are denied", async () => {
     const db = env.authenticatedContext("bob").firestore();
     await assertFails(setDoc(doc(db, "premiumCodes/PD-ZZZ999"), { uid: "alice" }));
     await assertFails(setDoc(doc(db, "premiumCodes/pd-zzz999"), { uid: "bob" }));
@@ -129,7 +129,7 @@ describe("premiumCodes/{code}", () => {
     await assertFails(setDoc(doc(env.unauthenticatedContext().firestore(), "premiumCodes/PD-ZZZ999"), { uid: "bob" }));
   });
 
-  test("existing codes cannot be overwritten, updated or deleted", async () => {
+  void test("existing codes cannot be overwritten, updated or deleted", async () => {
     const owner = env.authenticatedContext("alice").firestore();
     await assertFails(setDoc(doc(owner, "premiumCodes/PD-ABC123"), { uid: "alice" }));
     await assertFails(updateDoc(doc(owner, "premiumCodes/PD-ABC123"), { uid: "bob" }));
@@ -137,7 +137,7 @@ describe("premiumCodes/{code}", () => {
   });
 });
 
-describe("premiumData/**", () => {
+void describe("premiumData/**", () => {
   const paths = ["premiumData/v1", "premiumData/v1/artefacts/best-decks-30d"];
 
   beforeEach(() =>
@@ -154,33 +154,33 @@ describe("premiumData/**", () => {
   };
 
   for (const name of ["noExpiry", "nullExpiry", "futureExpiry"]) {
-    test(`readable with an active entitlement (${name})`, async () => {
+    void test(`readable with an active entitlement (${name})`, async () => {
       for (const ref of await readsFor("payer", entitlements[name])) await assertSucceeds(getDoc(ref));
     });
   }
 
   for (const name of ["expired", "revoked", "badExpiry"]) {
-    test(`denied for ${name}`, async () => {
+    void test(`denied for ${name}`, async () => {
       for (const ref of await readsFor("payer", entitlements[name])) await assertFails(getDoc(ref));
     });
   }
 
-  test("denied without an entitlement document", async () => {
+  void test("denied without an entitlement document", async () => {
     for (const ref of await readsFor("nobody", null)) await assertFails(getDoc(ref));
   });
 
-  test("denied when signed out", async () => {
+  void test("denied when signed out", async () => {
     const db = env.unauthenticatedContext().firestore();
     for (const path of paths) await assertFails(getDoc(doc(db, path)));
   });
 
-  test("another user's entitlement does not help", async () => {
+  void test("another user's entitlement does not help", async () => {
     await seed({ [`${ENTITLEMENT_COLLECTION}/payer`]: entitlements.noExpiry });
     const db = env.authenticatedContext("bob").firestore();
     for (const path of paths) await assertFails(getDoc(doc(db, path)));
   });
 
-  test("clients cannot write, even with an active entitlement", async () => {
+  void test("clients cannot write, even with an active entitlement", async () => {
     await seed({ [`${ENTITLEMENT_COLLECTION}/payer`]: entitlements.noExpiry });
     const db = env.authenticatedContext("payer").firestore();
     for (const path of paths) {
@@ -190,28 +190,28 @@ describe("premiumData/**", () => {
   });
 });
 
-describe("feedback", () => {
+void describe("feedback", () => {
   // The same batch src/app/feedback-api.ts commits.
 
-  test("a Google user can send one message as themselves", async () => {
+  void test("a Google user can send one message as themselves", async () => {
     await assertSucceeds(submit(google("alice"), "alice"));
     await assertSucceeds(submit(google("bob"), "bob"));
   });
 
   for (const category of ["idea", "bug", "data", "other", "stripe", "payment", "partnership", "translation"]) {
-    test(`the ${category} category is accepted`, async () => {
+    void test(`the ${category} category is accepted`, async () => {
       const uid = `sender-${category}`;
       await assertSucceeds(submit(google(uid), uid, { category }));
     });
   }
 
-  test("a second message within the hour is refused", async () => {
+  void test("a second message within the hour is refused", async () => {
     const db = google("alice");
     await assertSucceeds(submit(db, "alice"));
     await assertFails(submit(db, "alice"));
   });
 
-  test("one throttle write cannot cover two messages in the same batch", async () => {
+  void test("one throttle write cannot cover two messages in the same batch", async () => {
     const db = google("alice");
     const batch = writeBatch(db);
     const first = doc(collection(db, "feedback"));
@@ -221,7 +221,7 @@ describe("feedback", () => {
     await assertFails(batch.commit());
   });
 
-  test("a throttle write without the message id is refused", async () => {
+  void test("a throttle write without the message id is refused", async () => {
     const db = google("alice");
     const batch = writeBatch(db);
     batch.set(doc(collection(db, "feedback")), message("alice"));
@@ -229,12 +229,12 @@ describe("feedback", () => {
     await assertFails(batch.commit());
   });
 
-  test("a message sent an hour after the last one is accepted", async () => {
+  void test("a message sent an hour after the last one is accepted", async () => {
     await seed({ "feedbackThrottle/alice": { lastAt: Timestamp.fromMillis(Date.now() - 2 * HOUR) } });
     await assertSucceeds(submit(google("alice"), "alice"));
   });
 
-  test("bad senders and malformed messages are refused", async () => {
+  void test("bad senders and malformed messages are refused", async () => {
     await assertFails(submit(env.unauthenticatedContext().firestore(), "alice"));
     await assertFails(submit(google("alice", { firebase: { sign_in_provider: "password" } }), "alice"));
     await assertFails(submit(google("alice", { email_verified: false }), "alice"));
@@ -247,17 +247,17 @@ describe("feedback", () => {
     await assertFails(submit(google("alice"), "alice", { extra: true }));
   });
 
-  test("a message without the sender's own email is refused", async () => {
+  void test("a message without the sender's own email is refused", async () => {
     await assertFails(submit(google("alice"), "alice", { email: null }));
     await assertFails(submit(google("bob"), "bob", { email: "alice@example.com" }));
   });
 
-  test("a message that does not record the agreement is refused", async () => {
+  void test("a message that does not record the agreement is refused", async () => {
     await assertFails(submit(google("alice"), "alice", { contactOk: false }));
     await assertFails(submit(google("bob"), "bob", { contactOk: "yes" }));
   });
 
-  test("nobody can read, edit or delete feedback or throttle documents", async () => {
+  void test("nobody can read, edit or delete feedback or throttle documents", async () => {
     await seed({ "feedback/f1": { uid: "alice" }, "feedbackThrottle/alice": { lastAt: Timestamp.now() } });
     const db = google("alice");
     await assertFails(getDoc(doc(db, "feedback/f1")));
@@ -266,22 +266,22 @@ describe("feedback", () => {
     await assertFails(deleteDoc(doc(db, "feedbackThrottle/alice")));
   });
 
-  test("a user can read their own throttle document but nobody else can", async () => {
+  void test("a user can read their own throttle document but nobody else can", async () => {
     await seed({ "feedbackThrottle/alice": { lastAt: Timestamp.now(), feedbackId: "f1" } });
     await assertSucceeds(getDoc(doc(google("alice"), "feedbackThrottle/alice")));
     await assertFails(getDoc(doc(google("bob"), "feedbackThrottle/alice")));
   });
 });
 
-describe("everything else", () => {
-  test("unmatched collections are denied", async () => {
+void describe("everything else", () => {
+  void test("unmatched collections are denied", async () => {
     await seed({ "other/doc": { a: 1 } });
     const db = env.authenticatedContext("alice").firestore();
     await assertFails(getDoc(doc(db, "other/doc")));
     await assertFails(setDoc(doc(db, "other/doc"), { a: 2 }));
   });
 
-  test("the rules file has exactly the documented match blocks", () => {
+  void test("the rules file has exactly the documented match blocks", () => {
     const matches = [...rules.matchAll(/match (\S+) \{/g)].map((m) => m[1]);
     assert.deepEqual(matches, [
       "/databases/{database}/documents",

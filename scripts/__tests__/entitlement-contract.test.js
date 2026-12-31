@@ -10,7 +10,7 @@ import {
 
 const now = Date.UTC(2026, 10, 16);
 
-test("classifies entitlement documents", () => {
+void test("classifies entitlement documents", () => {
   assert.deepEqual(entitlementStatus(null, now), { kind: "none" });
   assert.deepEqual(entitlementStatus({ premium: false, expiresAtMs: null }, now), { kind: "none" });
   assert.deepEqual(entitlementStatus({ premium: true, expiresAtMs: null }, now), { kind: "lifetime" });
@@ -25,14 +25,14 @@ test("classifies entitlement documents", () => {
   assert.deepEqual(entitlementStatus({ premium: true, expiresAtMs: Number.NaN }, now), { kind: "expired" });
 });
 
-test("only lifetime and active grant access", () => {
+void test("only lifetime and active grant access", () => {
   assert.equal(grantsAccess({ kind: "lifetime" }), true);
   assert.equal(grantsAccess({ kind: "active", expiresAtMs: now + 1 }), true);
   assert.equal(grantsAccess({ kind: "expired" }), false);
   assert.equal(grantsAccess({ kind: "none" }), false);
 });
 
-test("accepts only single-segment uids", () => {
+void test("accepts only single-segment uids", () => {
   assert.equal(isSafeUid("aB3_x-9"), true);
   assert.equal(isSafeUid("a/b"), false);
   assert.equal(isSafeUid(""), false);

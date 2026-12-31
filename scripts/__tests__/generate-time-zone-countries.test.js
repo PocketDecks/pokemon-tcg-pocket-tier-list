@@ -8,7 +8,7 @@ const {
 
 const lookup = (zonesByCountry) => (country) => zonesByCountry[country];
 
-test("maps a zone claimed by one country to that country", () => {
+void test("maps a zone claimed by one country to that country", () => {
   const table = buildTimeZoneCountries({
     countries: ["JP"],
     timeZonesOf: lookup({ JP: ["Asia/Tokyo"] }),
@@ -19,7 +19,7 @@ test("maps a zone claimed by one country to that country", () => {
   assert.deepStrictEqual(table, { "Asia/Tokyo": "JP" });
 });
 
-test("keeps the first country for a shared zone when all claimants share an outcome", () => {
+void test("keeps the first country for a shared zone when all claimants share an outcome", () => {
   const table = buildTimeZoneCountries({
     countries: ["DE", "FR"],
     timeZonesOf: lookup({
@@ -37,7 +37,7 @@ test("keeps the first country for a shared zone when all claimants share an outc
   });
 });
 
-test("drops a shared zone whose claimants have different outcomes", () => {
+void test("drops a shared zone whose claimants have different outcomes", () => {
   const table = buildTimeZoneCountries({
     countries: ["US", "CA"],
     timeZonesOf: lookup({
@@ -54,7 +54,7 @@ test("drops a shared zone whose claimants have different outcomes", () => {
   });
 });
 
-test("treats Switzerland as part of the European opt-in outcome", () => {
+void test("treats Switzerland as part of the European opt-in outcome", () => {
   const table = buildTimeZoneCountries({
     countries: ["CH", "GB"],
     timeZonesOf: lookup({
@@ -69,7 +69,7 @@ test("treats Switzerland as part of the European opt-in outcome", () => {
   assert.strictEqual(table["Europe/Zurich"], "CH");
 });
 
-test("drops a zone shared between Switzerland and the rest of the world", () => {
+void test("drops a zone shared between Switzerland and the rest of the world", () => {
   const table = buildTimeZoneCountries({
     countries: ["CH", "JP"],
     timeZonesOf: lookup({
@@ -83,7 +83,7 @@ test("drops a zone shared between Switzerland and the rest of the world", () => 
   assert.deepStrictEqual(table, {});
 });
 
-test("treats the EU outermost regions and Aland as European", () => {
+void test("treats the EU outermost regions and Aland as European", () => {
   const table = buildTimeZoneCountries({
     countries: ["RE", "AX", "GF", "YT", "MF", "MQ", "GP"],
     timeZonesOf: lookup({
@@ -110,7 +110,7 @@ test("treats the EU outermost regions and Aland as European", () => {
   });
 });
 
-test("treats Gibraltar and the Crown Dependencies as European", () => {
+void test("treats Gibraltar and the Crown Dependencies as European", () => {
   const table = buildTimeZoneCountries({
     countries: ["GI", "JE", "GG", "IM"],
     timeZonesOf: lookup({
@@ -131,7 +131,7 @@ test("treats Gibraltar and the Crown Dependencies as European", () => {
   });
 });
 
-test("drops a zone shared between an EU outermost region and the rest of the world", () => {
+void test("drops a zone shared between an EU outermost region and the rest of the world", () => {
   const table = buildTimeZoneCountries({
     countries: ["RE", "US"],
     timeZonesOf: lookup({ RE: ["Indian/Shared"], US: ["Indian/Shared"] }),
@@ -142,7 +142,7 @@ test("drops a zone shared between an EU outermost region and the rest of the wor
   assert.deepStrictEqual(table, {});
 });
 
-test("adds the region overrides even when the lookup does not return their zones", () => {
+void test("adds the region overrides even when the lookup does not return their zones", () => {
   const table = buildTimeZoneCountries({
     countries: ["CA", "US"],
     timeZonesOf: lookup({ CA: ["America/Vancouver"], US: ["America/Denver"] }),
@@ -155,7 +155,7 @@ test("adds the region overrides even when the lookup does not return their zones
   assert.strictEqual(table["America/Vancouver"], "CA");
 });
 
-test("replaces a claimed zone with its region override", () => {
+void test("replaces a claimed zone with its region override", () => {
   const table = buildTimeZoneCountries({
     countries: ["US"],
     timeZonesOf: lookup({ US: ["America/Los_Angeles"] }),
@@ -166,7 +166,7 @@ test("replaces a claimed zone with its region override", () => {
   assert.deepStrictEqual(table, { "America/Los_Angeles": "US-CA" });
 });
 
-test("emits the current name for a legacy zone and the legacy name for a current one", () => {
+void test("emits the current name for a legacy zone and the legacy name for a current one", () => {
   const table = buildTimeZoneCountries({
     countries: ["IN", "UA"],
     timeZonesOf: lookup({ IN: ["Asia/Calcutta"], UA: ["Europe/Kyiv"] }),
@@ -185,7 +185,7 @@ test("emits the current name for a legacy zone and the legacy name for a current
   });
 });
 
-test("does not overwrite an alias that the lookup already returned", () => {
+void test("does not overwrite an alias that the lookup already returned", () => {
   const table = buildTimeZoneCountries({
     countries: ["IN"],
     timeZonesOf: lookup({ IN: ["Asia/Calcutta", "Asia/Kolkata"] }),
@@ -196,7 +196,7 @@ test("does not overwrite an alias that the lookup already returned", () => {
   assert.deepStrictEqual(table, { "Asia/Calcutta": "IN", "Asia/Kolkata": "IN" });
 });
 
-test("ignores countries whose lookup returns nothing", () => {
+void test("ignores countries whose lookup returns nothing", () => {
   const table = buildTimeZoneCountries({
     countries: ["BV"],
     timeZonesOf: () => undefined,
@@ -207,7 +207,7 @@ test("ignores countries whose lookup returns nothing", () => {
   assert.deepStrictEqual(table, {});
 });
 
-test("renders one string entry per zone", () => {
+void test("renders one string entry per zone", () => {
   const source = renderTimeZoneCountries({
     "America/Toronto": "CA-QC",
     "Asia/Tokyo": "JP",

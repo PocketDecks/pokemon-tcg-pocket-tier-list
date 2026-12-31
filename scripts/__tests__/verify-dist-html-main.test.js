@@ -14,7 +14,7 @@ const runMain = (files) => {
   });
 };
 
-test("main prints every failing group before exiting with code 1", () => {
+void test("main prints every failing group before exiting with code 1", () => {
   const result = runMain({
     "index.html": "<html><head><title>a</title><title>b</title></head><body>http://localhost:3000</body></html>",
     "expansion-list/index.html": "<html><head><title>t</title></head></html>",

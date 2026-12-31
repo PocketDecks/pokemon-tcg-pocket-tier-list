@@ -25,42 +25,42 @@ const writeTemp = (text) => {
   return file;
 };
 
-test("the committed slug list sits in src/data", () => {
+void test("the committed slug list sits in src/data", () => {
   assert.equal(path.relative(ROOT, PREMIUM_DECK_SLUGS_FILE).split(path.sep).join("/"), "src/data/premium-deck-slugs.json");
 });
 
-test("the committed slug list passes its own checks against the live decks", () => {
+void test("the committed slug list passes its own checks against the live decks", () => {
   const live = new Set(
     JSON.parse(fs.readFileSync(path.join(DATA_DIR, "best-decks.json"), "utf8")).map((deck) => deckSlug(deck.name))
   );
   assert.deepEqual(premiumDeckSlugIssues(loadPremiumDeckSlugs(), live), []);
 });
 
-test("loads a list from an explicit file", () => {
+void test("loads a list from an explicit file", () => {
   const file = writeTemp(`{"${PREMIUM_ONLY}":["10d","all"]}\n`);
   assert.deepEqual(loadPremiumDeckSlugs(file), { [PREMIUM_ONLY]: ["10d", "all"] });
 });
 
-test("accepts a sorted list of premium-only slugs offered in premium windows", () => {
+void test("accepts a sorted list of premium-only slugs offered in premium windows", () => {
   assert.deepEqual(
     premiumDeckSlugIssues({ "a-a1-001": ["all"], [PREMIUM_ONLY]: ["10d", "all"] }, new Set(["live-a1-002"])),
     []
   );
 });
 
-test("flags a slug the default window already offers", () => {
+void test("flags a slug the default window already offers", () => {
   assert.deepEqual(premiumDeckSlugIssues({ "live-a1-002": ["10d"] }, new Set(["live-a1-002"])), [
     "live-a1-002: also offered in the default window",
   ]);
 });
 
-test("flags keys out of order", () => {
+void test("flags keys out of order", () => {
   assert.deepEqual(premiumDeckSlugIssues({ "b-a1-001": ["all"], "a-a1-001": ["all"] }, new Set()), [
     "slugs are not sorted",
   ]);
 });
 
-test("flags windows that are empty, repeated or not premium windows", () => {
+void test("flags windows that are empty, repeated or not premium windows", () => {
   assert.deepEqual(
     premiumDeckSlugIssues(
       { "a-a1-001": [], "b-a1-001": ["10d", "10d"], "c-a1-001": ["20d"], "d-a1-001": "all" },
@@ -75,18 +75,18 @@ test("flags windows that are empty, repeated or not premium windows", () => {
   );
 });
 
-test("flags slugs that are not safe path segments", () => {
+void test("flags slugs that are not safe path segments", () => {
   for (const slug of ["../escape", "has space", "UPPER-a1-001", "a/b", ""]) {
     assert.deepEqual(premiumDeckSlugIssues({ [slug]: ["all"] }, new Set()), [`${slug}: not a safe slug`], slug);
   }
 });
 
-test("flags a list that is not an object", () => {
+void test("flags a list that is not an object", () => {
   assert.deepEqual(premiumDeckSlugIssues([], new Set()), ["expected an object keyed by slug"]);
   assert.deepEqual(premiumDeckSlugIssues(null, new Set()), ["expected an object keyed by slug"]);
 });
 
-test("the sitemap never names a slug that only the premium windows offer", () => {
+void test("the sitemap never names a slug that only the premium windows offer", () => {
   const xml = buildSitemap({
     decks: [{ name: "garchomp-a2-123" }],
     archive: [
@@ -98,7 +98,7 @@ test("the sitemap never names a slug that only the premium windows offer", () =>
   assert.doesNotMatch(xml, /<loc>[^<]*\/deck\/[^<]*premium/);
 });
 
-test("the generated redirects treat a premium-only slug as live", () => {
+void test("the generated redirects treat a premium-only slug as live", () => {
   const archive = [
     { variant: PREMIUM_ONLY, hub: "mega-altaria-ex", name: PREMIUM_ONLY, firstSeen: "2026-01-01", lastSeen: "2026-01-02", legacySlugs: ["old-style"] },
   ];
@@ -113,7 +113,7 @@ test("the generated redirects treat a premium-only slug as live", () => {
   );
 });
 
-test("without the premium list the same variant would be redirected away", () => {
+void test("without the premium list the same variant would be redirected away", () => {
   const archive = [
     { variant: PREMIUM_ONLY, hub: "mega-altaria-ex", name: PREMIUM_ONLY, firstSeen: "2026-01-01", lastSeen: "2026-01-02" },
   ];
@@ -121,7 +121,7 @@ test("without the premium list the same variant would be redirected away", () =>
   assert.ok(rules.some((rule) => rule.source.startsWith(`/deck/${PREMIUM_ONLY}{`)));
 });
 
-test("hosting serves a built shell and still answers an unknown slug with the real 404", () => {
+void test("hosting serves a built shell and still answers an unknown slug with the real 404", () => {
   const config = JSON.parse(fs.readFileSync(path.join(ROOT, "firebase.json"), "utf8"));
   const files = new Set([
     "index.html",
@@ -141,7 +141,7 @@ test("hosting serves a built shell and still answers an unknown slug with the re
   assert.deepEqual(resolve("/deck/not-a-deck-a1-001/"), { kind: "not-found", status: 404, file: "404.html" });
 });
 
-test("hosting has no catch-all rewrite onto the app shell for deck paths", () => {
+void test("hosting has no catch-all rewrite onto the app shell for deck paths", () => {
   const config = JSON.parse(fs.readFileSync(path.join(ROOT, "firebase.json"), "utf8"));
   const catchAll = (config.hosting.rewrites ?? []).filter(
     (rule) => rule.source === "**" || rule.source === "/**" || rule.source.startsWith("/deck") || rule.source.startsWith("/ja/deck")
@@ -149,7 +149,7 @@ test("hosting has no catch-all rewrite onto the app shell for deck paths", () =>
   assert.deepEqual(catchAll, []);
 });
 
-test("check:generated validates the slug list without loading .env", () => {
+void test("check:generated validates the slug list without loading .env", () => {
   const pkg = JSON.parse(fs.readFileSync(path.join(ROOT, "package.json"), "utf8"));
   const step = pkg.scripts["check:generated"]
     .split("&&")
@@ -159,7 +159,7 @@ test("check:generated validates the slug list without loading .env", () => {
   assert.equal(step, "node scripts/premium-deck-slugs.mjs --check");
 });
 
-test("the slug list check passes on the committed list", () => {
+void test("the slug list check passes on the committed list", () => {
   const { execFileSync } = require("node:child_process");
   const output = execFileSync(process.execPath, [path.join(ROOT, "scripts", "premium-deck-slugs.mjs"), "--check"], {
     encoding: "utf8",

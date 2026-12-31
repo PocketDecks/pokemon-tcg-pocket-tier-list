@@ -10,7 +10,7 @@ const fakeDist = (pages) => ({
 const page = (state, samples = 3, ranking = "share") =>
   `<html><body><section data-compare-head-to-head="${state}" data-compare-samples="${samples}" data-compare-ranking="${ranking}"></section></body></html>`;
 
-test("passes when both locales captured the head-to-head section as ready", () => {
+void test("passes when both locales captured the head-to-head section as ready", () => {
   const dist = fakeDist({
     "compare/index.html": page("ready"),
     "ja/compare/index.html": page("ready"),
@@ -18,7 +18,7 @@ test("passes when both locales captured the head-to-head section as ready", () =
   assert.deepStrictEqual(comparePageIssues(dist), []);
 });
 
-test("flags a locale captured while the matchup data was still loading", () => {
+void test("flags a locale captured while the matchup data was still loading", () => {
   const dist = fakeDist({
     "compare/index.html": page("ready"),
     "ja/compare/index.html": page("loading", 0),
@@ -28,7 +28,7 @@ test("flags a locale captured while the matchup data was still loading", () => {
   ]);
 });
 
-test("flags a locale captured after the matchup request failed", () => {
+void test("flags a locale captured after the matchup request failed", () => {
   const dist = fakeDist({
     "compare/index.html": page("error", 0),
     "ja/compare/index.html": page("ready"),
@@ -38,7 +38,7 @@ test("flags a locale captured after the matchup request failed", () => {
   ]);
 });
 
-test("flags a captured page with no head-to-head marker", () => {
+void test("flags a captured page with no head-to-head marker", () => {
   const dist = fakeDist({
     "compare/index.html": "<html><body></body></html>",
     "ja/compare/index.html": page("ready"),
@@ -48,12 +48,12 @@ test("flags a captured page with no head-to-head marker", () => {
   ]);
 });
 
-test("flags a locale whose comparison page was never written", () => {
+void test("flags a locale whose comparison page was never written", () => {
   const dist = fakeDist({ "compare/index.html": page("ready") });
   assert.deepStrictEqual(comparePageIssues(dist), ["ja/compare/index.html: missing"]);
 });
 
-test("flags a snapshot captured from a request that carried no usable samples", () => {
+void test("flags a snapshot captured from a request that carried no usable samples", () => {
   const dist = fakeDist({
     "compare/index.html": page("ready", 0),
     "ja/compare/index.html": page("ready", 4),
@@ -63,7 +63,7 @@ test("flags a snapshot captured from a request that carried no usable samples", 
   ]);
 });
 
-test("flags a snapshot that records the resolved section but no sample count", () => {
+void test("flags a snapshot that records the resolved section but no sample count", () => {
   const dist = fakeDist({
     "compare/index.html":
       '<html><body><section data-compare-head-to-head="ready"></section></body></html>',
@@ -74,7 +74,7 @@ test("flags a snapshot that records the resolved section but no sample count", (
   ]);
 });
 
-test("flags markers split across two elements", () => {
+void test("flags markers split across two elements", () => {
   const dist = fakeDist({
     "compare/index.html":
       '<html><body><section data-compare-head-to-head="ready"></section><aside data-compare-samples="3"></aside></body></html>',
@@ -85,7 +85,7 @@ test("flags markers split across two elements", () => {
   ]);
 });
 
-test("flags markers that only exist inside a comment", () => {
+void test("flags markers that only exist inside a comment", () => {
   const dist = fakeDist({
     "compare/index.html":
       '<html><body><!-- <section data-compare-head-to-head="ready" data-compare-samples="3"></section> --></body></html>',
@@ -96,7 +96,7 @@ test("flags markers that only exist inside a comment", () => {
   ]);
 });
 
-test("flags a ready snapshot with no ranking source recorded", () => {
+void test("flags a ready snapshot with no ranking source recorded", () => {
   const dist = fakeDist({
     "compare/index.html":
       '<html><body><section data-compare-head-to-head="ready" data-compare-samples="3"></section></body></html>',
@@ -107,7 +107,7 @@ test("flags a ready snapshot with no ranking source recorded", () => {
   ]);
 });
 
-test("accepts a samples-ranked snapshot with usable samples", () => {
+void test("accepts a samples-ranked snapshot with usable samples", () => {
   const dist = fakeDist({
     "compare/index.html": page("ready", 3, "samples"),
     "ja/compare/index.html": page("ready", 3, "samples"),
@@ -115,7 +115,7 @@ test("accepts a samples-ranked snapshot with usable samples", () => {
   assert.deepStrictEqual(comparePageIssues(dist), []);
 });
 
-test("accepts a comparison with no mutual games but usable opponent samples", () => {
+void test("accepts a comparison with no mutual games but usable opponent samples", () => {
   const dist = fakeDist({
     "compare/index.html": page("ready", 2),
     "ja/compare/index.html": page("ready", 6),

@@ -80,7 +80,7 @@ const runPairingsPullRequestStep = (step, openPr, outcomes = {}) =>
     },
   });
 
-test("shared setup action reads .nvmrc and caches the install lockfiles", () => {
+void test("shared setup action reads .nvmrc and caches the install lockfiles", () => {
   const actionPath = path.join(root, ".github", "actions", "setup", "action.yml");
   assert.ok(fs.existsSync(actionPath));
   const action = loadYaml(".github", "actions", "setup", "action.yml");
@@ -122,7 +122,7 @@ test("shared setup action reads .nvmrc and caches the install lockfiles", () => 
   assert.strictEqual(invalid.ghLog, "");
 });
 
-test("every job uses shared setup after checkout", () => {
+void test("every job uses shared setup after checkout", () => {
   const expected = {
     "ci.yml": {
       frontend: ["root"],
@@ -173,7 +173,7 @@ test("every job uses shared setup after checkout", () => {
   }
 });
 
-test("workflow names and job IDs match the layout", () => {
+void test("workflow names and job IDs match the layout", () => {
   const workflows = [
     { file: "ci.yml", name: "CI", jobs: ["actionlint", "analysis", "frontend", "kofi", "premium"] },
     { file: "preview.yml", name: "Preview", jobs: ["preview"] },
@@ -188,7 +188,7 @@ test("workflow names and job IDs match the layout", () => {
   }
 });
 
-test("CI runs the analysis checks with read-only permissions", () => {
+void test("CI runs the analysis checks with read-only permissions", () => {
   const workflow = loadYaml(".github", "workflows", "ci.yml");
   const analysis = workflow.jobs.analysis;
   assert.ok(analysis, "ci.yml must contain the analysis job");
@@ -202,14 +202,14 @@ test("CI runs the analysis checks with read-only permissions", () => {
   assert.match(runBodies, /yarn test/);
 });
 
-test("CI cancels only pull request runs", () => {
+void test("CI cancels only pull request runs", () => {
   assert.deepStrictEqual(loadYaml(".github", "workflows", "ci.yml").concurrency, {
     group: "ci-${{ github.event_name == 'pull_request' && github.ref || github.sha }}",
     "cancel-in-progress": "${{ github.event_name == 'pull_request' }}",
   });
 });
 
-test("Preview cancels older runs for the same pull request", () => {
+void test("Preview cancels older runs for the same pull request", () => {
   assert.deepStrictEqual(
     loadYaml(".github", "workflows", "preview.yml").concurrency,
     {
@@ -219,7 +219,7 @@ test("Preview cancels older runs for the same pull request", () => {
   );
 });
 
-test("Deploy keeps the live run queue", () => {
+void test("Deploy keeps the live run queue", () => {
   assert.deepStrictEqual(
     loadYaml(".github", "workflows", "deploy.yml").concurrency,
     {
@@ -230,7 +230,7 @@ test("Deploy keeps the live run queue", () => {
   );
 });
 
-test("live deploys check freshness after checkout and gate later steps", () => {
+void test("live deploys check freshness after checkout and gate later steps", () => {
   const steps = loadYaml(".github", "workflows", "deploy.yml")
     .jobs.deploy.steps;
   const checkoutIndex = steps.findIndex((step) =>
@@ -265,7 +265,7 @@ test("live deploys check freshness after checkout and gate later steps", () => {
   assert.ok(deployIndex > latestIndex);
 });
 
-test("live deploys queue pending runs and skip commits that are no longer latest", () => {
+void test("live deploys queue pending runs and skip commits that are no longer latest", () => {
   const steps = loadYaml(".github", "workflows", "deploy.yml")
     .jobs.deploy.steps;
   const latestIndex = steps.findIndex((step) => step.id === "latest");
@@ -290,7 +290,7 @@ test("live deploys queue pending runs and skip commits that are no longer latest
   assert.strictEqual(stale.workflowOutput.trim(), "is_latest=false");
 });
 
-test("freshness checks fail closed when git fetch fails", () => {
+void test("freshness checks fail closed when git fetch fails", () => {
   const steps = loadYaml(".github", "workflows", "deploy.yml")
     .jobs.deploy.steps;
   for (const id of ["early_latest", "latest"]) {
@@ -308,7 +308,7 @@ test("freshness checks fail closed when git fetch fails", () => {
 
 const workflowDirectory = path.join(root, ".github", "workflows");
 
-test("third-party actions use lowercase commit SHAs", () => {
+void test("third-party actions use lowercase commit SHAs", () => {
   const offenders = fs
     .readdirSync(workflowDirectory)
     .filter((name) => name.endsWith(".yml"))
@@ -343,7 +343,7 @@ test("third-party actions use lowercase commit SHAs", () => {
   );
 });
 
-test("Firebase deploy actions use full commit SHAs and match across workflows", () => {
+void test("Firebase deploy actions use full commit SHAs and match across workflows", () => {
   const mergeDeploy = actionUse(
     "deploy.yml",
     "FirebaseExtended/action-hosting-deploy@"
@@ -359,7 +359,7 @@ test("Firebase deploy actions use full commit SHAs and match across workflows", 
   assert.strictEqual(pullRequestDeploy, mergeDeploy);
 });
 
-test("Dependabot has one weekly grouped GitHub Actions update", () => {
+void test("Dependabot has one weekly grouped GitHub Actions update", () => {
   const dependabot = loadYaml(".github", "dependabot.yml");
   const entries = dependabot.updates.filter(
     (entry) => entry["package-ecosystem"] === "github-actions"
@@ -383,7 +383,7 @@ test("Dependabot has one weekly grouped GitHub Actions update", () => {
   assert.ok(includes("google-github-actions/auth"));
 });
 
-test("root and analysis npm updates target main and allow card data", () => {
+void test("root and analysis npm updates target main and allow card data", () => {
   const dependabot = loadYaml(".github", "dependabot.yml");
   const entry = dependabot.updates.find(
     (update) =>
@@ -399,7 +399,7 @@ test("root and analysis npm updates target main and allow card data", () => {
   ]);
 });
 
-test("non-pushing workflows disable checkout credentials", () => {
+void test("non-pushing workflows disable checkout credentials", () => {
   const offenders = fs
     .readdirSync(workflowDirectory)
     .filter((name) => name.endsWith(".yml") && name !== "sync-pairings.yml")
@@ -419,7 +419,7 @@ test("non-pushing workflows disable checkout credentials", () => {
   assert.deepStrictEqual(offenders, [], `Credentials persist in: ${offenders.join(", ")}`);
 });
 
-test("only same-repository human pull requests can deploy a preview", () => {
+void test("only same-repository human pull requests can deploy a preview", () => {
   const workflow = loadYaml(".github", "workflows", "preview.yml");
   const job = Object.values(workflow.jobs)[0];
   const deploy = job.steps.find((step) =>
@@ -447,7 +447,7 @@ test("only same-repository human pull requests can deploy a preview", () => {
   }
 });
 
-test("pairings syncs share one non-cancelling concurrency group", () => {
+void test("pairings syncs share one non-cancelling concurrency group", () => {
   assert.deepStrictEqual(
     loadYaml(".github", "workflows", "sync-pairings.yml").concurrency,
     {
@@ -458,7 +458,7 @@ test("pairings syncs share one non-cancelling concurrency group", () => {
   );
 });
 
-test("pairings workflow tests its changes and preserves failed checks", () => {
+void test("pairings workflow tests its changes and preserves failed checks", () => {
   const steps = loadYaml(".github", "workflows", "sync-pairings.yml").jobs.sync.steps;
   const typecheckIndex = steps.findIndex((step) => step.id === "typecheck");
   const testsIndex = steps.findIndex((step) => step.id === "tests");
@@ -506,7 +506,7 @@ test("pairings workflow tests its changes and preserves failed checks", () => {
   assert.strictEqual(failure.status, 1, failure.stderr);
 });
 
-test("pairings reruns ready an automated draft and preserve a human draft", () => {
+void test("pairings reruns ready an automated draft and preserve a human draft", () => {
   const step = loadYaml(".github", "workflows", "sync-pairings.yml").jobs.sync.steps.find(
     (entry) => entry.run?.includes("gh pr create")
   );
@@ -529,7 +529,7 @@ test("pairings reruns ready an automated draft and preserve a human draft", () =
   assert.doesNotMatch(humanDraft.ghLog, /pr create/);
 });
 
-test("pairings failures draft new PRs and undo ready automated PRs", () => {
+void test("pairings failures draft new PRs and undo ready automated PRs", () => {
   const step = loadYaml(".github", "workflows", "sync-pairings.yml").jobs.sync.steps.find(
     (entry) => entry.run?.includes("gh pr create")
   );
@@ -571,7 +571,7 @@ const pullRequestStepIndex = syncStepIndex(
   "pull request step"
 );
 
-test("pairings runs a strict baseline golden check before the scrape", () => {
+void test("pairings runs a strict baseline golden check before the scrape", () => {
   const baseline = syncSteps[baselineGoldenIndex];
   assert.ok(baselineGoldenIndex < scrapeIndex);
   assert.strictEqual(baseline["working-directory"], "analysis");
@@ -581,7 +581,7 @@ test("pairings runs a strict baseline golden check before the scrape", () => {
   assert.doesNotMatch(baseline.run, /golden:generate/);
 });
 
-test("the paired golden regenerates after the scrape and before the full checks", () => {
+void test("the paired golden regenerates after the scrape and before the full checks", () => {
   assert.ok(regenerateIndex > scrapeIndex);
   assert.ok(regenerateIndex < pullRequestStepIndex);
   const regenerate = syncSteps[regenerateIndex];
@@ -623,7 +623,7 @@ if [ "$1" = sync-pairings ] && [ "$SCRAPE_FAIL" = true ]; then exit 7; fi`,
     },
   });
 
-test("a broken naming implementation stops before the scrape and regeneration", () => {
+void test("a broken naming implementation stops before the scrape and regeneration", () => {
   const result = runGoldenChain({ baselineFail: true });
   assert.notStrictEqual(result.status, 0);
   assert.match(result.ghLog, /yarn vitest run .*deck-name-golden\.test\.ts/);
@@ -631,21 +631,21 @@ test("a broken naming implementation stops before the scrape and regeneration", 
   assert.doesNotMatch(result.ghLog, /yarn golden:generate/);
 });
 
-test("a scrape failure stops the job before the golden regenerates", () => {
+void test("a scrape failure stops the job before the golden regenerates", () => {
   const result = runGoldenChain({ scrapeFail: true });
   assert.notStrictEqual(result.status, 0);
   assert.match(result.ghLog, /yarn sync-pairings/);
   assert.doesNotMatch(result.ghLog, /yarn golden:generate/);
 });
 
-test("a passing baseline and scrape run the paired regeneration", () => {
+void test("a passing baseline and scrape run the paired regeneration", () => {
   const result = runGoldenChain();
   assert.strictEqual(result.status, 0, result.stderr);
   assert.match(result.ghLog, /yarn sync-pairings/);
   assert.match(result.ghLog, /yarn golden:generate/);
 });
 
-test("unchanged listings open no pull request and stage nothing", () => {
+void test("unchanged listings open no pull request and stage nothing", () => {
   const unchanged = runWorkflowCommand({
     command: syncSteps[pullRequestStepIndex].run,
     commandShims: {
@@ -738,7 +738,7 @@ const runSyncDispatchProbe = (step, { workflowFail = false } = {}) =>
     },
   });
 
-test("Deploy starts only after a successful CI run on main from a push or dispatch", () => {
+void test("Deploy starts only after a successful CI run on main from a push or dispatch", () => {
   const workflow = loadYaml(".github", "workflows", "deploy.yml");
   const trigger = workflow.on.workflow_run;
   assert.deepStrictEqual(trigger.workflows, ["CI"]);
@@ -771,7 +771,7 @@ test("Deploy starts only after a successful CI run on main from a push or dispat
   );
 });
 
-test("Deploy freshness uses the CI run head SHA rather than the default branch SHA", () => {
+void test("Deploy freshness uses the CI run head SHA rather than the default branch SHA", () => {
   const workflow = loadYaml(".github", "workflows", "deploy.yml");
   const steps = workflow.jobs.deploy.steps;
   const expression = workflow.jobs.deploy.env.HEAD_SHA;
@@ -797,14 +797,14 @@ test("Deploy freshness uses the CI run head SHA rather than the default branch S
   }
 });
 
-test("CI accepts manual dispatch", () => {
+void test("CI accepts manual dispatch", () => {
   const workflow = loadYaml(".github", "workflows", "ci.yml");
   assert.ok(Object.hasOwn(workflow.on, "workflow_dispatch"));
   assert.deepStrictEqual(workflow.on.push.branches, ["main"]);
   assert.deepStrictEqual(workflow.on.pull_request.branches, ["main"]);
 });
 
-test("pairings syncs dispatch CI after opening the PR and retry a failed dispatch", () => {
+void test("pairings syncs dispatch CI after opening the PR and retry a failed dispatch", () => {
   assert.ok(jqBinary, "jq must be installed for the dispatch probe");
   const step = loadYaml(".github", "workflows", "sync-pairings.yml").jobs.sync.steps.find(
     (entry) => entry.run?.includes("gh pr create")
@@ -828,12 +828,12 @@ test("pairings syncs dispatch CI after opening the PR and retry a failed dispatc
   assert.match(failed.stderr, /Could not dispatch CI for .* after three attempts\./);
 });
 
-test("pairings job can dispatch workflows", () => {
+void test("pairings job can dispatch workflows", () => {
   const workflow = loadYaml(".github", "workflows", "sync-pairings.yml");
   assert.strictEqual(workflow.permissions.actions, "write");
 });
 
-test("every job and the Firestore rules step set timeout-minutes", () => {
+void test("every job and the Firestore rules step set timeout-minutes", () => {
   const expected = {
     "ci.yml": { frontend: 15, analysis: 10, kofi: 10, actionlint: 5, premium: 5 },
     "preview.yml": { preview: 25 },
@@ -853,7 +853,7 @@ test("every job and the Firestore rules step set timeout-minutes", () => {
   assert.strictEqual(rules["timeout-minutes"], 5);
 });
 
-test("analysis runs tests under a symlinked temporary directory", () => {
+void test("analysis runs tests under a symlinked temporary directory", () => {
   const steps = loadYaml(".github", "workflows", "ci.yml").jobs.analysis.steps;
   const step = steps.find((entry) => entry.run?.includes("ln -s"));
   assert.ok(step, "a step must create a symlink");
@@ -862,14 +862,14 @@ test("analysis runs tests under a symlinked temporary directory", () => {
   assert.match(step.run, /TMPDIR="\$link_tmp" yarn test/);
 });
 
-test("build runs typecheck and lint before build:site", () => {
+void test("build runs typecheck and lint before build:site", () => {
   const scripts = JSON.parse(fs.readFileSync(path.join(root, "package.json"), "utf8")).scripts;
   assert.strictEqual(scripts.build, "yarn typecheck && yarn lint && yarn build:site");
   assert.strictEqual(scripts["build:site"], "vite build");
   assert.match(scripts["prebuild:site"], /generate-sitemap\.js/);
   assert.match(scripts["postbuild:site"], /verify-dist-html\.js/);
 });
-test("actionlint install checks the pinned archive hash with sha256sum", () => {
+void test("actionlint install checks the pinned archive hash with sha256sum", () => {
   const workflow = loadYaml(".github", "workflows", "ci.yml");
   const job = workflow.jobs.actionlint;
   assert.ok(job, "ci.yml must contain the actionlint job");
@@ -885,7 +885,7 @@ test("actionlint install checks the pinned archive hash with sha256sum", () => {
   assert.doesNotMatch(install.run, /checksums\.txt/);
 });
 
-test("CI verifies the committed premium version before merge", () => {
+void test("CI verifies the committed premium version before merge", () => {
   const ci = loadYaml(".github", "workflows", "ci.yml");
   const job = ci.jobs.premium;
   assert.ok(job, "ci.yml must contain the premium job");

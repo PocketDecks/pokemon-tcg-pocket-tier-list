@@ -10,6 +10,7 @@ import { useAuth } from "../../contexts/AuthContext";
 import en from "../../locales/en_translation.json";
 import { KOFI_URL } from "../../app/constants";
 import { withQueryClient } from "../../test-utils/with-query-client";
+import { testAuthValue } from "../../test-utils/auth";
 
 const refundText = en.premium.refund.replaceAll(/<\/?0>/g, "");
 
@@ -52,13 +53,8 @@ const collect = (value: unknown, prefix: string, out: Record<string, string>): v
 };
 collect(en, "", copy.values);
 
-const authValue = (user: { uid: string; email: string | null } | null) => ({
-  user,
-  loading: false,
-  signInFailed: false,
-  signInWithGoogle: spies.signInWithGoogle,
-  signOut: vi.fn(),
-}) as ReturnType<typeof useAuth>;
+const authValue = (user: { uid: string; email: string | null } | null) =>
+  testAuthValue({ user, signInWithGoogle: spies.signInWithGoogle });
 
 const signedIn = (email: string | null = "player@example.com") =>
   authValue({ uid: "user-1", email });

@@ -13,7 +13,11 @@ const parseColour = (value: string): ParsedColour => {
   const hex = value.match(/^#([0-9a-f]{6})$/i);
   if (hex) {
     return {
-      rgb: [0, 2, 4].map((offset) => Number.parseInt(hex[1].slice(offset, offset + 2), 16)) as Rgb,
+      rgb: [
+        Number.parseInt(hex[1].slice(0, 2), 16),
+        Number.parseInt(hex[1].slice(2, 4), 16),
+        Number.parseInt(hex[1].slice(4, 6), 16),
+      ],
       alpha: 1,
     };
   }
@@ -25,7 +29,11 @@ const parseColour = (value: string): ParsedColour => {
 const composite = (foreground: string, background: string): Rgb => {
   const fg = parseColour(foreground);
   const bg = parseColour(background);
-  return fg.rgb.map((channel, index) => channel * fg.alpha + bg.rgb[index] * (1 - fg.alpha)) as Rgb;
+  return [
+    fg.rgb[0] * fg.alpha + bg.rgb[0] * (1 - fg.alpha),
+    fg.rgb[1] * fg.alpha + bg.rgb[1] * (1 - fg.alpha),
+    fg.rgb[2] * fg.alpha + bg.rgb[2] * (1 - fg.alpha),
+  ];
 };
 
 const luminance = (colour: Rgb): number => {

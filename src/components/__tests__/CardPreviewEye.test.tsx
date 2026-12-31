@@ -494,11 +494,11 @@ describe("card preview eye", () => {
     // A detached image can still fire its error late in a real browser, so the
     // test keeps React's own native error listener and delivers the failure
     // after the attempt counter has moved on.
-    const errorListeners: EventListener[] = [];
+    const errorListeners: (EventListener | EventListenerObject)[] = [];
     const addSpy = vi
       .spyOn(HTMLImageElement.prototype, "addEventListener")
       .mockImplementation(function mockAdd(this: HTMLImageElement, type, listener, options) {
-        if (type === "error") errorListeners.push(listener as EventListener);
+        if (type === "error" && listener !== null) errorListeners.push(listener);
         return Element.prototype.addEventListener.call(this, type, listener, options);
       });
     try {
@@ -531,11 +531,11 @@ describe("card preview eye", () => {
   it("starts a fresh attempt when the image changes on a reused open preview", () => {
     // a registry-only case: no provider remounts the preview, the same instance
     // simply receives a different card while it is still open
-    const errorListeners: EventListener[] = [];
+    const errorListeners: (EventListener | EventListenerObject)[] = [];
     const addSpy = vi
       .spyOn(HTMLImageElement.prototype, "addEventListener")
       .mockImplementation(function mockAdd(this: HTMLImageElement, type, listener, options) {
-        if (type === "error") errorListeners.push(listener as EventListener);
+        if (type === "error" && listener !== null) errorListeners.push(listener);
         return Element.prototype.addEventListener.call(this, type, listener, options);
       });
     try {

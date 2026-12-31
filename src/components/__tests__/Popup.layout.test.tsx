@@ -1,6 +1,8 @@
 import { describe, expect, it, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
 import Popup from "../Popup";
+import { requireHtmlElement } from "../../test-utils/dom";
+import { isStyleRule } from "../../test-utils/css-rules";
 
 interface Copy {
   [key: string]: string;
@@ -24,18 +26,19 @@ type StyleRuleInfo = {
   declarations: string;
 };
 
+const isMediaRule = (rule: CSSRule): rule is CSSMediaRule => "media" in rule;
+
 const collectStyleRules = (): StyleRuleInfo[] => {
   const rules: StyleRuleInfo[] = [];
   const visit = (cssRules: CSSRuleList, mediaText: string | null) => {
     for (const rule of Array.from(cssRules)) {
-      if ("media" in rule) {
-        visit((rule as CSSMediaRule).cssRules, (rule as CSSMediaRule).media.mediaText);
-      } else if ("selectorText" in rule) {
-        const styleRule = rule as CSSStyleRule;
+      if (isMediaRule(rule)) {
+        visit(rule.cssRules, rule.media.mediaText);
+      } else if (isStyleRule(rule)) {
         rules.push({
           mediaText,
-          selectorText: styleRule.selectorText,
-          declarations: styleRule.style.cssText,
+          selectorText: rule.selectorText,
+          declarations: rule.style.cssText,
         });
       }
     }
@@ -68,7 +71,7 @@ describe("Popup layout beside the consent banner", () => {
       </Popup>
     );
     const dialog = screen.getByRole("dialog");
-    const overlay = dialog.parentElement as HTMLElement;
+    const overlay = requireHtmlElement(dialog.parentElement);
 
     expect(matchesPhoneRule(overlay, "padding-bottom: 50vh")).toBe(false);
     expect(matchesPhoneRule(dialog, "max-height: calc(50dvh - 2.4rem)")).toBe(false);

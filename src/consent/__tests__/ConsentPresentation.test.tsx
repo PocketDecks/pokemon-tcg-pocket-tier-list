@@ -181,11 +181,11 @@ describe("ConsentProvider presentation", () => {
     ["fr", "fr"],
     ["zh-CN", "zh"],
     ["zh-TW", "en"],
-  ])("shows c15t copy for app language %s as %s", async (appLanguage, consentLanguage) => {
+  ] as const)("shows c15t copy for app language %s as %s", async (appLanguage, consentLanguage) => {
     await renderWithLanguage(appLanguage, null);
 
     await waitFor(() => {
-      expect(screen.getByText(baseTranslations[consentLanguage as "en"].cookieBanner.title)).toBeInTheDocument();
+      expect(screen.getByText(baseTranslations[consentLanguage].cookieBanner.title)).toBeInTheDocument();
     });
   });
 

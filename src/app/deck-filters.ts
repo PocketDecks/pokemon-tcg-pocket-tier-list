@@ -1,4 +1,4 @@
-import { CARDS_BY_ID, attackCostsOf } from "./cards-api";
+import { CARDS_BY_ID, attackCostsOf, requireCard } from "./cards-api";
 import type { CardType } from "./cards-api";
 import { parseDeckListRef } from "./card-ref";
 
@@ -18,7 +18,7 @@ export const findUnresolvedCardIds = (cards: string[]): string[] =>
 
 /** Only for lists that passed findUnresolvedCardIds. */
 const cardOf = (card: string): CardType =>
-  CARDS_BY_ID.get(cardToId(card)) as CardType;
+  requireCard(cardToId(card));
 
 /** A card is capped at 2 copies, less whatever the user is missing. */
 export const isAffordable = (

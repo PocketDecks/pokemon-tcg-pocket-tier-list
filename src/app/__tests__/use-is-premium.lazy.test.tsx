@@ -4,6 +4,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import useIsPremium from "../use-is-premium";
 import { EntitlementProvider } from "../../contexts/EntitlementContext";
 import { useAuth } from "../../contexts/AuthContext";
+import { testAuthValue } from "../../test-utils/auth";
 
 const loaded = vi.hoisted(() => ({ firestore: false }));
 
@@ -36,7 +37,7 @@ afterEach(() => {
 
 describe("Firestore code loading", () => {
   it("does not load Firestore for a signed-out visitor", async () => {
-    (useAuth as ReturnType<typeof vi.fn>).mockReturnValue({ user: null, loading: false });
+    vi.mocked(useAuth).mockReturnValue(testAuthValue({ user: null, loading: false }));
     render(
       <QueryClientProvider client={new QueryClient()}>
         <EntitlementProvider>
@@ -49,7 +50,7 @@ describe("Firestore code loading", () => {
   });
 
   it("loads Firestore only once a user is signed in", async () => {
-    (useAuth as ReturnType<typeof vi.fn>).mockReturnValue({ user: { uid: "u1" }, loading: false });
+    vi.mocked(useAuth).mockReturnValue(testAuthValue({ user: { uid: "u1" }, loading: false }));
     render(
       <QueryClientProvider client={new QueryClient()}>
         <EntitlementProvider>

@@ -9,6 +9,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import Premium from "../Premium";
 import en from "../../locales/en_translation.json";
 import { useAuth } from "../../contexts/AuthContext";
+import { testUser } from "../../test-utils/auth";
 
 const firestore = vi.hoisted(() => ({
   getDoc: vi.fn(),
@@ -44,7 +45,7 @@ const granted = (expiresAt = Date.now() + DAY) => ({
 let client: QueryClient;
 
 const fakeUser = (email: string | null): NonNullable<ReturnType<typeof useAuth>["user"]> =>
-  ({ uid: "user-1", email } as NonNullable<ReturnType<typeof useAuth>["user"]>);
+  testUser({ uid: "user-1", email });
 
 beforeEach(() => {
   client = new QueryClient({ defaultOptions: { queries: { retry: false } } });

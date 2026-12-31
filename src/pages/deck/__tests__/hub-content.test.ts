@@ -37,11 +37,55 @@ const record = (overrides: Partial<HubVariantRecord> & { variant: string }): Hub
   ...overrides,
 });
 
-const deck = (name: string, cardIds: string[]) =>
-  ({
+const deck = (name: string, cardIds: string[]): FullDeckType => ({
+  id: name,
+  name,
+  lists: [],
+  bestList: {
+    cards: cardIds.map((id) => ({
+      id,
+      name: id,
+      rarity: "Common",
+      pack: "Pack",
+      type: "Basic",
+      supertype: "Pokemon",
+      health: 100,
+      stage: "Basic",
+      image: "/card.png",
+      ex: false,
+      set: "A1",
+      deckBuilderNr: 1,
+    })),
+    score: 0,
+    strength: 0,
+    energyIds: [],
+    deckCode: null,
+  },
+  score: 0,
+  strength: 0,
+  expectedWinRate: 0,
+  fieldCoverage: 0,
+  powerScore: null,
+  freqScore: 0,
+  metaScore: null,
+  popularity: 0,
+  percentOfGames: 0,
+  iconPrimary: {
+    id: name,
     name,
-    bestList: { cards: cardIds.map((id) => ({ id })) },
-  }) as FullDeckType;
+    rarity: "Common",
+    pack: "Pack",
+    type: "Basic",
+    supertype: "Pokemon",
+    health: 100,
+    stage: "Basic",
+    image: "/card.png",
+    ex: false,
+    set: "A1",
+    deckBuilderNr: 1,
+  },
+  iconSecondary: null,
+});
 
 describe("parseCardEntry", () => {
   it("splits a count and card id", () => {

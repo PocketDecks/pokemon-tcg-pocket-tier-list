@@ -17,6 +17,7 @@ import { loadPremiumCode } from "../premium-code";
 import { queryClient } from "../query-client";
 import { premiumCodeKey } from "../query-keys";
 import { extractCode } from "../../../workers/kofi/src/codes";
+import { requireUint8Array } from "../../test-utils/crypto";
 
 const stored = (id: string) => ({ docs: [{ id }] });
 const permissionDenied = () => Object.assign(new Error("denied"), { code: "permission-denied" });
@@ -26,7 +27,7 @@ beforeEach(() => {
   firestore.getDocs.mockResolvedValue({ docs: [] });
   firestore.setDoc.mockResolvedValue(undefined);
   vi.spyOn(crypto, "getRandomValues").mockImplementation((bytes) => {
-    (bytes as Uint8Array).fill(0);
+    requireUint8Array(bytes).fill(0);
     return bytes;
   });
 });
@@ -69,7 +70,7 @@ describe("loadPremiumCode", () => {
   it("retries a create collision with a fresh code", async () => {
     let call = 0;
     vi.spyOn(crypto, "getRandomValues").mockImplementation((bytes) => {
-      (bytes as Uint8Array).fill(call++ === 0 ? 0 : 1);
+      requireUint8Array(bytes).fill(call++ === 0 ? 0 : 1);
       return bytes;
     });
     firestore.setDoc.mockRejectedValueOnce(permissionDenied());
@@ -94,9 +95,11 @@ describe("loadPremiumCode", () => {
   });
 
   it("deduplicates simultaneous loads per user and isolates users", async () => {
-    firestore.getDocs.mockImplementation(async (reference: unknown[]) => ({
-      docs: [{ id: (reference[1] as string[])[2] === "user-1" ? "PD-AAAAAA" : "PD-BBBBBB" }],
-    }));
+    firestore.getDocs.mockImplementation(async (reference: unknown[]) => {
+      const criteria = reference[1];
+      const uid: unknown = Array.isArray(criteria) ? criteria[2] : undefined;
+      return { docs: [{ id: uid === "user-1" ? "PD-AAAAAA" : "PD-BBBBBB" }] };
+    });
 
     await expect(Promise.all([loadPremiumCode("user-1"), loadPremiumCode("user-1")])).resolves.toEqual([
       "PD-AAAAAA",

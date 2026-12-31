@@ -48,26 +48,37 @@ const stubGpc = (value: boolean) => {
 };
 
 const restoreGpc = () => {
-  delete (window.navigator as { globalPrivacyControl?: boolean }).globalPrivacyControl;
+  Reflect.deleteProperty(window.navigator, "globalPrivacyControl");
 };
 
 const gpcMatrix = [false, true].flatMap((gpc) => rows.map((row) => ({ ...row, gpc })));
 
+const isDataLayerEntry = (value: unknown): value is DataLayerEntry =>
+  typeof value === "object" && value !== null && "length" in value && typeof value.length === "number";
+
 const dataLayer = (): DataLayerEntry[] =>
-  (window.dataLayer ?? []) as DataLayerEntry[];
+  (window.dataLayer ?? []).filter(isDataLayerEntry);
 
 const consentCommands = (): unknown[][] =>
   dataLayer()
     .map((entry) => Array.from(entry))
     .filter((entry) => entry[0] === "consent");
 
+const recordOf = (value: unknown): Record<string, string> | undefined => {
+  if (typeof value !== "object" || value === null) return undefined;
+  const record: Record<string, string> = {};
+  for (const [key, item] of Object.entries(value)) {
+    if (typeof item !== "string") return undefined;
+    record[key] = item;
+  }
+  return record;
+};
+
 const lastConsentParams = (): Record<string, string> | undefined =>
-  consentCommands().at(-1)?.[2] as Record<string, string> | undefined;
+  recordOf(consentCommands().at(-1)?.[2]);
 
 const firstDefaultParams = (): Record<string, string> | undefined =>
-  consentCommands().find((entry) => entry[1] === "default")?.[2] as
-    | Record<string, string>
-    | undefined;
+  recordOf(consentCommands().find((entry) => entry[1] === "default")?.[2]);
 
 const loadProvider = async () => {
   vi.resetModules();
@@ -270,8 +281,13 @@ const APP_FONT_FAMILY =
 
 const mediaListeners: ((event: MediaQueryListEvent) => void)[] = [];
 
-const slotStyle = (value: unknown): ClassNameStyle =>
-  value as ClassNameStyle;
+const isClassNameStyle = (value: unknown): value is ClassNameStyle =>
+  typeof value === "object" && value !== null;
+
+const slotStyle = (value: unknown): ClassNameStyle => {
+  if (!isClassNameStyle(value)) throw new Error("Expected a slot style");
+  return value;
+};
 
 const themeStyleElement = (): string =>
   document.getElementById("c15t-theme")?.innerHTML ?? "";

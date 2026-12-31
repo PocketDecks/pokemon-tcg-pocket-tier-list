@@ -20,11 +20,43 @@ const asCards = (rows: [number, string][]): CaseCard[] =>
     attacks: { "1": { cost: letters || null } },
   }));
 
+interface EnergyCase {
+  pokemon: [number, string][];
+  expected: number[];
+}
+
+const parseCase = (value: unknown): EnergyCase => {
+  if (typeof value !== "object" || value === null || !("pokemon" in value) || !("expected" in value)) {
+    throw new Error("Energy inference case has an invalid shape");
+  }
+  if (!Array.isArray(value.pokemon) || !Array.isArray(value.expected)) {
+    throw new Error("Energy inference case has invalid lists");
+  }
+  const pokemon: [number, string][] = [];
+  const rows: unknown[] = value.pokemon;
+  for (const row of rows) {
+    if (!Array.isArray(row)) throw new Error("Energy inference case has an invalid card row");
+    const pair: unknown[] = row;
+    const [nr, letters] = pair;
+    if (typeof nr !== "number" || typeof letters !== "string") {
+      throw new Error("Energy inference case has an invalid card pair");
+    }
+    pokemon.push([nr, letters]);
+  }
+  const expected: number[] = [];
+  const ids: unknown[] = value.expected;
+  for (const id of ids) {
+    if (typeof id !== "number") throw new Error("Energy inference case has an invalid energy id");
+    expected.push(id);
+  }
+  return { pokemon, expected };
+};
+
 describe("inferEnergyIds", () => {
   it.each(Object.entries(cases))(
     "matches the recorded outcome for %s",
     (_slug, raw) => {
-      const testCase = raw as { pokemon: [number, string][]; expected: number[] };
+      const testCase = parseCase(raw);
       expect(inferEnergyIds(asCards(testCase.pokemon))).toEqual(testCase.expected);
     }
   );

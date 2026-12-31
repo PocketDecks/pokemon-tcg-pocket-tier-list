@@ -1,6 +1,7 @@
 import styled from "styled-components";
 import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import NavIcon from "./NavIcon";
+import { isNode } from "./dom-guards";
 
 const VIEWPORT_MARGIN = 12;
 const GAP = 8;
@@ -85,7 +86,8 @@ const Tooltip = ({ text, ariaLabel }: Props) => {
     if (!open) return;
     const close = () => setOpen(false);
     const onPointerDown = (event: PointerEvent) => {
-      if (!triggerRef.current?.contains(event.target as Node)) close();
+      const target = isNode(event.target) ? event.target : null;
+      if (!triggerRef.current?.contains(target)) close();
     };
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") close();

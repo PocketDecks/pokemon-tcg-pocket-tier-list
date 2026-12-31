@@ -4,6 +4,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import useIsPremium from "../use-is-premium";
 import { EntitlementProvider } from "../../contexts/EntitlementContext";
 import { useAuth } from "../../contexts/AuthContext";
+import { testAuthValue } from "../../test-utils/auth";
 import { queryClientOptions } from "../../App";
 
 const firestore = vi.hoisted(() => ({
@@ -22,7 +23,7 @@ vi.mock("../../config/firebase", () => ({
   default: { name: "app" },
 }));
 
-const mockAuth = useAuth as ReturnType<typeof vi.fn>;
+const mockAuth = vi.mocked(useAuth);
 
 const DAY = 24 * 60 * 60 * 1000;
 
@@ -54,7 +55,7 @@ beforeEach(() => {
       queries: { ...queryClientOptions.defaultOptions.queries, retry: false },
     },
   });
-  mockAuth.mockReturnValue({ user: { uid: "u1" }, loading: false });
+  mockAuth.mockReturnValue(testAuthValue({ user: { uid: "u1" }, loading: false }));
   firestore.getDoc.mockResolvedValue(entitlement(null));
   vi.spyOn(console, "error").mockImplementation(() => {});
 });
@@ -153,14 +154,14 @@ describe("deduplication", () => {
 
 describe("signed-out and loading states", () => {
   it("returns false for a signed-out user without reading Firestore", async () => {
-    mockAuth.mockReturnValue({ user: null, loading: false });
+    mockAuth.mockReturnValue(testAuthValue({ user: null, loading: false }));
     renderProbe();
     await screen.findByText("false");
     expect(firestore.getDoc).not.toHaveBeenCalled();
   });
 
   it("returns null while auth is loading without reading Firestore", () => {
-    mockAuth.mockReturnValue({ user: null, loading: true });
+    mockAuth.mockReturnValue(testAuthValue({ user: null, loading: true }));
     renderProbe();
     expect(screen.getByText("pending")).toBeInTheDocument();
     expect(firestore.getDoc).not.toHaveBeenCalled();

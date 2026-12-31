@@ -4,6 +4,7 @@ import userEvent from "@testing-library/user-event";
 import { useState } from "react";
 import Popup from "../Popup";
 import { heldInertCount, openPopupCount } from "../popup-state";
+import { requireHtmlElement } from "../../test-utils/dom";
 
 interface Copy {
   [key: string]: string;
@@ -203,7 +204,7 @@ describe("Popup keyboard accessibility", () => {
 
     const dialog = await openPanel(user);
 
-    expect(dialog).toContainElement(document.activeElement as HTMLElement);
+    expect(dialog).toContainElement(requireHtmlElement(document.activeElement));
     expect(screen.getByRole("button", { name: "Close panel" })).toHaveFocus();
   });
 
@@ -246,7 +247,7 @@ describe("Popup keyboard accessibility", () => {
     outside.focus();
 
     expect(screen.getByRole("dialog", { name: "Panel title" })).toContainElement(
-      document.activeElement as HTMLElement
+      requireHtmlElement(document.activeElement)
     );
     outside.remove();
   });
@@ -608,7 +609,7 @@ describe("Popup keyboard accessibility", () => {
     fireEvent.click(dialog);
     expect(screen.getByRole("dialog")).toBeInTheDocument();
 
-    fireEvent.click(dialog.parentElement as HTMLElement);
+    fireEvent.click(requireHtmlElement(dialog.parentElement));
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
   });
 
@@ -766,7 +767,7 @@ describe("Popup keyboard accessibility", () => {
     );
 
     await openPanel(user);
-    (document.activeElement as HTMLElement).blur();
+    requireHtmlElement(document.activeElement).blur();
     fireEvent.keyDown(document.body, { key: "Escape" });
 
     expect(screen.queryByRole("dialog", { name: "Panel title" })).not.toBeInTheDocument();
@@ -787,7 +788,7 @@ describe("Popup keyboard accessibility", () => {
     for (let round = 0; round < 2; round += 1) {
       await user.click(trigger);
       expect(screen.getByRole("dialog", { name: "Panel title" })).toContainElement(
-        document.activeElement as HTMLElement
+        requireHtmlElement(document.activeElement)
       );
       await user.keyboard("{Escape}");
 

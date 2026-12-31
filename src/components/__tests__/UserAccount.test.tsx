@@ -7,6 +7,7 @@ import { useAuth } from "../../contexts/AuthContext";
 import useIsPremium, { usePremiumExpiry } from "../../app/use-is-premium";
 import { loadPremiumCode } from "../../app/premium-code";
 import { withQueryClient } from "../../test-utils/with-query-client";
+import { testUser } from "../../test-utils/auth";
 
 interface Copy {
   [key: string]: string;
@@ -64,17 +65,15 @@ const accountTree = () =>
     </MemoryRouter>
   );
 
-type AuthUserFields = Pick<NonNullable<ReturnType<typeof useAuth>["user"]>, "uid" | "displayName" | "email" | "photoURL">;
-
-const signedInUser: AuthUserFields = {
+const signedInUser = testUser({
   uid: "user-1",
   displayName: "Ada Lovelace",
   email: "ada@example.com",
   photoURL: null,
-};
+});
 
-const authValue = (user: AuthUserFields | null, signInFailed = false): ReturnType<typeof useAuth> => ({
-  user: user as ReturnType<typeof useAuth>["user"],
+const authValue = (user: ReturnType<typeof useAuth>["user"], signInFailed = false): ReturnType<typeof useAuth> => ({
+  user,
   loading: false,
   signInFailed,
   signOut: vi.fn(),

@@ -48,7 +48,7 @@ const renderHub = (window: "20d" | "30d") => {
   selected.window = window;
   vi.stubGlobal(
     "fetch",
-    vi.fn(() => Promise.resolve({ ok: false, status: 404, statusText: "Not Found" } as Response))
+    vi.fn(() => Promise.resolve(new Response(null, { status: 404, statusText: "Not Found" })))
   );
   return render(
     <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>

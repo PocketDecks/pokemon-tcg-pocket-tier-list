@@ -6,6 +6,7 @@ import { useMarkContentReady } from "../../../ads/ContentReadyContext";
 import type { CardType } from "../../../app/cards-api";
 import type { PipelineMatchupData } from "../../../types/pipeline-data";
 import { queryClient } from "../../../app/query-client";
+import { requireElement, requireHtmlElement } from "../../../test-utils/dom";
 
 const i18nReady = vi.hoisted(async () => {
   const i18next = (await import("i18next")).default;
@@ -220,18 +221,15 @@ describe("ComparePage", () => {
     expect(screen.getByRole("heading", { name: "Only in Charizard ex / Pidgeot" })).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "In both decks" })).toBeInTheDocument();
 
-    const onlyA = screen.getByRole("heading", { name: "Only in Altaria / Espeon" }).parentElement;
-    const onlyB = screen.getByRole("heading", { name: "Only in Charizard ex / Pidgeot" }).parentElement;
-    const shared = screen.getByRole("heading", { name: "In both decks" }).parentElement;
-    expect(onlyA).not.toBeNull();
-    expect(onlyB).not.toBeNull();
-    expect(shared).not.toBeNull();
+    const onlyA = requireHtmlElement(screen.getByRole("heading", { name: "Only in Altaria / Espeon" }).parentElement);
+    const onlyB = requireHtmlElement(screen.getByRole("heading", { name: "Only in Charizard ex / Pidgeot" }).parentElement);
+    const shared = requireHtmlElement(screen.getByRole("heading", { name: "In both decks" }).parentElement);
 
-    expect(within(onlyA as HTMLElement).getByText("Altaria")).toBeInTheDocument();
-    expect(within(onlyA as HTMLElement).queryByText("Potion")).toBeNull();
-    expect(within(onlyB as HTMLElement).getByText("Sabrina")).toBeInTheDocument();
-    expect(within(shared as HTMLElement).getByText("Potion")).toBeInTheDocument();
-    expect(within(shared as HTMLElement).getByText("1× / 1×")).toBeInTheDocument();
+    expect(within(onlyA).getByText("Altaria")).toBeInTheDocument();
+    expect(within(onlyA).queryByText("Potion")).toBeNull();
+    expect(within(onlyB).getByText("Sabrina")).toBeInTheDocument();
+    expect(within(shared).getByText("Potion")).toBeInTheDocument();
+    expect(within(shared).getByText("1× / 1×")).toBeInTheDocument();
   });
 
   it("reads the decks named in the query string", () => {
@@ -272,12 +270,11 @@ describe("ComparePage", () => {
 
     renderPage();
 
-    const section = screen.getByRole("heading", { name: "Head to head" }).parentElement;
-    expect(section).not.toBeNull();
-    expect(within(section as HTMLElement).getByText("63%")).toBeInTheDocument();
-    expect(within(section as HTMLElement).getByText("38%")).toBeInTheDocument();
-    expect(within(section as HTMLElement).getAllByText("(48)")).toHaveLength(2);
-    expect(within(section as HTMLElement).getAllByText("48 games")).toHaveLength(2);
+    const section = requireHtmlElement(screen.getByRole("heading", { name: "Head to head" }).parentElement);
+    expect(within(section).getByText("63%")).toBeInTheDocument();
+    expect(within(section).getByText("38%")).toBeInTheDocument();
+    expect(within(section).getAllByText("(48)")).toHaveLength(2);
+    expect(within(section).getAllByText("48 games")).toHaveLength(2);
     expect(screen.getByRole("cell", { name: "55%" })).toBeInTheDocument();
     expect(screen.getByRole("cell", { name: "51%" })).toBeInTheDocument();
   });
@@ -302,9 +299,8 @@ describe("ComparePage", () => {
 
     renderPage();
 
-    const section = screen.getByRole("heading", { name: "Matchups" }).parentElement;
-    expect(section).not.toBeNull();
-    const row = within(section as HTMLElement).getByRole("row", { name: /Suicune/ });
+    const section = requireHtmlElement(screen.getByRole("heading", { name: "Matchups" }).parentElement);
+    const row = within(section).getByRole("row", { name: /Suicune/ });
     expect(within(row).getByText("8.0%")).toBeInTheDocument();
     expect(within(row).getByText("60%")).toBeInTheDocument();
     expect(within(row).getByText("35%")).toBeInTheDocument();
@@ -401,8 +397,8 @@ describe("ComparePage", () => {
 
     renderPage(`/compare?a=${encodeURIComponent(HIDDEN_DECK_ID)}&b=charizard-pidgeot`);
 
-    const row = screen.getByRole("rowheader", { name: "Rank" }).closest("tr");
-    expect(within(row as HTMLElement).getAllByRole("cell").map((cell) => cell.textContent)).toEqual([
+    const row = requireElement(screen.getByRole("rowheader", { name: "Rank" }).closest("tr"));
+    expect(within(row).getAllByRole("cell").map((cell) => cell.textContent)).toEqual([
       "2",
       "n/a",
     ]);

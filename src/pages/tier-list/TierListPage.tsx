@@ -243,9 +243,10 @@ const TierListPage = () => {
           <Dropdown
             aria-label={t("filter.pokemonTypeMode")}
             value={pokemonTypeMode}
-            onChange={(e: ChangeEvent<HTMLSelectElement>) =>
-              setPokemonTypeMode(e.target.value as "include" | "exclude")
-            }
+            onChange={(e: ChangeEvent<HTMLSelectElement>) => {
+              const mode = e.target.value;
+              if (mode === "include" || mode === "exclude") setPokemonTypeMode(mode);
+            }}
           >
             <option value="include">{t("filter.includeType")}</option>
             <option value="exclude">{t("filter.excludeType")}</option>
@@ -300,7 +301,10 @@ const TierListPage = () => {
             {t("filter.sortBy")}
             <DeckAmountSelect
               value={sortBy}
-              onChange={(e: React.ChangeEvent<HTMLSelectElement>) => setSortBy(e.target.value as SortBy)}
+              onChange={(e: React.ChangeEvent<HTMLSelectElement>) => {
+                const next = Object.values(SortBy).find((option) => option === e.target.value);
+                if (next !== undefined) setSortBy(next);
+              }}
             >
               {[SortBy.POWER, SortBy.META, SortBy.SCORE, SortBy.POPULARITY, SortBy.STRENGTH].map(
                 (sortByOption) => (

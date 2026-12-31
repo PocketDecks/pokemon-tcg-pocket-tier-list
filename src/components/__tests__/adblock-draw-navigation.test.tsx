@@ -9,6 +9,7 @@
 import { lazy, Suspense } from "react";
 import type { ComponentType } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { requireUint32Array } from "../../test-utils/crypto";
 import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { MemoryRouter, Route, Routes, Link } from "react-router";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
@@ -110,7 +111,7 @@ const randomCalls: number[] = [];
 beforeEach(() => {
   deckPayload.loadPremiumArtefact.mockReset();
   vi.spyOn(globalThis.crypto, "getRandomValues").mockImplementation((array) => {
-    const view = array as Uint32Array;
+    const view = requireUint32Array(array);
     // each draw differs from the last, so a cached draw cannot pass for a fresh one
     const index = randomCalls.length;
     const pairs = [

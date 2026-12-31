@@ -45,7 +45,7 @@ describe("getSortValue", () => {
   });
 
   it("returns 0 for an unrecognised sort option", () => {
-    expect(getSortValue(buildDeck({}), "nonsense" as SortBy)).toBe(0);
+    expect(getSortValue(buildDeck({}), "nonsense")).toBe(0);
   });
 });
 

@@ -173,9 +173,11 @@ describe("DeckCard", () => {
   it("clears responsive sources on primary and secondary fallback", () => {
     const secondary = pairDeck.iconSecondary;
     if (!secondary) throw new Error("missing secondary icon");
+    const primary = pairDeck.iconPrimary;
+    if (!primary) throw new Error("missing primary icon");
     const remoteDeck: FullDeckType = {
       ...pairDeck,
-      iconPrimary: { ...pairDeck.iconPrimary, name: "Primary", image: remoteImage },
+      iconPrimary: { ...primary, name: "Primary", image: remoteImage },
       iconSecondary: { ...secondary, name: "Secondary", image: remoteImage },
     };
     render(
@@ -418,7 +420,7 @@ describe("DeckCard guide badge", () => {
     await user.tab();
     // the next stop has left the whole tile: neither the secondary art nor the
     // sign may catch it
-    expect(tile.contains(document.activeElement as Node)).toBe(false);
+    expect(tile.contains(document.activeElement)).toBe(false);
   });
 
   it("shows no guide sign without a guide label and adds no tab stop", () => {

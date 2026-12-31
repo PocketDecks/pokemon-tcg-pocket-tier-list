@@ -8,6 +8,7 @@ import { AuthContext } from "../../contexts/AuthContext";
 import { EntitlementContext } from "../../contexts/entitlement-state";
 import { MetaWindowProvider } from "../../contexts/MetaWindowContext";
 import { cardScoresKey } from "../query-keys";
+import { testUser } from "../../test-utils/auth";
 
 const rows = [
   { name: "1 b4a 001", score: 9, popularity: 0.1 },
@@ -22,7 +23,7 @@ const wrapperFor = (status: "loading" | "free" | "supporter", uid: string | null
       <QueryClientProvider client={queryClient}>
         <AuthContext.Provider
           value={{
-            user: uid === null ? null : ({ uid } as never),
+            user: uid === null ? null : testUser({ uid }),
             loading: false,
             signInFailed: false,
             signInWithGoogle: async () => {},

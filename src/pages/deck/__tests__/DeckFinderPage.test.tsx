@@ -12,6 +12,7 @@ import { AuthContext } from "../../../contexts/AuthContext";
 import { EntitlementContext } from "../../../contexts/entitlement-state";
 import i18n from "../../../i18n";
 import rawCards from "../../../app/__fixtures__/cards.json";
+import { testUser } from "../../../test-utils/auth";
 
 vi.mock("../../../app/use-is-premium", () => ({
   __esModule: true,
@@ -94,7 +95,7 @@ const renderFinder = (entry = "/deck") =>
     <QueryClientProvider
       client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}
     >
-      <AuthContext.Provider value={{ user: finderAuth.value.user as never, loading: false, signInFailed: false, signInWithGoogle: finderAuth.value.signInWithGoogle, signOut: async () => {} }}>
+      <AuthContext.Provider value={{ user: finderAuth.value.user ? testUser({ uid: finderAuth.value.user.uid }) : null, loading: false, signInFailed: false, signInWithGoogle: finderAuth.value.signInWithGoogle, signOut: async () => {} }}>
         <EntitlementContext.Provider value={{ status: "free", expiresAt: null }}>
       <UIProvider>
         <MissingContextProvider>

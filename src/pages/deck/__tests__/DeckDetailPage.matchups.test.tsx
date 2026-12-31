@@ -10,6 +10,7 @@ import i18n from "../../../i18n";
 import { ContentReadyProvider } from "../../../ads/ContentReadyContext";
 import FilterContextProvider from "../../../components/FilterContext";
 import { UIProvider } from "../../../contexts/UIContext";
+import { isHtmlElement } from "../../../components/dom-guards";
 import { MetaWindowProvider } from "../../../contexts/MetaWindowContext";
 import rawCards from "../../../app/__fixtures__/cards.json";
 import { PilotGuideProvider } from "../../../app/pilot-guide-store";
@@ -221,12 +222,13 @@ describe("DeckDetailPage matchups", () => {
       expect(isInaccessible(description)).toBe(false);
     }
     const visibleCounts = [...document.querySelectorAll("[aria-hidden='true']")].filter(
-      (node) => /^\(\d+\)$/.test(node.textContent || "")
+      (node): node is HTMLElement =>
+        isHtmlElement(node) && /^\(\d+\)$/.test(node.textContent || "")
     );
     expect(visibleCounts.length).toBeGreaterThanOrEqual(2);
     for (const count of visibleCounts) {
-      expect(count as HTMLElement).toBeVisible();
-      expect(isInaccessible(count as HTMLElement)).toBe(true);
+      expect(count).toBeVisible();
+      expect(isInaccessible(count)).toBe(true);
     }
     const numericLabels = [...document.querySelectorAll("[aria-label]")].filter((node) =>
       /^\d+$/.test(node.getAttribute("aria-label") || "")

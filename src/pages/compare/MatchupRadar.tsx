@@ -45,6 +45,24 @@ export const radarOuterRadius = (width: number, height: number): number => {
 export const radarReferenceRadius = (width: number, height: number): number =>
   radarOuterRadius(width, height) * 0.5;
 
+const isRadarPoint = (value: unknown): value is RadarPoint =>
+  typeof value === "object" &&
+  value !== null &&
+  "label" in value &&
+  typeof value.label === "string" &&
+  "opponent" in value &&
+  typeof value.opponent === "string" &&
+  "a" in value &&
+  typeof value.a === "number" &&
+  "b" in value &&
+  typeof value.b === "number" &&
+  "aGames" in value &&
+  typeof value.aGames === "number" &&
+  "bGames" in value &&
+  typeof value.bGames === "number" &&
+  "share" in value &&
+  (value.share === null || typeof value.share === "string");
+
 const ChartFrame = styled.div`
   position: relative;
   width: 100%;
@@ -130,8 +148,8 @@ const MatchupRadar = ({ points, nameA, nameB, colors, shareLabel, gamesLabel, vs
   const { first, second } = colors;
 
   const renderTooltip = ({ active, payload }: TooltipContentProps) => {
-    const point = payload?.[0]?.payload as RadarPoint | undefined;
-    if (!active || point === undefined) return null;
+    const point: unknown = payload?.[0]?.payload;
+    if (!active || !isRadarPoint(point)) return null;
     return (
       <TooltipCard>
         <TooltipTitle>{point.opponent}</TooltipTitle>

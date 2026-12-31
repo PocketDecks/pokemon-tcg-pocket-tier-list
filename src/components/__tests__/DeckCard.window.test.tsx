@@ -35,14 +35,23 @@ const bestList: FullDeckType["bestList"] = {
   deckCode: null,
 };
 
-const deck = {
+const deck: FullDeckType = {
   id: "deck-1",
   name: "Test Deck",
   lists: emptyLists,
   bestList,
+  score: 0,
+  popularity: 0,
+  strength: 0,
+  expectedWinRate: 0,
+  fieldCoverage: 0,
+  powerScore: null,
+  freqScore: 0,
+  metaScore: null,
+  percentOfGames: 0,
   iconPrimary: card,
   iconSecondary: { ...card, id: "card-2", name: "Card Two" },
-} as FullDeckType;
+};
 
 const renderCard = (window: typeof selected.window, path = "/tier-list", linkTo?: string) => {
   selected.window = window;

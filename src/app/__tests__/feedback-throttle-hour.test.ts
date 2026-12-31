@@ -18,7 +18,9 @@ describe("feedback throttle hour", () => {
     if (!match) throw new Error("firestore.rules has no throttle duration");
 
     const [, amount, unit] = match;
-    const ruleMs = Number(amount) * UNIT_MS[unit as keyof typeof UNIT_MS];
+    const unitMs = Object.entries(UNIT_MS).find(([key]) => key === unit)?.[1];
+    if (unitMs === undefined) throw new Error(`firestore.rules has an unknown throttle unit: ${unit}`);
+    const ruleMs = Number(amount) * unitMs;
     expect(ruleMs).toBe(FEEDBACK_THROTTLE_MS);
   });
 });

@@ -10,9 +10,8 @@ import { describe, expect, it } from "vitest";
 import { parseBestDecks } from "../deck-payload";
 import { publicLeaderDeck } from "../../ads/public-leader";
 import { rankedDecks } from "../ranked-deck";
-import type { PipelinePartialDeck } from "../../types/pipeline-data";
 
-const deck = (name: string, powerScore: unknown): PipelinePartialDeck => ({
+const deck = (name: string, powerScore: unknown) => ({
   name,
   lists: [{ cards: ["2:c1-010"], score: 1, strength: 1 }],
   popularity: 10,
@@ -20,12 +19,12 @@ const deck = (name: string, powerScore: unknown): PipelinePartialDeck => ({
   score: 0.5,
   expectedWinRate: 0.5,
   fieldCoverage: 1,
-  powerScore: powerScore as number | null,
+  powerScore,
   freqScore: 10,
   metaScore: null,
 });
 
-const feed = (rows: PipelinePartialDeck[]) => parseBestDecks(rows, "best-decks.json");
+const feed = (rows: unknown) => parseBestDecks(rows, "best-decks.json");
 
 describe("malformed Power scores cannot become the shiny CTA destination", () => {
   it("normalises a missing field, a numeric string and Infinity to unranked", () => {

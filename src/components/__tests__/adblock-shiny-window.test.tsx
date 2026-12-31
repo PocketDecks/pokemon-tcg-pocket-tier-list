@@ -7,6 +7,7 @@
  */
 
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { requireUint32Array } from "../../test-utils/crypto";
 import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { MemoryRouter, Route, Routes, useLocation } from "react-router";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
@@ -115,7 +116,7 @@ beforeEach(async () => {
   payload.fetchBestDecks.mockImplementation((window: WindowId) => Promise.resolve(feed(window)));
   randomCalls.length = 0;
   vi.spyOn(globalThis.crypto, "getRandomValues").mockImplementation((array) => {
-    const view = array as Uint32Array;
+    const view = requireUint32Array(array);
     view.set([0]);
     randomCalls.push(0);
     return array;

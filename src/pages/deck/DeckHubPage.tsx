@@ -575,12 +575,12 @@ const HubPage = () => {
     decks === null ? "unknown" : liveVariants.length > 0 ? "live" : "retired";
   const records = hub?.variants ?? [];
   const datedExpansions = ALL_EXPANSIONS
-    .filter((expansion) => expansion.release_date && isListedExpansion(expansion))
-    .sort((a, b) => (a.release_date as string).localeCompare(b.release_date as string));
+    .filter((expansion) => Boolean(expansion.release_date) && isListedExpansion(expansion))
+    .sort((a, b) => (a.release_date ?? "").localeCompare(b.release_date ?? ""));
   const archiveEras = datedExpansions.map((expansion, index) => ({
     id: expansion.id,
     name: expansion.name,
-    start: expansion.release_date as string,
+    start: expansion.release_date ?? "",
     end: datedExpansions[index + 1]?.release_date ?? null,
   }));
   const erasWithRecords = new Set(

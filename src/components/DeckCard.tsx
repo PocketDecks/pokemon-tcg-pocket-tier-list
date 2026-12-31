@@ -226,6 +226,7 @@ const DeckCard = ({ deck, metaShare, metaShareLabel, guideLabel = null, linkTo, 
     const delta = metaShare?.delta ?? null;
     const trend = deltaTrend(delta);
     const name = deckDisplayName(deck);
+    const iconPrimary = deck.iconPrimary;
     const containerRef = useRef<HTMLDivElement>(null);
     const [anchor, setAnchor] = useState<DOMRect | null>(null);
 
@@ -272,17 +273,19 @@ const DeckCard = ({ deck, metaShare, metaShareLabel, guideLabel = null, linkTo, 
                 to={target}
                 aria-label={accessibleName}
             >
+                {iconPrimary && (
                 <DeckImage
-                    key={deckThumbUrl(deck.iconPrimary.id, THUMB_SIZES.large)}
+                    key={deckThumbUrl(iconPrimary.id, THUMB_SIZES.large)}
                     loading={lazy ? "lazy" : undefined}
-                    src={deckThumbUrl(deck.iconPrimary.id, THUMB_SIZES.large)}
-                    srcSet={`${deckThumbUrl(deck.iconPrimary.id, THUMB_SIZES.small)} ${THUMB_SIZES.small}w, ${deckThumbUrl(deck.iconPrimary.id, THUMB_SIZES.large)} ${THUMB_SIZES.large}w`}
+                    src={deckThumbUrl(iconPrimary.id, THUMB_SIZES.large)}
+                    srcSet={`${deckThumbUrl(iconPrimary.id, THUMB_SIZES.small)} ${THUMB_SIZES.small}w, ${deckThumbUrl(iconPrimary.id, THUMB_SIZES.large)} ${THUMB_SIZES.large}w`}
                     sizes={primarySizes}
-                    onError={onDeckThumbError(deck.iconPrimary.image)}
+                    onError={onDeckThumbError(iconPrimary.image)}
                     alt={name}
                     width={183}
                     height={183}
                 />
+                )}
                 {metaShare?.isNew ? (
                     <Badge $tone="new" title={metaShareLabel ?? "Meta share"}>
                         NEW

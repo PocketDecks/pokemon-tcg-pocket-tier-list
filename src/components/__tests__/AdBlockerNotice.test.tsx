@@ -54,7 +54,7 @@ beforeEach(async () => {
   vi.resetModules();
   ({ default: AdBlockerNotice } = await import("../AdBlockerNotice"));
   ({ default: useAdsStateMock } = await import("../../ads/useAdsState"));
-  fetchMock = vi.fn<typeof fetch>().mockResolvedValue({ type: "opaque" } as Response);
+  fetchMock = vi.fn<typeof fetch>().mockResolvedValue(new Response(null, { status: 200 }));
   vi.stubGlobal("fetch", fetchMock);
 });
 

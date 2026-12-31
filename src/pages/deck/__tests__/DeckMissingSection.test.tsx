@@ -8,6 +8,7 @@ import { render, screen, cleanup, waitFor, act } from "@testing-library/react";
 import { MemoryRouter } from "react-router";
 import MissingContextProvider, { MissingContext } from "../../../components/MissingContext";
 import DeckMissingSection from "../DeckMissingSection";
+import { requireElement } from "../../../test-utils/dom";
 import SwapCollectionTag, { addedCardAffordable } from "../SwapCollectionTag";
 import { resetAcquisitionCache, loadAcquisition } from "../../../app/acquisition-api";
 import i18n from "../../../i18n";
@@ -111,7 +112,7 @@ describe("deck missing section (T06)", () => {
     expect(nameDeclarations).not.toMatch(/max-height:/);
     expect(nameDeclarations).not.toMatch(/-webkit-line-clamp/);
     expect(nameDeclarations).not.toMatch(/overflow:\s*hidden/);
-    const labelDeclarations = rulesFor((name.parentElement as HTMLElement).className);
+    const labelDeclarations = rulesFor(requireElement(name.parentElement).className);
     expect(labelDeclarations).toContain("flex-wrap: wrap");
     expect(labelDeclarations).not.toMatch(/overflow:\s*hidden/);
   });

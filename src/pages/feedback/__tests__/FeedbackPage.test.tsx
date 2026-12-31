@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { MemoryRouter } from "react-router";
 import FeedbackPage from "../FeedbackPage";
+import { isInputElement } from "../../../test-utils/dom";
 
 const auth = vi.hoisted(() => ({
   user: null as null | { uid: string; email: string | null; displayName: string | null },
@@ -174,7 +175,9 @@ describe("FeedbackPage", () => {
   it("lists the categories with Something else last", () => {
     renderPage();
 
-    const radios = screen.getAllByRole("radio").map((radio) => (radio as HTMLInputElement).value);
+    const radios = screen.getAllByRole("radio").flatMap((radio) =>
+      isInputElement(radio) ? [radio.value] : []
+    );
     expect(radios).toEqual([
       "idea",
       "bug",

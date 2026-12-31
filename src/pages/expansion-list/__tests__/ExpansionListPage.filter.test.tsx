@@ -38,9 +38,17 @@ const scores = [
   { name: "1 b4a 001", score: 0.9, popularity: 0.5, count: 1 },
 ];
 
+const INCLUDE_MODE: "include" | "exclude" = "include";
+
 const filterWithExpansion = (expansion: string | null) => ({
   energy: null,
   setEnergy: () => {},
+  pokemonType: null,
+  setPokemonType: () => {},
+  pokemonTypeMode: INCLUDE_MODE,
+  setPokemonTypeMode: () => {},
+  builtOnEnergy: null,
+  setBuiltOnEnergy: () => {},
   includeEx: true,
   setIncludeEx: () => {},
   deckAmount: 30,
@@ -51,10 +59,12 @@ const filterWithExpansion = (expansion: string | null) => ({
   setExpansion: () => {},
   latestExpansionCards: null,
   setLatestExpansionCards: () => {},
+  resetTierListFilters: () => {},
 });
 
 const missingWith = (missing: string[]) => ({
   missing,
+  missingCounts: {},
   addMissing: () => {},
   canUndo: false,
   undoMissing: () => {},
@@ -66,8 +76,8 @@ const renderWithMarks = (path: string, marks: string[]) => {
   queryClient.setQueryData(["card-scores", "30d"], scores);
   return render(
     <QueryClientProvider client={queryClient}>
-      <FilterContext.Provider value={filterWithExpansion(null) as never}>
-        <MissingContext.Provider value={missingWith(marks) as never}>
+      <FilterContext.Provider value={filterWithExpansion(null)}>
+        <MissingContext.Provider value={missingWith(marks)}>
           <MemoryRouter initialEntries={[path]}>
             <ExpansionListPage />
           </MemoryRouter>
@@ -82,7 +92,7 @@ const renderWithFilter = (path: string, expansion: string | null) => {
   queryClient.setQueryData(["card-scores", "30d"], scores);
   return render(
     <QueryClientProvider client={queryClient}>
-      <FilterContext.Provider value={filterWithExpansion(expansion) as never}>
+      <FilterContext.Provider value={filterWithExpansion(expansion)}>
         <MemoryRouter initialEntries={[path]}>
           <ExpansionListPage />
         </MemoryRouter>

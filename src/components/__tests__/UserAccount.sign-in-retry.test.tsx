@@ -46,6 +46,7 @@ import { signInWithPopup } from "firebase/auth";
 import { AuthProvider } from "../../contexts/AuthContext";
 import UserAccount from "../UserAccount";
 import { withQueryClient } from "../../test-utils/with-query-client";
+import { testUser } from "../../test-utils/auth";
 
 const rejection = (code: string) => Object.assign(new Error(`Firebase: Error (${code}).`), { code });
 
@@ -83,7 +84,11 @@ describe("UserAccount sign-in retry", () => {
     expect(button).toHaveAttribute("aria-describedby", alert.id);
     expect(button).toHaveFocus();
 
-    vi.mocked(signInWithPopup).mockResolvedValueOnce({} as never);
+    vi.mocked(signInWithPopup).mockResolvedValueOnce({
+      user: testUser(),
+      providerId: "google.com",
+      operationType: "signIn",
+    });
     await user.click(button);
     expect(screen.queryByRole("alert")).not.toBeInTheDocument();
 

@@ -8,6 +8,7 @@ import useIsPremium, { usePremiumExpiry } from "../../../app/use-is-premium";
 import { useAuth } from "../../../contexts/AuthContext";
 import { KOFI_URL } from "../../../app/constants";
 import { withQueryClient } from "../../../test-utils/with-query-client";
+import { testAuthValue } from "../../../test-utils/auth";
 
 vi.mock("../../../ads/ContentReadyContext", () => ({
   __esModule: true,
@@ -21,7 +22,7 @@ vi.mock("../../../app/premium-code", () => ({ loadPremiumCode: vi.fn() }));
 vi.mock("../../../contexts/AuthContext", () => ({ useAuth: vi.fn() }));
 
 const authValue = (user: { uid: string; email: string | null } | null) =>
-  ({ user, loading: false, signInFailed: false, signInWithGoogle: vi.fn(), signOut: vi.fn() }) as ReturnType<typeof useAuth>;
+  testAuthValue({ user });
 
 const renderPage = () =>
   render(withQueryClient(<MemoryRouter><PremiumPage /></MemoryRouter>));

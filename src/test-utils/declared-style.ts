@@ -1,7 +1,9 @@
-const selectsElement = (rule: CSSRule, element: Element): boolean => {
-  if (!("selectorText" in rule)) return false;
+import { isStyleRule } from "./css-rules";
+
+const selectsElement = (rule: CSSRule, element: Element): rule is CSSStyleRule => {
+  if (!isStyleRule(rule)) return false;
   try {
-    return element.matches((rule as CSSStyleRule).selectorText);
+    return element.matches(rule.selectorText);
   } catch {
     return false;
   }
@@ -10,7 +12,7 @@ const selectsElement = (rule: CSSRule, element: Element): boolean => {
 export const declaredStyle = (element: Element, property: "height"): string =>
   Array.from(document.styleSheets)
     .flatMap((sheet) => Array.from(sheet.cssRules))
-    .filter((rule) => selectsElement(rule, element))
-    .map((rule) => (rule as CSSStyleRule).style[property])
+    .filter((rule): rule is CSSStyleRule => selectsElement(rule, element))
+    .map((rule) => rule.style[property])
     .filter(Boolean)
     .pop() ?? "";

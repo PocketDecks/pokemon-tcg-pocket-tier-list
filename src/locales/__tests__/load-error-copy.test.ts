@@ -4,7 +4,9 @@ import fr from "../fr_translation.json";
 import pt from "../pt_translation.json";
 
 const locales = import.meta.glob<{ loadError: Record<string, string> }>("../*_translation.json", { eager: true, import: "default" });
-const keys = Object.keys(en.loadError) as (keyof typeof en.loadError)[];
+const keys = Object.keys(en.loadError).filter(
+  (key): key is keyof typeof en.loadError => key in en.loadError
+);
 
 describe("load error translations", () => {
   it.each(Object.entries(locales).filter(([path]) => !path.endsWith("/en_translation.json")).flatMap(([path, locale]) =>

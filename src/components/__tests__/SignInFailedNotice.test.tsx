@@ -3,6 +3,7 @@ import { render, screen } from "@testing-library/react";
 import SignInFailedNotice from "../SignInFailedNotice";
 import { useAuth } from "../../app/use-auth";
 import type { User } from "firebase/auth";
+import { testUser } from "../../test-utils/auth";
 
 vi.mock("react-i18next", () => ({
   useTranslation: () => ({
@@ -20,7 +21,7 @@ const authValue = (user: User | null, signInFailed: boolean): ReturnType<typeof 
   signOut: vi.fn(),
 });
 
-const signedInUser = { uid: "user-1" } as User;
+const signedInUser = testUser({ uid: "user-1" });
 
 beforeEach(() => {
   vi.mocked(useAuth).mockReturnValue(authValue(null, true));

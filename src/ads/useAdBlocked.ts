@@ -33,9 +33,14 @@ const useAdBlocked = (enabled: boolean): boolean => {
     if (!enabled) return;
     if (!pageProbe) pageProbe = probeAdScript();
     let cancelled = false;
-    pageProbe.then((isBlocked) => {
-      if (!cancelled) setBlocked(isBlocked);
-    });
+    pageProbe.then(
+      (isBlocked) => {
+        if (!cancelled) setBlocked(isBlocked);
+      },
+      () => {
+        if (!cancelled) setBlocked(false);
+      },
+    );
     return () => {
       cancelled = true;
     };

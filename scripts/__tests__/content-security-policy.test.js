@@ -38,7 +38,7 @@ const cacheControlFor = (rules, pathname) => {
     .at(-1)?.value;
 };
 
-test("normalises directive names and keeps their first occurrence", () => {
+void test("normalises directive names and keeps their first occurrence", () => {
   const parsed = parsePolicy(
     "SCRIPT-SRC 'none' 'sha256-ValueAbc='; script-src 'sha256-second='; DEFAULT-SRC 'Self'"
   );
@@ -48,14 +48,14 @@ test("normalises directive names and keeps their first occurrence", () => {
   ]);
 });
 
-test("ships the enforced Content-Security-Policy header", () => {
+void test("ships the enforced Content-Security-Policy header", () => {
   const enforced = headers.find((header) => header.key === "Content-Security-Policy");
   assert.ok(enforced, "Content-Security-Policy header is missing");
   assert.ok(!headers.some((header) => header.key === "Content-Security-Policy-Report-Only"), "Report-Only header must not ship beside the enforced policy");
   assert.deepStrictEqual(policy.get("frame-ancestors"), ["'none'"]);
 });
 
-test("restricts every resource type with explicit directives", () => {
+void test("restricts every resource type with explicit directives", () => {
   for (const name of [
     "default-src",
     "script-src",
@@ -76,14 +76,14 @@ test("restricts every resource type with explicit directives", () => {
   assert.deepStrictEqual(policy.get("form-action"), ["'self'"]);
 });
 
-test("keeps unsafe-inline only in the hash-backed strict compatibility policy", () => {
+void test("keeps unsafe-inline only in the hash-backed strict compatibility policy", () => {
   assert.ok(!scriptSources.includes("'unsafe-eval'"));
   assert.ok(scriptSources.includes("'unsafe-inline'"));
   assert.ok(scriptSources.includes("'strict-dynamic'"));
   assert.ok(scriptSources.some((source) => /^'sha256-[A-Za-z0-9+/]+=*'$/.test(source)));
 });
 
-test("uses a hash-trusted bootstrap and strict-dynamic for the application", () => {
+void test("uses a hash-trusted bootstrap and strict-dynamic for the application", () => {
   const html = fs.readFileSync(path.join(ROOT, "index.html"), "utf8");
   const bootstrap = html.match(/<script\b(?=[^>]*\bid=["']csp-bootstrap-template["'])[^>]*>([\s\S]*?)<\/script>/i);
   assert.ok(bootstrap, "the HTML must carry its application bootstrap template");
@@ -99,7 +99,7 @@ test("uses a hash-trusted bootstrap and strict-dynamic for the application", () 
   assert.equal(cacheControlFor(firebase.hosting.headers, "/assets/chunk-AbCd1234.js"), "public, max-age=31536000, immutable");
 });
 
-test("matches ordered Firebase cache rules with exact, wildcard, brace and extglob sources", () => {
+void test("matches ordered Firebase cache rules with exact, wildcard, brace and extglob sources", () => {
   const rules = [
     cacheRule("**", "global"),
     cacheRule("app.js", "exact"),
@@ -116,7 +116,7 @@ test("matches ordered Firebase cache rules with exact, wildcard, brace and extgl
   assert.equal(cacheControlFor(rules, "/image.png"), "global");
 });
 
-test("matches Firebase negated globs, negative extglobs and regular-expression sources", () => {
+void test("matches Firebase negated globs, negative extglobs and regular-expression sources", () => {
   const rules = [
     cacheRule("**", "global"),
     cacheRule("!/@(js|css)/**", "outside js and css"),
@@ -137,7 +137,7 @@ test("matches Firebase negated globs, negative extglobs and regular-expression s
   assert.equal(cacheControlFor(rules, "/site.css"), "outside js and css");
 });
 
-test("rejects later unsafe app-entry cache overrides but honours unrelated and restored rules", () => {
+void test("rejects later unsafe app-entry cache overrides but honours unrelated and restored rules", () => {
   const assertAppEntryNoCache = (rules) => assert.equal(
     cacheControlFor(rules, "/app.js"),
     "no-cache"
@@ -177,11 +177,11 @@ test("rejects later unsafe app-entry cache overrides but honours unrelated and r
   ]);
 });
 
-test("does not enforce Trusted Types, which would break the ad and consent scripts", () => {
+void test("does not enforce Trusted Types, which would break the ad and consent scripts", () => {
   assert.ok(!policy.has("require-trusted-types-for"));
 });
 
-test("allows the theme-init script of index.html by hash", () => {
+void test("allows the theme-init script of index.html by hash", () => {
   const html = fs.readFileSync(path.join(ROOT, "index.html"), "utf8");
   const [themeHash] = inlineScriptHashes(
     html.match(/<script data-theme-init="true">[\s\S]*?<\/script>/)[0]
@@ -189,7 +189,7 @@ test("allows the theme-init script of index.html by hash", () => {
   assert.ok(scriptSources.includes(themeHash), `${themeHash} is not in script-src`);
 });
 
-test("allows the consent-pending script generated at build time by hash", async () => {
+void test("allows the consent-pending script generated at build time by hash", async () => {
   const modulePath = pathToFileURL(path.join(ROOT, "src", "consent", "consent-pending.mjs")).href;
   const { buildConsentPendingData, consentPendingScript } = await import(modulePath);
   const script = consentPendingScript(await buildConsentPendingData());
@@ -197,7 +197,7 @@ test("allows the consent-pending script generated at build time by hash", async 
   assert.ok(scriptSources.includes(consentHash), `${consentHash} is not in script-src`);
 });
 
-test("hashes only executable inline scripts", () => {
+void test("hashes only executable inline scripts", () => {
   const html = [
     '<script type="application/ld+json">{"@type":"WebSite"}</script>',
     '<script type="module" src="/assets/index.js"></script>',
@@ -210,14 +210,14 @@ test("hashes only executable inline scripts", () => {
   assert.deepStrictEqual(inlineScriptHashes(html), expected);
 });
 
-test("allows the AdSense traffic quality frames and scripts seen in the preview run", () => {
+void test("allows the AdSense traffic quality frames and scripts seen in the preview run", () => {
   assert.ok(policy.get("frame-src").includes("https://*.adtrafficquality.google"));
   assert.ok(policy.get("frame-src").includes("https://www.google.com"));
   assert.ok(policy.get("script-src").includes("https://*.adtrafficquality.google"));
   assert.ok(policy.get("connect-src").includes("https://*.adtrafficquality.google"));
 });
 
-test("allows the consent and font hosts seen in the live PageSpeed run", () => {
+void test("allows the consent and font hosts seen in the live PageSpeed run", () => {
   assert.ok(policy.get("connect-src").includes("https://analytics.google.com"));
   assert.ok(policy.get("script-src").includes("https://fundingchoicesmessages.google.com"));
   assert.ok(policy.get("connect-src").includes("https://fundingchoicesmessages.google.com"));

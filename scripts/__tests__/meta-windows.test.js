@@ -14,13 +14,13 @@ const {
   windowDataFile,
 } = require("../meta-windows.mjs");
 
-test("only the Supporter windows are premium", () => {
+void test("only the Supporter windows are premium", () => {
   assert.deepEqual(WINDOW_IDS.filter(isPremiumWindow), ["10d", "all"]);
   assert.equal(isPremiumWindow("30d"), false);
   assert.equal(isPremiumWindow("toString"), false);
 });
 
-test("window model lists", () => {
+void test("window model lists", () => {
   assert.deepEqual(WINDOW_IDS, ["10d", "20d", "30d", "all"]);
   assert.equal(DEFAULT_WINDOW, "30d");
   assert.deepEqual(PREMIUM_WINDOWS, ["10d", "all"]);
@@ -31,7 +31,7 @@ test("window model lists", () => {
   assert.deepEqual(TRIMMED_BASES, ["meta-share"]);
 });
 
-test("file names leave the default window un-suffixed", () => {
+void test("file names leave the default window un-suffixed", () => {
   assert.equal(windowDataFile("best-decks", "30d"), "best-decks.json");
   assert.equal(windowDataFile("best-decks", "20d"), "best-decks-20d.json");
   assert.equal(windowDataFile("meta-share", "all"), "meta-share-all.json");

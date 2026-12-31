@@ -21,14 +21,14 @@ const deck = {
 
 const hreflangs = (html) => [...html.matchAll(/hreflang="([^"]+)"/g)].map((match) => match[1]).sort(byCodeUnit);
 
-test("Japanese deck pages are noindex, self-canonical and carry no hreflang", () => {
+void test("Japanese deck pages are noindex, self-canonical and carry no hreflang", () => {
   const html = renderDeckHtml(deck, template, "ja");
   assert.match(html, /<meta name="robots" content="noindex, follow"\s*\/?>/);
   assert.match(html, /rel="canonical" href="https:\/\/pocketdecks\.top\/ja\/deck\/venusaur-ex-a1-004/);
   assert.deepStrictEqual(hreflangs(html), []);
 });
 
-test("English deck pages keep en and x-default hreflang and drop the ja alternate", () => {
+void test("English deck pages keep en and x-default hreflang and drop the ja alternate", () => {
   const html = renderDeckHtml(deck, template, "en");
   assert.deepStrictEqual(hreflangs(html), ["en", "x-default"]);
   assert.doesNotMatch(html, /stale/);
@@ -44,7 +44,7 @@ const archive = [
   },
 ];
 
-test("Japanese hub pages are noindex, self-canonical and carry no hreflang", () => {
+void test("Japanese hub pages are noindex, self-canonical and carry no hreflang", () => {
   const job = buildHubJobs(archive, [{ name: "venusaur-ex-a1-004" }])[0];
   const ja = renderHubHtml(job, template, "ja");
   assert.match(ja, /<meta name="robots" content="noindex, follow"\s*\/?>/);
@@ -52,12 +52,12 @@ test("Japanese hub pages are noindex, self-canonical and carry no hreflang", () 
   assert.deepStrictEqual(hreflangs(ja), []);
 });
 
-test("English hub pages keep en and x-default hreflang only", () => {
+void test("English hub pages keep en and x-default hreflang only", () => {
   const job = buildHubJobs(archive, [{ name: "venusaur-ex-a1-004" }])[0];
   assert.deepStrictEqual(hreflangs(renderHubHtml(job, template, "en")), ["en", "x-default"]);
 });
 
-test("the sitemap omits Japanese deck and hub pages", () => {
+void test("the sitemap omits Japanese deck and hub pages", () => {
   const xml = buildSitemap({
     decks: [{ name: "venusaur-ex-a1-004" }],
     archive,
@@ -67,7 +67,7 @@ test("the sitemap omits Japanese deck and hub pages", () => {
   assert.match(xml, /<loc>https:\/\/pocketdecks\.top\/ja\/tier-list\//);
 });
 
-test("the sitemap lists English deck and hub pages with en and x-default hreflang only", () => {
+void test("the sitemap lists English deck and hub pages with en and x-default hreflang only", () => {
   const xml = buildSitemap({
     decks: [{ name: "venusaur-ex-a1-004" }],
     archive,
@@ -90,7 +90,7 @@ const retiredArchive = [
   },
 ];
 
-test("a retired English hub is listed in the sitemap with en and x-default hreflang only", () => {
+void test("a retired English hub is listed in the sitemap with en and x-default hreflang only", () => {
   const xml = buildSitemap({
     decks: [{ name: "venusaur-ex-a1-004" }],
     archive: [...archive, ...retiredArchive],
@@ -104,7 +104,7 @@ test("a retired English hub is listed in the sitemap with en and x-default hrefl
   assert.doesNotMatch(xml, /<loc>https:\/\/pocketdecks\.top\/ja\/deck\/retired-x\//);
 });
 
-test("a live deck owns its slug, so no hub job is built for it", () => {
+void test("a live deck owns its slug, so no hub job is built for it", () => {
   const archive = [
     { variant: "garchomp", hub: "garchomp", name: "garchomp", firstSeen: "2025-01-01", lastSeen: "2026-11-01" },
     { variant: "venusaur-ex-a1-004", hub: "venusaur-ex", name: "Venusaur ex-A1-004", firstSeen: "2025-01-01", lastSeen: "2026-11-01" },

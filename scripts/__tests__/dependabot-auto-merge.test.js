@@ -11,7 +11,7 @@ const loadYaml = (...segments) =>
 
 const jqBinary = spawnSync("sh", ["-c", "command -v jq"], { encoding: "utf8" }).stdout.trim();
 
-test("Dependabot auto-merge waits for green CI and excludes major or card-data updates", () => {
+void test("Dependabot auto-merge waits for green CI and excludes major or card-data updates", () => {
   const workflow = loadYaml(".github", "workflows", "dependabot-auto-merge.yml");
   assert.strictEqual(workflow.name, "Dependabot auto-merge");
   assert.deepEqual(Object.keys(workflow.jobs), ["auto-merge"]);
@@ -181,7 +181,7 @@ test("Dependabot auto-merge waits for green CI and excludes major or card-data u
   assert.doesNotMatch(changedHead.ghLog, /gh api/);
 });
 
-test("Deploy accepts the CI dispatch that follows an auto-merge", () => {
+void test("Deploy accepts the CI dispatch that follows an auto-merge", () => {
   const condition = loadYaml(".github", "workflows", "deploy.yml").jobs.deploy.if;
   assert.match(condition, /github\.event\.workflow_run\.conclusion == 'success'/);
   const events = [...condition.matchAll(/github\.event\.workflow_run\.event == '([^']+)'/g)].map(

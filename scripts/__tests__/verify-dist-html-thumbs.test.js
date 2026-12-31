@@ -17,7 +17,7 @@ const cardIdsOf = (decks, name) => {
   return (deck?.lists ?? []).flatMap((list) => list.cards.map((ref) => ref.split(":")[1]));
 };
 
-test("loads alternate-window decks from the configured data directory", () => {
+void test("loads alternate-window decks from the configured data directory", () => {
   const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), "thumb-data-"));
   writeJson(dataDir, "best-decks.json", [
     { name: "base-deck", lists: [{ cards: ["1:a1-001"] }] },
@@ -32,7 +32,7 @@ test("loads alternate-window decks from the configured data directory", () => {
   assert.deepStrictEqual(cardIdsOf(decks, "window-deck"), ["b2-002"]);
 });
 
-test("keeps every list for a repeated deck name across windows", () => {
+void test("keeps every list for a repeated deck name across windows", () => {
   const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), "thumb-data-"));
   writeJson(dataDir, "best-decks.json", [
     { name: "repeat-deck", lists: [{ cards: ["1:a1-001"] }] },
@@ -49,7 +49,7 @@ test("keeps every list for a repeated deck name across windows", () => {
   assert.ok(missing.includes("pa-007-240"), missing.join(","));
 });
 
-test("includes hub variant core cards in the thumbnail inventory", () => {
+void test("includes hub variant core cards in the thumbnail inventory", () => {
   const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), "thumb-data-"));
   writeJson(dataDir, "best-decks.json", [
     { name: "base-deck", lists: [{ cards: ["1:a1-001"] }] },
@@ -71,7 +71,7 @@ test("includes hub variant core cards in the thumbnail inventory", () => {
   assert.ok(missing.includes("a2a-021-240"), missing.join(","));
 });
 
-test("default loaders read decks from the controlled BUILD_DIR data directory", () => {
+void test("default loaders read decks from the controlled BUILD_DIR data directory", () => {
   const buildDir = fs.mkdtempSync(path.join(os.tmpdir(), "thumb-build-"));
   writeJson(buildDir, "data/best-decks.json", [
     { name: "fixture-mon-a1-001", lists: [{ cards: ["1:a1-001"] }] },
@@ -100,7 +100,7 @@ test("default loaders read decks from the controlled BUILD_DIR data directory", 
   assert.deepStrictEqual([...decks].sort(byText), ["a1-001-183", "a1-001-96", "pa-007-183", "pa-007-96"]);
 });
 
-test("requires the primary deck file in the configured data directory", () => {
+void test("requires the primary deck file in the configured data directory", () => {
   const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), "thumb-data-"));
   assert.throws(() => loadThumbDecks(dataDir), /best-decks\.json/);
 });

@@ -63,7 +63,7 @@ const isPremiumShellEntry = (entry) => {
   return slug !== undefined && premiumShellSlugs.has(slug);
 };
 
-test("locale page graph in the built output", { skip: !hasDist && "dist/ is not built" }, async (t) => {
+void test("locale page graph in the built output", { skip: !hasDist && "dist/ is not built" }, async (t) => {
   const entries = listHtml().filter((entry) => !entry.endsWith("404.html") && !entry.endsWith("app-shell.html"));
   const jaEntries = entries.filter((entry) => entry.split(path.sep).join("/").startsWith("ja/"));
   const enEntries = entries.filter((entry) => !entry.split(path.sep).join("/").startsWith("ja/"));

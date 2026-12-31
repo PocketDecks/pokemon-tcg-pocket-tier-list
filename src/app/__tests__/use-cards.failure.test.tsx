@@ -161,7 +161,7 @@ describe("useCards score failures", () => {
     });
 
     await act(async () => {
-      result.current.retry();
+      await result.current.retry();
     });
 
     await waitFor(() => {

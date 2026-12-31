@@ -9,7 +9,7 @@ const template =
   '<meta property="og:title" content="old og" />' +
   "<title>Old Title</title></head><body></body></html>";
 
-test("friendlyName orders ex card first, joining with ' & '", () => {
+void test("friendlyName orders ex card first, joining with ' & '", () => {
   assert.strictEqual(
     friendlyName("baxcalibur-b2a-036&suicune-ex-a4a-020"),
     "Suicune ex & Baxcalibur"
@@ -24,14 +24,14 @@ test("friendlyName orders ex card first, joining with ' & '", () => {
   );
 });
 
-test("slugFor matches the DecksContext route id formula", () => {
+void test("slugFor matches the DecksContext route id formula", () => {
   assert.strictEqual(
     slugFor("Greninja & Oricorio"),
     "greninja-&-oricorio"
   );
 });
 
-test("renderDeckHtml injects per-deck title and OG tags, dropping the defaults", () => {
+void test("renderDeckHtml injects per-deck title and OG tags, dropping the defaults", () => {
   const html = renderDeckHtml(
     {
       slug: "suicune-ex-a4a-020&baxcalibur-b2a-036",
@@ -53,7 +53,7 @@ test("renderDeckHtml injects per-deck title and OG tags, dropping the defaults",
   assert.ok(!html.includes('content="old og"'));
 });
 
-test("renders a high-priority preload for the first card, matching its sizes", () => {
+void test("renders a high-priority preload for the first card, matching its sizes", () => {
   const html = renderDeckHtml(
     {
       slug: "mega-altaria-ex-b1-102&espeon-b3a-020",
@@ -75,7 +75,7 @@ test("renders a high-priority preload for the first card, matching its sizes", (
   assert.ok(preloads[0].includes('fetchpriority="high"'));
 });
 
-test("a Japanese deck breadcrumb links and labels in Japanese", () => {
+void test("a Japanese deck breadcrumb links and labels in Japanese", () => {
   const html = renderDeckHtml(
     {
       slug: "suicune-ex-a4a-020&baxcalibur-b2a-036",
@@ -100,7 +100,7 @@ test("a Japanese deck breadcrumb links and labels in Japanese", () => {
   assert.strictEqual(deck.name, "Suicune ex & Baxcalibur");
 });
 
-test("keeps the captured deck list and replaces the captured canonical with the deck's own", () => {
+void test("keeps the captured deck list and replaces the captured canonical with the deck's own", () => {
   const captured =
     '<!doctype html><html><head><link rel="canonical" href="https://pocketdecks.top/">' +
     "<title>Deck</title></head>" +
@@ -122,7 +122,7 @@ test("keeps the captured deck list and replaces the captured canonical with the 
   ]);
 });
 
-test("every live deck gets a prerender job, including one whose lists yield no card id", () => {
+void test("every live deck gets a prerender job, including one whose lists yield no card id", () => {
   const decks = [
     { name: "mega-altaria-ex-b1-102&espeon-b3a-020", lists: [{ score: 3, cards: ["2:b1-184"] }] },
     { name: "garchomp-zz-999", lists: [] },
@@ -137,7 +137,7 @@ test("every live deck gets a prerender job, including one whose lists yield no c
   assert.match(jobs[0].description, /deck code and QR code/);
 });
 
-test("a deck without a card id renders in both locales with no lead-card image preload", () => {
+void test("a deck without a card id renders in both locales with no lead-card image preload", () => {
   const [job] = jobsForLiveDecks([{ name: "garchomp-zz-999", lists: [] }], []);
   for (const locale of ["en", "ja"]) {
     const html = renderDeckHtml(job, template, locale);

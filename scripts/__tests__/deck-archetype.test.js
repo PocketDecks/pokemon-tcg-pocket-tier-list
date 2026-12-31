@@ -10,7 +10,7 @@ const entry = (name, firstSeen, lastSeen) => ({
   lastSeen,
 });
 
-test("hub display names come from the latest variant's lead card in every archive format", () => {
+void test("hub display names come from the latest variant's lead card in every archive format", () => {
   assert.equal(
     hubDisplayName([
       entry("mega-greninja-ex-c1-042&greninja-ex-b1-073", "2026-01-01", "2026-09-01"),
@@ -32,11 +32,11 @@ test("hub display names come from the latest variant's lead card in every archiv
   );
 });
 
-test("hub display name is empty when there are no variants", () => {
+void test("hub display name is empty when there are no variants", () => {
   assert.equal(hubDisplayName([]), "");
 });
 
-test("hub seen range spans every variant", () => {
+void test("hub seen range spans every variant", () => {
   assert.deepEqual(
     hubSeenRange([
       entry("mega-greninja-ex-c1-042&greninja-ex-b1-073", "2026-01-01", "2026-09-01"),
@@ -46,7 +46,7 @@ test("hub seen range spans every variant", () => {
   );
 });
 
-test("archetype keys remove the lead card id only", () => {
+void test("archetype keys remove the lead card id only", () => {
   assert.equal(
     deckArchetypeSlug("mega-greninja-ex-c1-042&greninja-ex-b1-073"),
     "mega-greninja-ex"
@@ -57,7 +57,7 @@ test("archetype keys remove the lead card id only", () => {
   assert.equal(deckArchetypeSlug("malamar-p-c-005"), "malamar");
 });
 
-test("variant slugs retain every card id", () => {
+void test("variant slugs retain every card id", () => {
   assert.equal(
     deckVariantSlug("mega-greninja-ex-c1-042&greninja-ex-b1-073"),
     "mega-greninja-ex-c1-042&greninja-ex-b1-073"

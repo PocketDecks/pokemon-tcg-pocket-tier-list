@@ -16,7 +16,7 @@ const makeDist = (files) => {
   return dir;
 };
 
-test("lists the ten premium window files", () => {
+void test("lists the ten premium window files", () => {
   assert.deepStrictEqual([...PREMIUM_DATA_FILES].sort(), [
     "best-decks-10d.json",
     "best-decks-all.json",
@@ -31,22 +31,22 @@ test("lists the ten premium window files", () => {
   ]);
 });
 
-test("public data holds none of the premium window files", () => {
+void test("public data holds none of the premium window files", () => {
   const present = PREMIUM_DATA_FILES.filter((name) => fs.existsSync(path.join(PUBLIC_DATA, name)));
   assert.deepStrictEqual(present, []);
 });
 
-test("public data carries a sixteen character premium version", () => {
+void test("public data carries a sixteen character premium version", () => {
   const version = JSON.parse(fs.readFileSync(path.join(PUBLIC_DATA, "data-version.json"), "utf8"));
   assert.match(version.premium, /^[0-9a-f]{16}$/);
 });
 
-test("passes a dist whose data folder holds only public files", () => {
+void test("passes a dist whose data folder holds only public files", () => {
   const dir = makeDist(["data/best-decks.json", "data/best-decks-30d.json", "data/data-version.json", "index.html"]);
   assert.deepStrictEqual(findPremiumDataFiles(dir), []);
 });
 
-test("rejects a dist containing a premium file", () => {
+void test("rejects a dist containing a premium file", () => {
   const dir = makeDist(["data/best-decks.json", "data/matchup-data-10d.json", "data/meta-share-all.json"]);
   assert.deepStrictEqual(findPremiumDataFiles(dir).sort(), [
     path.join("data", "matchup-data-10d.json"),
@@ -54,12 +54,12 @@ test("rejects a dist containing a premium file", () => {
   ]);
 });
 
-test("rejects a premium file anywhere under the data folder", () => {
+void test("rejects a premium file anywhere under the data folder", () => {
   const dir = makeDist(["data/old/best-decks-all.json"]);
   assert.deepStrictEqual(findPremiumDataFiles(dir), [path.join("data", "old", "best-decks-all.json")]);
 });
 
-test("passes the public trimmed meta-share copies", () => {
+void test("passes the public trimmed meta-share copies", () => {
   const dir = makeDist(["index.html"]);
   for (const name of ["meta-share-20d.json", "meta-share-30d.json"]) {
     fs.mkdirSync(path.join(dir, "data"), { recursive: true });
@@ -68,7 +68,7 @@ test("passes the public trimmed meta-share copies", () => {
   assert.deepStrictEqual(findPremiumDataFiles(dir), []);
 });
 
-test("rejects a full premium meta-share copy for a trimmed window", () => {
+void test("rejects a full premium meta-share copy for a trimmed window", () => {
   assert.deepStrictEqual(findPremiumDataFiles(makeDist(["data/meta-share-20d.json"])), [
     path.join("data", "meta-share-20d.json"),
   ]);
@@ -77,7 +77,7 @@ test("rejects a full premium meta-share copy for a trimmed window", () => {
   ]);
 });
 
-test("passes a dist with no data folder", () => {
+void test("passes a dist with no data folder", () => {
   const dir = makeDist(["index.html"]);
   assert.deepStrictEqual(findPremiumDataFiles(dir), []);
 });

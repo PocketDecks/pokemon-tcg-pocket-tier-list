@@ -19,7 +19,7 @@ const pageEntries = (dir = DIST_DIR) =>
     .map((entry) => entry.split(path.sep).join("/"))
     .sort(byCodeUnit);
 
-test(
+void test(
   "every locale serves the same pages as the default locale",
   { skip: !hasDist && "dist/ is not built" },
   () => {

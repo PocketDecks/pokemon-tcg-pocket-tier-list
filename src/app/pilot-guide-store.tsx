@@ -83,14 +83,19 @@ export const usePublishedGuideRecord = (deckId: string, locale: string): PilotGu
   useEffect(() => {
     if (claimed || !listed) return;
     let alive = true;
-    import("../content/pilot-guides").then((module) => {
-      if (!alive) return;
-      const record = module.publishedPilotGuides[key] ?? null;
-      setLoaded({
-        key,
-        record: record && record.deckId === deckId && record.locale === locale && isPublished(record) ? record : null,
-      });
-    });
+    import("../content/pilot-guides").then(
+      (module) => {
+        if (!alive) return;
+        const record = module.publishedPilotGuides[key] ?? null;
+        setLoaded({
+          key,
+          record: record && record.deckId === deckId && record.locale === locale && isPublished(record) ? record : null,
+        });
+      },
+      () => {
+        if (alive) setLoaded({ key, record: null });
+      },
+    );
     return () => {
       alive = false;
     };

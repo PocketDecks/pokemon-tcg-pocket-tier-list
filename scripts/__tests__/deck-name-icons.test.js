@@ -12,7 +12,7 @@ const cases = [
   ["mega-altaria-ex-b1-102&espeon-b3a-020", ["b1-102", "b3a-020"]],
 ];
 
-test("shared deck-name parser derives real catalogue icon ids", () => {
+void test("shared deck-name parser derives real catalogue icon ids", () => {
   for (const [name, expected] of cases) {
     const actual = deckNameToIconIds(name);
     assert.deepStrictEqual(actual, expected, name);

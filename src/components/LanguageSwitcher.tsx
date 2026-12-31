@@ -52,8 +52,8 @@ const LanguageSwitcher = () => {
     const next = event.target.value;
     const { rest } = splitLocale(pathname);
     const target = localeRoute(next, rest);
-    if (target !== pathname) navigate(target);
-    i18n.changeLanguage(next);
+    if (target !== pathname) void navigate(target);
+    void i18n.changeLanguage(next);
   };
 
   return (

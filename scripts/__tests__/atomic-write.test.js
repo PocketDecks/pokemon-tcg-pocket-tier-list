@@ -16,7 +16,7 @@ after(() => {
   for (const dir of created.splice(0)) fs.rmSync(dir, { recursive: true, force: true });
 });
 
-test("writes the contents to the destination and leaves no temporary file", () => {
+void test("writes the contents to the destination and leaves no temporary file", () => {
   const dir = makeDir();
   const destination = path.join(dir, "out.json");
   writeFileAtomic(destination, "first");
@@ -25,7 +25,7 @@ test("writes the contents to the destination and leaves no temporary file", () =
   assert.deepStrictEqual(fs.readdirSync(dir), ["out.json"]);
 });
 
-test("a failed rename throws and removes its temporary file", () => {
+void test("a failed rename throws and removes its temporary file", () => {
   const dir = makeDir();
   const destination = path.join(dir, "out.json");
   fs.mkdirSync(destination);
@@ -33,7 +33,7 @@ test("a failed rename throws and removes its temporary file", () => {
   assert.deepStrictEqual(fs.readdirSync(dir), ["out.json"]);
 });
 
-test("a partial temporary write removes the file created by the writer", () => {
+void test("a partial temporary write removes the file created by the writer", () => {
   const dir = makeDir();
   const destination = path.join(dir, "out.json");
   const write = fs.writeFileSync;
@@ -52,7 +52,7 @@ test("a partial temporary write removes the file created by the writer", () => {
   assert.deepStrictEqual(fs.readdirSync(dir), []);
 });
 
-test("keeps the previous destination when the write fails", () => {
+void test("keeps the previous destination when the write fails", () => {
   const dir = makeDir();
   const destination = path.join(dir, "out.json");
   writeFileAtomic(destination, "previous");

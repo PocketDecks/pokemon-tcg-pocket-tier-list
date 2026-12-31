@@ -12,7 +12,7 @@ const FIXTURE_DECKS = [
   { name: "suicune-ex-a4a-020&baxcalibur-b2a-036" },
   { name: "Greninja ex & Oricorio" },
 ];
-test("deck slugs remove punctuation without creating separators", () => {
+void test("deck slugs remove punctuation without creating separators", () => {
   assert.strictEqual(
     deckSlug("Professor's Research-PA-007"),
     "professors-research-pa-007"
@@ -21,7 +21,7 @@ test("deck slugs remove punctuation without creating separators", () => {
   assert.strictEqual(deckSlug("Ho-Oh/PA-007"), "ho-ohpa-007");
 });
 
-test("deck slugs transliterate accents and distinguish Nidoran forms", () => {
+void test("deck slugs transliterate accents and distinguish Nidoran forms", () => {
   const cases = [
     ["Flabébé-A3-074", "flabebe-a3-074"],
     ["Poké Ball-PA-005", "poke-ball-pa-005"],
@@ -36,7 +36,7 @@ test("deck slugs transliterate accents and distinguish Nidoran forms", () => {
   assert.notStrictEqual(deckSlug("Nidoran♀"), deckSlug("Nidoran♂"));
 });
 
-test("current names retain their existing slugs", () => {
+void test("current names retain their existing slugs", () => {
   const decks = JSON.parse(
     fs.readFileSync(path.join(__dirname, "..", "..", "public", "data", "best-decks.json"), "utf8")
   );
@@ -50,11 +50,11 @@ test("current names retain their existing slugs", () => {
 
 const LASTMOD = "2026-08-22";
 
-test("shared helper turns names into route slugs", () => {
+void test("shared helper turns names into route slugs", () => {
   assert.strictEqual(deckSlug("Greninja ex & Oricorio"), "greninja-ex-&-oricorio");
 });
 
-test("every fixture deck gets a route, single- and double-card alike", () => {
+void test("every fixture deck gets a route, single- and double-card alike", () => {
   const xml = buildSitemap({ decks: FIXTURE_DECKS, lastmod: LASTMOD });
   for (const deck of FIXTURE_DECKS) {
     assert.ok(
@@ -66,7 +66,7 @@ test("every fixture deck gets a route, single- and double-card alike", () => {
   }
 });
 
-test("compound deck names retain '&' in the slug before XML escaping", () => {
+void test("compound deck names retain '&' in the slug before XML escaping", () => {
   const xml = buildSitemap({ decks: FIXTURE_DECKS, lastmod: LASTMOD });
   assert.ok(
     xml.includes("<loc>https://pocketdecks.top/deck/suicune-ex-a4a-020&amp;baxcalibur-b2a-036/</loc>"),
@@ -74,18 +74,18 @@ test("compound deck names retain '&' in the slug before XML escaping", () => {
   );
 });
 
-test("no raw ampersands remain anywhere in the XML output", () => {
+void test("no raw ampersands remain anywhere in the XML output", () => {
   const xml = buildSitemap({ decks: FIXTURE_DECKS, lastmod: LASTMOD });
   assert.doesNotMatch(xml, /&(?!amp;|lt;|gt;|quot;|apos;|#)/);
 });
 
-test("the route count reported for the sitemap matches the emitted url entries", () => {
+void test("the route count reported for the sitemap matches the emitted url entries", () => {
   const xml = buildSitemap({ decks: FIXTURE_DECKS, lastmod: LASTMOD });
   assert.strictEqual(countUrlEntries(xml), 24);
   assert.strictEqual(countUrlEntries(xml), xml.split("<loc>").length - 1);
 });
 
-test("sitemap includes only the newest covered listed expansion with enough cards", () => {
+void test("sitemap includes only the newest covered listed expansion with enough cards", () => {
   const expansions = [
     { id: "a1", release_date: "2024-01-01" },
     { id: "b4a", release_date: "2026-08-27" },
@@ -96,7 +96,7 @@ test("sitemap includes only the newest covered listed expansion with enough card
   assert.deepStrictEqual(expansionRoutes(expansions, decks), ["/expansion-list/c1"]);
 });
 
-test("lists a slug once when a live deck and a hub share it", () => {
+void test("lists a slug once when a live deck and a hub share it", () => {
   const archive = [{ variant: "garchomp", hub: "garchomp", name: "garchomp", firstSeen: "2025-01-01", lastSeen: "2099-01-01" }];
   const xml = buildSitemap({ decks: [{ name: "garchomp" }], staticRoutes: [], archive, lastmod: "2026-11-04" });
   assert.strictEqual((xml.match(/<loc>https:\/\/pocketdecks\.top\/deck\/garchomp\/<\/loc>/g) ?? []).length, 1);

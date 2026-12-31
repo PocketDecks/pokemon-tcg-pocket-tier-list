@@ -14,7 +14,7 @@ const rejects = (reports, pattern) => {
   assert.match(result.errors.join("\n"), pattern);
 };
 
-test("full required set passes exactly once", () => {
+void test("full required set passes exactly once", () => {
   assert.ok(REQUIRED_CHECKS.length >= 90);
   const result = collectPlacementResults(base(), REQUIRED_CHECKS);
   assert.equal(result.ok, true);
@@ -22,7 +22,7 @@ test("full required set passes exactly once", () => {
   assert.equal(result.count, REQUIRED_CHECKS.length);
 });
 
-test("missing, duplicate and extra scenario ids fail", () => {
+void test("missing, duplicate and extra scenario ids fail", () => {
   const missing = REQUIRED_CHECKS.slice(1).map((name) => PASS(name));
   rejects(base(missing), /required-.*expected exactly once, found 0/);
 
@@ -33,7 +33,7 @@ test("missing, duplicate and extra scenario ids fail", () => {
   rejects(base(extra), /required-unexpected-unexpected-check/);
 });
 
-test("failed rows, group crashes and browser errors fail", () => {
+void test("failed rows, group crashes and browser errors fail", () => {
   const failed = REQUIRED_CHECKS.map((name) => ({ ...PASS(name), pass: name === REQUIRED_CHECKS[0] ? false : true }));
   rejects(base(failed), /failed-/);
 

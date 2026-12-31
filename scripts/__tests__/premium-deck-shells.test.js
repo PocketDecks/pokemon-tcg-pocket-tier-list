@@ -47,7 +47,7 @@ const shellDist = (slugs, extra = {}) =>
 
 const OPTIONS = (slugs) => ({ slugs, otherSlugs: new Set(["live-a1-001", "hub-slug"]) });
 
-test("a premium shell is the app template marked noindex with no canonical or alternates", () => {
+void test("a premium shell is the app template marked noindex with no canonical or alternates", () => {
   assert.match(SHELL, /<meta name="robots" content="noindex">/);
   assert.doesNotMatch(SHELL, /index, follow/);
   assert.doesNotMatch(SHELL, /rel="canonical"/);
@@ -55,13 +55,13 @@ test("a premium shell is the app template marked noindex with no canonical or al
   assert.match(SHELL, /<div id="root"><\/div>/);
 });
 
-test("a premium shell carries its locale and no deck statistics", () => {
+void test("a premium shell carries its locale and no deck statistics", () => {
   assert.match(JA_SHELL, /<html lang="ja">/);
   assert.match(SHELL, /<html lang="en">/);
   assert.doesNotMatch(SHELL, /powerScore|winRate|bestList/);
 });
 
-test("plans one shell per premium-only slug in every route locale", () => {
+void test("plans one shell per premium-only slug in every route locale", () => {
   const pages = premiumShellPages([SLUG, OTHER], new Set(["live-a1-001"]));
 
   assert.deepEqual(
@@ -70,15 +70,15 @@ test("plans one shell per premium-only slug in every route locale", () => {
   );
 });
 
-test("plans nothing for an empty list", () => {
+void test("plans nothing for an empty list", () => {
   assert.deepEqual(premiumShellPages([], new Set(["live-a1-001"])), []);
 });
 
-test("refuses to plan a shell over a live deck page", () => {
+void test("refuses to plan a shell over a live deck page", () => {
   assert.throws(() => premiumShellPages([SLUG], new Set([SLUG])), (error) => error.message.includes(SLUG));
 });
 
-test("writes each shell to its own index file", () => {
+void test("writes each shell to its own index file", () => {
   const dir = makeDist({});
   writePremiumShells(dir, TEMPLATE, premiumShellPages([SLUG], new Set()));
 
@@ -86,19 +86,19 @@ test("writes each shell to its own index file", () => {
   assert.equal(fs.readFileSync(path.join(dir, "ja", "deck", SLUG, "index.html"), "utf8"), JA_SHELL);
 });
 
-test("passes a dist holding exactly the expected shells", () => {
+void test("passes a dist holding exactly the expected shells", () => {
   const dir = shellDist([SLUG, OTHER], { "deck/live-a1-001/index.html": "<html></html>" });
 
   assert.deepEqual(findPremiumShellIssues(dir, OPTIONS([SLUG, OTHER])), []);
 });
 
-test("passes a dist with no premium-only slugs and no shells", () => {
+void test("passes a dist with no premium-only slugs and no shells", () => {
   const dir = makeDist({ "deck/live-a1-001/index.html": "<html></html>" });
 
   assert.deepEqual(findPremiumShellIssues(dir, OPTIONS([])), []);
 });
 
-test("flags a missing shell in either locale", () => {
+void test("flags a missing shell in either locale", () => {
   const dir = makeDist({ [`deck/${SLUG}/index.html`]: SHELL });
 
   assert.deepEqual(findPremiumShellIssues(dir, OPTIONS([SLUG])), [
@@ -106,7 +106,7 @@ test("flags a missing shell in either locale", () => {
   ]);
 });
 
-test("flags an extra shell for a slug that is not on the list", () => {
+void test("flags an extra shell for a slug that is not on the list", () => {
   const dir = shellDist([SLUG, OTHER]);
 
   assert.deepEqual(findPremiumShellIssues(dir, OPTIONS([SLUG])), [
@@ -115,7 +115,7 @@ test("flags an extra shell for a slug that is not on the list", () => {
   ]);
 });
 
-test("flags a shell that is indexable, canonical, alternate-linked or carries a rendered page", () => {
+void test("flags a shell that is indexable, canonical, alternate-linked or carries a rendered page", () => {
   const dir = makeDist({
     [`deck/${SLUG}/index.html`]:
       '<meta name="robots" content="index, follow"><link rel="canonical" href="https://pocketdecks.top/deck/x/">' +
@@ -132,14 +132,14 @@ test("flags a shell that is indexable, canonical, alternate-linked or carries a 
   ]);
 });
 
-test("the canonical and empty-root checks leave premium shells alone", () => {
+void test("the canonical and empty-root checks leave premium shells alone", () => {
   const dir = shellDist([SLUG], { "deck/live-a1-001/index.html": TEMPLATE.replace("<div", "<div data-x") });
 
   assert.deepEqual(findCanonicalIssues(dir, [SLUG]).filter((issue) => issue.includes(SLUG)), []);
   assert.deepEqual(findEmptyDeckRoots(dir, [SLUG]).filter((entry) => entry.includes(SLUG)), []);
 });
 
-test("without the list the same shells are reported as pages missing a canonical", () => {
+void test("without the list the same shells are reported as pages missing a canonical", () => {
   const dir = shellDist([SLUG]);
 
   assert.ok(findCanonicalIssues(dir, []).some((issue) => issue.includes(SLUG)));

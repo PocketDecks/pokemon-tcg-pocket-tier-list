@@ -27,7 +27,7 @@ const {
   generateThumbnails,
 } = require("../generate-deck-thumbs.mjs");
 
-test("derives the tile crop window from the art geometry", () => {
+void test("derives the tile crop window from the art geometry", () => {
   assert.deepStrictEqual(DECK_THUMB_CROP, {
     left: 92,
     top: 59,
@@ -36,14 +36,14 @@ test("derives the tile crop window from the art geometry", () => {
   });
 });
 
-test("keeps the crop square and inside the 367x512 source", () => {
+void test("keeps the crop square and inside the 367x512 source", () => {
   const crop = deriveCropRect();
   assert.strictEqual(crop.width, crop.height);
   assert.ok(crop.left >= 0 && crop.left + crop.width <= ART_SIZE.width);
   assert.ok(crop.top >= 0 && crop.top + crop.height <= ART_SIZE.height);
 });
 
-test("recomputes the window when the art aspect ratio changes", () => {
+void test("recomputes the window when the art aspect ratio changes", () => {
   const crop = deriveCropRect({ width: 734, height: 1024 });
   assert.strictEqual(crop.left, 184);
   assert.strictEqual(crop.top, 117);
@@ -51,11 +51,11 @@ test("recomputes the window when the art aspect ratio changes", () => {
   assert.strictEqual(crop.height, 366);
 });
 
-test("encodes thumbnails at quality 80", () => {
+void test("encodes thumbnails at quality 80", () => {
   assert.strictEqual(DECK_THUMB_QUALITY, 80);
 });
 
-test("maps a deck name to its icon ids, primary first", () => {
+void test("maps a deck name to its icon ids, primary first", () => {
   assert.deepStrictEqual(deckNameToIconIds("mega-lucario-ex-b3-081"), ["b3-081"]);
   assert.deepStrictEqual(deckNameToIconIds("mega-altaria-ex-b1-102&espeon-b3a-020"), [
     "b1-102",
@@ -64,12 +64,12 @@ test("maps a deck name to its icon ids, primary first", () => {
   assert.deepStrictEqual(deckNameToIconIds("Malformed"), []);
 });
 
-test("serves thumbnails from the first-party path", () => {
+void test("serves thumbnails from the first-party path", () => {
     assert.strictEqual(deckThumbUrl("b3-081"), "/thumbs/v3/b3-081-183.webp?v=3");
   assert.strictEqual(deckThumbUrl("b3-081", 96), "/thumbs/v3/b3-081-96.webp?v=3");
 });
 
-test("reads the card id back out of the upstream image url", () => {
+void test("reads the card id back out of the upstream image url", () => {
   assert.strictEqual(
     cardIdFromImage(
       "https://raw.githubusercontent.com/chase-manning/pokemon-tcg-pocket-cards/refs/heads/main/images/webp/cards/b3/081.webp"
@@ -79,7 +79,7 @@ test("reads the card id back out of the upstream image url", () => {
   assert.strictEqual(cardIdFromImage("/local/thumb.webp"), null);
 });
 
-test("regenerates an invalid cached thumbnail", async () => {
+void test("regenerates an invalid cached thumbnail", async () => {
   const outDir = fs.mkdtempSync(path.join(os.tmpdir(), "deck-thumbs-"));
   try {
     const source = await sharp({
@@ -119,13 +119,13 @@ test("regenerates an invalid cached thumbnail", async () => {
   }
 });
 
-test("sizes full-card thumbnails at 120 and 240 wide, keeping the 367:512 aspect", () => {
+void test("sizes full-card thumbnails at 120 and 240 wide, keeping the 367:512 aspect", () => {
   assert.deepStrictEqual(CARD_THUMB_WIDTHS, [120, 240]);
   assert.strictEqual(cardThumbHeight(120), 167);
   assert.strictEqual(cardThumbHeight(240), 335);
 });
 
-test("serves full-card thumbnails from the versioned cards folder", () => {
+void test("serves full-card thumbnails from the versioned cards folder", () => {
   assert.strictEqual(cardThumbUrl("b1-184", 120), "/thumbs/v3/cards/b1-184-120.webp?v=3");
   assert.strictEqual(
     cardThumbSrcSet("b1-184"),
@@ -133,7 +133,7 @@ test("serves full-card thumbnails from the versioned cards folder", () => {
   );
 });
 
-test("collects every card id from every deck list, once", () => {
+void test("collects every card id from every deck list, once", () => {
   const decks = [
     { name: "mega-altaria-ex-b1-102&espeon-b3a-020", lists: [{ cards: ["2:b1-184", "1:b1-102"] }] },
     { name: "mega-lucario-ex-b3-081", lists: [{ cards: ["1:b1-102", "2:pa-007"] }, { cards: ["2:b1-184"] }] },
@@ -142,7 +142,7 @@ test("collects every card id from every deck list, once", () => {
   assert.deepStrictEqual(deckListCardIds(decks), ["b1-184", "b1-102", "pa-007"]);
 });
 
-test("takes the first card of the highest-scoring list, keeping the first on a tie", () => {
+void test("takes the first card of the highest-scoring list, keeping the first on a tie", () => {
   assert.strictEqual(
     firstBestListCardId({
       lists: [
@@ -155,7 +155,7 @@ test("takes the first card of the highest-scoring list, keeping the first on a t
   );
 });
 
-test("skips higher-scoring lists without cards", () => {
+void test("skips higher-scoring lists without cards", () => {
   assert.strictEqual(
     firstBestListCardId({
       lists: [
@@ -168,7 +168,7 @@ test("skips higher-scoring lists without cards", () => {
   assert.strictEqual(firstBestListCardId({ lists: [{ score: 0.9, cards: [] }] }), null);
 });
 
-test("regenerates full-card thumbnails at their widths and reports the missing ones", async () => {
+void test("regenerates full-card thumbnails at their widths and reports the missing ones", async () => {
   const outDir = fs.mkdtempSync(path.join(os.tmpdir(), "deck-card-thumbs-"));
   try {
     const source = await sharp({

@@ -47,45 +47,45 @@ const withFiles = (overrides) =>
 
 const issuesFor = (dir, labels = null) => validateTemplates(dir, labels).issues;
 
-test("accepts a well-formed form and chooser", () => {
+void test("accepts a well-formed form and chooser", () => {
   const { issues, forms, labelsChecked } = validateTemplates(withFiles({}), ["bug"]);
   assert.deepStrictEqual(issues, []);
   assert.strictEqual(forms, 1);
   assert.strictEqual(labelsChecked, true);
 });
 
-test("reports a missing template directory", () => {
+void test("reports a missing template directory", () => {
   const missing = path.join(os.tmpdir(), "issue-forms-absent-dir");
   assert.deepStrictEqual(validateTemplates(missing).issues, [`${missing} does not exist`]);
 });
 
-test("reports a missing chooser file", () => {
+void test("reports a missing chooser file", () => {
   const dir = makeTemplates({ "1-bug.yml": MINIMAL_FORM });
   assert.deepStrictEqual(issuesFor(dir), [`config.yml is missing from ${dir}`]);
 });
 
-test("reports a directory holding only the chooser", () => {
+void test("reports a directory holding only the chooser", () => {
   const dir = makeTemplates({ "config.yml": MINIMAL_CONFIG });
   assert.deepStrictEqual(issuesFor(dir), [`${dir} holds no forms`]);
 });
 
-test("flags YAML that does not parse, naming the file", () => {
+void test("flags YAML that does not parse, naming the file", () => {
   const dir = withFiles({ "2-broken.yml": "name: [unclosed\n" });
   const [issue] = issuesFor(dir);
   assert.match(issue, /^2-broken\.yml: does not parse as YAML \(/);
 });
 
-test("flags a non-mapping top level", () => {
+void test("flags a non-mapping top level", () => {
   const dir = withFiles({ "2-list.yml": "- type: input\n" });
   assert.deepStrictEqual(issuesFor(dir), ["2-list.yml: top level is not a mapping"]);
 });
 
-test("flags an unknown top-level key", () => {
+void test("flags an unknown top-level key", () => {
   const dir = withFiles({ "2-extra.yml": `${MINIMAL_FORM}owner: someone\n` });
   assert.deepStrictEqual(issuesFor(dir), ["2-extra.yml: has an unknown top-level key owner"]);
 });
 
-test("flags a missing name, description and body", () => {
+void test("flags a missing name, description and body", () => {
   const dir = withFiles({ "2-bare.yml": "title: nothing\ntype: Task\n" });
   assert.deepStrictEqual(issuesFor(dir), [
     "2-bare.yml: needs name",
@@ -94,17 +94,17 @@ test("flags a missing name, description and body", () => {
   ]);
 });
 
-test("flags a name of three characters or fewer", () => {
+void test("flags a name of three characters or fewer", () => {
   const dir = withFiles({ "2-short.yml": MINIMAL_FORM.replace("Application bug", "Bug") });
   assert.deepStrictEqual(issuesFor(dir), ["2-short.yml: name must be longer than 3 characters"]);
 });
 
-test("flags an empty body", () => {
+void test("flags an empty body", () => {
   const dir = withFiles({ "2-empty.yml": "name: Empty form\ndescription: nothing\nbody: []\n" });
   assert.deepStrictEqual(issuesFor(dir), ["2-empty.yml: needs a non-empty body"]);
 });
 
-test("flags a repeated id", () => {
+void test("flags a repeated id", () => {
   const dir = withFiles({
     "2-dupe.yml": [
       "name: Repeated id",
@@ -124,7 +124,7 @@ test("flags a repeated id", () => {
   assert.deepStrictEqual(issuesFor(dir), ["2-dupe.yml: repeats the id actual"]);
 });
 
-test("flags a body holding only markdown items", () => {
+void test("flags a body holding only markdown items", () => {
   const dir = withFiles({
     "2-mdonly.yml": "name: Markdown only\ndescription: x\nbody:\n  - type: markdown\n    attributes:\n      value: Read this\n  - type: markdown\n    attributes:\n      value: And this\n",
   });
@@ -133,35 +133,35 @@ test("flags a body holding only markdown items", () => {
   ]);
 });
 
-test("accepts a body mixing markdown with one input", () => {
+void test("accepts a body mixing markdown with one input", () => {
   const dir = withFiles({
     "2-mixed.yml": "name: Mixed body\ndescription: x\nbody:\n  - type: markdown\n    attributes:\n      value: Read this\n  - type: input\n    id: page\n    attributes:\n      label: Page\n",
   });
   assert.deepStrictEqual(issuesFor(dir), []);
 });
 
-test("flags an invalid item type", () => {
+void test("flags an invalid item type", () => {
   const dir = withFiles({
     "2-type.yml": "name: Bad type\ndescription: x\nbody:\n  - type: rating\n    id: score\n    attributes:\n      label: Score\n",
   });
   assert.deepStrictEqual(issuesFor(dir), ['2-type.yml: body[0] has an invalid type "rating"']);
 });
 
-test("flags an item key outside the schema", () => {
+void test("flags an item key outside the schema", () => {
   const dir = withFiles({
     "2-key.yml": "name: Extra key\ndescription: x\nbody:\n  - type: input\n    id: page\n    attributes:\n      label: Page\n    required: true\n",
   });
   assert.deepStrictEqual(issuesFor(dir), ["2-key.yml: body[0] has an unknown key required"]);
 });
 
-test("flags a missing id on a non-markdown item", () => {
+void test("flags a missing id on a non-markdown item", () => {
   const dir = withFiles({
     "2-noid.yml": "name: No id\ndescription: x\nbody:\n  - type: input\n    attributes:\n      label: Page\n",
   });
   assert.deepStrictEqual(issuesFor(dir), ["2-noid.yml: body[0] (input) needs an id"]);
 });
 
-test("flags an id with characters outside the schema pattern", () => {
+void test("flags an id with characters outside the schema pattern", () => {
   const dir = withFiles({
     "2-badid.yml": "name: Bad id\ndescription: x\nbody:\n  - type: input\n    id: page name\n    attributes:\n      label: Page\n",
   });
@@ -170,14 +170,14 @@ test("flags an id with characters outside the schema pattern", () => {
   ]);
 });
 
-test("flags a markdown item without a value", () => {
+void test("flags a markdown item without a value", () => {
   const dir = withFiles({
     "2-md.yml": "name: Markdown\ndescription: x\nbody:\n  - type: markdown\n    attributes:\n      label: Note\n  - type: input\n    id: page\n    attributes:\n      label: Page\n",
   });
   assert.deepStrictEqual(issuesFor(dir), ["2-md.yml: body[0] (markdown) needs attributes.value"]);
 });
 
-test("flags an attribute outside the schema for the item type", () => {
+void test("flags an attribute outside the schema for the item type", () => {
   const dir = withFiles({
     "2-attr.yml": "name: Bad attribute\ndescription: x\nbody:\n  - type: input\n    id: page\n    attributes:\n      label: Page\n      options:\n        - one\n",
   });
@@ -186,7 +186,7 @@ test("flags an attribute outside the schema for the item type", () => {
   ]);
 });
 
-test("flags a non-string string attribute", () => {
+void test("flags a non-string string attribute", () => {
   const dir = withFiles({
     "2-attr.yml": "name: Bad attribute\ndescription: x\nbody:\n  - type: input\n    id: page\n    attributes:\n      label: Page\n      placeholder: 42\n",
   });
@@ -195,35 +195,35 @@ test("flags a non-string string attribute", () => {
   ]);
 });
 
-test("flags a dropdown without options", () => {
+void test("flags a dropdown without options", () => {
   const dir = withFiles({
     "2-dd.yml": "name: Dropdown\ndescription: x\nbody:\n  - type: dropdown\n    id: kind\n    attributes:\n      label: Kind\n      options: []\n",
   });
   assert.deepStrictEqual(issuesFor(dir), ["2-dd.yml: body[0] (dropdown) needs a non-empty options list"]);
 });
 
-test("flags a dropdown with a repeated option", () => {
+void test("flags a dropdown with a repeated option", () => {
   const dir = withFiles({
     "2-dd.yml": "name: Dropdown\ndescription: x\nbody:\n  - type: dropdown\n    id: kind\n    attributes:\n      label: Kind\n      options:\n        - one\n        - one\n",
   });
   assert.deepStrictEqual(issuesFor(dir), ["2-dd.yml: body[0] (dropdown) repeats an option"]);
 });
 
-test("flags a dropdown default outside its options", () => {
+void test("flags a dropdown default outside its options", () => {
   const dir = withFiles({
     "2-dd.yml": "name: Dropdown\ndescription: x\nbody:\n  - type: dropdown\n    id: kind\n    attributes:\n      label: Kind\n      options:\n        - one\n      default: 4\n",
   });
   assert.deepStrictEqual(issuesFor(dir), ["2-dd.yml: body[0] (dropdown) has a default outside its options"]);
 });
 
-test("flags a checkbox option without a label", () => {
+void test("flags a checkbox option without a label", () => {
   const dir = withFiles({
     "2-cb.yml": "name: Checkboxes\ndescription: x\nbody:\n  - type: checkboxes\n    id: ack\n    attributes:\n      label: Ack\n      options:\n        - required: true\n",
   });
   assert.deepStrictEqual(issuesFor(dir), ["2-cb.yml: body[0] (checkboxes) option[0] needs a label"]);
 });
 
-test("flags a checkbox option key outside the schema", () => {
+void test("flags a checkbox option key outside the schema", () => {
   const dir = withFiles({
     "2-cb.yml": "name: Checkboxes\ndescription: x\nbody:\n  - type: checkboxes\n    id: ack\n    attributes:\n      label: Ack\n      options:\n        - label: I agree\n          checked: true\n",
   });
@@ -232,7 +232,7 @@ test("flags a checkbox option key outside the schema", () => {
   ]);
 });
 
-test("flags a validation outside the schema for the item type", () => {
+void test("flags a validation outside the schema for the item type", () => {
   const dir = withFiles({
     "2-val.yml": "name: Validation\ndescription: x\nbody:\n  - type: dropdown\n    id: kind\n    attributes:\n      label: Kind\n      options:\n        - one\n    validations:\n      min_length: 5\n",
   });
@@ -241,7 +241,7 @@ test("flags a validation outside the schema for the item type", () => {
   ]);
 });
 
-test("flags a non-boolean required and a non-integer min_length", () => {
+void test("flags a non-boolean required and a non-integer min_length", () => {
   const dir = withFiles({
     "2-val.yml": "name: Validation\ndescription: x\nbody:\n  - type: input\n    id: page\n    attributes:\n      label: Page\n    validations:\n      required: yes please\n      min_length: 2.5\n",
   });
@@ -251,14 +251,14 @@ test("flags a non-boolean required and a non-integer min_length", () => {
   ]);
 });
 
-test("flags a label the repository does not have", () => {
+void test("flags a label the repository does not have", () => {
   const dir = withFiles({});
   assert.deepStrictEqual(issuesFor(dir, ["enhancement"]), [
     "1-bug.yml: references the missing label bug",
   ]);
 });
 
-test("checks a comma-delimited label string, trimming each entry", () => {
+void test("checks a comma-delimited label string, trimming each entry", () => {
   const dir = withFiles({
     "2-string.yml": [
       "name: String labels",
@@ -275,7 +275,7 @@ test("checks a comma-delimited label string, trimming each entry", () => {
   assert.deepStrictEqual(issuesFor(dir, ["bug", "area: data"]), []);
 });
 
-test("flags a missing label inside a comma-delimited string", () => {
+void test("flags a missing label inside a comma-delimited string", () => {
   const dir = withFiles({
     "2-string.yml": [
       "name: String labels",
@@ -294,17 +294,17 @@ test("flags a missing label inside a comma-delimited string", () => {
   ]);
 });
 
-test("skips label checks when no label list is supplied", () => {
+void test("skips label checks when no label list is supplied", () => {
   const dir = withFiles({});
   assert.deepStrictEqual(issuesFor(dir), []);
 });
 
-test("flags a chooser without a boolean blank_issues_enabled", () => {
+void test("flags a chooser without a boolean blank_issues_enabled", () => {
   const dir = withFiles({ "config.yml": "contact_links: []\n" });
   assert.deepStrictEqual(issuesFor(dir), ["config.yml: needs a boolean blank_issues_enabled"]);
 });
 
-test("flags an unknown chooser key and a relative contact link", () => {
+void test("flags an unknown chooser key and a relative contact link", () => {
   const dir = withFiles({
     "config.yml": "blank_issues_enabled: true\nblank_issue_enabled: false\ncontact_links:\n  - name: Docs\n    url: /docs\n    about: Read this\n",
   });
@@ -314,14 +314,14 @@ test("flags an unknown chooser key and a relative contact link", () => {
   ]);
 });
 
-test("flags a contact link missing a field", () => {
+void test("flags a contact link missing a field", () => {
   const dir = withFiles({
     "config.yml": "blank_issues_enabled: true\ncontact_links:\n  - name: Docs\n    url: https://example.com/\n",
   });
   assert.deepStrictEqual(issuesFor(dir), ["config.yml: a contact link is missing about"]);
 });
 
-test("readLabels accepts both name arrays and label objects", () => {
+void test("readLabels accepts both name arrays and label objects", () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "issue-forms-labels-"));
   created.push(dir);
   const names = path.join(dir, "names.json");
@@ -332,13 +332,13 @@ test("readLabels accepts both name arrays and label objects", () => {
   assert.deepStrictEqual(readLabels(objects), ["bug", "enhancement"]);
 });
 
-test("the repository's own templates pass the structural checks", () => {
+void test("the repository's own templates pass the structural checks", () => {
   const { issues, forms } = validateTemplates(TEMPLATE_DIR);
   assert.deepStrictEqual(issues, []);
   assert.strictEqual(forms, 3);
 });
 
-test("the repository's own templates resolve against the recorded label list", () => {
+void test("the repository's own templates resolve against the recorded label list", () => {
   const labels = JSON.parse(
     fs.readFileSync(path.join(__dirname, "..", "..", ".github", "labels.snapshot.json"), "utf8")
   );

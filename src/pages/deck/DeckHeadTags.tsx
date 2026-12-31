@@ -8,7 +8,8 @@ import {
 } from "../../app/deck-friendly-name";
 import { useLocale } from "../../app/locale-link";
 import { localizedUrl } from "../../app/locale-route";
-import { useSocialHead, type SocialHeadTag } from "../../app/use-social-head";
+import { useSocialHead } from "../../app/use-social-head";
+import type { SocialHeadTag } from "../../app/use-social-head";
 
 const SITE_URL = "https://pocketdecks.top";
 

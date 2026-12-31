@@ -1,4 +1,5 @@
-import { matrixInkHex, mixOklab, type MatrixScale } from "../styles/theme-tokens";
+import { matrixInkHex, mixOklab } from "../styles/theme-tokens";
+import type { MatrixScale } from "../styles/theme-tokens";
 
 const hexLuminance = (hex: string): number => {
   const value = hex.replace("#", "");

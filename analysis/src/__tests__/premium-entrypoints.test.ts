@@ -7,7 +7,8 @@ import { afterEach, describe, expect, it } from "vitest";
 import { Timestamp } from "firebase-admin/firestore";
 import { byCodeUnit } from "../utils/compare";
 
-import { adaptPremiumDb, publishPremium, runPublishPremiumCli, type PremiumTransaction } from "../../scripts/publish-premium";
+import { adaptPremiumDb, publishPremium, runPublishPremiumCli } from "../../scripts/publish-premium";
+import type { PremiumTransaction } from "../../scripts/publish-premium";
 import {
   loadPremiumSnapshotForVersion,
   PREMIUM_ARTEFACT_NAMES,
@@ -16,7 +17,8 @@ import {
   snapshotPremiumVersion,
 } from "../utils/premium-artefacts";
 import { inspectMainPremiumVersion, readPremiumVersionAtRef } from "../utils/premium-files";
-import { isDocumentMap, type DocumentValue } from "../utils/document-value";
+import { isDocumentMap } from "../utils/document-value";
+import type { DocumentValue } from "../utils/document-value";
 
 const noop = () => {};
 

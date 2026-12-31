@@ -5,7 +5,8 @@ import { useMetaWindow } from "../../app/use-meta-window";
 import { variantDisplayName } from "../../app/deck-display";
 import { matrixColourFor, matrixInk } from "../../app/matrix-colour";
 import type { MatchupComparisonRow, WinRateSample } from "../../app/compare-decks";
-import { matrixScale, type ThemeName } from "../../styles/theme-tokens";
+import { matrixScale } from "../../styles/theme-tokens";
+import type { ThemeName } from "../../styles/theme-tokens";
 import type { RadarPoint } from "./MatchupRadar";
 import {
   Dot,

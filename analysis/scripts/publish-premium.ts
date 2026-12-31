@@ -3,8 +3,10 @@ import os from "node:os";
 import path from "node:path";
 
 import { applicationDefault, initializeApp } from "firebase-admin/app";
-import { Firestore, getFirestore, Timestamp, type DocumentReference } from "firebase-admin/firestore";
-import { isDocumentValue, type DocumentValue } from "../src/utils/document-value";
+import { Firestore, getFirestore, Timestamp } from "firebase-admin/firestore";
+import type { DocumentReference } from "firebase-admin/firestore";
+import { isDocumentValue } from "../src/utils/document-value";
+import type { DocumentValue } from "../src/utils/document-value";
 
 import {
   loadPremiumFiles,

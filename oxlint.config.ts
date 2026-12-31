@@ -47,7 +47,6 @@ const jsxA11yRules = {
 // pull request.
 const disabledRules = {
   "eslint/no-console": "off",
-  "import/consistent-type-specifier-style": "off",
   "typescript/consistent-type-imports": "off",
   "typescript/no-unsafe-type-assertion": "off",
   "unicorn/prefer-top-level-await": "off",} as const;
@@ -180,6 +179,7 @@ export default defineConfig({
     "quality/no-reflect-get": "error",
     "quality/no-chained-type-assertions": "error",
     "quality/no-array-filter-map": "error",
+    "import/consistent-type-specifier-style": "error",
     "typescript/array-type": "error",
     "typescript/await-thenable": "error",
     "typescript/no-import-type-side-effects": "error",

@@ -7,8 +7,8 @@ import {
   defaultGitRunner,
   inspectMainPremiumVersion,
   resolveCanonicalMainRef,
-  type PremiumGitRunner,
 } from "../src/utils/premium-files";
+import type { PremiumGitRunner } from "../src/utils/premium-files";
 import {
   REFRESH_WINDOWS,
   validateRefresh,

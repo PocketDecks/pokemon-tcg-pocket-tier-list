@@ -8,8 +8,8 @@ import {
   local,
   useActiveUI,
   usePolicyResolution,
-  type ConsentProviderOptions,
 } from "@c15t/react";
+import type { ConsentProviderOptions } from "@c15t/react";
 import { gtag } from "@c15t/integrations/google-tag";
 import { isPrerender } from "../app/prerender";
 import { useAppVisible } from "../app/use-app-visible";
@@ -22,7 +22,8 @@ import { consentTheme } from "./consent-theme";
 import { toConsentLanguage } from "./consent-language";
 import { consentMessages } from "./consent-messages";
 import { useClearConsentPending } from "./use-clear-consent-pending";
-import { resolveVisitorRegion, type VisitorRegion } from "./visitor-region.mjs";
+import { resolveVisitorRegion } from "./visitor-region.mjs";
+import type { VisitorRegion } from "./visitor-region.mjs";
 import { policyRules } from "./policy-rules.mjs";
 
 // c15t injects gtag, sets Consent Mode v2 to denied by default and pushes the

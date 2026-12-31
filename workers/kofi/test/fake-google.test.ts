@@ -1,7 +1,8 @@
 import { beforeAll, describe, expect, it } from "vitest";
 import { parseServiceAccount, signJwt } from "../src/google-auth";
 import { createFakeGoogle } from "./fake-google";
-import { generateTestKeys, serviceAccountJson, type TestKeys } from "./keys";
+import { generateTestKeys, serviceAccountJson } from "./keys";
+import type { TestKeys } from "./keys";
 
 const setup = () => createFakeGoogle({ publicKey: keys.publicKey, now: () => NOW_MS });
 const NOW_MS = 1_800_000_000_000;

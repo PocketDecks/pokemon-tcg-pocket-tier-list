@@ -1,9 +1,8 @@
 import { cardIdFromImage, cardThumbUrl } from "../app/deck-thumb";
 import {
   shareOverviewLines,
-  type ShareOverviewCard,
-  type ShareOverviewModel,
 } from "../app/share-overview";
+import type { ShareOverviewCard, ShareOverviewModel } from "../app/share-overview";
 import { shareCardTokens, themeTokens } from "../styles/theme-tokens";
 
 interface TierHex {

@@ -14,10 +14,8 @@ import {
   isPremiumWindow,
   windowArtefactName,
   windowDataFile,
-  type ArtefactBase,
-  type TrimmedBase,
-  type WindowId,
 } from "../../../src/types/meta-windows";
+import type { ArtefactBase, TrimmedBase, WindowId } from "../../../src/types/meta-windows";
 import { WindowArtefacts } from "./build-window-artefacts";
 import { trimMetaShare } from "./trim-free-window";
 

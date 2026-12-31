@@ -4,10 +4,12 @@ import path from "node:path";
 import { describe, expect, it, vi } from "vitest";
 import { Timestamp } from "firebase-admin/firestore";
 
-import { discoverPremiumRetentionSources as discover, publishPremium, type PremiumTransaction } from "../../scripts/publish-premium";
+import { discoverPremiumRetentionSources as discover, publishPremium } from "../../scripts/publish-premium";
+import type { PremiumTransaction } from "../../scripts/publish-premium";
 import { PREMIUM_ARTEFACT_NAMES, premiumVersion } from "../utils/premium-artefacts";
 import type { PremiumGitRunner } from "../utils/premium-files";
-import { isDocumentMap, type DocumentValue } from "../utils/document-value";
+import { isDocumentMap } from "../utils/document-value";
+import type { DocumentValue } from "../utils/document-value";
 
 const numbered = (number: number) => ({
       ...pull("contributor/refresh", "1".repeat(40)),

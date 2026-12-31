@@ -1,18 +1,18 @@
 import { handleAdminGrant } from "./admin-grant";
 import { readBody } from "./body";
 import { extractCode } from "./codes";
-import { decideGrant, type PaymentStatus } from "./decision";
+import { decideGrant } from "./decision";
+import type { PaymentStatus } from "./decision";
 import { entitlementPath, entitlementWrite, isSafeUid, toEntitlement } from "./entitlement";
 import { describeFailure } from "./errors";
 import {
   createFirestoreClient,
-  type DocumentWrite,
-  type FieldValue,
-  type FirestoreClient,
 } from "./firestore";
+import type { DocumentWrite, FieldValue, FirestoreClient } from "./firestore";
 import { createTokenProvider, parseServiceAccount } from "./google-auth";
 import { monthKey, monthsForPayment } from "./months";
-import { parseKofiPayload, type KofiPayment } from "./payload";
+import { parseKofiPayload } from "./payload";
+import type { KofiPayment } from "./payload";
 import { tokensMatch } from "./token";
 
 export interface Env {

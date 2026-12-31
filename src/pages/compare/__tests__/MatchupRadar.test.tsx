@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
-import MatchupRadar, { radarReferenceRadius, radarOuterRadius, type RadarPoint } from "../MatchupRadar";
+import MatchupRadar, { radarReferenceRadius, radarOuterRadius } from "../MatchupRadar";
+import type { RadarPoint } from "../MatchupRadar";
 
 const chartSpy = vi.hoisted(() => ({
   data: [] as unknown[],

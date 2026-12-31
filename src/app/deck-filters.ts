@@ -1,4 +1,5 @@
-import { CARDS_BY_ID, attackCostsOf, type CardType } from "./cards-api";
+import { CARDS_BY_ID, attackCostsOf } from "./cards-api";
+import type { CardType } from "./cards-api";
 import { parseDeckListRef } from "./card-ref";
 
 export { deckNameToIconIds } from "../types/deck-name";

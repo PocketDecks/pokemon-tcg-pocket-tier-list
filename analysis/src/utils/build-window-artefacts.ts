@@ -15,8 +15,8 @@ import { Deck } from "./types";
 import {
   WINDOW_IDS,
   WINDOW_LENGTH_DAYS,
-  type WindowId,
 } from "../../../src/types/meta-windows";
+import type { WindowId } from "../../../src/types/meta-windows";
 import {
   MIN_ARCHETYPE_QUALIFIED_GAMES,
   MIN_WINRATE_THRESHOLD,

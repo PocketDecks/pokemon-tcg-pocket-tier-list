@@ -3,8 +3,8 @@ import { policyRulePresets, resolvePolicyRules } from "c15t";
 import {
   buildConsentPendingData,
   consentPendingScript,
-  type ConsentPendingData,
 } from "../consent-pending.mjs";
+import type { ConsentPendingData } from "../consent-pending.mjs";
 import {
   CONSENT_PENDING_ATTRIBUTE,
   CONSENT_STORAGE_KEY,

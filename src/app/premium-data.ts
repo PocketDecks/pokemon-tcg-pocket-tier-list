@@ -1,6 +1,7 @@
 import { queryClient } from "./query-client";
 import { dataVersionKey } from "./query-keys";
-import { parseJsonValue, type JsonValue } from "./json";
+import { parseJsonValue } from "./json";
+import type { JsonValue } from "./json";
 
 export class PremiumAccessError extends Error {
   constructor(name: string) {

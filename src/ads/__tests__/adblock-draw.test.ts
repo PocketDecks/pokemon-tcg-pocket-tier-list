@@ -7,8 +7,8 @@ import {
   drawIn,
   drawMessage,
   resetPageDraw,
-  type Random32,
 } from "../adblock-draw";
+import type { Random32 } from "../adblock-draw";
 
 const sequence = (values: number[]): Random32 => {
   let index = 0;

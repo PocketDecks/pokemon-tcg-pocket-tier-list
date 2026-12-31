@@ -1,5 +1,6 @@
 import styled from "styled-components";
-import { useEffect, useId, useState, type ReactNode } from "react";
+import { useEffect, useId, useState } from "react";
+import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 
 const Root = styled.div<{ $compact?: boolean }>`

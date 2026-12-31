@@ -1,4 +1,5 @@
-import { createReceiver, type Env } from "./handler";
+import { createReceiver } from "./handler";
+import type { Env } from "./handler";
 
 const receive = createReceiver({
   fetch: (input, init) => fetch(input, init),

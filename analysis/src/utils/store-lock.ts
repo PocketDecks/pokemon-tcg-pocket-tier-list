@@ -19,12 +19,17 @@ export class StoreLockBusyError extends Error {}
 
 const errorMessage = (error: unknown): string => (error instanceof Error ? error.message : String(error));
 
+const errorCode = (error: unknown): string | undefined => {
+  if (typeof error !== "object" || error === null || !("code" in error)) return undefined;
+  return typeof error.code === "string" ? error.code : undefined;
+};
+
 const isRunning = (pid: number): boolean => {
   try {
     process.kill(pid, 0);
     return true;
   } catch (error) {
-    return (error as NodeJS.ErrnoException).code !== "ESRCH";
+    return errorCode(error) !== "ESRCH";
   }
 };
 
@@ -110,7 +115,7 @@ const tryCreate = (lockFile: string): boolean => {
   try {
     fd = fs.openSync(lockFile, "wx");
   } catch (error) {
-    if ((error as NodeJS.ErrnoException).code !== "EEXIST") throw error;
+    if (errorCode(error) !== "EEXIST") throw error;
     return false;
   }
   try {
@@ -125,7 +130,7 @@ const readLockContents = (lockFile: string): string | undefined => {
   try {
     return fs.readFileSync(lockFile, "utf8");
   } catch (error) {
-    if ((error as NodeJS.ErrnoException).code === "ENOENT") return undefined;
+    if (errorCode(error) === "ENOENT") return undefined;
     throw error;
   }
 };
@@ -134,7 +139,7 @@ const lockAgeMs = (lockFile: string): number | undefined => {
   try {
     return Date.now() - fs.statSync(lockFile).mtimeMs;
   } catch (error) {
-    if ((error as NodeJS.ErrnoException).code === "ENOENT") return undefined;
+    if (errorCode(error) === "ENOENT") return undefined;
     throw error;
   }
 };
@@ -143,7 +148,7 @@ const entriesIfPresent = (claimsDir: string): string[] | undefined => {
   try {
     return fs.readdirSync(claimsDir);
   } catch (error) {
-    if ((error as NodeJS.ErrnoException).code === "ENOENT") return undefined;
+    if (errorCode(error) === "ENOENT") return undefined;
     throw error;
   }
 };
@@ -152,7 +157,7 @@ const removeEmptyClaimsDirectory = (claimsDir: string): void => {
   try {
     fs.rmdirSync(claimsDir);
   } catch (error) {
-    const code = (error as NodeJS.ErrnoException).code;
+    const code = errorCode(error);
     if (code === "EPERM") {
       const entries = entriesIfPresent(claimsDir);
       if (entries === undefined || entries.length > 0) return;
@@ -160,7 +165,7 @@ const removeEmptyClaimsDirectory = (claimsDir: string): void => {
         fs.rmdirSync(claimsDir);
         return;
       } catch (retryError) {
-        const retryCode = (retryError as NodeJS.ErrnoException).code;
+        const retryCode = errorCode(retryError);
         if (retryCode === "ENOENT" || retryCode === "ENOTEMPTY" || retryCode === "EEXIST") return;
         if (retryCode === "EPERM") {
           const retryEntries = entriesIfPresent(claimsDir);
@@ -184,7 +189,7 @@ const removeClaim = (lockFile: string, claim: string): void => {
     removeEmptyClaimsDirectory(claimsDir);
   } catch (error) {
     console.warn(
-      `Store lock claims directory ${claimsDir} could not be removed (${(error as NodeJS.ErrnoException).code}); leaving it in place`
+      `Store lock claims directory ${claimsDir} could not be removed (${errorCode(error)}); leaving it in place`
     );
   }
 };
@@ -214,13 +219,16 @@ const withCleanupErrors = (error: unknown, cleanupErrors: unknown[]): AggregateE
   return new StoreLockCleanupError([...originals, ...cleanupErrors], original, cleanups);
 };
 
+const isErrorLike = (value: unknown): value is Error =>
+  typeof value === "object" && value !== null && "message" in value;
+
 const failedWithCleanup = (error: unknown, cleanup: () => void): Error => {
   try {
     cleanup();
   } catch (cleanupError) {
     return withCleanupErrors(error, [cleanupError]);
   }
-  if (typeof error === "object" && error !== null && "message" in error) return error as Error;
+  if (isErrorLike(error)) return error;
   throw error;
 };
 
@@ -291,7 +299,7 @@ const writeClaim = (lockFile: string, claim: string): boolean => {
   try {
     fd = fs.openSync(claim, "wx");
   } catch (error) {
-    const code = (error as NodeJS.ErrnoException).code;
+    const code = errorCode(error);
     if (code === "ENOENT" || code === "EEXIST") return false;
     throw error;
   }
@@ -310,7 +318,7 @@ const createClaim = (lockFile: string): string => {
     try {
       fs.mkdirSync(claimsDir, { recursive: true });
     } catch (error) {
-      if ((error as NodeJS.ErrnoException).code === "ENOENT") continue;
+      if (errorCode(error) === "ENOENT") continue;
       throw error;
     }
     const claim = path.join(claimsDir, `${process.pid}-${randomUUID()}`);
@@ -347,7 +355,7 @@ const reclaimStale = (lockFile: string, inspected: string): void => {
   try {
     fs.renameSync(lockFile, moved);
   } catch (error) {
-    if ((error as NodeJS.ErrnoException).code === "ENOENT") return;
+    if (errorCode(error) === "ENOENT") return;
     throw error;
   }
 
@@ -362,7 +370,7 @@ const reclaimStale = (lockFile: string, inspected: string): void => {
   try {
     fs.linkSync(moved, lockFile);
   } catch (error) {
-    if ((error as NodeJS.ErrnoException).code !== "EEXIST") throw error;
+    if (errorCode(error) !== "EEXIST") throw error;
     throw new Error(displacedMessage(lockFile, readLockContents(lockFile), moved), { cause: error });
   }
   fs.rmSync(moved, { force: true });
@@ -411,7 +419,10 @@ const releaseAndRemoveClaim = (lockFile: string, claim: string): unknown[] => {
 };
 
 const isThenable = <T>(value: T): value is T & PromiseLike<unknown> =>
-  typeof (value as { then?: unknown } | null)?.then === "function";
+  (typeof value === "object" || typeof value === "function") &&
+  value !== null &&
+  "then" in value &&
+  typeof value.then === "function";
 
 export type SyncResult<T> = T extends PromiseLike<unknown> ? never : unknown;
 

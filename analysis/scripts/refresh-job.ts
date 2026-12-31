@@ -4,6 +4,7 @@ import { spawnSync } from "node:child_process";
 
 import { windowArtefactName, windowDataFile, WINDOW_IDS, isPremiumWindow } from "../../src/types/meta-windows";
 import { PREMIUM_ARTEFACT_NAMES, PREMIUM_DIR } from "../src/utils/premium-artefacts";
+import { isJsonObject } from "../../src/app/json";
 
 const REPO_ROOT = path.resolve(__dirname, "..", "..");
 const PREMIUM_RELATIVE_DIR = path.relative(REPO_ROOT, PREMIUM_DIR).split(path.sep).join("/");
@@ -104,7 +105,8 @@ export const isSilentDay = (classifyOutput: string): boolean =>
 
 const prState = (output: string): { number: number; state: string } | null => {
   try {
-    const parsed = JSON.parse(output) as { number?: number; state?: string };
+    const parsed: unknown = JSON.parse(output);
+    if (!isJsonObject(parsed)) return null;
     return typeof parsed.number === "number" && typeof parsed.state === "string"
       ? { number: parsed.number, state: parsed.state }
       : null;
@@ -151,17 +153,15 @@ export const readPublishingValues = (scratchRoot: string, validateOutput: string
   const dataDir = path.join(scratchRoot, "analysis", "data");
   const processed = JSON.parse(fs.readFileSync(path.join(dataDir, "processed-tournaments.json"), "utf8")) as unknown;
   if (!Array.isArray(processed)) throw new Error("processed-tournaments.json is not an array");
-  const manifest = JSON.parse(fs.readFileSync(path.join(dataDir, "decks", "manifest.json"), "utf8")) as {
-    schema?: number;
-    shards?: Record<string, { count?: number }>;
-  };
-  if (manifest.schema !== 1 || !manifest.shards || typeof manifest.shards !== "object") {
+  const manifest: unknown = JSON.parse(fs.readFileSync(path.join(dataDir, "decks", "manifest.json"), "utf8"));
+  if (!isJsonObject(manifest) || manifest.schema !== 1 || !isJsonObject(manifest.shards)) {
     throw new Error("decks/manifest.json has no shard counts");
   }
-  const decks = Object.values(manifest.shards).reduce(
-    (total, shard) => total + (typeof shard.count === "number" ? shard.count : 0),
-    0
-  );
+  let decks = 0;
+  for (const shard of Object.values(manifest.shards)) {
+    if (!isJsonObject(shard)) continue;
+    if (typeof shard.count === "number") decks += shard.count;
+  }
   const windows = WINDOW_IDS.map((window) => {
     const name = windowArtefactName("best-decks", window);
     const premium = isPremiumWindow(window);
@@ -187,9 +187,10 @@ export const readPublishingValues = (scratchRoot: string, validateOutput: string
 };
 
 export const readPremiumVersion = (root: string): string => {
-  const value = JSON.parse(fs.readFileSync(path.join(root, "public", "data", "data-version.json"), "utf8")) as { premium?: string };
-  if (!value.premium) throw new Error("data-version.json has no premium version");
-  return value.premium;
+  const value: unknown = JSON.parse(fs.readFileSync(path.join(root, "public", "data", "data-version.json"), "utf8"));
+  const premium = isJsonObject(value) ? value.premium : undefined;
+  if (typeof premium !== "string" || !premium) throw new Error("data-version.json has no premium version");
+  return premium;
 };
 
 export const buildPrBody = (input: PublishingValues): string =>
@@ -609,7 +610,10 @@ export const runJob = async (options: JobOptions): Promise<JobOutcome> => {
 
     const readBackCommand = make("gh", ["pr", "view", branch, "--repo", CANONICAL_REPO, "--json", "headRefOid,url"], root, "pr-readback");
     const readBack = simple("step 13", readBackCommand);
-    const parsed = JSON.parse(readBack.stdout) as { headRefOid: string; url: string };
+    const parsed: unknown = JSON.parse(readBack.stdout);
+    if (!isJsonObject(parsed) || typeof parsed.headRefOid !== "string" || typeof parsed.url !== "string") {
+      throw new Error("gh pr view returned malformed JSON");
+    }
     if (parsed.headRefOid !== headSha) {
       failure("failed", "step 13", readBackCommand, [headSha, parsed.headRefOid]);
     }

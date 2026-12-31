@@ -67,7 +67,7 @@ export const loadPremiumFiles = (dir: string) => {
 };
 
 export const premiumVersionOf = (parsed: unknown): string | undefined => {
-  const value = (parsed as { premium?: unknown } | null)?.premium;
+  const value = typeof parsed === "object" && parsed !== null && "premium" in parsed ? parsed.premium : undefined;
   return typeof value === "string" && /^[0-9a-f]{16}$/.test(value) ? value : undefined;
 };
 
@@ -99,7 +99,7 @@ export const inspectPremiumVersionAtRef = (
       ? { status: "found", version }
       : { status: "unreadable", reason: `${VERSION_FILE} has no valid premium version` };
   } catch (error) {
-    return { status: "unreadable", reason: (error as Error).message };
+    return { status: "unreadable", reason: error instanceof Error ? error.message : String(error) };
   }
 };
 
@@ -113,7 +113,7 @@ export const inspectMainPremiumVersion = (
   try {
     return inspectPremiumVersionAtRef(repoRoot, targetRef, git);
   } catch (error) {
-    return { status: "unreadable", reason: (error as Error).message };
+    return { status: "unreadable", reason: error instanceof Error ? error.message : String(error) };
   }
 };
 
@@ -141,7 +141,8 @@ export const assertVersionMatches = (
 
 export const readProjectId = (file: string): string => {
   const parsed: unknown = JSON.parse(fs.readFileSync(file, "utf8"));
-  const value = (parsed as { projects?: { default?: unknown } } | null)?.projects?.default;
+  const projects = typeof parsed === "object" && parsed !== null && "projects" in parsed ? parsed.projects : undefined;
+  const value = typeof projects === "object" && projects !== null && "default" in projects ? projects.default : undefined;
   if (typeof value !== "string" || value === "") {
     throw new Error(`${file} has no default project`);
   }

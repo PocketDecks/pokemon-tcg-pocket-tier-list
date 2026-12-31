@@ -72,7 +72,7 @@ const readGeneratedAt = (file: string): number | null => {
   if (!fs.existsSync(file)) return null;
   try {
     const parsed: unknown = JSON.parse(fs.readFileSync(file, "utf8"));
-    const value = (parsed as { generatedAt?: unknown } | null)?.generatedAt;
+    const value = typeof parsed === "object" && parsed !== null && "generatedAt" in parsed ? parsed.generatedAt : undefined;
     const time = typeof value === "string" ? Date.parse(value) : Number.NaN;
     return Number.isNaN(time) ? null : time;
   } catch {

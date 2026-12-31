@@ -6,6 +6,7 @@ import {
   fetchLimitless,
   mapWithConcurrency,
 } from "../utils/limitless-client";
+import { limitlessErrorOf } from "./test-values";
 
 const KEY = "secret-test-key";
 
@@ -26,7 +27,7 @@ describe("fetchLimitless", () => {
 
   it("sends the key in a header and never in the URL", async () => {
     const fetchImpl = vi.fn<typeof fetch>().mockResolvedValue(ok([1]));
-    const body = await fetchLimitless<number[]>("/tournaments", { limit: 5, game: "POCKET" }, {
+    const body = await fetchLimitless("/tournaments", { limit: 5, game: "POCKET" }, {
       fetchImpl,
     });
 
@@ -87,12 +88,12 @@ describe("fetchLimitless", () => {
     const fetchImpl = vi.fn<typeof fetch>().mockResolvedValue(fail(404));
     const sleep = vi.fn().mockResolvedValue(undefined);
 
-    const failure = await fetchLimitless<never>("/x", {}, { fetchImpl, sleep }).catch(
+    const failure = await fetchLimitless("/x", {}, { fetchImpl, sleep }).catch(
       (error: unknown) => error
     );
 
     expect(failure).toBeInstanceOf(LimitlessError);
-    expect((failure as LimitlessError).status).toBe(404);
+    expect(limitlessErrorOf(failure).status).toBe(404);
     expect(fetchImpl).toHaveBeenCalledTimes(1);
     expect(sleep).not.toHaveBeenCalled();
   });
@@ -101,15 +102,15 @@ describe("fetchLimitless", () => {
     const fetchImpl = vi.fn<typeof fetch>().mockResolvedValue(fail(500));
     const sleep = vi.fn().mockResolvedValue(undefined);
 
-    const failure = await fetchLimitless<never>("/x", {}, { fetchImpl, sleep }).catch(
+    const failure = await fetchLimitless("/x", {}, { fetchImpl, sleep }).catch(
       (error: unknown) => error
     );
 
     expect(fetchImpl).toHaveBeenCalledTimes(MAX_ATTEMPTS);
     expect(sleep).toHaveBeenCalledTimes(MAX_ATTEMPTS - 1);
-    expect((failure as LimitlessError).message).toBe(`Limitless /x failed after ${MAX_ATTEMPTS} attempts: 500 Failure`);
-    expect((failure as LimitlessError).message).not.toContain(KEY);
-    expect((failure as LimitlessError).status).toBe(500);
+    expect(limitlessErrorOf(failure).message).toBe(`Limitless /x failed after ${MAX_ATTEMPTS} attempts: 500 Failure`);
+    expect(limitlessErrorOf(failure).message).not.toContain(KEY);
+    expect(limitlessErrorOf(failure).status).toBe(500);
   });
 
   it.each([["unset", undefined], ["empty", ""]])(

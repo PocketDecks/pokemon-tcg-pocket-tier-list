@@ -37,8 +37,9 @@ import {
 
 vi.mock("node:child_process", () => ({ spawnSync: vi.fn() }));
 
-import { commandText, fixtureRoot, harness, ok, publishingClassify, realJson, realText, scratchRoot, writeFixture } from "./refresh-job-fixture";
+import { commandText, fixtureRoot, harness, ok, publishingClassify, realText, scratchRoot, writeFixture } from "./refresh-job-fixture";
 import type { Harness } from "./refresh-job-fixture";
+import { jsonObjectOf } from "./test-values";
 
 
 const publishWithPrState = async (state: string): Promise<Harness> => {
@@ -54,7 +55,9 @@ const publishWithPrState = async (state: string): Promise<Harness> => {
 const prJson = (number: number, state: string): string => `${JSON.stringify({ number, state })}\n`;
 const PARITY = "union: 3 deck names, 3 OG images, 0 missing, 0 orphan";
 const WINDOWS = "10d: 1, 20d: 1, 30d: 1, all: 1";
-const VERSION = realJson<{ premium: string }>("public/data/data-version.json").premium;
+const dataVersion = jsonObjectOf(realText("public/data/data-version.json"));
+if (typeof dataVersion.premium !== "string") throw new Error("data-version.json has no premium version");
+const VERSION = dataVersion.premium;
 
 const interruptedOutput = `Error: ${interruptedWriteMessage(["analysis/data/decks/c1.ndjson.tmp"])}`;
 

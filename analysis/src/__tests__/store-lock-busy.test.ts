@@ -3,6 +3,7 @@ import path from "node:path";
 import { vi } from "vitest";
 import { StoreLockBusyError, withStoreLock } from "../utils/store-lock";
 import { deadPid, liveForeignPid, thrownError, useStoreLockFixture } from "./store-lock-fixture";
+import { errorOf } from "./test-values";
 
 describe("StoreLockBusyError", () => {
   const fixture = useStoreLockFixture();
@@ -131,7 +132,7 @@ describe("StoreLockBusyError", () => {
 
     expect(thrown).toBeInstanceOf(Error);
     expect(thrown).not.toBeInstanceOf(StoreLockBusyError);
-    expect((thrown as Error).message).toContain(`is held by process ${process.pid}, which is this process`);
+    expect(errorOf(thrown).message).toContain(`is held by process ${process.pid}, which is this process`);
     expect(nestedCallback).not.toHaveBeenCalled();
   });
 

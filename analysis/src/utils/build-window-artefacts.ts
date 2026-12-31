@@ -12,10 +12,8 @@ import { isUnmatchedDeck } from "./get-deck-name";
 import getId from "./get-id";
 import { tallyCards } from "./tally-cards";
 import { Deck } from "./types";
-import {
-  WINDOW_IDS,
-  WINDOW_LENGTH_DAYS,
-} from "../../../src/types/meta-windows";
+import { windowRecord } from "./window-record";
+import { WINDOW_LENGTH_DAYS } from "../../../src/types/meta-windows";
 import type { WindowId } from "../../../src/types/meta-windows";
 import {
   MIN_ARCHETYPE_QUALIFIED_GAMES,
@@ -79,12 +77,10 @@ export interface DeckPopulation {
 
 export const buildDeckPopulation = (decks: Deck[], today: Date): DeckPopulation => {
   const anchor = latestAnchor(decks, today);
-  const windows = Object.fromEntries(
-    WINDOW_IDS.map((window) => {
-      const inWindow = decksInWindow(decks, window, anchor);
-      return [window, { inWindow, qualified: inWindow.filter(isQualified) }];
-    })
-  ) as Record<WindowId, WindowDecks>;
+  const windows = windowRecord((window) => {
+    const inWindow = decksInWindow(decks, window, anchor);
+    return { inWindow, qualified: inWindow.filter(isQualified) };
+  });
   return { today, anchor, windows };
 };
 

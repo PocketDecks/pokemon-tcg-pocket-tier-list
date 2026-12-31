@@ -3,6 +3,7 @@ import os from "node:os";
 import path from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { writeArtefacts } from "../utils/write-artifacts";
+import { aggregateErrorOf, errorOf } from "./test-values";
 
 const tempDirectories: string[] = [];
 
@@ -140,10 +141,10 @@ describe("writeArtefacts", () => {
     }
 
     expect(failure).toBeInstanceOf(Error);
-    expect((failure as Error).message).toContain("injected commit failure");
-    expect((failure as Error).message).toContain(`rollback failed for ${first}`);
-    expect((failure as Error).message).toContain("commit completion is unknown");
-    expect((failure as Error).message).toContain("do not restore or delete staging files");
+    expect(errorOf(failure).message).toContain("injected commit failure");
+    expect(errorOf(failure).message).toContain(`rollback failed for ${first}`);
+    expect(errorOf(failure).message).toContain("commit completion is unknown");
+    expect(errorOf(failure).message).toContain("do not restore or delete staging files");
     expect(fs.readFileSync(first, "utf8")).toBe("new first");
     expect(fs.readFileSync(`${first}.bak`, "utf8")).toBe("old first");
     expect(fs.readFileSync(second, "utf8")).toBe("old second");
@@ -172,10 +173,10 @@ describe("writeArtefacts", () => {
     }
 
     expect(failure).toBeInstanceOf(Error);
-    expect((failure as Error).message).toContain("injected commit failure");
-    expect((failure as Error).message).toContain(`rollback failed for ${target}`);
-    expect((failure as Error).message).toContain("commit completion is unknown");
-    expect((failure as Error).message).toContain("do not restore or delete staging files");
+    expect(errorOf(failure).message).toContain("injected commit failure");
+    expect(errorOf(failure).message).toContain(`rollback failed for ${target}`);
+    expect(errorOf(failure).message).toContain("commit completion is unknown");
+    expect(errorOf(failure).message).toContain("do not restore or delete staging files");
     expect(fs.existsSync(`${target}.bak`)).toBe(true);
     expect(fs.readFileSync(`${target}.bak`, "utf8")).toBe("old");
   });
@@ -285,7 +286,7 @@ describe("writeArtefacts", () => {
     }
 
     expect(failure).toBeInstanceOf(AggregateError);
-    const aggregate = failure as AggregateError;
+    const aggregate = aggregateErrorOf(failure);
     expect(aggregate.errors).toEqual([markerWriteFailure, markerCleanupFailure]);
     expect(aggregate.cause).toBe(markerCleanupFailure);
     expect(aggregate.message).toContain(`could not remove completion marker ${marker}`);

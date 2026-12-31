@@ -2,6 +2,7 @@ import { getPairings } from "../utils/get-pairings";
 import { LimitlessError } from "../utils/limitless-client";
 import type { Tournament } from "../utils/types";
 import { vi } from "vitest";
+import { limitlessErrorOf } from "./test-values";
 
 const respond = (status: number, body: unknown) =>
   vi.fn().mockResolvedValue({
@@ -74,6 +75,6 @@ describe("getPairings", () => {
 
     const failure = await getPairings(mockTournament).catch((error: unknown) => error);
     expect(failure).toBeInstanceOf(LimitlessError);
-    expect((failure as LimitlessError).status).toBe(404);
+    expect(limitlessErrorOf(failure).status).toBe(404);
   });
 });

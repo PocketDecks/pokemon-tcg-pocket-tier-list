@@ -9,6 +9,7 @@
 // behind the source, and a later change had to fix the schema as a result.
 // Import these from this file rather than redeclaring them.
 import { STANDARD_SET_CODES } from "./set-codes";
+import { isJsonObject } from "../../../src/app/json";
 
 // One row from a Limitless set page, exactly as the page shows it.
 export interface DeckListing {
@@ -46,14 +47,30 @@ const emptyStore = (): DeckListingStore => ({
   sets: {},
 });
 
+const isDeckListing = (value: unknown): value is DeckListing =>
+  isJsonObject(value) &&
+  typeof value.name === "string" &&
+  typeof value.slug === "string" &&
+  typeof value.count === "number";
+
+const isSetListing = (value: unknown): value is SetListing =>
+  isJsonObject(value) && Array.isArray(value.decks) && value.decks.every(isDeckListing);
+
 // Reads the store from disk, or a fresh empty store when none exists.
 export const readStore = (raw: string | null): DeckListingStore => {
   if (!raw) return emptyStore();
-  const parsed = JSON.parse(raw) as Partial<DeckListingStore>;
+  const parsed: unknown = JSON.parse(raw);
+  if (!isJsonObject(parsed)) return emptyStore();
+  const sets: Record<string, SetListing> = {};
+  if (isJsonObject(parsed.sets)) {
+    for (const [key, listing] of Object.entries(parsed.sets)) {
+      if (isSetListing(listing)) sets[key] = listing;
+    }
+  }
   return {
-    updatedAt: parsed.updatedAt ?? null,
-    currentSet: parsed.currentSet ?? null,
-    sets: parsed.sets ?? {},
+    updatedAt: typeof parsed.updatedAt === "string" ? parsed.updatedAt : null,
+    currentSet: typeof parsed.currentSet === "string" ? parsed.currentSet : null,
+    sets,
   };
 };
 

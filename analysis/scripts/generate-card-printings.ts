@@ -7,6 +7,7 @@ import { resolve } from "node:path";
 
 import { decksDir } from "../src/utils/data-paths";
 import { canonSet } from "../src/utils/set-codes";
+import { isJsonObject } from "../../src/app/json";
 
 const STORE = resolve(decksDir());
 const OUT = resolve(__dirname, "../src/data/card-printings.json");
@@ -17,13 +18,23 @@ interface StoredCard {
   name: string;
 }
 
+const isStoredCard = (value: unknown): value is StoredCard =>
+  isJsonObject(value) &&
+  typeof value.set === "string" &&
+  typeof value.number === "string" &&
+  typeof value.name === "string";
+
+const isStoredDeck = (value: unknown): value is { cards: StoredCard[] } =>
+  isJsonObject(value) && Array.isArray(value.cards) && value.cards.every(isStoredCard);
+
 const counts = new Map<string, Map<string, number>>();
 
 for (const file of readdirSync(STORE).filter((name) => name.endsWith(".ndjson")).sort()) {
   for (const line of readFileSync(resolve(STORE, file), "utf8").split("\n")) {
     if (!line) continue;
-    const deck = JSON.parse(line) as { cards: StoredCard[] };
-    for (const card of deck.cards) {
+    const parsed: unknown = JSON.parse(line);
+    if (!isStoredDeck(parsed)) throw new Error(`deck store line is not a deck: ${file}`);
+    for (const card of parsed.cards) {
       const key = `${canonSet(card.set)} ${card.name}`;
       const byNumber = counts.get(key) ?? new Map<string, number>();
       const number = String(Number(card.number));

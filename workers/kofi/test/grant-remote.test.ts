@@ -40,6 +40,15 @@ const run = (
 
 const failure = (promise: Promise<unknown>) => promise.catch((error: unknown) => error);
 
+const bodyJson = (init: RequestInit): object => {
+  if (typeof init.body !== "string") throw new Error("expected a string body");
+  const value: unknown = JSON.parse(init.body);
+  if (typeof value !== "object" || value === null) throw new Error("expected a JSON object body");
+  return value;
+};
+
+const messageOf = (value: unknown): string => (value instanceof Error ? value.message : String(value));
+
 describe("runRemoteGrant", () => {
   it("posts the request with the bearer token", async () => {
     const { promise, fetchSpy } = run(respond(200, outcomeBody), { months: 5 });
@@ -48,8 +57,8 @@ describe("runRemoteGrant", () => {
     if (!init) throw new Error("expected a request init");
     expect(url).toBe(`${BASE}/admin/grant`);
     expect(init.method).toBe("POST");
-    expect((init.headers as Record<string, string>).authorization).toBe(`Bearer ${TOKEN}`);
-    expect(JSON.parse(init.body as string)).toEqual({
+    expect(new Headers(init.headers).get("authorization")).toBe(`Bearer ${TOKEN}`);
+    expect(bodyJson(init)).toEqual({
       payment: "p1",
       uid: "uid123",
       months: 5,
@@ -65,7 +74,7 @@ describe("runRemoteGrant", () => {
     await promise;
     const [, init] = fetchSpy.mock.calls[0];
     if (!init) throw new Error("expected a request init");
-    expect(JSON.parse(init.body as string)).toEqual({
+    expect(bodyJson(init)).toEqual({
       payment: "p1",
       email: "a@b.co",
       dryRun: true,
@@ -95,7 +104,7 @@ describe("runRemoteGrant", () => {
   it("turns a 409 into a refusal with the Worker message", async () => {
     const error = await failure(run(respond(409, { error: "Payment p1 has status granted" })).promise);
     expect(error).toBeInstanceOf(ManualGrantRefusal);
-    expect((error as Error).message).toBe("Payment p1 has status granted");
+    expect(messageOf(error)).toBe("Payment p1 has status granted");
   });
 
   it("turns a 404 with an error body into a refusal", async () => {
@@ -108,20 +117,20 @@ describe("runRemoteGrant", () => {
   it("explains a 404 with no JSON body", async () => {
     const error = await failure(run(respond(404, "Not found")).promise);
     expect(error).toBeInstanceOf(RemoteGrantError);
-    expect((error as Error).message).toContain("404");
+    expect(messageOf(error)).toContain("404");
   });
 
   it("explains a 401 without echoing the token", async () => {
     const error = await failure(run(respond(401, "Unauthorised")).promise);
     expect(error).toBeInstanceOf(RemoteGrantError);
-    expect((error as Error).message).toContain("401");
-    expect((error as Error).message).not.toContain(TOKEN);
+    expect(messageOf(error)).toContain("401");
+    expect(messageOf(error)).not.toContain(TOKEN);
   });
 
   it.each([400, 413, 500, 502])("fails on %i", async (status) => {
     const error = await failure(run(respond(status, "x")).promise);
     expect(error).toBeInstanceOf(RemoteGrantError);
-    expect((error as Error).message).toContain(String(status));
+    expect(messageOf(error)).toContain(String(status));
   });
 
   it("fails on a malformed success body", async () => {
@@ -132,6 +141,6 @@ describe("runRemoteGrant", () => {
   it("fails on a network error without echoing the token", async () => {
     const error = await failure(run(new TypeError(`connect failed ${TOKEN}`)).promise);
     expect(error).toBeInstanceOf(RemoteGrantError);
-    expect((error as Error).message).not.toContain(TOKEN);
+    expect(messageOf(error)).not.toContain(TOKEN);
   });
 });

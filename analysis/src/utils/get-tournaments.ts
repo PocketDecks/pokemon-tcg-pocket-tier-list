@@ -38,7 +38,8 @@ const readProcessedTournaments = (): ProcessedTournament[] => {
     try {
       return readProcessedFile();
     } catch (error) {
-      if ((error as NodeJS.ErrnoException).code !== "ENOENT") throw error;
+      const code = typeof error === "object" && error !== null && "code" in error ? error.code : undefined;
+      if (code !== "ENOENT") throw error;
     }
   }
   return [];
@@ -51,13 +52,28 @@ export interface TournamentFilter {
 }
 
 // Lists unprocessed tournaments with enough players to count.
+const isTournament = (value: unknown): value is Tournament =>
+  typeof value === "object" &&
+  value !== null &&
+  "id" in value &&
+  typeof value.id === "string" &&
+  (!("players" in value) || value.players === undefined || typeof value.players === "number") &&
+  (!("format" in value) || value.format === undefined || value.format === null || typeof value.format === "string") &&
+  (!("date" in value) || value.date === undefined || typeof value.date === "string");
+
 export const getTournaments = async ({ since, processed }: TournamentFilter = {}) => {
-  const tournaments = await fetchLimitless<Tournament[]>("/tournaments", {
+  const response = await fetchLimitless("/tournaments", {
     limit: 10_000,
     game: GAME,
   });
+  if (!Array.isArray(response)) throw new Error("tournaments response was not an array");
+  const entries: unknown[] = response;
+  const tournaments = entries.filter(isTournament);
   const processedTournamentIds = new Set(
-    (processed ?? readProcessedTournaments()).map((entry) => (entry as Tournament).id)
+    (processed ?? readProcessedTournaments()).map((entry) => {
+      if (!isProcessedTournament(entry)) throw new Error("processed tournaments must have string ids");
+      return entry.id;
+    })
   );
   // The API pages its listing, so an id can arrive twice. The downloader
   // checkpoints by appending, so a repeat would download a tournament twice

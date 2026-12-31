@@ -112,6 +112,26 @@ interface TransformWrite {
   fieldTransforms: { fieldPath: string; increment: { integerValue: string } }[];
 }
 
+const isStringArray = (value: unknown): value is string[] =>
+  Array.isArray(value) && value.every((entry) => typeof entry === "string");
+
+const isWireValue = (value: unknown): value is WireValue =>
+  typeof value === "object" && value !== null && !Array.isArray(value);
+
+const isLookupBody = (value: unknown): value is { email?: string[]; localId?: string[] } =>
+  typeof value === "object" &&
+  value !== null &&
+  (!("email" in value) || value.email === undefined || isStringArray(value.email)) &&
+  (!("localId" in value) || value.localId === undefined || isStringArray(value.localId));
+
+const isCommitBody = (value: unknown): value is { writes: FakeWrite[]; transaction?: string } =>
+  typeof value === "object" &&
+  value !== null &&
+  "writes" in value &&
+  Array.isArray(value.writes) &&
+  value.writes.every(isWireValue) &&
+  (!("transaction" in value) || value.transaction === undefined || typeof value.transaction === "string");
+
 export interface FakeGoogleOptions {
   publicKey: CryptoKey;
   projectId?: string;
@@ -296,7 +316,8 @@ export const createFakeGoogle = (options: FakeGoogleOptions) => {
     }
 
     if (url === lookupUrl && method === "POST") {
-      return lookup(body as { email?: string[]; localId?: string[] });
+      if (!isLookupBody(body)) return failure(400, "INVALID_ARGUMENT");
+      return lookup(body);
     }
 
     if (url === `${fsBase}:beginTransaction` && method === "POST") {
@@ -307,7 +328,10 @@ export const createFakeGoogle = (options: FakeGoogleOptions) => {
     }
 
     if (url === `${fsBase}:rollback` && method === "POST") {
-      const id = (body as { transaction?: string }).transaction ?? "";
+      const id =
+        typeof body === "object" && body !== null && "transaction" in body && typeof body.transaction === "string"
+          ? body.transaction
+          : "";
       rollbacks.push(id);
       if (state.rollback) return json(state.rollback.status, state.rollback.body);
       if (!transactions.has(id)) return failure(400, "INVALID_ARGUMENT");
@@ -318,7 +342,8 @@ export const createFakeGoogle = (options: FakeGoogleOptions) => {
     if (url.startsWith(`${fsBase}/`) && method === "GET") return readDocument(url);
 
     if (url === `${fsBase}:commit` && method === "POST") {
-      return commit(body as { writes: FakeWrite[]; transaction?: string });
+      if (!isCommitBody(body)) return failure(400, "INVALID_ARGUMENT");
+      return commit(body);
     }
 
     return failure(400, "INVALID_ARGUMENT");
@@ -332,7 +357,7 @@ export const createFakeGoogle = (options: FakeGoogleOptions) => {
       else if (typeof value === "number") fields[key] = { integerValue: String(value) };
       else if (isDate(value)) fields[key] = { timestampValue: value.toISOString() };
       else if (value === null) fields[key] = { nullValue: null };
-      else if (typeof value === "object") fields[key] = value as WireValue;
+      else if (isWireValue(value)) fields[key] = value;
     }
     store(path, fields);
   };

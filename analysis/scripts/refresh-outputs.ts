@@ -144,7 +144,8 @@ export const beginRefresh = (root: string): string => {
   try {
     fs.mkdirSync(scratch);
   } catch (error) {
-    if ((error as NodeJS.ErrnoException).code !== "EEXIST") throw error;
+    const code = typeof error === "object" && error !== null && "code" in error ? error.code : undefined;
+    if (code !== "EEXIST") throw error;
     throw new Error(
       `refresh stopped: ${scratch} exists, so a refresh is running or was interrupted. ` +
         "If none is running, run `yarn refresh:outputs discard` and start again",

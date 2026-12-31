@@ -10,6 +10,7 @@ import {
   ARTEFACT_SUBCOLLECTION,
   PREMIUM_COLLECTION,
 } from "../src/utils/premium-upload";
+import { isDocumentMap } from "../src/utils/document-value";
 import type { DocumentValue } from "../src/utils/document-value";
 
 export interface VerifyDb {
@@ -46,11 +47,16 @@ export const verifyPremium = async (
     injectedProjectId ?? readProjectId(path.join(repoRoot, ".firebaserc"));
 
   const versionDoc = await db.doc(`${PREMIUM_COLLECTION}/${version}`).get();
+  const artefacts: Record<string, string> = {};
+  const rawArtefacts = versionDoc.get("artefacts");
+  if (rawArtefacts !== undefined && isDocumentMap(rawArtefacts)) {
+    for (const [name, value] of Object.entries(rawArtefacts)) {
+      if (typeof value === "string") artefacts[name] = value;
+    }
+  }
   const snapshot: PremiumSnapshot = {
     version,
-    versionDocument: versionDoc.exists
-      ? { artefacts: (versionDoc.get("artefacts") ?? {}) as Record<string, string> }
-      : null,
+    versionDocument: versionDoc.exists ? { artefacts } : null,
     artefacts: {},
   };
 

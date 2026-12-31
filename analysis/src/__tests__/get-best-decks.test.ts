@@ -82,6 +82,8 @@ import {
   resolveCanonicalMainRef,
 } from "../utils/premium-files";
 import type { MainPremiumVersionStatus } from "../utils/premium-files";
+import { isJsonObject } from "../../../src/app/json";
+import { errorOf, jsonObjectOf } from "./test-values";
 
 const { MOCKED_RELEASE_DATE } = vi.hoisted(() => ({
   MOCKED_RELEASE_DATE: new Date("2026-08-20T00:00:00.000Z"),
@@ -110,6 +112,31 @@ const writePremiumGeneration = (dir: string, files: Record<string, string>): voi
   for (const [name, content] of Object.entries(files)) {
     fs.writeFileSync(path.join(dir, `${name}.json`), content);
   }
+};
+
+interface WrittenFiles {
+  [path: string]: string;
+}
+
+const writtenFiles = (call = 0): WrittenFiles => {
+  const value: unknown = writeArtefacts.mock.calls[call][0];
+  if (!isJsonObject(value)) throw new Error("expected artefact files");
+  const files: Record<string, string> = {};
+  for (const [key, entry] of Object.entries(value)) {
+    if (typeof entry !== "string") throw new Error("expected artefact content");
+    files[key] = entry;
+  }
+  return files;
+};
+
+const stagedDecks = (call = 0): { slug: string }[] => {
+  const value: unknown = stageOgImages.mock.calls[call][0];
+  if (!Array.isArray(value)) throw new Error("expected staged decks");
+  const entries: unknown[] = value;
+  return entries.map((entry) => {
+    if (!isJsonObject(entry) || typeof entry.slug !== "string") throw new Error("expected a staged deck");
+    return { slug: entry.slug };
+  });
 };
 
 const makeDecks = (date = DECK_DATE): Deck[] =>
@@ -164,7 +191,7 @@ describe("run", () => {
     await run();
 
     expect(writeArtefacts).toHaveBeenCalledTimes(1);
-    const files = writeArtefacts.mock.calls[0][0] as Record<string, string>;
+    const files = writtenFiles();
     expect(Object.keys(files)).toHaveLength(28);
     for (const name of [
       "../public/data/best-decks.json",
@@ -194,10 +221,10 @@ describe("run", () => {
     vi.setSystemTime(firstRun);
 
     await run();
-    const first = writeArtefacts.mock.calls[0][0] as Record<string, string>;
+    const first = writtenFiles();
     vi.setSystemTime(secondRun);
     await run();
-    const second = writeArtefacts.mock.calls[1][0] as Record<string, string>;
+    const second = writtenFiles(1);
 
     expect(second["../public/data/best-decks-20d.json"]).toBe(
       first["../public/data/best-decks-20d.json"]
@@ -213,7 +240,7 @@ describe("run", () => {
   it("keeps the 10d and all-time artefacts out of the public data directory", async () => {
     await run();
 
-    const files = writeArtefacts.mock.calls[0][0] as Record<string, string>;
+    const files = writtenFiles();
     const publicKeys = Object.keys(files).filter((key) => key.startsWith("../public/data/"));
     expect(publicKeys.filter((key) => /-(10d|all).json$/.test(key))).toEqual([]);
     expect(publicKeys).toHaveLength(14);
@@ -222,20 +249,23 @@ describe("run", () => {
   it("publishes every deck's matchup rows and movement only for the ten free decks of each window", async () => {
     await run();
 
-    const files = writeArtefacts.mock.calls[0][0] as Record<string, string>;
+    const files = writtenFiles();
     for (const [suffix, window] of [["", "30d"], ["-20d", "20d"], ["-30d", "30d"]]) {
       const ranked = JSON.parse(files[`../public/data/best-decks-${window}.json`]);
       const free = freeDeckNames(ranked);
       const matchups = JSON.parse(files[`../public/data/matchup-data${suffix}.json`]);
-      const share = JSON.parse(files[`../public/data/meta-share${suffix}.json`]);
+      const share = jsonObjectOf(files[`../public/data/meta-share${suffix}.json`]);
+      const shareDecks = share.decks;
+      if (!Array.isArray(shareDecks)) throw new Error("expected meta share decks");
 
       expect(free.size).toBe(10);
       expect(Object.keys(matchups)).toHaveLength(ARCHETYPES);
       for (const [name, rows] of Object.entries<{ name: string }[]>(matchups)) {
         expect(rows.length, name).toBeGreaterThan(1);
       }
-      expect(share.decks).toHaveLength(ARCHETYPES);
-      for (const entry of share.decks as { name: string }[]) {
+      expect(shareDecks).toHaveLength(ARCHETYPES);
+      for (const entry of shareDecks) {
+        if (!isJsonObject(entry) || typeof entry.name !== "string") throw new Error("expected a meta share deck");
         const keys = Object.keys(entry);
         if (free.has(entry.name)) expect(keys).toContain("delta");
         else expect(keys).toEqual(["name", "share", "windowGames"]);
@@ -246,12 +276,15 @@ describe("run", () => {
   it("keeps the full 10d meta share in the premium directory and no 10d matchups", async () => {
     await run();
 
-    const files = writeArtefacts.mock.calls[0][0] as Record<string, string>;
+    const files = writtenFiles();
     for (const window of ["10d"]) {
       expect(files).toHaveProperty([path.join(PREMIUM_TEST_DIR, `matchup-data-${window}.json`)]);
-      const share = JSON.parse(files[path.join(PREMIUM_TEST_DIR, `meta-share-${window}.json`)]);
+      const share = jsonObjectOf(files[path.join(PREMIUM_TEST_DIR, `meta-share-${window}.json`)]);
+      const shareDecks = share.decks;
+      if (!Array.isArray(shareDecks)) throw new Error("expected meta share decks");
 
-      for (const entry of share.decks as object[]) {
+      for (const entry of shareDecks) {
+        if (!isJsonObject(entry)) throw new Error("expected a meta share deck");
         expect(Object.keys(entry)).toContain("delta");
       }
     }
@@ -260,7 +293,7 @@ describe("run", () => {
   it("writes the premium artefacts to the premium directory", async () => {
     await run();
 
-    const files = writeArtefacts.mock.calls[0][0] as Record<string, string>;
+    const files = writtenFiles();
     const premiumKeys = Object.keys(files).filter((key) => !key.startsWith("../"));
     expect(premiumKeys.sort()).toEqual(
       PREMIUM_ARTEFACT_NAMES.map((name) => path.join(PREMIUM_TEST_DIR, `${name}.json`)).sort()
@@ -274,7 +307,7 @@ describe("run", () => {
   it("publishes a data version that matches the premium artefacts", async () => {
     await run();
 
-    const files = writeArtefacts.mock.calls[0][0] as Record<string, string>;
+    const files = writtenFiles();
     const premium = Object.fromEntries(
       PREMIUM_ARTEFACT_NAMES.map((name) => [name, files[path.join(PREMIUM_TEST_DIR, `${name}.json`)]])
     );
@@ -286,7 +319,7 @@ describe("run", () => {
   it("writes the premium deck slug list beside the other frontend data", async () => {
     await run();
 
-    const files = writeArtefacts.mock.calls[0][0] as Record<string, string>;
+    const files = writtenFiles();
     expect(files["../src/data/premium-deck-slugs.json"]).toBe("{}\n");
   });
 
@@ -300,7 +333,7 @@ describe("run", () => {
 
     await run();
 
-    const files = writeArtefacts.mock.calls[0][0] as Record<string, string>;
+    const files = writtenFiles();
     expect(JSON.parse(files["../src/data/premium-deck-slugs.json"])).toEqual({
       "old-arch": ["all"],
     });
@@ -316,14 +349,14 @@ describe("run", () => {
 
     await run();
 
-    const staged = stageOgImages.mock.calls[0][0] as { slug: string }[];
+    const staged = stagedDecks();
     expect(staged.map((deck) => deck.slug)).toContain("old-arch");
   });
 
   it("stages one image per archetype before anything is written", async () => {
     await run();
 
-    const staged = stageOgImages.mock.calls[0][0] as { slug: string }[];
+    const staged = stagedDecks();
     expect(staged.map((deck) => deck.slug).sort()).toEqual([...names].sort());
     expect(stageOgImages.mock.invocationCallOrder[0]).toBeLessThan(
       writeArtefacts.mock.invocationCallOrder[0]
@@ -333,7 +366,7 @@ describe("run", () => {
   it("refuses stale data, writes nothing and discards the staged images", async () => {
     vi.setSystemTime(new Date("2026-10-12T12:00:00.000Z"));
 
-    const failure = (await run().catch((error: unknown) => error)) as Error;
+    const failure = errorOf(await run().catch((error: unknown) => error));
 
     expect(failure.message).toContain("newest deck is 19.4 days old, the limit is 7");
     expect(writeArtefacts).not.toHaveBeenCalled();
@@ -404,7 +437,7 @@ describe("run", () => {
     }));
     getDecks.mockReturnValue([...makeDecks(), ...bucket]);
 
-    const failure = (await run().catch((error: unknown) => error)) as Error;
+    const failure = errorOf(await run().catch((error: unknown) => error));
 
     expect(failure.message).toContain(
       "20 decks matched no listing, 33.3% of the qualified games in 30d, the limit is 25%"
@@ -539,7 +572,7 @@ describe("run", () => {
   it("refuses when the canonical main remote cannot be resolved", async () => {
     vi.mocked(resolveCanonicalMainRef).mockReturnValueOnce(undefined);
 
-    const failure = (await run().catch((error: unknown) => error)) as Error;
+    const failure = errorOf(await run().catch((error: unknown) => error));
     expect(failure).toBeInstanceOf(Error);
     expect(failure.message).toMatch(/cannot resolve the canonical main remote/);
     expect(failure.message).not.toMatch(/--previous-ref/);
@@ -553,7 +586,7 @@ describe("run", () => {
       reason: "exit status 128",
     });
 
-    const failure = (await run().catch((error: unknown) => error)) as Error;
+    const failure = errorOf(await run().catch((error: unknown) => error));
     expect(failure.message).toMatch(/refusing to publish against an unreadable baseline/);
     expect(failure.message).toContain(
       "Fetch the canonical remote's main, or repair public/data/data-version.json on main"

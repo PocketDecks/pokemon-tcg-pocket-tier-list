@@ -7,6 +7,8 @@ import { buildRunFiles } from "../utils/build-run-files";
 
 import { PREMIUM_DIR, PREMIUM_ARTEFACT_NAMES } from "../utils/premium-artefacts";
 import { REFRESH_OUTPUT_FILES, REFRESH_OUTPUT_TREES } from "../../scripts/refresh-outputs";
+import { isJsonObject } from "../../../src/app/json";
+import { jsonObjectOf } from "./test-values";
 
 const artefact = (): WindowArtefacts => ({
     bestDecks: [],
@@ -195,10 +197,19 @@ describe("refresh job file lists", () => {
   });
 
   it("serves the deployed version document without the 300 s CDN cache", () => {
-    const hosting = JSON.parse(fs.readFileSync(path.join(__dirname, "../../../firebase.json"), "utf8")) as {
-      hosting: { headers: { source: string; headers: { key: string; value: string }[] }[] };
-    };
-    const rules = hosting.hosting.headers;
+    const hosting = jsonObjectOf(fs.readFileSync(path.join(__dirname, "../../../firebase.json"), "utf8"));
+    const hostingRoot = hosting.hosting;
+    if (!isJsonObject(hostingRoot) || !Array.isArray(hostingRoot.headers)) {
+      throw new Error("firebase.json has no hosting headers");
+    }
+    const rules = hostingRoot.headers.flatMap((rule) => {
+      if (!isJsonObject(rule) || typeof rule.source !== "string" || !Array.isArray(rule.headers)) return [];
+      const headers = rule.headers.flatMap((header) => {
+        if (!isJsonObject(header) || typeof header.key !== "string" || typeof header.value !== "string") return [];
+        return [{ key: header.key, value: header.value }];
+      });
+      return [{ source: rule.source, headers }];
+    });
     const bulk = rules.findIndex((rule) => rule.source === "/data/**");
     const version = rules.findIndex((rule) => rule.source === "/data/data-version.json");
     expect(bulk).toBeGreaterThanOrEqual(0);

@@ -7,9 +7,11 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { downloadDecks } from "../download-decks";
 import { readDecks } from "../utils/deck-store";
 import { LimitlessError } from "../utils/limitless-client";
+import { isJsonObject } from "../../../src/app/json";
+import { errorOf, jsonArrayOf, limitlessErrorOf } from "./test-values";
 
 const settle = async <T>(run: Promise<T>): Promise<T | Error> => {
-    const failure = run.catch((error: unknown) => error as Error);
+    const failure = run.catch((error: unknown) => errorOf(error));
     await vi.advanceTimersByTimeAsync(4000);
     return failure;
   };
@@ -65,11 +67,10 @@ describe("downloadDecks when a pairings request fails", () => {
   let dataDir: string;
 
   const processedIds = (): string[] =>
-    (
-      JSON.parse(
-        fs.readFileSync(path.join(dataDir, "processed-tournaments.json"), "utf8")
-      ) as { id: string }[]
-    ).map((entry) => entry.id);
+    jsonArrayOf(fs.readFileSync(path.join(dataDir, "processed-tournaments.json"), "utf8")).map((entry) => {
+      if (!isJsonObject(entry) || typeof entry.id !== "string") throw new Error("expected a processed tournament id");
+      return entry.id;
+    });
 
 
   const snapshot = (): Record<string, string> => {
@@ -111,8 +112,8 @@ describe("downloadDecks when a pairings request fails", () => {
       vi.useRealTimers();
 
       expect(error).toBeInstanceOf(LimitlessError);
-      expect((error as LimitlessError).status).toBe(status);
-      expect((error as Error).message).toContain(STATUS_TEXT[status]);
+      expect(limitlessErrorOf(error).status).toBe(status);
+      expect(errorOf(error).message).toContain(STATUS_TEXT[status]);
       expect(fs.existsSync(path.join(dataDir, "processed-tournaments.json"))).toBe(
         false
       );

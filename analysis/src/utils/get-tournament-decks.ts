@@ -28,6 +28,9 @@ const isValidCard = (card: unknown): card is Card =>
   typeof card.count === "number" &&
   card.count >= 0;
 
+const isTournamentDetails = (value: unknown): value is TournamentDetails =>
+  typeof value === "object" && value !== null;
+
 const hasSubmittedDecklist = (standing: unknown): standing is SubmittedStanding =>
   isRecord(standing) &&
   isRecord(standing.decklist) &&
@@ -56,9 +59,8 @@ const groupBy = (pairs: { key: string; value: string }[]): Map<string, string[]>
 // Downloads one tournament's standings and maps them to scored, result-tagged decks.
 const getTournamentDecks = async (tournament: Tournament) => {
   // The details decide the format before any standings or pairings request.
-  const details = await fetchLimitless<TournamentDetails>(
-    `/tournaments/${tournament.id}/details`
-  );
+  const detailsResponse = await fetchLimitless(`/tournaments/${tournament.id}/details`);
+  const details: TournamentDetails = isTournamentDetails(detailsResponse) ? detailsResponse : {};
   // The id is merged in so a malformed details error names the tournament.
   const reason = nonStandardReason({ ...details, id: tournament.id });
   if (reason) {
@@ -66,9 +68,7 @@ const getTournamentDecks = async (tournament: Tournament) => {
     return [];
   }
 
-  const standings = await fetchLimitless<unknown>(
-    `/tournaments/${tournament.id}/standings`
-  );
+  const standings = await fetchLimitless(`/tournaments/${tournament.id}/standings`);
 
   // A non-array payload would throw inside filter with a message naming
   // neither the tournament nor the payload, so name it here.
@@ -78,15 +78,16 @@ const getTournamentDecks = async (tournament: Tournament) => {
     );
   }
 
-  const malformedRow = standings.findIndex((row) => !isRecord(row));
+  const rows: unknown[] = standings;
+  const malformedRow = rows.findIndex((row) => !isRecord(row));
   if (malformedRow !== -1) {
-    const row: unknown = standings[malformedRow];
+    const row: unknown = rows[malformedRow];
     throw new LimitlessError(
       `Tournament ${tournament.id}: standings row ${malformedRow} was ${row === null ? "null" : typeof row}, expected an object`
     );
   }
 
-  const submitted = standings.filter(hasSubmittedDecklist);
+  const submitted = rows.filter(hasSubmittedDecklist);
   const decks = submitted.filter(hasValidCards);
   if (decks.length < submitted.length) {
     console.warn(

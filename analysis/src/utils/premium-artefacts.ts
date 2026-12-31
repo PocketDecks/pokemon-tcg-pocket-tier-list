@@ -43,6 +43,11 @@ export const sha256Hex = (text: string): string =>
 
 const render = (value: unknown): string => JSON.stringify(value, null, 2);
 
+const errorCode = (error: unknown): string | undefined => {
+  if (typeof error !== "object" || error === null || !("code" in error)) return undefined;
+  return typeof error.code === "string" ? error.code : undefined;
+};
+
 type PayloadBase = ArtefactBase;
 type Payloads = Record<PayloadBase, string>;
 
@@ -149,7 +154,7 @@ export const prunePremiumSnapshots = (
       const detail = fs.lstatSync(current);
       if (detail.isSymbolicLink()) return;
     } catch (error) {
-      if ((error as NodeJS.ErrnoException).code === "ENOENT") return;
+      if (errorCode(error) === "ENOENT") return;
       throw new Error(`cannot inspect snapshot cache path ${current}: ${String(error)}`, { cause: error });
     }
     if (path.dirname(current) === current) break;
@@ -159,7 +164,7 @@ export const prunePremiumSnapshots = (
     if (!root.isDirectory()) throw new Error(`snapshot cache is not a directory: ${cache}`);
     entries = fs.readdirSync(cache, { withFileTypes: true });
   } catch (error) {
-    if ((error as NodeJS.ErrnoException).code === "ENOENT") return;
+    if (errorCode(error) === "ENOENT") return;
     throw new Error(`cannot list snapshot cache ${cache}: ${String(error)}`, { cause: error });
   }
   const protectedSet = new Set(protectedVersions);
@@ -174,7 +179,7 @@ export const prunePremiumSnapshots = (
         fs.rmSync(target, { recursive: true, force: true });
       }
     } catch (error) {
-      const code = (error as NodeJS.ErrnoException).code;
+      const code = errorCode(error);
       if (code !== "ENOENT") throw new Error(`cannot remove snapshot ${target}: ${String(error)}`, { cause: error });
     }
   }

@@ -20,7 +20,7 @@ export const buildRunFiles = ({
   cardScoresByWindow: Record<WindowId, JsonValue>;
   today: Date;
   premiumDir: string;
-}): Record<string, string> => {
+}) => {
   const { publicFiles, premiumFiles } = splitWindowArtefacts(artefacts);
   const extraPremium: Record<string, string> = {};
   const statsFiles: Record<string, string> = {};

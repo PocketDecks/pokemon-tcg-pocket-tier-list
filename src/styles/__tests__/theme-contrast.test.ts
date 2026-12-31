@@ -3,7 +3,12 @@ import { chartChrome, themeTokens, type ThemeName } from "../theme-tokens";
 
 type Rgb = [number, number, number];
 
-const parseColour = (value: string): { rgb: Rgb; alpha: number } => {
+interface ParsedColour {
+  rgb: Rgb;
+  alpha: number;
+}
+
+const parseColour = (value: string): ParsedColour => {
   const hex = value.match(/^#([0-9a-f]{6})$/i);
   if (hex) {
     return {

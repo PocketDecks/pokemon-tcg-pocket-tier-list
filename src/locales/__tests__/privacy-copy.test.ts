@@ -7,7 +7,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 
-const markers: Record<string, [string, string]> = {
+const markers = {
   en: ["local storage", "clearing this site's data"],
   ja: ["ローカルストレージ", "データを消去"],
   de: ["lokalen Speicher", "Löschen der Daten"],

@@ -75,6 +75,18 @@ const paymentDateFor = (timestamp: string, now: Date): Date => {
  * transaction, so `transaction` is set whenever a match was found and the
  * caller must either record it or roll it back.
  */
+interface PaymentFields {
+  [key: string]: FieldValue;
+  type: string;
+  amountPence: number;
+  currency: string;
+  months: number;
+  status: PaymentStatus;
+  receivedAt: Date;
+  kofiTimestamp: string;
+  isSubscriptionPayment: boolean;
+}
+
 interface Classification {
   status: PaymentStatus;
   match: Match | null;
@@ -134,7 +146,7 @@ const recordPayment = async (
 ): Promise<boolean> => {
   const { status, match, months, countsAsTip, grantWrite, transaction } = classification;
   try {
-    const fields: Record<string, FieldValue> = {
+    const fields: PaymentFields = {
       type: truncate(payment.type, 32),
       amountPence: payment.amountPence,
       currency: truncate(payment.currency.toUpperCase(), 8),

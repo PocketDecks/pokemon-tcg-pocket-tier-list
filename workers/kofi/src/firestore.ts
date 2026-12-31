@@ -2,6 +2,10 @@ import { isSafeUid } from "./entitlement";
 import { UpstreamError } from "./errors";
 import { isDate } from "./values";
 
+interface RequestHeaders {
+  [name: string]: string;
+}
+
 export type FieldValue = string | number | boolean | Date | null;
 
 export const UNSUPPORTED_VALUE = Symbol("unsupported");
@@ -100,7 +104,7 @@ export const createFirestoreClient = (options: {
 
   const send = async (url: string, init: RequestInit = {}): Promise<Response> => {
     const token = await getToken();
-    const headers: Record<string, string> = { authorization: `Bearer ${token}` };
+    const headers: RequestHeaders = { authorization: `Bearer ${token}` };
     if (init.body) headers["content-type"] = "application/json";
     const response = await fetchImpl(url, { ...init, headers });
     if (response.status === 401) onUnauthorised?.();

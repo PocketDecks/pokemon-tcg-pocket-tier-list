@@ -9,7 +9,7 @@ import { consentMessages } from "../consent-messages";
 
 const BUNDLED_TRANSLATIONS_VERSION = "3.2.2";
 
-const BRITISH_ENGLISH_OVERRIDES: Record<string, { american: string; british: string }> = {
+const BRITISH_ENGLISH_OVERRIDES = {
   "common.customize": {
     american: "Customize",
     british: "Customise",
@@ -34,7 +34,9 @@ const BRITISH_ENGLISH_OVERRIDES: Record<string, { american: string; british: str
 
 const APP_LANGUAGES = ["de", "es", "fr", "it", "pt", "ro", "zh"] as const;
 
-type Leaves = Record<string, string>;
+interface Leaves {
+  [path: string]: string;
+}
 
 const flatten = (value: unknown, path = ""): Leaves => {
   if (value !== null && typeof value === "object") {

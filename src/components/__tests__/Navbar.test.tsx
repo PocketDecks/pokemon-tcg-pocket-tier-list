@@ -8,7 +8,11 @@ import { UIProvider, useUI } from "../../contexts/UIContext";
 vi.mock("react-i18next", () => ({
   useTranslation: () => ({
     t: (key: string, fallback?: string) => {
-      const labels: Record<string, string> = {
+      interface Labels {
+        [key: string]: string;
+      }
+
+      const labels: Labels = {
         "header.tierList": "Tier List",
         "header.bestDeckFinder": "Best Deck Finder",
         "header.bestCards": "Best Cards",

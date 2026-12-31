@@ -1,5 +1,12 @@
 import { isDate } from "../src/values";
 
+interface FakeState {
+  commit?: Failure;
+  read?: Failure & { transactionalOnly: boolean };
+  rollback?: Failure;
+  lookupMissAs400: boolean;
+}
+
 interface WireValue {
   stringValue?: string;
   integerValue?: string;
@@ -131,12 +138,7 @@ export const createFakeGoogle = (options: FakeGoogleOptions) => {
   const calls: RecordedCall[] = [];
   const commitWrites: FakeWrite[][] = [];
   const rollbacks: string[] = [];
-  const state: {
-    commit?: Failure;
-    read?: Failure & { transactionalOnly: boolean };
-    rollback?: Failure;
-    lookupMissAs400: boolean;
-  } = { lookupMissAs400: false };
+  const state: FakeState = { lookupMissAs400: false };
   let tokenCounter = 0;
   let transactionCounter = 0;
 

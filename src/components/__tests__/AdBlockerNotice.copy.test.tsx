@@ -79,7 +79,11 @@ vi.mock("../../app/premium-data", () => ({
   PremiumAccessError: class PremiumAccessError extends Error {},
 }));
 
-const LOCALES: Record<string, { adblocker: Record<string, string> }> = {
+interface AdBlockCopy {
+  [key: string]: string;
+}
+
+const LOCALES = {
   en, de, es, fr, it: itLocale, ja, ko, pt, ro, "zh-CN": zhCN, "zh-TW": zhTW,
 };
 
@@ -203,7 +207,7 @@ describe("adblocker notice messages and CTAs", () => {
 
   it("localises every message and CTA in all 11 supported languages", () => {
     for (const [locale, bundle] of Object.entries(LOCALES)) {
-      const adblocker = bundle.adblocker;
+      const adblocker: AdBlockCopy = bundle.adblocker;
       for (const key of [
         "message0", "message1", "message2", "message3",
         "ctaShare", "ctaKofi", "ctaPlaceholder1", "ctaPlaceholder2", "ctaShiny",
@@ -225,15 +229,16 @@ describe("adblocker notice messages and CTAs", () => {
     // a loader or build slip that swaps a bundle for English must fail here:
     // every localised field differs from the English value, deliberate shared
     // markers such as the SHINY✨ token aside
+    const english: AdBlockCopy = LOCALES.en.adblocker;
     for (const [locale, bundle] of Object.entries(LOCALES)) {
       if (locale === "en") continue;
-      const adblocker = bundle.adblocker;
+      const adblocker: AdBlockCopy = bundle.adblocker;
       for (const key of [
         "message0", "message1", "message2", "message3",
         "ctaShare", "ctaKofi", "ctaPlaceholder1", "ctaPlaceholder2", "ctaShiny",
       ]) {
         expect(adblocker[key], `${locale}.${key} must not copy the English value`).not.toBe(
-          LOCALES.en.adblocker[key]
+          english[key]
         );
       }
     }

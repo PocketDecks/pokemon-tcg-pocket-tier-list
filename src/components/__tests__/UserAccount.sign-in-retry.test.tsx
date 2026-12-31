@@ -25,6 +25,10 @@ default: vi.fn(() => false),
   usePremiumExpiry: vi.fn(() => null),
 }));
 vi.mock("../../app/premium-code", () => ({ loadPremiumCode: vi.fn() }));
+interface Copy {
+  [key: string]: string;
+}
+
 vi.mock("react-i18next", () => ({
   useTranslation: () => ({
     t: (key: string) =>
@@ -32,7 +36,7 @@ vi.mock("react-i18next", () => ({
         {
           "header.signIn": "Sign in with Google",
           "userAccount.signInFailed": "Sign-in failed. Try again.",
-        } as Record<string, string>
+        } as Copy
       )[key] ?? key,
   }),
   Trans: () => null,

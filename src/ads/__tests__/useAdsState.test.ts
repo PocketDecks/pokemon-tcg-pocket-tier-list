@@ -7,8 +7,8 @@ const setGpc = (value: boolean) =>
       configurable: true,
       value,
     });
-const consent: { has: (name: string) => boolean } = {
-  has: () => false,
+const consent = {
+  has: (_name: string): boolean => false,
 };
 
 vi.mock("@c15t/react", () => ({

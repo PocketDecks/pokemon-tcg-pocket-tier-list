@@ -100,7 +100,7 @@ describe("guest collection persistence", () => {
   });
 
   it("undo pops the most recent batch, in memory and in storage, and survives another reload", () => {
-    const undoRef: { current: () => void } = { current: () => {} };
+    const undoRef = { current: () => {} };
     const Harness = ({ children }: { children: ReactNode }) => {
       const { undoMissing } = useContext(MissingContext);
       useEffect(() => {
@@ -155,7 +155,7 @@ describe("guest collection persistence", () => {
     const restored = lastCall(ready)[0];
     expect(restored.counts).toEqual({ "b2b-007": 1, "c1-018": 1 });
     expect(restored.canUndo).toBe(true);
-    const undoRef: { current: () => void } = { current: () => {} };
+    const undoRef = { current: () => {} };
     const Harness = ({ children }: { children: ReactNode }) => {
       const { undoMissing } = useContext(MissingContext);
       useEffect(() => {

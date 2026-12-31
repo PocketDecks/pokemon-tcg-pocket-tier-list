@@ -56,7 +56,7 @@ export const resolveCanonicalMainRef = (
   }
 };
 
-export const loadPremiumFiles = (dir: string): Record<string, string> => {
+export const loadPremiumFiles = (dir: string) => {
   const files: Record<string, string> = {};
   for (const name of PREMIUM_ARTEFACT_NAMES) {
     const file = premiumFilePath(name, dir);

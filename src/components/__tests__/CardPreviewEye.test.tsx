@@ -4,6 +4,10 @@ import { useRef } from "react";
 import CardPreviewEye from "../CardPreviewEye";
 import { isStyleRule } from "../../test-utils/css-rules";
 
+interface Copy {
+  [key: string]: string;
+}
+
 const rectFromEdges = (left: number, right: number, top: number, bottom: number): DOMRect => ({
       top,
       bottom,
@@ -47,7 +51,7 @@ vi.mock("react-i18next", () => ({
           "pilotGuide.previewClose": "Hide card image",
           "pilotGuide.previewError": "Card image could not be loaded.",
           "pilotGuide.previewLoading": "Loading card image…",
-        } as Record<string, string>
+        } as Copy
       )[key] ?? key,
   }),
 }));

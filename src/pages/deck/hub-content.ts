@@ -129,7 +129,7 @@ export const pickMatchups = (
   opponents: Set<string>,
   minGames: number,
   limit: number
-): { best: MatchupType[]; worst: MatchupType[] } => {
+) => {
   const eligible = (matchups ?? []).filter(
     (matchup) => matchup.name !== self && opponents.has(matchup.name) && matchup.totalGames > minGames
   );

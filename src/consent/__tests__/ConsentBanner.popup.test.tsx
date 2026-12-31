@@ -6,6 +6,10 @@ import { useState } from "react";
 import Popup from "../../components/Popup";
 import { consentMessages } from "../consent-messages";
 
+interface Copy {
+  [key: string]: string;
+}
+
 vi.mock("react-i18next", () => ({
   useTranslation: () => ({
     t: (key: string) =>
@@ -13,7 +17,7 @@ vi.mock("react-i18next", () => ({
         {
           "a11y.closePopup": "Close panel",
           "panel.title": "Panel title",
-        } as Record<string, string>
+        } as Copy
       )[key] ?? key,
   }),
 }));

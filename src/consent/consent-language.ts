@@ -1,4 +1,8 @@
-const CONSENT_LANGUAGES: Record<string, string> = {
+interface ConsentLanguages {
+  [language: string]: string;
+}
+
+const CONSENT_LANGUAGES: ConsentLanguages = {
   en: "en",
   de: "de",
   es: "es",

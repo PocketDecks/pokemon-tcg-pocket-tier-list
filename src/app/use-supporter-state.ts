@@ -14,7 +14,7 @@ export const supporterStateOf = (
   return expiresAt === null ? "none" : "ended";
 };
 
-const useSupporterState = (): { state: SupporterState; expiresAt: number | null } => {
+const useSupporterState = () => {
   const isPremium = useIsPremium();
   const expiresAt = usePremiumExpiry();
   return { state: supporterStateOf(isPremium, expiresAt), expiresAt };

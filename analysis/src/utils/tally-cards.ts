@@ -7,7 +7,7 @@ export interface CardTally {
   copies: Record<number, number>;
 }
 
-export const tallyCards = (decks: readonly Deck[]): Record<string, CardTally> => {
+export const tallyCards = (decks: readonly Deck[]) => {
   const tally: Record<string, CardTally> = {};
   for (const deck of decks) {
     for (const card of deck.cards) {

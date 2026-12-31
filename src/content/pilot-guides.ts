@@ -8,7 +8,11 @@ import guideData from "./mega-charizard-y-guide.json";
 
 const article = guideData as PilotGuideArticle;
 
-export const publishedPilotGuides: Record<string, PilotGuideRecord> = {
+interface PublishedPilotGuides {
+  [key: string]: PilotGuideRecord;
+}
+
+export const publishedPilotGuides: PublishedPilotGuides = {
   "mega-charizard-y-ex-b1a-014&charizard-c1-018::en": {
     deckId: "mega-charizard-y-ex-b1a-014&charizard-c1-018",
     locale: "en",

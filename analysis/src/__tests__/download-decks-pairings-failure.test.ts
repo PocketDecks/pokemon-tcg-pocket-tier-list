@@ -33,7 +33,11 @@ const standings = [
   },
 ];
 
-const STATUS_TEXT: Record<number, string> = {
+interface StatusText {
+  [status: number]: string;
+}
+
+const STATUS_TEXT: StatusText = {
   200: "OK",
   401: "Unauthorized",
   429: "Too Many Requests",

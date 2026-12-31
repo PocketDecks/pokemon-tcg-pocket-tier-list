@@ -21,7 +21,7 @@ import {
   renderDataVersion,
 } from "../utils/premium-artefacts";
 
-const makeRepo = (): { dir: string; git: (...args: string[]) => string } => {
+const makeRepo = () => {
     const dir = tmp();
     const git = (...args: string[]) => execFileSync(
       "git",

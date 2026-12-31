@@ -126,7 +126,7 @@ export const resolvePlacement = (
   panel: PanelSize,
   gap = 6,
   growth?: PlacementGrowth
-): { placement: Placement; decision: PlacementDecision; unchanged: boolean } => {
+) => {
   const margin = 8;
   const anchorDocTop = anchor.top + viewport.scrollY;
   const anchorVisible = anchor.top < viewport.height && anchor.bottom > 0;

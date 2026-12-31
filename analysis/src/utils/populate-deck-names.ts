@@ -4,7 +4,7 @@ import { Deck } from "./types";
 // Names every deck via getDeckName and returns the id-to-name lookup used to resolve results.
 export const populateDeckNames = (
   decks: Deck[]
-): { decks: Deck[]; idToName: Record<string, string> } => {
+) => {
   const idToName: Record<string, string> = {};
   const decksWithNames = [];
 

@@ -39,6 +39,14 @@ const summarise = (
     emailLine,
   ].join("\n");
 
+interface PremiumPayload {
+  premium: boolean;
+  source: string;
+  expiresAt: Timestamp | null;
+  updatedAt: Timestamp;
+  email?: string;
+}
+
 const run = async (): Promise<void> => {
   const args = parseGrantArgs(process.argv.slice(2));
   const request = {
@@ -64,13 +72,7 @@ const run = async (): Promise<void> => {
   const plan = planPremiumGrant({ ...request, email });
   const { data } = plan;
 
-  const payload: {
-    premium: boolean;
-    source: string;
-    expiresAt: Timestamp | null;
-    updatedAt: Timestamp;
-    email?: string;
-  } = {
+  const payload: PremiumPayload = {
     premium: data.premium,
     source: data.source,
     expiresAt: data.expiresAt ? Timestamp.fromDate(data.expiresAt) : null,

@@ -12,7 +12,7 @@ import { PREMIUM_ARTEFACT_NAMES, PREMIUM_DIR, loadPremiumSnapshotForVersion, pre
 
 const keys = (shared: { decks: { name: string }[] }, name: string) =>
       Object.keys(shared.decks.find((entry) => entry.name === name) ?? {});
-const files = (): Record<string, string> => ({
+const files = () => ({
     "best-decks-30d": "a",
     "best-decks-all": "b",
     "matchup-data-30d": "c",

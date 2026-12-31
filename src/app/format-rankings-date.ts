@@ -1,4 +1,8 @@
-const DATE_LOCALES: Record<string, string> = {
+interface DateLocales {
+  [language: string]: string;
+}
+
+const DATE_LOCALES: DateLocales = {
   en: "en-GB",
   de: "de",
   es: "es",

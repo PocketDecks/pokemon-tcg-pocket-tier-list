@@ -79,7 +79,7 @@ export const parseSince = (value: string): Date => {
   throw new Error(`Invalid ${SINCE_FLAG} value "${value}": ${SINCE_USAGE}`);
 };
 
-export const parseArgs = (argv: readonly string[]): { since?: Date } => {
+export const parseArgs = (argv: readonly string[]) => {
   const index = argv.findIndex((arg) => arg === SINCE_FLAG || arg.startsWith(`${SINCE_FLAG}=`));
   if (index === -1) return {};
   const inline = argv[index].startsWith(`${SINCE_FLAG}=`);

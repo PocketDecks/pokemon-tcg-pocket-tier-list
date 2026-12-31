@@ -4,7 +4,7 @@ import {
   isSafeUid,
 } from "../../../scripts/entitlement-contract.mjs";
 import type { ExistingEntitlement } from "./decision";
-import type { DocumentFields, DocumentWrite, FieldValue } from "./firestore";
+import type { DocumentFields, DocumentWrite, FieldMap } from "./firestore";
 import { isDate } from "./values";
 
 export { entitlementStatus, isSafeUid };
@@ -37,7 +37,7 @@ export const entitlementWrite = (
   now: Date,
   email: string | null = null,
 ): DocumentWrite => {
-  const fields: Record<string, FieldValue> = {
+  const fields: FieldMap = {
     premium: true,
     source,
     expiresAt,

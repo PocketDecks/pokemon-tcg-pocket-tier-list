@@ -15,6 +15,18 @@ import enSeo from "../en_seo.json";
 import jaSeo from "../ja_seo.json";
 import { isJsonObject, type JsonObject } from "../../app/json";
 
+interface Locales {
+  [locale: string]: JsonObject;
+}
+
+interface LocalisedStrings {
+  [locale: string]: string;
+}
+
+interface LocalisedPatterns {
+  [locale: string]: RegExp;
+}
+
 const withoutOldSubscriptionLabel = (localeData: unknown) => {
     const copy = structuredClone(localeData) as {
       feedback?: { categories?: Record<string, string> };
@@ -24,7 +36,7 @@ const withoutOldSubscriptionLabel = (localeData: unknown) => {
   };
 const readStats = (localeData: LocaleData, key: string): string =>
     (localeData.statistics as Record<string, string>)[key];
-const locales: Record<string, JsonObject> = {
+const locales: Locales = {
   en,
   de,
   es,
@@ -40,7 +52,7 @@ const locales: Record<string, JsonObject> = {
 
 type LocaleData = JsonObject;
 
-const canadaNames: Record<string, string> = {
+const canadaNames: LocalisedStrings = {
   de: "Kanada",
   en: "Canada",
   es: "Canadá",
@@ -128,7 +140,7 @@ describe("translation key parity", () => {
     expect(consent.body).toContain(canadaNames[locale]);
   });
 
-  const adFreeSupporterCopy: Record<string, string> = {
+  const adFreeSupporterCopy: LocalisedStrings = {
     de: "Unterstützer sehen keine Werbung.",
     en: "Supporters do not see ads.",
     es: "Los colaboradores no ven anuncios.",
@@ -170,7 +182,7 @@ describe("weeklyUpdates copy", () => {
   const MONDAY =
     /monday|montag|lunes|lundi|lunedì|segunda|luni|月曜|월요일|星期一|週一/i;
 
-  const CADENCE: Record<string, RegExp> = {
+  const CADENCE: LocalisedPatterns = {
     en: /four times a week/,
     de: /viermal pro Woche/,
     es: /cuatro veces por semana/,

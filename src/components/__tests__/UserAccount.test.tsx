@@ -8,6 +8,10 @@ import useIsPremium, { usePremiumExpiry } from "../../app/use-is-premium";
 import { loadPremiumCode } from "../../app/premium-code";
 import { withQueryClient } from "../../test-utils/with-query-client";
 
+interface TranslationMessages {
+  [key: string]: string;
+}
+
 vi.mock("react-i18next", () => ({
   useTranslation: () => ({
     i18n: { language: "en" },
@@ -31,7 +35,7 @@ vi.mock("react-i18next", () => ({
           "premium.emailHint": "Use the email address on your Google account ({{email}}) at Ko-fi checkout.",
           "premium.refund": "For refunds, email us at <0/>.",
           "a11y.closePopup": "Close panel",
-        } as Record<string, string>
+        } as TranslationMessages
       )[key]
         ?.replace("{{email}}", options?.email ?? "")
         .replace("{{date}}", options?.date ?? "") ?? key,

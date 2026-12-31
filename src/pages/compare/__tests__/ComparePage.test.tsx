@@ -85,6 +85,10 @@ const rawDeck = (name: string, cards: string[], powerScore: number) => ({
 const HIDDEN_DECK_ID = "venusaur-a1-004&pikachu-a1-010";
 const RAW_DECKS = [rawDeck(HIDDEN_DECK_ID, ["2:a1-004", "2:a1-010"], 60)];
 
+interface MetaShares {
+  [slug: string]: { share: number };
+}
+
 const state = vi.hoisted(() => ({
   decks: [] as unknown[],
   rawDecks: [] as unknown[],
@@ -97,7 +101,7 @@ const state = vi.hoisted(() => ({
     "suicune-a4a-020&baxcalibur-b2a-036": { share: 0.08 },
     "miraidon-a2-040&magnezone-a2-050": { share: 0.06 },
     "entei-ex-a4a-010&charizard-c1-018": { share: 0.04 },
-  } as Record<string, { share: number }>,
+  } as MetaShares,
   matchupsLoading: false,
   matchupsError: null as Error | null,
   isPremium: false as boolean | null,

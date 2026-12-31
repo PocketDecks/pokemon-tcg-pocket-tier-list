@@ -22,6 +22,10 @@ vi.mock("../../contexts/ThemeContext", () => ({
   },
 }));
 
+interface TranslationMessages {
+  [key: string]: string;
+}
+
 vi.mock("react-i18next", () => ({
   useTranslation: () => ({
     t: (key: string) =>
@@ -29,7 +33,7 @@ vi.mock("react-i18next", () => ({
         {
           "a11y.switchToLight": "Switch to light mode",
           "a11y.switchToDark": "Switch to dark mode",
-        } as Record<string, string>
+        } as TranslationMessages
       )[key] ?? key,
   }),
 }));

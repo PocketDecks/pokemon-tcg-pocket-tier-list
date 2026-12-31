@@ -7,7 +7,7 @@ import { describeFailure } from "./errors";
 import {
   createFirestoreClient,
   type DocumentWrite,
-  type FieldValue,
+  type FieldMap,
   type FirestoreClient,
 } from "./firestore";
 import { createTokenProvider, parseServiceAccount } from "./google-auth";
@@ -134,7 +134,7 @@ const recordPayment = async (
 ): Promise<boolean> => {
   const { status, match, months, countsAsTip, grantWrite, transaction } = classification;
   try {
-    const fields: Record<string, FieldValue> = {
+    const fields: FieldMap = {
       type: truncate(payment.type, 32),
       amountPence: payment.amountPence,
       currency: truncate(payment.currency.toUpperCase(), 8),

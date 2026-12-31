@@ -12,7 +12,7 @@ const git = (cwd: string, args: string[], env?: NodeJS.ProcessEnv): string => {
   return `${result.stdout ?? ""}${result.stderr ?? ""}`;
 };
 
-const sandbox = (): { dir: string; local: string; dispose: () => void } => {
+const sandbox = () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "refresh-locale-"));
   const remote = path.join(dir, "remote.git");
   const local = path.join(dir, "local");

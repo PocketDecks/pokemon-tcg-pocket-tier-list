@@ -5,10 +5,14 @@ import { MemoryRouter } from "react-router";
 import Navbar from "../Navbar";
 import { UIProvider, useUI } from "../../contexts/UIContext";
 
+interface Labels {
+  [key: string]: string;
+}
+
 vi.mock("react-i18next", () => ({
   useTranslation: () => ({
     t: (key: string, fallback?: string) => {
-      const labels: Record<string, string> = {
+      const labels: Labels = {
         "header.tierList": "Tier List",
         "header.bestDeckFinder": "Best Deck Finder",
         "header.bestCards": "Best Cards",

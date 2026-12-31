@@ -48,7 +48,6 @@ const jsxA11yRules = {
 const disabledRules = {
   "eslint/no-console": "off",
   "import/consistent-type-specifier-style": "off",
-  "quality/no-known-value-widening": "off",
   "typescript/consistent-type-imports": "off",
   "typescript/no-floating-promises": "off",
   "typescript/no-unsafe-type-assertion": "off",
@@ -175,6 +174,7 @@ export default defineConfig({
     ...jsxA11yRules,
     "eslint/curly": ["error", "multi-line"],
     "eslint/prefer-object-has-own": "error",
+    "quality/no-known-value-widening": "error",
     "quality/no-object-parameters": "error",
     "quality/no-unknown-returns": "error",
     "quality/no-unsafe-dictionary-type": "error",

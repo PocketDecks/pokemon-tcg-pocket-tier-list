@@ -9,7 +9,11 @@ import fightingIcon from "../../assets/energy/fighting.webp";
 import darkIcon from "../../assets/energy/dark.webp";
 import steelIcon from "../../assets/energy/steel.webp";
 
-const ENERGIES: Record<number, { name: string; icon: string }> = {
+interface EnergyById {
+  [id: number]: { name: string; icon: string };
+}
+
+const ENERGIES: EnergyById = {
   1: { name: "Grass", icon: grassIcon },
   2: { name: "Fire", icon: fireIcon },
   3: { name: "Water", icon: waterIcon },

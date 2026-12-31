@@ -38,6 +38,10 @@ const rect = (top: number, bottom: number, height: number): DOMRect => ({
       y: top,
       toJSON: () => ({}),
     });
+interface TranslationMessages {
+  [key: string]: string;
+}
+
 vi.mock("react-i18next", () => ({
   useTranslation: () => ({
     t: (key: string) =>
@@ -47,7 +51,7 @@ vi.mock("react-i18next", () => ({
           "pilotGuide.previewClose": "Hide card image",
           "pilotGuide.previewError": "Card image could not be loaded.",
           "pilotGuide.previewLoading": "Loading card image…",
-        } as Record<string, string>
+        } as TranslationMessages
       )[key] ?? key,
   }),
 }));

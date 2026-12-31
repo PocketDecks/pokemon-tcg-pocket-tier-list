@@ -14,16 +14,18 @@ const variantRows = () => {
       return Array.from(section.querySelectorAll("li"));
     };
 const rare = (): string => "1:b2-145";
+interface DecksState {
+  decks: unknown[] | null;
+  rawDecks?: unknown[] | null;
+  currentDeckIds?: readonly string[] | null;
+  metaShareBySlug: object | null;
+  metaShareUnavailable?: boolean;
+  status: "ready" | "loading" | "error";
+  error?: Error;
+}
+
 const decksState = vi.hoisted(() => ({
-  value: { decks: [], rawDecks: [], currentDeckIds: [], metaShareBySlug: {}, status: "ready" } as {
-    decks: unknown[] | null;
-    rawDecks?: unknown[] | null;
-    currentDeckIds?: readonly string[] | null;
-    metaShareBySlug: object | null;
-    metaShareUnavailable?: boolean;
-    status: "ready" | "loading" | "error";
-    error?: Error;
-  },
+  value: { decks: [], rawDecks: [], currentDeckIds: [], metaShareBySlug: {}, status: "ready" } as DecksState,
 }));
 
 const matchupsState = vi.hoisted(() => ({

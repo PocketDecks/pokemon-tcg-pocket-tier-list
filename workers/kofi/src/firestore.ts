@@ -4,10 +4,18 @@ import { isDate } from "./values";
 
 export type FieldValue = string | number | boolean | Date | null;
 
+export interface FieldMap {
+  [field: string]: FieldValue;
+}
+
 export const UNSUPPORTED_VALUE = Symbol("unsupported");
 
 export type DecodedFieldValue = FieldValue | typeof UNSUPPORTED_VALUE;
 export type DocumentFields = Record<string, DecodedFieldValue>;
+
+interface RequestHeaders {
+  [name: string]: string;
+}
 
 interface EncodedField {
   nullValue?: null;
@@ -100,7 +108,7 @@ export const createFirestoreClient = (options: {
 
   const send = async (url: string, init: RequestInit = {}): Promise<Response> => {
     const token = await getToken();
-    const headers: Record<string, string> = { authorization: `Bearer ${token}` };
+    const headers: RequestHeaders = { authorization: `Bearer ${token}` };
     if (init.body) headers["content-type"] = "application/json";
     const response = await fetchImpl(url, { ...init, headers });
     if (response.status === 401) onUnauthorised?.();

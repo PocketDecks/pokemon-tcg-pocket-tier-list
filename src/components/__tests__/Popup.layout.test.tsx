@@ -2,6 +2,10 @@ import { describe, expect, it, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
 import Popup from "../Popup";
 
+interface TranslationMessages {
+  [key: string]: string;
+}
+
 vi.mock("react-i18next", () => ({
   useTranslation: () => ({
     t: (key: string) =>
@@ -9,7 +13,7 @@ vi.mock("react-i18next", () => ({
         {
           "a11y.closePopup": "Close panel",
           "panel.title": "Panel title",
-        } as Record<string, string>
+        } as TranslationMessages
       )[key] ?? key,
   }),
 }));

@@ -7,7 +7,11 @@ const setGpc = (value: boolean) =>
       configurable: true,
       value,
     });
-const consent: { has: (name: string) => boolean } = {
+interface ConsentProbe {
+  has: (name: string) => boolean;
+}
+
+const consent: ConsentProbe = {
   has: () => false,
 };
 

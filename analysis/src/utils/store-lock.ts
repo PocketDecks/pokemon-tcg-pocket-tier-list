@@ -410,7 +410,7 @@ const releaseAndRemoveClaim = (lockFile: string, claim: string): unknown[] => {
   return errors;
 };
 
-const isThenable = (value: unknown): value is PromiseLike<unknown> =>
+const isThenable = <V>(value: V): value is V & PromiseLike<unknown> =>
   typeof (value as { then?: unknown } | null)?.then === "function";
 
 export type SyncResult<T> = T extends PromiseLike<unknown> ? never : unknown;

@@ -213,7 +213,11 @@ export const chartChromeInk: Record<ThemeName, string> = {
   light: "#ECE9E2",
 };
 
-export const matrixInkHex: Record<string, string> = {
+interface MatrixInkHex {
+  [token: string]: string;
+}
+
+export const matrixInkHex: MatrixInkHex = {
   "var(--text-inverse)": "#FFFFFF",
   "var(--on-accent)": "#1A1A17",
 };

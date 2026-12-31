@@ -7,7 +7,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 
-const markers: Record<string, [string, string]> = {
+const markers = {
   en: ["local storage", "clearing this site's data"],
   ja: ["ローカルストレージ", "データを消去"],
   de: ["lokalen Speicher", "Löschen der Daten"],
@@ -19,7 +19,7 @@ const markers: Record<string, [string, string]> = {
   ro: ["stocarea locală", "ștergerea datelor"],
   "zh-CN": ["本地存储", "清除本站点的数据"],
   "zh-TW": ["本機儲存", "清除本網站的資料"],
-};
+} satisfies Record<string, [string, string]>;
 
 const memoryOnlyPhrasings = [
   "kept only in the page's memory",

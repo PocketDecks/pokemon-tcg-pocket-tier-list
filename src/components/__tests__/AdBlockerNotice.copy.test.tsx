@@ -79,7 +79,11 @@ vi.mock("../../app/premium-data", () => ({
   PremiumAccessError: class PremiumAccessError extends Error {},
 }));
 
-const LOCALES: Record<string, { adblocker: Record<string, string> }> = {
+interface AdBlockerLocales {
+  [locale: string]: { adblocker: Record<string, string> };
+}
+
+const LOCALES: AdBlockerLocales = {
   en, de, es, fr, it: itLocale, ja, ko, pt, ro, "zh-CN": zhCN, "zh-TW": zhTW,
 };
 

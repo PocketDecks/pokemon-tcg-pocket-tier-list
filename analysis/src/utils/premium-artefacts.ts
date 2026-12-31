@@ -70,7 +70,7 @@ const serialiseTrimmed = (artefacts: WindowArtefacts, full: Payloads): Payloads 
 
 export const splitWindowArtefacts = (
   artefacts: Record<WindowId, WindowArtefacts>
-): { publicFiles: Record<string, string>; premiumFiles: Record<string, string> } => {
+) => {
   const publicFiles: Record<string, string> = {};
   const premiumFiles: Record<string, string> = {};
   let defaultPublic: Payloads | undefined;

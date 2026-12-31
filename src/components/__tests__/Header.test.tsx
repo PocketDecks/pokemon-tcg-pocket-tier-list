@@ -6,6 +6,10 @@ import Header from "../Header";
 import { UIProvider } from "../../contexts/UIContext";
 import { ThemeProvider } from "../../contexts/ThemeContext";
 
+interface TranslationMessages {
+  [key: string]: string;
+}
+
 vi.mock("react-i18next", () => ({
   useTranslation: () => ({
     t: (key: string) =>
@@ -19,7 +23,7 @@ vi.mock("react-i18next", () => ({
           "footer.preview": "Preview",
           "premium.become": "Become a Supporter!",
           "footer.privacySettings": "Privacy settings",
-        } as Record<string, string>
+        } as TranslationMessages
       )[key] ?? key,
   }),
 }));

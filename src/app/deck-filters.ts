@@ -58,7 +58,11 @@ const ALL_ENERGY_TYPES = [
   "Colorless",
 ];
 
-const ENERGY_LETTER_BY_TYPE: Record<string, string> = {
+interface EnergyLetterByType {
+  [energyType: string]: string;
+}
+
+const ENERGY_LETTER_BY_TYPE: EnergyLetterByType = {
   Grass: "G",
   Fire: "R",
   Water: "W",

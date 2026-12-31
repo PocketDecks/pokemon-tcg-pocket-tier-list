@@ -94,7 +94,7 @@ const readScopedShards = (dir: string): ScopedShard[] => {
 const readFileText = (target: string): string | null =>
   fs.existsSync(target) ? fs.readFileSync(target, "utf8") : null;
 
-const dateRange = (decks: readonly Deck[]): { minDate: string; maxDate: string } => {
+const dateRange = (decks: readonly Deck[]) => {
   let minTime = Infinity;
   let maxTime = -Infinity;
   let minDate = "";

@@ -5,6 +5,12 @@ export const GOOGLE_SCOPES = [
   "https://www.googleapis.com/auth/identitytoolkit",
 ];
 
+interface JwtHeader {
+  alg: string;
+  typ: string;
+  kid?: string;
+}
+
 const DEFAULT_TOKEN_URI = "https://oauth2.googleapis.com/token";
 const JWT_LIFETIME_SECONDS = 3600;
 const REFRESH_MARGIN_MS = 60_000;
@@ -70,7 +76,7 @@ export const signJwt = async (
   account: ServiceAccount,
   nowSeconds: number,
 ): Promise<string> => {
-  const header: Record<string, string> = { alg: "RS256", typ: "JWT" };
+  const header: JwtHeader = { alg: "RS256", typ: "JWT" };
   if (account.privateKeyId) header.kid = account.privateKeyId;
   const claims = {
     iss: account.clientEmail,

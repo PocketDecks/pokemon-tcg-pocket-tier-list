@@ -25,7 +25,7 @@ const calculateSingleCardScore = (
   { winCount, totalGames }: CardData,
   totalMatchingGames: number,
   weights: ScoringWeights
-): { score: number; popularity: number } => {
+) => {
   const rawWinRate = totalGames > 0 ? winCount / totalGames : 0;
   const rawPopularity =
     totalMatchingGames > 0 ? totalGames / totalMatchingGames : 0;

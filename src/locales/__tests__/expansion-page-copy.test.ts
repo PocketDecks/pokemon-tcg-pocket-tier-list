@@ -11,7 +11,11 @@ import ro from "../ro_translation.json";
 import zhCN from "../zh-CN_translation.json";
 import zhTW from "../zh-TW_translation.json";
 
-const locales: Record<string, { expansionPage: Record<string, string> }> = {
+interface ExpansionLocales {
+  [locale: string]: { expansionPage: Record<string, string> };
+}
+
+const locales: ExpansionLocales = {
   en,
   de,
   es,

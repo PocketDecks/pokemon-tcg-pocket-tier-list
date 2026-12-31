@@ -1,4 +1,5 @@
-import { ManualGrantRefusal, type ManualGrantOutcome } from "../src/manual-grant";
+import { ManualGrantRefusal } from "../src/manual-grant";
+import type { ManualGrantOutcome } from "../src/manual-grant";
 
 export class RemoteGrantError extends Error {}
 

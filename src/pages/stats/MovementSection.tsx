@@ -16,9 +16,8 @@ import {
   MOVEMENT_VIEWS,
   buildMovementRows,
   selectMovementEntries,
-  type MovementRow,
-  type MovementView,
 } from "./movement-rows";
+import type { MovementRow, MovementView } from "./movement-rows";
 
 const ToggleContainer = styled.div`
     display: flex;

@@ -3,10 +3,8 @@ import {
   buildShareText,
   shareCardRows,
   shareOverviewLines,
-  type ShareOverviewCard,
-  type ShareOverviewLabels,
-  type ShareOverviewModel,
 } from "../share-overview";
+import type { ShareOverviewCard, ShareOverviewLabels, ShareOverviewModel } from "../share-overview";
 import { deckHref } from "../deck-window-link";
 
 const labels: ShareOverviewLabels = {

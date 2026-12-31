@@ -8,8 +8,8 @@ import { readProjectId } from "../src/utils/premium-files";
 import {
   parseGrantArgs,
   planPremiumGrant,
-  type PremiumGrantPlan,
 } from "../src/utils/premium-grant";
+import type { PremiumGrantPlan } from "../src/utils/premium-grant";
 
 const repoRoot = path.resolve(__dirname, "../..");
 

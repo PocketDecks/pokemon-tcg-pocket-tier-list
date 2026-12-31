@@ -9,8 +9,8 @@ import {
   matchesEnergy,
   matchesExFilter,
   matchesTypeFilter,
-  type TypeFilterMode,
 } from "./deck-filters";
+import type { TypeFilterMode } from "./deck-filters";
 import { resolveDeck } from "./deck-resolution";
 import { getSortValue } from "./sorting-helper";
 import type { SortBy } from "./sort-by";

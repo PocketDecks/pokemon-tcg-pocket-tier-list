@@ -2,7 +2,8 @@ import React, { createContext, useContext, useEffect, useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
 import useMissing from "../app/use-missing";
 import useFilters from "../app/use-filters";
-import { useAccountState, windowAllowedForAccount, type AccountState } from "../app/use-is-premium";
+import { useAccountState, windowAllowedForAccount } from "../app/use-is-premium";
+import type { AccountState } from "../app/use-is-premium";
 import type { CardType } from "../app/cards-api";
 import useExpansions from "../app/use-expansions";
 import { newestExpansion } from "../app/expansion-policy.mjs";
@@ -21,12 +22,13 @@ import {
   loadMetaShare,
   sanitiseMatchupData,
 } from "../app/deck-payload";
-import { getScoreBaseline, type ScoreBaseline } from "../app/score-baseline";
+import { getScoreBaseline } from "../app/score-baseline";
+import type { ScoreBaseline } from "../app/score-baseline";
 import {
   DEFAULT_WINDOW,
   isPremiumWindow,
-  type WindowId,
 } from "../types/meta-windows";
+import type { WindowId } from "../types/meta-windows";
 import type { ArtefactTier } from "../app/meta-window";
 import { PremiumAccessError } from "../app/premium-data";
 import { decksKey, matchupsKey, metaShareKey } from "../app/query-keys";

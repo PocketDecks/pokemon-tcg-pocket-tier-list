@@ -29,7 +29,8 @@ import WindowToggle from "../../components/WindowToggle";
 import Dropdown from "../../components/Dropdown";
 import useWindowSearchParam from "../../app/use-window-search-param";
 import SeoContent from "../../components/SeoContent";
-import DeckHubHeadTags, { type HubHeadStatus } from "./DeckHubHeadTags";
+import DeckHubHeadTags from "./DeckHubHeadTags";
+import type { HubHeadStatus } from "./DeckHubHeadTags";
 import CoreCardSection from "./CoreCardSection";
 import NotFoundPage from "../not-found/NotFoundPage";
 import {

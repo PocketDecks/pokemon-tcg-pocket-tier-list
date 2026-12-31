@@ -1,4 +1,5 @@
-import { useMemo, type ReactNode } from "react";
+import { useMemo } from "react";
+import type { ReactNode } from "react";
 import { useSearchParams } from "react-router";
 import { useTranslation } from "react-i18next";
 import { useDecks, useMatchups } from "../../app/use-decks";
@@ -8,9 +9,8 @@ import {
   compareMatchupProfiles,
   headToHead,
   overallWinRate,
-  type ComparedCard,
-  type WinRateSample,
 } from "../../app/compare-decks";
+import type { ComparedCard, WinRateSample } from "../../app/compare-decks";
 import { deckDisplayName } from "../../app/deck-display";
 import { deckHref } from "../../app/deck-window-link";
 import { useMetaWindow } from "../../app/use-meta-window";
@@ -21,7 +21,8 @@ import { matrixColourFor, matrixInk } from "../../app/matrix-colour";
 import useDeckTiers, { tierForDeck } from "../../app/use-deck-tiers";
 import { useTheme } from "../../app/use-theme";
 import { useMarkContentReady } from "../../ads/ContentReadyContext";
-import { resolveDeckDetail, rawDeckId, type ResolvedDeck } from "../../app/deck-resolution";
+import { resolveDeckDetail, rawDeckId } from "../../app/deck-resolution";
+import type { ResolvedDeck } from "../../app/deck-resolution";
 import useWindowSearchParam from "../../app/use-window-search-param";
 import useIsPremium from "../../app/use-is-premium";
 import { premiumWindowsForSlug } from "../../app/premium-deck-slugs";

@@ -1,15 +1,17 @@
 import { readFile } from "node:fs/promises";
 import { describeFailure } from "../src/errors";
 import { createFirestoreClient } from "../src/firestore";
-import { createTokenProvider, parseServiceAccount, type ServiceAccount } from "../src/google-auth";
+import { createTokenProvider, parseServiceAccount } from "../src/google-auth";
+import type { ServiceAccount } from "../src/google-auth";
 import {
   grantManually,
   isManualGrantRefusal,
   ManualGrantRefusal,
   resolveGrantUid,
-  type ManualGrantOutcome,
 } from "../src/manual-grant";
-import { type GrantArgs, parseGrantArgs, resolveUserPath, USAGE, UsageError } from "./grant-args";
+import type { ManualGrantOutcome } from "../src/manual-grant";
+import { parseGrantArgs, resolveUserPath, USAGE, UsageError } from "./grant-args";
+import type { GrantArgs } from "./grant-args";
 import { RemoteGrantError, runRemoteGrant } from "./grant-remote";
 
 const loadServiceAccount = async (path: string): Promise<ServiceAccount> => {

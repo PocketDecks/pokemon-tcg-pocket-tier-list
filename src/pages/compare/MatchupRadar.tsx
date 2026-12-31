@@ -8,10 +8,11 @@ import {
   RadarChart,
   ResponsiveContainer,
   Tooltip,
-  type TooltipContentProps,
 } from "recharts";
+import type { TooltipContentProps } from "recharts";
 import { isPrerender } from "../../app/prerender";
-import { chartChrome, chartChromeInk, type ThemeName } from "../../styles/theme-tokens";
+import { chartChrome, chartChromeInk } from "../../styles/theme-tokens";
+import type { ThemeName } from "../../styles/theme-tokens";
 
 export interface RadarPoint {
   label: string;

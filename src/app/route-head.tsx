@@ -8,7 +8,8 @@ import { newestCoveredExpansion } from "./expansion-feed.mjs";
 import type { ExpansionType } from "./use-expansions";
 import { useDecks } from "./use-decks";
 import useExpansions from "./use-expansions";
-import { useSocialHead, type SocialHeadTag } from "./use-social-head";
+import { useSocialHead } from "./use-social-head";
+import type { SocialHeadTag } from "./use-social-head";
 
 const SITE_URL = "https://pocketdecks.top";
 

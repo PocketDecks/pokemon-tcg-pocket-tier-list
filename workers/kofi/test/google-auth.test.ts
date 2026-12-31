@@ -1,7 +1,8 @@
 import { beforeAll, describe, expect, it, vi } from "vitest";
 import { UpstreamError } from "../src/errors";
 import { createTokenProvider, parseServiceAccount, signJwt } from "../src/google-auth";
-import { generateTestKeys, serviceAccountJson, type TestKeys } from "./keys";
+import { generateTestKeys, serviceAccountJson } from "./keys";
+import type { TestKeys } from "./keys";
 
 const setup = () => {
     let clock = 1_800_000_000_000;

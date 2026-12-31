@@ -5,13 +5,15 @@ import type {
   PipelinePartialDeck,
 } from "../types/pipeline-data";
 import type { MatchupType } from "./deck-types";
-import { isJsonObject, type JsonObject } from "./json";
-import { windowDataFile, type WindowId } from "../types/meta-windows";
+import { isJsonObject } from "./json";
+import type { JsonObject } from "./json";
+import { windowDataFile } from "../types/meta-windows";
+import type { WindowId } from "../types/meta-windows";
 import {
   loadTieredArtefact,
   loadWindowArtefact,
-  type ArtefactTier,
 } from "./meta-window";
+import type { ArtefactTier } from "./meta-window";
 
 const isRecord = isJsonObject;
 

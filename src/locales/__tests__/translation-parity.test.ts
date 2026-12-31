@@ -13,7 +13,8 @@ import zhCN from "../zh-CN_translation.json";
 import zhTW from "../zh-TW_translation.json";
 import enSeo from "../en_seo.json";
 import jaSeo from "../ja_seo.json";
-import { isJsonObject, type JsonObject } from "../../app/json";
+import { isJsonObject } from "../../app/json";
+import type { JsonObject } from "../../app/json";
 
 const withoutOldSubscriptionLabel = (localeData: unknown) => {
     const copy = structuredClone(localeData) as {

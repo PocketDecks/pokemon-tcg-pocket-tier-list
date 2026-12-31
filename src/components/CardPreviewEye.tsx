@@ -16,16 +16,15 @@ import {
   useRef,
   useState,
   useSyncExternalStore,
-  type RefObject,
 } from "react";
+import type { RefObject } from "react";
 import { createPortal } from "react-dom";
 import styled from "styled-components";
 import { useTranslation } from "react-i18next";
 import {
   resolvePlacement,
-  type PlacementDecision,
-  type PlacementGrowth,
 } from "./preview-position";
+import type { PlacementDecision, PlacementGrowth } from "./preview-position";
 import {
   activePreview,
   claimPreview,

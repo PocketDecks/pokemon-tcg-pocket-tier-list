@@ -3,10 +3,11 @@ import {
   isPremiumWindow,
   windowArtefactName,
   windowDataFile,
-  type WindowId,
 } from "../types/meta-windows";
+import type { WindowId } from "../types/meta-windows";
 import { loadPremiumArtefact } from "./premium-data";
-import { isJsonValue, type JsonValue } from "./json";
+import { isJsonValue } from "./json";
+import type { JsonValue } from "./json";
 
 export const parseMetaWindow = (value: string | null): WindowId | null =>
   WINDOW_IDS.find((window) => window === value) ?? null;

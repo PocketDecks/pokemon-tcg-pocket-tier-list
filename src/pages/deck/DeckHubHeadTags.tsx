@@ -2,7 +2,8 @@ import { useMemo } from "react";
 import { useLocale } from "../../app/locale-link";
 import { hubHead } from "../../app/deck-friendly-name";
 import { localizedUrl } from "../../app/locale-route";
-import { useSocialHead, type SocialHeadTag } from "../../app/use-social-head";
+import { useSocialHead } from "../../app/use-social-head";
+import type { SocialHeadTag } from "../../app/use-social-head";
 
 export type HubHeadStatus = "live" | "retired" | "unknown";
 

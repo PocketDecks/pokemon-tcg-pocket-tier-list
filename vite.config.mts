@@ -4,7 +4,8 @@ import { buildConsentPendingData, consentPendingScript } from "./src/consent/con
 import fs from "node:fs";
 import { execFileSync } from "node:child_process";
 import path from "node:path";
-import { defineConfig, type Plugin } from "vite";
+import { defineConfig } from "vite";
+import type { Plugin } from "vite";
 import react from "@vitejs/plugin-react";
 
 const MANROPE_PRELOAD = "__MANROPE_LATIN_PRELOAD__";

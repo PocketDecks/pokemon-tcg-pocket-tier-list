@@ -4,10 +4,8 @@ import {
   isPublished,
   validGuideRecord,
   validSubstitution,
-  type PilotGuideArticle,
-  type PilotGuideRecord,
-  type Substitution,
 } from "../pilot-guide-contract";
+import type { PilotGuideArticle, PilotGuideRecord, Substitution } from "../pilot-guide-contract";
 
 const articleRecord = (overrides: Partial<PilotGuideArticle>): PilotGuideRecord => {
     const base = {

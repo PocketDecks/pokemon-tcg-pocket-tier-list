@@ -46,7 +46,7 @@ const jsxA11yRules = {
 // evaluated in its own commit; a rule that stays here carries its reason in the
 // pull request.
 const disabledRules = {
-  "unicorn/prefer-top-level-await": "off",} as const;
+} as const;
 
 export default defineConfig({
   extends: [cloudflare],
@@ -207,6 +207,7 @@ export default defineConfig({
     "unicorn/prefer-at": "error",
     "unicorn/numeric-separators-style": "error",
     "unicorn/prefer-import-meta-properties": "error",
+    "unicorn/prefer-top-level-await": "error",
     "unicorn/prefer-single-call": "error",
     "unicorn/prefer-string-raw": "error",
     "unicorn/prefer-string-replace-all": "error",

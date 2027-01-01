@@ -1,13 +1,14 @@
-import { WindowId, PREMIUM_WINDOWS } from "../../../src/types/meta-windows";
+import { PREMIUM_WINDOWS } from "../../../src/types/meta-windows";
+import type { WindowId } from "../../../src/types/meta-windows";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 
 import { describe, expect, it, vi } from "vitest";
 
-import { PipelineMatchupData, PipelinePartialDeck } from "../../../src/types/pipeline-data";
-import { WindowMetaShare } from "../utils/build-meta-share";
-import { WindowArtefacts } from "../utils/build-window-artefacts";
+import type { PipelineMatchupData, PipelinePartialDeck } from "../../../src/types/pipeline-data";
+import type { WindowMetaShare } from "../utils/build-meta-share";
+import type { WindowArtefacts } from "../utils/build-window-artefacts";
 import { windowRecord } from "../utils/window-record";
 import { PREMIUM_ARTEFACT_NAMES, PREMIUM_DIR, loadPremiumSnapshotForVersion, premiumFilePath, premiumVersion, prunePremiumSnapshots, previousPremiumDir, renderDataVersion, splitWindowArtefacts, snapshotPremiumVersion } from "../utils/premium-artefacts";
 

@@ -1,6 +1,6 @@
-import { StoredDeck } from "./deck-store";
+import type { StoredDeck } from "./deck-store";
 import getDeckName from "./get-deck-name";
-import { Deck } from "./types";
+import type { Deck } from "./types";
 
 // Names every deck via getDeckName and returns the id-to-name lookup used to resolve results.
 export const populateDeckNames = (

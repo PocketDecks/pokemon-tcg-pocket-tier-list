@@ -4,9 +4,10 @@ import path from "node:path";
 import { vi } from "vitest";
 import { withStoreLock } from "../utils/store-lock";
 import { useStoreLockFixture, deadPid, liveForeignPid, backdate, thrownError, thrownMessage } from "./store-lock-fixture";
+import type NodeCrypto from "node:crypto";
 
 vi.mock("crypto", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("node:crypto")>();
+  const actual = await importOriginal<typeof NodeCrypto>();
   return { ...actual, randomUUID: vi.fn(actual.randomUUID) };
 });
 

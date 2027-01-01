@@ -1,7 +1,8 @@
 import fs from "node:fs";
-import { planDeckWrites, readManifest, StoreProblem, verifyStore } from "./deck-store";
+import { planDeckWrites, readManifest, verifyStore } from "./deck-store";
+import type { StoreProblem } from "./deck-store";
 import { writeArtefacts } from "./write-artifacts";
-import { Deck } from "./types";
+import type { Deck } from "./types";
 import { isJsonObject } from "../../../src/app/json";
 
 export interface MigrationResult {

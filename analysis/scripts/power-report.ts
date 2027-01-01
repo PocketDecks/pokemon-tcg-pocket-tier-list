@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { byCodeUnit } from "../src/utils/compare";
 import { isJsonObject } from "../../src/app/json";
-import {
+import type {
   PipelineMetaShare,
   PipelinePartialDeck,
 } from "../../src/types/pipeline-data";

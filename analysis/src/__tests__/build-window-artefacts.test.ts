@@ -1,7 +1,7 @@
 import { WINDOW_IDS, WINDOW_LENGTH_DAYS } from "../../../src/types/meta-windows";
-import { WindowArtefacts } from "../utils/build-window-artefacts";
+import type { WindowArtefacts } from "../utils/build-window-artefacts";
 import { windowArtefacts } from "./window-fixture";
-import { Deck } from "../utils/types";
+import type { Deck } from "../utils/types";
 import { EXPANSION_RELEASE_DATE } from "../settings";
 
 const day = (days: number) =>

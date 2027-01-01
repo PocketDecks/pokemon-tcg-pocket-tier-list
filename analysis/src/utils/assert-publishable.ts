@@ -1,6 +1,6 @@
 import type { WindowId } from "../../../src/types/meta-windows";
 import fs from "node:fs";
-import { PipelinePartialDeck } from "../../../src/types/pipeline-data";
+import type { PipelinePartialDeck } from "../../../src/types/pipeline-data";
 import {
   FLOOR_RAMP_DAYS,
   MAX_DATA_AGE_DAYS,

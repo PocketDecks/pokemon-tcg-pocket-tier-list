@@ -7,7 +7,7 @@ import { describe, expect, it } from "vitest";
 import { buildRunFiles } from "../utils/build-run-files";
 import { windowRecord } from "../utils/window-record";
 import { windowArtefacts } from "./window-fixture";
-import { Deck } from "../utils/types";
+import type { Deck } from "../utils/types";
 import { FREE_DECK_LIMIT } from "../../../src/app/free-tier";
 import { isJsonObject } from "../../../src/app/json";
 import { jsonObjectOf } from "./test-values";

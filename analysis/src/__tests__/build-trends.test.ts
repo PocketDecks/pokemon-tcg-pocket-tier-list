@@ -1,5 +1,5 @@
 import { buildTrends } from "../utils/build-trends";
-import { Deck } from "../utils/types";
+import type { Deck } from "../utils/types";
 
 const makeDeck = (overrides: Partial<Deck>): Deck => ({
   id: "id",

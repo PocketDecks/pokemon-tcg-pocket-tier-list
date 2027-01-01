@@ -1,5 +1,5 @@
 import crypto from "node:crypto";
-import { Deck } from "./types";
+import type { Deck } from "./types";
 
 // Hashes a deck's card list to a stable id, ignoring card order.
 const getId = (deck: Deck) => {

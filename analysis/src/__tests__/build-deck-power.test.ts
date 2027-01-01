@@ -1,8 +1,8 @@
 import {
-  DeckPowerInput,
   buildDeckPower,
   toPowerScale,
 } from "../utils/build-deck-power";
+import type { DeckPowerInput } from "../utils/build-deck-power";
 
 // Three decks. windowGames of 100/50/100 gives share14 of 0.4/0.2/0.4 and freqScore
 // of 100/50/50. With MATCHUP_PRIOR_GAMES = 30 every expected win rate below is

@@ -1,18 +1,17 @@
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { PipelinePartialDeck } from "../../../src/types/pipeline-data";
+import type { PipelinePartialDeck } from "../../../src/types/pipeline-data";
 import {
   assertPublishable,
   newestDeckDate,
   publishFailures,
-  PublishCheckInput,
   readArchetypeCount,
   readPreviousArchetypeCount,
   daysOfDataSince,
-  WindowSnapshot,
   windowsWithoutComparison,
 } from "../utils/assert-publishable";
+import type { PublishCheckInput, WindowSnapshot } from "../utils/assert-publishable";
 
 const makeArchetype = (name: string, powerScore: number | null): PipelinePartialDeck => ({
   name,

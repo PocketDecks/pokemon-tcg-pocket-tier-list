@@ -3,7 +3,7 @@ import os from "node:os";
 import path from "node:path";
 import { vi } from "vitest";
 import { planDeckWrites, verifyStore } from "../utils/deck-store";
-import { Deck } from "../utils/types";
+import type { Deck } from "../utils/types";
 import { purgeNonStandardTournaments } from "../../scripts/purge-nonstandard-tournaments";
 import { byCodeUnit } from "../utils/compare";
 import type { JsonValue } from "../../../src/app/json";

@@ -1,4 +1,4 @@
-import { Deck } from "./types";
+import type { Deck } from "./types";
 
 const convertToNames = (ids: string[], idToName: Record<string, string>) => {
   return ids.flatMap((id) => {

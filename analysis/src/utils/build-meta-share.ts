@@ -1,5 +1,5 @@
-import { Deck } from "./types";
-import {
+import type { Deck } from "./types";
+import type {
   MetaShareEntry,
   PipelineMetaShare,
 } from "../../../src/types/pipeline-data";

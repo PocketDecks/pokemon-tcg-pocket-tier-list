@@ -18,8 +18,8 @@ import realDeckLists from "../src/__fixtures__/real-deck-lists.json";
 import getDeckName from "../src/utils/get-deck-name";
 import { canonSet, cardKey } from "../src/utils/set-codes";
 import { resolveSlug } from "../src/utils/slug-cards";
-import { Deck } from "../src/utils/types";
-import { SetListing } from "../src/utils/deck-listing-store";
+import type { Deck } from "../src/utils/types";
+import type { SetListing } from "../src/utils/deck-listing-store";
 
 const OUT = resolve(__dirname, "../src/__fixtures__/deck-name-golden.json");
 

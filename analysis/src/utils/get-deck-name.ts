@@ -1,9 +1,9 @@
-import { StoredDeck } from "./deck-store";
+import type { StoredDeck } from "./deck-store";
 import formatName from "./format-name";
 import { cardKey, SET_CODES } from "./set-codes";
 import listings from "../data/limitless-decks.json";
 import { resolveSlug } from "./slug-cards";
-import { SetListing } from "./deck-listing-store";
+import type { SetListing } from "./deck-listing-store";
 import cardsJson from "pokemon-tcg-pocket-cards/data/v5/cards.min.json";
 
 // The store keeps one snapshot per set; a row is a candidate only if the deck

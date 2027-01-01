@@ -1,4 +1,4 @@
-import { ScoringWeights } from "../settings";
+import type { ScoringWeights } from "../settings";
 
 interface CardData {
   winCount: number;

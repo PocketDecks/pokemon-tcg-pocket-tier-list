@@ -1,7 +1,7 @@
 import { mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { PipelinePartialDeck } from "../../../src/types/pipeline-data";
+import type { PipelinePartialDeck } from "../../../src/types/pipeline-data";
 import {
   formatPowerReport,
   main,

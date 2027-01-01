@@ -3,8 +3,9 @@ import path from "node:path";
 import getDeckName from "../utils/get-deck-name";
 import { canonSet, cardKey, SET_CODES } from "../utils/set-codes";
 import { resolveSlug } from "../utils/slug-cards";
-import { DeckListingStore, readStore } from "../utils/deck-listing-store";
-import { Deck } from "../utils/types";
+import { readStore } from "../utils/deck-listing-store";
+import type { DeckListingStore } from "../utils/deck-listing-store";
+import type { Deck } from "../utils/types";
 
 vi.mock("../data/limitless-decks.json", async () => ({
   default: (await import("../__fixtures__/limitless-decks-naming.json")).default,

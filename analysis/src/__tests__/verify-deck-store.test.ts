@@ -3,7 +3,7 @@ import os from "node:os";
 import path from "node:path";
 import { vi } from "vitest";
 import { planDeckWrites } from "../utils/deck-store";
-import { Deck } from "../utils/types";
+import type { Deck } from "../utils/types";
 import { runVerify } from "../../scripts/verify-deck-store";
 
 const makeDeck = (id: string, date: string): Deck => ({

@@ -1,4 +1,4 @@
-import { DeckListing } from "./deck-listing-store";
+import type { DeckListing } from "./deck-listing-store";
 
 export interface ParsedSetPage {
   decks: DeckListing[];

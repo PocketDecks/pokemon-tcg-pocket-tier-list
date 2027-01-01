@@ -12,11 +12,12 @@ import {
   readStore,
   SETS_SCRAPE_ORDER,
   snapshot,
-  DeckListingStore,
 } from "../src/utils/deck-listing-store";
+import type { DeckListingStore } from "../src/utils/deck-listing-store";
 import { writeArtefacts } from "../src/utils/write-artifacts";
 import { hasUnknownSetCodes, resolveSlug, unknownSetCodeList } from "../src/utils/slug-cards";
-import { fetchSetPage, ParsedSetPage } from "../src/utils/parse-set-page";
+import { fetchSetPage } from "../src/utils/parse-set-page";
+import type { ParsedSetPage } from "../src/utils/parse-set-page";
 import { NEWEST_STANDARD_SET_CODE } from "../src/utils/set-codes";
 
 const ROOT = resolve(__dirname, "..");

@@ -3,7 +3,7 @@ vi.mock("../data/limitless-decks.json", async () => ({
 }));
 
 import getDeckName, { compareRank, UNMATCHED_DECK } from "../utils/get-deck-name";
-import { Deck } from "../utils/types";
+import type { Deck } from "../utils/types";
 
 const mkDeck = (...cards: [number, string, string, string][]): Deck => ({
   id: "test-id",

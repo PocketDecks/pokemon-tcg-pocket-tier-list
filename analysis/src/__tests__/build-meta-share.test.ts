@@ -1,5 +1,5 @@
 import { buildMetaShare, WINDOW_DAYS } from "../utils/build-meta-share";
-import { Deck, PartialDeck } from "../utils/types";
+import type { Deck, PartialDeck } from "../utils/types";
 
 const TODAY = new Date("2026-08-24T12:00:00Z");
 

@@ -1,4 +1,4 @@
-import { Pairing, Tournament } from "./types";
+import type { Pairing, Tournament } from "./types";
 import { fetchLimitless, LimitlessError } from "./limitless-client";
 
 const isPairing = (value: unknown): value is Pairing =>

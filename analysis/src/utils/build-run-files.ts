@@ -1,5 +1,6 @@
-import { DEFAULT_WINDOW, WINDOW_IDS, WindowId, PREMIUM_WINDOWS, isPremiumWindow, windowArtefactName, windowDataFile } from "../../../src/types/meta-windows";
-import { WindowArtefacts } from "./build-window-artefacts";
+import { DEFAULT_WINDOW, WINDOW_IDS, PREMIUM_WINDOWS, isPremiumWindow, windowArtefactName, windowDataFile } from "../../../src/types/meta-windows";
+import type { WindowId } from "../../../src/types/meta-windows";
+import type { WindowArtefacts } from "./build-window-artefacts";
 import { premiumFilePath, premiumVersion, renderDataVersion, splitWindowArtefacts } from "./premium-artefacts";
 import type { JsonValue } from "../../../src/app/json";
 import {

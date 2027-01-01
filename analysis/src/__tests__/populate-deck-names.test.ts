@@ -1,6 +1,6 @@
 import { populateDeckNames } from "../utils/populate-deck-names";
-import { StoredDeck } from "../utils/deck-store";
-import { Deck } from "../utils/types";
+import type { StoredDeck } from "../utils/deck-store";
+import type { Deck } from "../utils/types";
 import { UNMATCHED_DECK } from "../utils/get-deck-name";
 
 vi.mock("../utils/get-deck-name", () => ({

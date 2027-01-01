@@ -1,5 +1,5 @@
 import { updateDeckResults } from "../utils/update-deck-results";
-import { Deck } from "../utils/types";
+import type { Deck } from "../utils/types";
 
 describe("updateDeckResults", () => {
   const mockDeck: Deck = {

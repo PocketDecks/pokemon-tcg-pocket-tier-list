@@ -5,7 +5,7 @@ import { vi } from "vitest";
 import fixtureDecks from "../__fixtures__/decks.json";
 import { planDeckWrites } from "../utils/deck-store";
 import getDecks from "../utils/get-decks";
-import { Deck } from "../utils/types";
+import type { Deck } from "../utils/types";
 
 const commit = (files: Record<string, string>) => {
   for (const [target, content] of Object.entries(files)) {

@@ -1,6 +1,6 @@
 import { isUnmatchedDeck } from "./get-deck-name";
-import { Deck } from "./types";
-import { PipelinePartialDeck, PipelineTrendRow } from "../../../src/types/pipeline-data";
+import type { Deck } from "./types";
+import type { PipelinePartialDeck, PipelineTrendRow } from "../../../src/types/pipeline-data";
 
 export const TREND_ARCHETYPE_COUNT = 6;
 

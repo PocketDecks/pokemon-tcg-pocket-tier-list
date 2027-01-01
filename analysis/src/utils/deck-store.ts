@@ -1,6 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
-import { Deck } from "./types";
+import type { Deck } from "./types";
 import { shardIdForDate } from "./expansion-shards";
 import { isJsonObject } from "../../../src/app/json";
 

@@ -19,14 +19,14 @@ import {
   snapshotPremiumVersion,
 } from "../src/utils/premium-artefacts";
 import {
-  ExistingVersion,
   planPremiumUpload,
   PREMIUM_COLLECTION,
 } from "../src/utils/premium-upload";
+import type { ExistingVersion } from "../src/utils/premium-upload";
 import {
   discoverPremiumRetentionSources,
-  PremiumRetentionSources,
 } from "./premium-retention";
+import type { PremiumRetentionSources } from "./premium-retention";
 
 export { discoverPremiumRetentionSources };
 export type { PremiumRetentionSources };

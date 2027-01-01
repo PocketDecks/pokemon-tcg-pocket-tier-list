@@ -6,7 +6,7 @@ import { SET_CODE_PATTERN } from "../utils/set-codes";
 import { unmatchedDecksIn } from "../utils/build-window-artefacts";
 import { windowArtefacts, windowDecks } from "./window-fixture";
 import { MIN_ARCHETYPE_QUALIFIED_GAMES, MIN_WINRATE_THRESHOLD } from "../settings";
-import { Deck } from "../utils/types";
+import type { Deck } from "../utils/types";
 
 const TODAY = new Date("2026-10-10T12:00:00Z");
 

@@ -1,7 +1,16 @@
 import fs from "node:fs";
 import path from "node:path";
 import { vi } from "vitest";
-import { Deck } from "../utils/types";
+import type { Deck } from "../utils/types";
+import type { assertPublishable as AssertPublishableFn, readPreviousArchetypeCount as ReadPreviousArchetypeCountFn } from "../utils/assert-publishable";
+import type { EXPANSION_RELEASE_DATE as ExpansionReleaseDateValue } from "../settings";
+
+type AssertPublishableActual = {
+  assertPublishable: typeof AssertPublishableFn;
+  readPreviousArchetypeCount: typeof ReadPreviousArchetypeCountFn;
+};
+type SettingsActual = { EXPANSION_RELEASE_DATE: typeof ExpansionReleaseDateValue };
+type FsModule = typeof fs;
 
 const { writeArtefacts, stageOgImages, getDecks, withStoreLock, commit, discard, mkdirSync, PREMIUM_TEST_DIR, PREVIOUS_TEST_DIR, DECKS_TEST_DIR } = vi.hoisted(() => {
   const nodePath = process.getBuiltinModule("node:path");
@@ -23,14 +32,14 @@ const { writeArtefacts, stageOgImages, getDecks, withStoreLock, commit, discard,
 
 vi.mock("../load-env-side-effect", () => ({}));
 vi.mock("node:fs", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("node:fs")>();
+  const actual = await importOriginal<FsModule>();
   mkdirSync.mockImplementation((...args: Parameters<typeof actual.mkdirSync>) =>
     actual.mkdirSync(...args)
   );
   return { ...actual, default: { ...actual, mkdirSync }, mkdirSync };
 });
 vi.mock("../utils/premium-artefacts", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("../utils/premium-artefacts")>();
+  const actual = await importOriginal<object>();
   return {
     ...actual,
     PREMIUM_DIR: PREMIUM_TEST_DIR,
@@ -38,7 +47,7 @@ vi.mock("../utils/premium-artefacts", async (importOriginal) => {
   };
 });
 vi.mock("../utils/premium-files", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("../utils/premium-files")>();
+  const actual = await importOriginal<object>();
   return {
     ...actual,
     inspectMainPremiumVersion: vi.fn<() => MainPremiumVersionStatus>(() => ({ status: "absent" })),
@@ -51,7 +60,7 @@ vi.mock("../utils/store-lock", () => ({ withStoreLock }));
 vi.mock("../utils/generate-og-images", () => ({ stageOgImages }));
 vi.mock("../utils/get-decks", () => ({ default: getDecks }));
 vi.mock("../utils/assert-publishable", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("../utils/assert-publishable")>();
+  const actual = await importOriginal<AssertPublishableActual>();
   return {
     ...actual,
     assertPublishable: vi.fn(actual.assertPublishable),
@@ -62,7 +71,7 @@ vi.mock("../utils/assert-publishable", async (importOriginal) => {
 // bump would move the day count the gate receives. Pin the date here so the
 // expectation is derived from this file.
 vi.mock("../settings", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("../settings")>();
+  const actual = await importOriginal<object>();
   return { ...actual, EXPANSION_RELEASE_DATE: MOCKED_RELEASE_DATE };
 });
 
@@ -214,7 +223,7 @@ describe("run", () => {
   });
 
   it("keeps scores and the premium version stable when only the run date changes", async () => {
-    const settings = await vi.importActual<typeof import("../settings")>("../settings");
+    const settings = await vi.importActual<SettingsActual>("../settings");
     const firstRun = new Date(settings.EXPANSION_RELEASE_DATE.getTime() + 24 * 60 * 60 * 1000);
     const secondRun = new Date(firstRun.getTime() + 6 * 24 * 60 * 60 * 1000);
     getDecks.mockReturnValue(makeDecks(firstRun.toISOString()));
@@ -478,10 +487,10 @@ describe("run", () => {
   });
 
   it("compares premium windows against the complete main snapshot", async () => {
-    const actual = await vi.importActual<typeof import("../utils/assert-publishable")>(
+    const actual = await vi.importActual<AssertPublishableActual>(
       "../utils/assert-publishable"
     );
-    const fs = await vi.importActual<typeof import("node:fs")>("node:fs");
+    const fs = await vi.importActual<FsModule>("node:fs");
     fs.rmSync(PREVIOUS_TEST_DIR, { recursive: true, force: true });
     const main = premiumGeneration(30, 35, "main");
     const version = premiumVersion(main);
@@ -507,8 +516,8 @@ describe("run", () => {
   });
 
   it("uses the fetched main snapshot instead of the divergent local premium generation", async () => {
-    const actual = await vi.importActual<typeof import("../utils/assert-publishable")>("../utils/assert-publishable");
-    const fs = await vi.importActual<typeof import("node:fs")>("node:fs");
+    const actual = await vi.importActual<AssertPublishableActual>("../utils/assert-publishable");
+    const fs = await vi.importActual<FsModule>("node:fs");
     fs.rmSync(PREVIOUS_TEST_DIR, { recursive: true, force: true });
     fs.rmSync(PREMIUM_TEST_DIR, { recursive: true, force: true });
     const main = premiumGeneration(31, 34, "main");
@@ -539,7 +548,7 @@ describe("run", () => {
   });
 
   it("treats a missing local snapshot as a first publish instead of refusing", async () => {
-    const fs = await vi.importActual<typeof import("node:fs")>("node:fs");
+    const fs = await vi.importActual<FsModule>("node:fs");
     fs.rmSync(PREVIOUS_TEST_DIR, { recursive: true, force: true });
     fs.rmSync(PREMIUM_TEST_DIR, { recursive: true, force: true });
     const local = premiumGeneration(8, 9, "local");

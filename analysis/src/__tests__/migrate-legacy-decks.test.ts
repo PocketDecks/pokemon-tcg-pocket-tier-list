@@ -104,6 +104,16 @@ describe("migrateLegacyDecks", () => {
     expect(() => migrateLegacyDecks(legacy, target)).toThrow("appears twice in one batch");
   });
 
+  it("accepts a legacy row with no name", () => {
+    const { name: _name, ...row } = deck("a", "2026-09-01T00:00:00.000Z");
+    fs.writeFileSync(legacy, JSON.stringify([row]));
+
+    const result = migrateLegacyDecks(legacy, target);
+
+    expect(result).toMatchObject({ legacy: 1, stored: 1, problems: [] });
+    expect(readDecks(target).map((entry) => entry.id)).toEqual(["a"]);
+  });
+
   it("rejects a legacy row with a malformed deck field", () => {
     const base = deck("a", "2026-09-01T00:00:00.000Z");
     const cases = [

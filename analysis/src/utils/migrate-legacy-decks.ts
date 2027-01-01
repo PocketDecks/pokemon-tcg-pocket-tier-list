@@ -14,11 +14,13 @@ export interface MigrationResult {
 const isStringArray = (value: unknown): value is string[] =>
   Array.isArray(value) && value.every((entry) => typeof entry === "string");
 
-const isLegacyDeck = (value: unknown): value is Deck =>
+type LegacyDeck = Omit<Deck, "name"> & { name?: string };
+
+const isLegacyDeck = (value: unknown): value is LegacyDeck =>
   isJsonObject(value) &&
   typeof value.id === "string" &&
   value.id !== "" &&
-  typeof value.name === "string" &&
+  (value.name === undefined || typeof value.name === "string") &&
   Array.isArray(value.cards) &&
   typeof value.pokemon === "number" &&
   typeof value.differentPokemon === "number" &&
@@ -43,7 +45,7 @@ export const migrateLegacyDecks = (from: string, to: string): MigrationResult =>
 
   // planDeckWrites shards by date and keys by id, so a row missing either
   // fails deep inside the write with no way to find the bad row.
-  const decks: Deck[] = [];
+  const decks: LegacyDeck[] = [];
   parsed.forEach((row: unknown, index: number) => {
     const record = typeof row === "object" && row !== null ? row : undefined;
     const id = record && "id" in record && typeof record.id === "string" && record.id !== "" ? record.id : undefined;

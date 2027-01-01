@@ -9,7 +9,8 @@ import { MANIFEST_FILE, findStagingFiles, interruptedWriteMessage, planDeckWrite
 import { decksDir, processedFile } from "./utils/data-paths";
 import { round } from "./utils/round";
 import { writeArtefacts } from "./utils/write-artifacts";
-import { StoreLockBusyError, SyncResult, withStoreLock } from "./utils/store-lock";
+import { StoreLockBusyError, withStoreLock } from "./utils/store-lock";
+import type { SyncResult } from "./utils/store-lock";
 
 export const BATCH_SIZE = 20;
 export const CONCURRENCY = 3;

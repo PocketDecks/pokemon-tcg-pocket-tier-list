@@ -1,7 +1,7 @@
-import { PipelineMatchupData } from "../../../src/types/pipeline-data";
+import type { PipelineMatchupData } from "../../../src/types/pipeline-data";
 import { buildMatchupData } from "./build-matchup-data";
 import { calculateMatchupResults } from "./calculate-matchup-results";
-import { Deck } from "./types";
+import type { Deck } from "./types";
 
 export interface MatchupPopulations {
   publicMatchupData: PipelineMatchupData;

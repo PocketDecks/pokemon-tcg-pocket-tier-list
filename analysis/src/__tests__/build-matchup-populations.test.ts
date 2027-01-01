@@ -1,5 +1,5 @@
 import { buildMatchupPopulations } from "../utils/build-matchup-populations";
-import { Deck } from "../utils/types";
+import type { Deck } from "../utils/types";
 
 const deck = (overrides: Partial<Deck>): Deck => ({
   id: "id",

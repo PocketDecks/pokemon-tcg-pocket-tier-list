@@ -1,5 +1,5 @@
 import { filterDecks } from "../utils/filter-decks";
-import { Deck } from "../utils/types";
+import type { Deck } from "../utils/types";
 import { vi } from "vitest";
 
 vi.mock(import("../settings"), async (importOriginal) => ({

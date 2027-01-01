@@ -1,26 +1,28 @@
-import {
+import type {
   PipelineMatchupData,
   PipelinePartialDeck,
 } from "../../../src/types/pipeline-data";
-import { buildDeckPower, DeckPowerInput } from "./build-deck-power";
+import { buildDeckPower } from "./build-deck-power";
+import type { DeckPowerInput } from "./build-deck-power";
 import { buildMatchupPopulations } from "./build-matchup-populations";
-import { buildMetaShare, WindowMetaShare } from "./build-meta-share";
+import { buildMetaShare } from "./build-meta-share";
+import type { WindowMetaShare } from "./build-meta-share";
 import { calculateCardScores } from "./calculate-card-scores";
 import { calculateDeckScore } from "./calculate-deck-score";
 import { convertCardsToIds } from "./convert-cards";
 import { isUnmatchedDeck } from "./get-deck-name";
 import getId from "./get-id";
 import { tallyCards } from "./tally-cards";
-import { Deck } from "./types";
+import type { Deck } from "./types";
 import { windowRecord } from "./window-record";
 import { WINDOW_LENGTH_DAYS } from "../../../src/types/meta-windows";
 import type { WindowId } from "../../../src/types/meta-windows";
 import {
   MIN_ARCHETYPE_QUALIFIED_GAMES,
   MIN_WINRATE_THRESHOLD,
-  ScoringWeights,
   scoringWeights,
 } from "../settings";
+import type { ScoringWeights } from "../settings";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 

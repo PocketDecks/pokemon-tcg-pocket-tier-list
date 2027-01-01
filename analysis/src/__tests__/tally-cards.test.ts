@@ -1,7 +1,7 @@
 import cardToString, { cardIdentity } from "../utils/card-to-string";
 import { calculateDeckScore } from "../utils/calculate-deck-score";
 import { modalCopies, tallyCards } from "../utils/tally-cards";
-import { Card, Deck } from "../utils/types";
+import type { Card, Deck } from "../utils/types";
 
 const WEIGHTS = { winrateImportance: 0.6, popularityImportance: 0.4 };
 

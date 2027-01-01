@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { trimMetaShare } from "../utils/trim-free-window";
-import { PipelineMetaShare } from "../../../src/types/pipeline-data";
+import type { PipelineMetaShare } from "../../../src/types/pipeline-data";
 
 const share = (): PipelineMetaShare => ({
   generatedAt: "2026-11-07T00:00:00.000Z",

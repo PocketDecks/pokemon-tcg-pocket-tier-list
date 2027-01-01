@@ -1,5 +1,5 @@
 import { calculateMatchupResults } from "../utils/calculate-matchup-results";
-import { Deck } from "../utils/types";
+import type { Deck } from "../utils/types";
 
 describe("calculateMatchupResults", () => {
   it("should calculate matchup results correctly", () => {

@@ -1,5 +1,5 @@
 import getId from "../utils/get-id";
-import { Card, Deck } from "../utils/types";
+import type { Card, Deck } from "../utils/types";
 
 const pikachu: Card = { name: "Pikachu", count: 4, set: "base", number: "58" };
 const charizard: Card = { name: "Charizard ex", count: 2, set: "base", number: "12" };

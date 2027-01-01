@@ -7,23 +7,22 @@ import fs from "node:fs";
 import path from "node:path";
 import {
   MANIFEST_FILE,
-  Manifest,
-  StoredDeck,
   findStagingFiles,
   interruptedWriteMessage,
   readManifest,
   readShard,
   toLines,
 } from "../src/utils/deck-store";
+import type { Manifest, StoredDeck } from "../src/utils/deck-store";
 import { EXPANSION_RELEASE_DATE } from "../src/settings";
-import { Tournament } from "../src/utils/types";
+import type { Tournament } from "../src/utils/types";
 import { decksDir, processedFile as defaultProcessedFile } from "../src/utils/data-paths";
 import { fetchLimitless, mapWithConcurrency } from "../src/utils/limitless-client";
 import {
   isStandardListing,
   nonStandardReason,
-  TournamentDetails,
 } from "../src/utils/tournament-format";
+import type { TournamentDetails } from "../src/utils/tournament-format";
 import { writeArtefacts } from "../src/utils/write-artifacts";
 import { withStoreLock } from "../src/utils/store-lock";
 

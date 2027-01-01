@@ -1,11 +1,13 @@
 import path from "node:path";
 
 import { applicationDefault, initializeApp } from "firebase-admin/app";
-import { Firestore, getFirestore } from "firebase-admin/firestore";
+import { getFirestore } from "firebase-admin/firestore";
+import type { Firestore } from "firebase-admin/firestore";
 
 import { PREMIUM_ARTEFACT_NAMES } from "../src/utils/premium-artefacts";
 import { readCommittedVersion, readProjectId } from "../src/utils/premium-files";
-import { PremiumSnapshot, checkPremiumVersion } from "../src/utils/premium-verify";
+import { checkPremiumVersion } from "../src/utils/premium-verify";
+import type { PremiumSnapshot } from "../src/utils/premium-verify";
 import {
   ARTEFACT_SUBCOLLECTION,
   PREMIUM_COLLECTION,

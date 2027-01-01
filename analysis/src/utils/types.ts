@@ -1,4 +1,4 @@
-import { PipelineCard, PipelineMatchupEntry, PipelineDeckList, PipelinePartialDeck } from "../../../src/types/pipeline-data";
+import type { PipelineCard, PipelineMatchupEntry, PipelineDeckList, PipelinePartialDeck } from "../../../src/types/pipeline-data";
 
 // A single card as it appears in the pipeline.
 export type Card = PipelineCard;

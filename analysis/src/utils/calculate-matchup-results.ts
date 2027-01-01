@@ -1,4 +1,4 @@
-import { Deck, MatchupResult } from "./types";
+import type { Deck, MatchupResult } from "./types";
 
 const processOpponentResults = (
   matchupResults: Map<string, MatchupResult>,

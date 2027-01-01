@@ -1,5 +1,5 @@
 import fs from "node:fs";
-import { Tournament } from "./types";
+import type { Tournament } from "./types";
 import { MIN_PLAYERS_IN_TOURNAMENT } from "../settings";
 import { processedFile } from "./data-paths";
 import { fetchLimitless } from "./limitless-client";

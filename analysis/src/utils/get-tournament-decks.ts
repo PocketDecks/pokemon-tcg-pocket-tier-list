@@ -1,7 +1,8 @@
-import { Card, Tournament } from "./types";
+import type { Card, Tournament } from "./types";
 import { getPairings } from "./get-pairings";
 import { fetchLimitless, LimitlessError } from "./limitless-client";
-import { nonStandardReason, TournamentDetails } from "./tournament-format";
+import { nonStandardReason } from "./tournament-format";
+import type { TournamentDetails } from "./tournament-format";
 import type { JsonObject } from "../../../src/app/json";
 
 interface SubmittedStanding {

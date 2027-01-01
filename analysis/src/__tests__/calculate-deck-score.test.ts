@@ -1,6 +1,6 @@
 import { calculateDeckScore } from "../utils/calculate-deck-score";
 import { CARDS_IN_DECK } from "../settings";
-import { Deck } from "../utils/types";
+import type { Deck } from "../utils/types";
 
 const WEIGHTS = { winrateImportance: 0.6, popularityImportance: 0.4 };
 

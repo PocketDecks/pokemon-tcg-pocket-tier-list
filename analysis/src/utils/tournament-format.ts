@@ -1,4 +1,4 @@
-import { Tournament } from "./types";
+import type { Tournament } from "./types";
 import { MAX_BANNED_CARDS } from "../settings";
 import { LimitlessError } from "./limitless-client";
 

@@ -1,7 +1,8 @@
 import fs from "node:fs";
 import path from "node:path";
 import { expectTypeOf, vi } from "vitest";
-import { lockFileFor, SyncResult, withStoreLock } from "../utils/store-lock";
+import { lockFileFor, withStoreLock } from "../utils/store-lock";
+import type { SyncResult } from "../utils/store-lock";
 import { useStoreLockFixture, liveForeignPid, thrownError, thrownMessage, runInWorker } from "./store-lock-fixture";
 
 const lateCallback = async () => {

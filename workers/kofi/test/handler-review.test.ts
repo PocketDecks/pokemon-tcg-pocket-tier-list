@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { createReceiver } from "../src/handler";
-import { createFakeGoogle } from "./fake-google";
+import type { createFakeGoogle } from "./fake-google";
 import { TOKEN, NOW, serviceAccount, payment, setup } from "./handler-fixtures";
 
 describe("review and matching", () => {

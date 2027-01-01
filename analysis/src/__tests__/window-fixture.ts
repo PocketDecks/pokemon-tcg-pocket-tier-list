@@ -1,6 +1,7 @@
-import { WindowId } from "../../../src/types/meta-windows";
-import { buildDeckPopulation, buildWindowArtefacts, WindowArtefacts, WindowDecks } from "../utils/build-window-artefacts";
-import { Deck } from "../utils/types";
+import type { WindowId } from "../../../src/types/meta-windows";
+import { buildDeckPopulation, buildWindowArtefacts } from "../utils/build-window-artefacts";
+import type { WindowArtefacts, WindowDecks } from "../utils/build-window-artefacts";
+import type { Deck } from "../utils/types";
 
 export const windowArtefacts = (decks: Deck[], window: WindowId, today: Date): WindowArtefacts =>
   buildWindowArtefacts(buildDeckPopulation(decks, today), window);

@@ -16,7 +16,7 @@ import {
   windowDataFile,
 } from "../../../src/types/meta-windows";
 import type { ArtefactBase, TrimmedBase, WindowId } from "../../../src/types/meta-windows";
-import { WindowArtefacts } from "./build-window-artefacts";
+import type { WindowArtefacts } from "./build-window-artefacts";
 import { trimMetaShare } from "./trim-free-window";
 
 const premiumWindowNames: readonly string[] = PREMIUM_BASES.flatMap((base) =>

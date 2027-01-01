@@ -1,10 +1,10 @@
 import {
-  DeckListingStore,
   mergeSetPage,
   pickCurrentSet,
   readStore,
   snapshot,
 } from "../utils/deck-listing-store";
+import type { DeckListingStore } from "../utils/deck-listing-store";
 
 const emptyStore = (): DeckListingStore => ({
   updatedAt: null,

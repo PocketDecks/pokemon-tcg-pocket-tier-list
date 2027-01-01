@@ -1,5 +1,5 @@
 import { cardIdentity } from "./card-to-string";
-import { Deck } from "./types";
+import type { Deck } from "./types";
 
 export interface CardTally {
   winCount: number;

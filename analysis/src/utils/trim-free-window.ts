@@ -1,4 +1,4 @@
-import { PipelineMetaShare } from "../../../src/types/pipeline-data";
+import type { PipelineMetaShare } from "../../../src/types/pipeline-data";
 
 export const trimMetaShare = (
   metaShare: PipelineMetaShare,

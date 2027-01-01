@@ -1,4 +1,4 @@
-import { PipelinePartialDeck } from "../../../src/types/pipeline-data";
+import type { PipelinePartialDeck } from "../../../src/types/pipeline-data";
 import { pickTrendNames } from "../utils/build-trends";
 
 const makeArchetype = (

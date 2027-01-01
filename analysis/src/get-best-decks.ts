@@ -5,16 +5,19 @@ import getDecks from "./utils/get-decks";
 import { calculateCardScores } from "./utils/calculate-card-scores";
 import { buildTrends, pickTrendNames } from "./utils/build-trends";
 import { modalCopies, tallyCards } from "./utils/tally-cards";
-import { buildDeckPopulation, buildWindowArtefacts, unmatchedDecksIn, WindowArtefacts } from "./utils/build-window-artefacts";
+import { buildDeckPopulation, buildWindowArtefacts, unmatchedDecksIn } from "./utils/build-window-artefacts";
+import type { WindowArtefacts } from "./utils/build-window-artefacts";
 import { buildRunFiles } from "./utils/build-run-files";
 import { windowRecord } from "./utils/window-record";
-import { StagedOgImages, stageOgImages } from "./utils/generate-og-images";
+import { stageOgImages } from "./utils/generate-og-images";
+import type { StagedOgImages } from "./utils/generate-og-images";
 import { assertPublishable, daysOfDataSince, newestDeckDate, readPreviousArchetypeCount, windowsWithoutComparison } from "./utils/assert-publishable";
-import { DeckListingStore } from "./utils/deck-listing-store";
+import type { DeckListingStore } from "./utils/deck-listing-store";
 import { NEWEST_STANDARD_SET_CODE } from "./utils/set-codes";
 import listings from "./data/limitless-decks.json";
-import { EXPANSION_RELEASE_DATE, scoringWeights, ScoringWeights } from "./settings";
-import { Deck } from "./utils/types";
+import { EXPANSION_RELEASE_DATE, scoringWeights } from "./settings";
+import type { ScoringWeights } from "./settings";
+import type { Deck } from "./utils/types";
 import { loadPremiumSnapshotForVersion, PREMIUM_DIR, premiumFilePath, premiumVersionSnapshotDir } from "./utils/premium-artefacts";
 import {
   inspectMainPremiumVersion,
@@ -27,7 +30,8 @@ import { deckNameToIconIds } from "../../src/types/deck-name";
 import cardsJson from "pokemon-tcg-pocket-cards/data/v5/cards.min.json";
 import { deckSlug } from "../../src/app/deck-slug";
 import { parseDeckListRef } from "../../src/app/card-ref";
-import { windowArtefactName, DEFAULT_WINDOW, WINDOW_IDS, WindowId, isPremiumWindow } from "../../src/types/meta-windows";
+import { windowArtefactName, DEFAULT_WINDOW, WINDOW_IDS, isPremiumWindow } from "../../src/types/meta-windows";
+import type { WindowId } from "../../src/types/meta-windows";
 import type { PipelinePartialDeck } from "../../src/types/pipeline-data";
 
 const previousCount = (window: WindowId, baselineDir: string | null): number | null => {

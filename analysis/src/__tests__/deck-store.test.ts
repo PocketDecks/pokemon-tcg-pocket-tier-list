@@ -8,7 +8,7 @@ import {
   readManifest,
   verifyStore,
 } from "../utils/deck-store";
-import { Deck } from "../utils/types";
+import type { Deck } from "../utils/types";
 import { migrateLegacyDecks } from "../utils/migrate-legacy-decks";
 
 const makeDeck = (id: string, date: string): Deck => ({

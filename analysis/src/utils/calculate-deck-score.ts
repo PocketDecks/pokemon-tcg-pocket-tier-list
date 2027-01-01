@@ -1,6 +1,7 @@
-import { Card, Deck } from "./types";
+import type { Card, Deck } from "./types";
 import { cardIdentity } from "./card-to-string";
-import { CARDS_IN_DECK, ScoringWeights } from "../settings";
+import { CARDS_IN_DECK } from "../settings";
+import type { ScoringWeights } from "../settings";
 
 interface CardStats {
   winCount: number;

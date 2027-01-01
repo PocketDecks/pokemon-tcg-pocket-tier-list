@@ -1,5 +1,5 @@
 import cardToString from "../utils/card-to-string";
-import { Card } from "../utils/types";
+import type { Card } from "../utils/types";
 
 describe("cardToString", () => {
   it("should format a card correctly", () => {

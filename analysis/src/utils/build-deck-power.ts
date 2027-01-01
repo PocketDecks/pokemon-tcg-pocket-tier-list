@@ -11,7 +11,7 @@
 //
 // Pure by design. No file reads, no dates, no globals, so every number here
 // is reproducible from its inputs and the tests never depend on a scrape.
-import { PipelineMatchupEntry } from "../../../src/types/pipeline-data";
+import type { PipelineMatchupEntry } from "../../../src/types/pipeline-data";
 import {
   MATCHUP_PRIOR_GAMES,
   MIN_FIELD_COVERAGE,

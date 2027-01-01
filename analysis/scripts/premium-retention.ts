@@ -2,11 +2,11 @@ import {
   CANONICAL_PREMIUM_REPOSITORY,
   defaultGitRunner,
   inspectPremiumVersionAtRef,
-  PremiumGitRunner,
   premiumVersionOf,
   readPremiumVersionAtRef,
   resolveCanonicalMainRef,
 } from "../src/utils/premium-files";
+import type { PremiumGitRunner } from "../src/utils/premium-files";
 
 interface RequestHeaders {
   [name: string]: string;

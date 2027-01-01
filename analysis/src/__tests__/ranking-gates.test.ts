@@ -1,5 +1,5 @@
 import { windowArtefacts } from "./window-fixture";
-import { Card, Deck } from "../utils/types";
+import type { Card, Deck } from "../utils/types";
 
 const TODAY = new Date("2026-09-24T12:00:00.000Z");
 

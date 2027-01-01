@@ -1,5 +1,5 @@
 // analysis/src/utils/build-matchup-data.ts
-import { PipelineMatchupData } from "../../../src/types/pipeline-data";
+import type { PipelineMatchupData } from "../../../src/types/pipeline-data";
 
 /**
  * Converts per-opponent win/loss tallies into the winRate-bearing rows

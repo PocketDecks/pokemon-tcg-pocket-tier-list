@@ -1,5 +1,5 @@
 import { isStandardListing, nonStandardReason } from "../utils/tournament-format";
-import { Tournament } from "../utils/types";
+import type { Tournament } from "../utils/types";
 
 const listing = (format?: string | null): Tournament => ({
   id: "t1",

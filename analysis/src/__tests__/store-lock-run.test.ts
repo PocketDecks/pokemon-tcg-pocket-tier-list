@@ -18,11 +18,11 @@ vi.mock("../utils/data-paths", () => ({ decksDir: () => DECKS_DIR }));
 vi.mock("../utils/get-decks", () => ({ default: getDecks }));
 vi.mock("../utils/write-artifacts", () => ({ writeArtefacts }));
 vi.mock("../utils/premium-artefacts", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("../utils/premium-artefacts")>();
+  const actual = await importOriginal<object>();
   return { ...actual, loadPremiumSnapshotForVersion: vi.fn(() => ({})) };
 });
 vi.mock("../utils/premium-files", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("../utils/premium-files")>();
+  const actual = await importOriginal<object>();
   return {
     ...actual,
     inspectMainPremiumVersion: vi.fn<() => MainPremiumVersionStatus>(() => ({ status: "found", version: readMainVersion() })),
@@ -34,7 +34,7 @@ vi.mock("../utils/generate-og-images", () => ({
   stageOgImages: async () => ({ commit: vi.fn(), discard: vi.fn() }),
 }));
 vi.mock("../utils/assert-publishable", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("../utils/assert-publishable")>();
+  const actual = await importOriginal<object>();
   return {
     ...actual,
     assertPublishable: vi.fn(),

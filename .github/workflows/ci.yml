@@ -40,6 +40,7 @@ jobs:
       - name: Lint
         run: |
           yarn --cwd analysis install --frozen-lockfile
+          yarn --cwd workers/kofi install --frozen-lockfile
           yarn lint
 
       - name: Run tests

@@ -42,12 +42,6 @@ const jsxA11yRules = {
   "jsx-a11y/tabindex-no-positive": "error",
 } as const;
 
-// Rules the preset enables that this project has not adopted. Each one was
-// evaluated in its own commit; a rule that stays here carries its reason in the
-// pull request.
-const disabledRules = {
-} as const;
-
 export default defineConfig({
   extends: [cloudflare],
   env: cloudflare.env,
@@ -68,10 +62,6 @@ export default defineConfig({
     "workers/kofi/dist-dry/**",
   ],
   overrides: [
-    {
-      files: ["**/*"],
-      rules: disabledRules,
-    },
     {
       files: testFiles,
       env: { ...cloudflare.env, node: true },

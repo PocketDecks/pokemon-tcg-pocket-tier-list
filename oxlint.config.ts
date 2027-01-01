@@ -46,7 +46,6 @@ const jsxA11yRules = {
 // evaluated in its own commit; a rule that stays here carries its reason in the
 // pull request.
 const disabledRules = {
-  "eslint/no-console": "off",
   "typescript/consistent-type-imports": "off",
   "unicorn/prefer-top-level-await": "off",} as const;
 
@@ -80,6 +79,13 @@ export default defineConfig({
       rules: {
         "oxc/approx-constant": "off",
         "typescript/no-non-null-assertion": "error",
+        "eslint/no-console": ["error", { allow: ["warn", "error", "log"] }],
+      },
+    },
+    {
+      files: ["analysis/**/*.{ts,cjs}", ...scriptFiles, "workers/**/*.{ts,tsx,js,cjs,mjs}"],
+      rules: {
+        "eslint/no-console": ["error", { allow: ["warn", "error", "log"] }],
       },
     },
     {
@@ -169,6 +175,7 @@ export default defineConfig({
   ],
   rules: {
     ...jsxA11yRules,
+    "eslint/no-console": ["error", { allow: ["warn", "error"] }],
     "eslint/curly": ["error", "multi-line"],
     "eslint/prefer-object-has-own": "error",
     "quality/no-known-value-widening": "error",

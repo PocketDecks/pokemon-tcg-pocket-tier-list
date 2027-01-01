@@ -8,9 +8,11 @@ import { themeTokens } from "../../styles/theme-tokens";
 import { consentTheme } from "../consent-theme";
 import ConsentProvider from "../ConsentProvider";
 import { rows } from "./region-matrix";
+import type { gtag as GtagFn } from "@c15t/integrations/google-tag";
+type GoogleTagActual = { gtag: typeof GtagFn };
 
 vi.mock("@c15t/integrations/google-tag", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("@c15t/integrations/google-tag")>();
+  const actual = await importOriginal<GoogleTagActual>();
   return {
     ...actual,
     gtag: (options: Parameters<typeof actual.gtag>[0]) => ({

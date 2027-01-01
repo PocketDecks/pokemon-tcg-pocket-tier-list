@@ -4,8 +4,8 @@ import { LocaleLink as Link } from "../app/locale-link";
 import { deckDisplayName } from "../app/deck-display";
 import useDeckHref from "../app/use-deck-href";
 import { deckThumbUrl, onDeckThumbError } from "../app/deck-thumb";
-import { FullDeckType } from "../contexts/DecksContext";
-import { MetaShareEntry } from "../types/pipeline-data";
+import type { FullDeckType } from "../contexts/DecksContext";
+import type { MetaShareEntry } from "../types/pipeline-data";
 import { deltaTrend } from "../app/delta-trend";
 import NavIcon from "./NavIcon";
 

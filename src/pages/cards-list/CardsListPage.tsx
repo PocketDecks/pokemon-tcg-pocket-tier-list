@@ -1,6 +1,7 @@
 import useCards from "../../app/use-cards";
 import useFilters from "../../app/use-filters";
-import useExpansions, { ExpansionType } from "../../app/use-expansions";
+import useExpansions from "../../app/use-expansions";
+import type { ExpansionType } from "../../app/use-expansions";
 import Dropdown from "../../components/Dropdown";
 import SeoContent from "../../components/SeoContent";
 import { useMarkContentReady } from "../../ads/ContentReadyContext";

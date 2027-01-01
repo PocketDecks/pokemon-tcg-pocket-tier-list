@@ -12,7 +12,7 @@ const premium = vi.hoisted(() => ({
 }));
 
 vi.mock("../../app/use-is-premium", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("../../app/use-is-premium")>();
+  const actual = await importOriginal<object>();
   return {
     ...actual,
     default: () => premium.isPremium,
@@ -27,7 +27,7 @@ vi.mock("../../app/use-expansions", () => ({
 }));
 
 vi.mock("../../app/premium-data", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("../../app/premium-data")>();
+  const actual = await importOriginal<object>();
   return { ...actual, loadPremiumArtefact: premium.loadPremiumArtefact };
 });
 

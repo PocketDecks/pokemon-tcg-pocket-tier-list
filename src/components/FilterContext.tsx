@@ -1,4 +1,5 @@
-import { createContext, useCallback, useMemo, useState, ReactNode } from "react";
+import { createContext, useCallback, useMemo, useState } from "react";
+import type { ReactNode } from "react";
 import { FREE_DECK_AMOUNT } from "../app/constants";
 import { SortBy } from "../app/sort-by";
 export { SortBy };

@@ -57,7 +57,7 @@ __esModule: true, default: () => false }));
 // mocking the app/ re-export leaves the real hook in place, so the "10d"
 // cases would silently run on the default window
 vi.mock("../../contexts/meta-window-state", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("../../contexts/meta-window-state")>();
+  const actual = await importOriginal<object>();
   return {
     ...actual,
     useMetaWindow: () => ({ window: state.window, setWindow: state.setWindow }),
@@ -67,7 +67,7 @@ vi.mock("../../contexts/meta-window-state", async (importOriginal) => {
 const decks = vi.hoisted(() => ({ current: [] as unknown[] }));
 
 vi.mock("../../app/deck-payload", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("../../app/deck-payload")>();
+  const actual = await importOriginal<object>();
   return {
     ...actual,
     fetchBestDecks: vi.fn(() => Promise.resolve(decks.current)),

@@ -2,7 +2,8 @@
  * Records carrying an article body render the full write-up; list-only records
  * keep the three-section layout. */
 
-import { ReactNode, useRef } from "react";
+import { useRef } from "react";
+import type { ReactNode } from "react";
 import styled from "styled-components";
 import { useTranslation } from "react-i18next";
 import { CARDS_BY_ID } from "../../app/cards-api";

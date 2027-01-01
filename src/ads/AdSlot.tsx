@@ -1,7 +1,8 @@
 import { useEffect, useRef } from "react";
 import styled from "styled-components";
 import { useLocation } from "react-router";
-import { ADSENSE_CLIENT, ADSENSE_SLOTS, AdPlacement } from "./adsConfig";
+import { ADSENSE_CLIENT, ADSENSE_SLOTS } from "./adsConfig";
+import type { AdPlacement } from "./adsConfig";
 import { ensureAdSenseScript, pushAd } from "./adsense";
 import useAdsState from "./useAdsState";
 

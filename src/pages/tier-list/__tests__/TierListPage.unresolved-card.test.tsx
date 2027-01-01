@@ -19,12 +19,12 @@ vi.mock("../../../app/use-is-premium", () => ({
 }));
 
 vi.mock("@c15t/react", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@c15t/react")>()),
+  ...(await importOriginal<object>()),
   useConsent: () => false,
 }));
 
 vi.mock("../../../app/use-expansions", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("../../../app/use-expansions")>()),
+  ...(await importOriginal<object>()),
   __esModule: true,
   default: () => [],
 }));

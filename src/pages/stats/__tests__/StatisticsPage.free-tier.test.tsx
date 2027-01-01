@@ -16,7 +16,7 @@ const state = vi.hoisted(() => ({
 }));
 
 vi.mock("../../../app/use-is-premium", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("../../../app/use-is-premium")>();
+  const actual = await importOriginal<object>();
   return {
     ...actual,
     useAccountState: () =>
@@ -25,7 +25,7 @@ vi.mock("../../../app/use-is-premium", async (importOriginal) => {
   };
 });
 vi.mock("../../../app/premium-data", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("../../../app/premium-data")>();
+  const actual = await importOriginal<object>();
   return { ...actual, loadPremiumArtefact: state.loadPremiumArtefact };
 });
 vi.mock("../../../app/use-pipeline-trends", () => ({

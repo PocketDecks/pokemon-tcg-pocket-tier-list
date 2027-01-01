@@ -2,7 +2,8 @@ import styled from "styled-components";
 import AdSlot from "./AdSlot";
 import useAdsState from "./useAdsState";
 import useIsMobile from "./useIsMobile";
-import { ADSENSE_SLOTS, AdPlacement, IS_DEV } from "./adsConfig";
+import { ADSENSE_SLOTS, IS_DEV } from "./adsConfig";
+import type { AdPlacement } from "./adsConfig";
 
 const Wrapper = styled.div`
   width: 100%;

@@ -1,5 +1,5 @@
 import { SortBy } from "../app/sort-by";
-import { FullDeckType } from "../app/deck-types";
+import type { FullDeckType } from "../app/deck-types";
 import { UNRANKED_SORT_VALUE } from "./ranked-deck";
 
 export const getSortValue = (deck: FullDeckType, sortBy: SortBy): number => {

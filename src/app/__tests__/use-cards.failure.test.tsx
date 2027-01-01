@@ -1,7 +1,7 @@
 import { act, renderHook, waitFor } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { ReactNode } from "react";
+import type { ReactNode } from "react";
 import useCards, { parseCardScores } from "../use-cards";
 import committedScores from "../../../public/data/card-scores.json";
 

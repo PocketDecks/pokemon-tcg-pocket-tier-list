@@ -117,7 +117,7 @@ vi.mock("../../../app/use-expansions", () => ({
 }));
 
 vi.mock("../../../app/cards-api", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("../../../app/cards-api")>();
+  const actual = await importOriginal<object>();
   return {
     ...actual,
     get CARDS() {

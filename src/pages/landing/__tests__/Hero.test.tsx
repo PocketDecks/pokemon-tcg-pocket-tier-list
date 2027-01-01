@@ -17,7 +17,7 @@ vi.mock("../../../app/use-deck-tiers", () => ({
 }));
 
 vi.mock("../../../components/DeckCard", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("../../../components/DeckCard")>();
+  const actual = await importOriginal<object>();
   return {
     ...actual,
     default: ({ lazy, primarySizes, secondarySizes }: { lazy?: boolean; primarySizes?: string; secondarySizes?: string }) => (

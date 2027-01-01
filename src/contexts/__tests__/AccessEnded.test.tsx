@@ -10,6 +10,8 @@ import { decksKey, matchupsKey } from "../../app/query-keys";
 import AccessEnded from "../AccessEnded";
 import { EntitlementProvider } from "../EntitlementContext";
 import { MetaWindowProvider, useMetaWindow } from "../MetaWindowContext";
+import type { default as UseIsPremiumDefault } from "../../app/use-is-premium";
+type UseIsPremiumActual = { default: typeof UseIsPremiumDefault };
 
 // `premium` stands in for the entitlement until a test sets it to "real".
 // `signedIn` stands in for auth presence so the ladder's guest rung is reachable.
@@ -30,7 +32,7 @@ vi.mock("../AuthContext", () => ({
   useAuthOptional: () => ({ user: access.signedIn ? { uid: "u1" } : null, loading: false }),
 }));
 vi.mock("../../app/use-is-premium", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("../../app/use-is-premium")>();
+  const actual = await importOriginal<UseIsPremiumActual>();
   return {
     ...actual,
     default: () => (access.premium === "real" ? actual.default() : access.premium),

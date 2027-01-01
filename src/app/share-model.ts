@@ -6,11 +6,12 @@ import { MIN_MATCHUP_GAMES } from "./config";
 import { oneSwapAlternatives, countById } from "./deck-diff";
 import { uniqueCardsById } from "./unique-cards";
 import { deckDisplayName, variantDisplayName } from "./deck-display";
+import type { WindowId } from "../types/meta-windows";
 
 interface BuildShareModelArgs {
   t: (key: string, options?: Record<string, string>) => string;
   language: string;
-  window: import("../types/meta-windows").WindowId;
+  window: WindowId;
   deck: ResolvedDeck;
   deckName: string;
   tierLabel: string | null;

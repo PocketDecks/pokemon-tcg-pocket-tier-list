@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { RawCardType, normaliseCard, normaliseMultipleCards } from "../cards-api";
+import { normaliseCard, normaliseMultipleCards } from "../cards-api";
+import type { RawCardType } from "../cards-api";
 import fixture from "../__fixtures__/cards.json";
 
 const RARITIES = new Set(["◊", "◊◊", "◊◊◊", "◊◊◊◊", "☆", "☆☆", "Promo", "???"]);

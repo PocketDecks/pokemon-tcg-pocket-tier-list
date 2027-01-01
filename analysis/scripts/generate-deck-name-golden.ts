@@ -17,11 +17,12 @@ import listings from "../src/data/limitless-decks.json";
 import realDeckLists from "../src/__fixtures__/real-deck-lists.json";
 import getDeckName from "../src/utils/get-deck-name";
 import { canonSet, cardKey } from "../src/utils/set-codes";
+import { isMainModule, moduleDir } from "../src/utils/module-paths";
 import { resolveSlug } from "../src/utils/slug-cards";
 import type { Deck } from "../src/utils/types";
 import type { SetListing } from "../src/utils/deck-listing-store";
 
-const OUT = resolve(__dirname, "../src/__fixtures__/deck-name-golden.json");
+const OUT = resolve(moduleDir(import.meta.url), "../src/__fixtures__/deck-name-golden.json");
 
 const COPY_SPLITS: readonly (readonly [number, number])[] = [
   [2, 2],
@@ -202,6 +203,6 @@ export const generate = (
 
 // Guarded so importing buildGolden from the test cannot overwrite the golden it
 // is about to be compared against.
-if (require.main === module) {
+if (isMainModule(import.meta.url)) {
   generate((text) => writeFileSync(OUT, text));
 }

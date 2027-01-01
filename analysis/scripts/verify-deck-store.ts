@@ -1,6 +1,7 @@
 import fs from "node:fs";
 import { readManifest, verifyStore } from "../src/utils/deck-store";
 import { decksDir, processedFile } from "../src/utils/data-paths";
+import { isMainModule } from "../src/utils/module-paths";
 
 export interface VerifyOptions {
   dir: string;
@@ -35,7 +36,7 @@ export const runVerify = ({ dir, allowEmpty = false, processedFile: processed = 
   return 0;
 };
 
-if (require.main === module) {
+if (isMainModule(import.meta.url)) {
   process.exitCode = runVerify({
     dir: decksDir(),
     allowEmpty: process.argv.includes("--allow-empty"),

@@ -191,7 +191,7 @@ describe("premium entry points", () => {
 
   it("runs the CLI main block and rejects unsupported arguments", () => {
     const script = path.resolve(__dirname, "../../scripts/publish-premium.ts");
-    const result = spawnSync(process.execPath, ["-r", "ts-node/register", script, "--unknown"], {
+    const result = spawnSync(process.execPath, ["--import", "tsx", script, "--unknown"], {
       cwd: path.resolve(__dirname, "../.."),
       encoding: "utf8",
     });

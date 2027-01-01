@@ -22,17 +22,17 @@ only when testing the build path locally, which this guide also covers.
    `public/sitemap.xml` from the static routes and the deck data.
 7. Attack costs. `node --env-file-if-exists=.env scripts/generate-attack-costs.mjs`
    rebuilds the attack cost data.
-8. Deck thumbs. `node --env-file-if-exists=.env scripts/generate-deck-thumbs.mjs`
+8. Deck thumbs. `node --env-file-if-exists=.env scripts/generate-deck-thumbs-cli.mjs`
    rebuilds the deck thumbnails.
 9. Bundle. `vite build` transforms the app into `dist/`, emitting the stable
    `dist/app.js` application entry and hashed dependency chunks under
    `dist/assets/`.
-10. Deck prerendering. `node --env-file-if-exists=.env scripts/prerender-decks.js`
+10. Deck prerendering. `node --env-file-if-exists=.env scripts/prerender-decks-cli.mjs`
     writes one `dist/deck/<slug>/index.html` per deck in `best-decks.json`, each
     stamped with Open Graph and Twitter meta plus BreadcrumbList JSON-LD.
-11. Deck hub prerendering. `node --env-file-if-exists=.env scripts/prerender-deck-hubs.js`
+11. Deck hub prerendering. `node --env-file-if-exists=.env scripts/prerender-deck-hubs-cli.mjs`
     writes the prerendered hub pages into `dist`.
-12. Route prerendering. `node --env-file-if-exists=.env scripts/prerender-routes.js`
+12. Route prerendering. `node --env-file-if-exists=.env scripts/prerender-routes-cli.mjs`
     serves `dist/` on `127.0.0.1:4173`, loads each static route in headless
     Chromium through Puppeteer, stamps per-route titles, descriptions and
     canonicals using `stampHead` in `scripts/meta-stamp.js`, and writes each

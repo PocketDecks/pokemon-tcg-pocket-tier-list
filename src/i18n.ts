@@ -40,7 +40,7 @@ export const detectionOptions = {
     caches: [],
 };
 
-i18n
+await i18n
     .use(createLocaleDetector())
     .use({
         type: "backend",

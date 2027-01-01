@@ -7,8 +7,9 @@ import type {
   PipelineMetaShare,
   PipelinePartialDeck,
 } from "../../src/types/pipeline-data";
+import { isMainModule, moduleDir } from "../src/utils/module-paths";
 
-export const DEFAULT_DATA_DIR = join(__dirname, "..", "..", "public", "data");
+export const DEFAULT_DATA_DIR = join(moduleDir(import.meta.url), "..", "..", "public", "data");
 
 export interface PowerReportSnapshot {
   file: string;
@@ -121,4 +122,4 @@ export const main = (options: PowerReportOptions = {}): PowerReport => {
   return report;
 };
 
-if (require.main === module) main();
+if (isMainModule(import.meta.url)) main();

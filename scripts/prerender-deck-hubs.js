@@ -124,6 +124,4 @@ const main = async () => {
   console.log(`Prerendered ${hubs.length * ROUTE_LOCALES.length} deck hubs into ${BUILD_DIR}`);
 };
 
-if (require.main === module) main().catch((error) => { console.error(error.message); process.exit(1); });
-
-module.exports = { buildHubJobs, renderHubHtml };
+module.exports = { buildHubJobs, renderHubHtml, main };

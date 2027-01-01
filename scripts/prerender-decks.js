@@ -215,13 +215,6 @@ const main = async () => {
   console.log(`Wrote ${shellPages.length} premium deck shells into ${BUILD_DIR}/deck/`);
 };
 
-if (require.main === module) {
-  main().catch((error) => {
-    console.error(error.message);
-    process.exit(1);
-  });
-}
-
 module.exports = {
   deckJob,
   jobsForLiveDecks,
@@ -232,4 +225,5 @@ module.exports = {
   writePremiumShells,
   friendlyName,
   slugFor,
+  main,
 };

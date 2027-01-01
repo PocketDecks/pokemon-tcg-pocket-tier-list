@@ -59,7 +59,8 @@ const isTournament = (value: unknown): value is Tournament =>
   typeof value.id === "string" &&
   (!("players" in value) || value.players === undefined || typeof value.players === "number") &&
   (!("format" in value) || value.format === undefined || value.format === null || typeof value.format === "string") &&
-  (!("date" in value) || value.date === undefined || typeof value.date === "string");
+  "date" in value &&
+  typeof value.date === "string";
 
 export const getTournaments = async ({ since, processed }: TournamentFilter = {}) => {
   const response = await fetchLimitless("/tournaments", {

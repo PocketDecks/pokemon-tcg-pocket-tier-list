@@ -8,6 +8,7 @@ import path from "node:path";
 import {
   MANIFEST_FILE,
   Manifest,
+  StoredDeck,
   findStagingFiles,
   interruptedWriteMessage,
   readManifest,
@@ -15,7 +16,7 @@ import {
   toLines,
 } from "../src/utils/deck-store";
 import { EXPANSION_RELEASE_DATE } from "../src/settings";
-import { Deck, Tournament } from "../src/utils/types";
+import { Tournament } from "../src/utils/types";
 import { decksDir, processedFile as defaultProcessedFile } from "../src/utils/data-paths";
 import { fetchLimitless, mapWithConcurrency } from "../src/utils/limitless-client";
 import {
@@ -47,7 +48,8 @@ const isListingTournament = (value: unknown): value is ListingTournament =>
   typeof value.id === "string" &&
   (!("name" in value) || value.name === undefined || typeof value.name === "string") &&
   (!("format" in value) || value.format === undefined || value.format === null || typeof value.format === "string") &&
-  (!("date" in value) || value.date === undefined || typeof value.date === "string");
+  "date" in value &&
+  typeof value.date === "string";
 
 const isDetailsResponse = (value: unknown): value is DetailsResponse =>
   typeof value === "object" && value !== null;
@@ -69,7 +71,7 @@ export interface PurgeEntry {
 interface ScopedShard {
   id: string;
   file: string;
-  decks: Deck[];
+  decks: StoredDeck[];
   // The raw text the shard held when it was read, kept to detect a write that
   // lands before the purge rewrites it.
   text: string;
@@ -106,7 +108,7 @@ const readScopedShards = (dir: string): ScopedShard[] => {
 const readFileText = (target: string): string | null =>
   fs.existsSync(target) ? fs.readFileSync(target, "utf8") : null;
 
-const dateRange = (decks: readonly Deck[]) => {
+const dateRange = (decks: readonly StoredDeck[]) => {
   let minTime = Infinity;
   let maxTime = -Infinity;
   let minDate = "";
@@ -145,7 +147,7 @@ export const purgeNonStandardTournaments = async ({
     shards: readScopedShards(dir),
   }));
 
-  const grouped = new Map<string, Deck[]>();
+  const grouped = new Map<string, StoredDeck[]>();
   for (const deck of shards.flatMap((shard) => shard.decks)) {
     const id = tournamentIdOf(deck.id);
     const group = grouped.get(id);

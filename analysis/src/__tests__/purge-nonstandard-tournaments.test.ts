@@ -175,6 +175,27 @@ describe("purge-nonstandard-tournaments", () => {
     ]);
   });
 
+  it("ignores a listing row without a string date and reads its details", async () => {
+    standardStore(dir);
+    const fetchMock = respondByUrl({
+      "/tournaments/cus/details": { specialRules: ["MONOTYPE"] },
+      "/tournaments/std/details": {},
+      "/tournaments?limit=": [
+        { id: "std", date: STANDARD_DATE, name: "Standard Cup", format: null },
+        { id: "cus", name: "Throwback", format: "CUSTOM" },
+      ],
+    });
+    global.fetch = fetchMock;
+
+    const removed = await purgeNonStandardTournaments({ dir });
+
+    expect(removed).toEqual([
+      expect.objectContaining({ id: "cus", reason: "special rules MONOTYPE" }),
+    ]);
+    const urls = fetchMock.mock.calls.map((call) => String(call[0]));
+    expect(urls.some((url) => url.includes("/tournaments/cus/details"))).toBe(true);
+  });
+
   it("removes only the non-standard decks on apply and leaves a store that verifies", async () => {
     standardStore(dir);
     global.fetch = stubFetch();

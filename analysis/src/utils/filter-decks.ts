@@ -3,10 +3,10 @@ import {
   NO_TRAINER_PERCENT_CUTOFF,
   EXPANSION_RELEASE_DATE,
 } from "../settings";
-import { Deck } from "./types";
+import { StoredDeck } from "./deck-store";
 
 // Drops pre-release decks, decks from no-ex tournaments and no-trainer outliers.
-export const filterDecks = (decks: Deck[]): Deck[] => {
+export const filterDecks = (decks: StoredDeck[]): StoredDeck[] => {
   return decks
     .filter((deck) => new Date(deck.date) >= EXPANSION_RELEASE_DATE)
     .filter((deck) =>

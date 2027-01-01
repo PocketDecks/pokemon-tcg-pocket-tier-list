@@ -272,4 +272,30 @@ describe("deck store", () => {
       { shard: "a2", message: "untracked shard file a2.ndjson" },
     ]);
   });
+
+  it("rejects a stored deck with a malformed field", () => {
+    const base = makeDeck("bad", "2026-09-01T10:00:00.000Z");
+    const cases = [
+      { ...base, cards: "none" },
+      { ...base, wins: ["ok", 1] },
+      { ...base, losses: null },
+      { ...base, winCount: "1" },
+      { ...base, noTrainerPercent: null },
+      { ...base, date: 123 },
+      { ...base, id: null },
+    ];
+
+    for (const row of cases) {
+      fs.mkdirSync(dir, { recursive: true });
+      fs.writeFileSync(path.join(dir, "b4a.ndjson"), `${JSON.stringify(row)}\n`);
+      fs.writeFileSync(
+        path.join(dir, MANIFEST_FILE),
+        JSON.stringify({
+          schema: 1,
+          shards: { b4a: { file: "b4a.ndjson", count: 1, minDate: base.date, maxDate: base.date } },
+        })
+      );
+      expect(() => readDecks(dir)).toThrow("Invalid deck in store shard");
+    }
+  });
 });

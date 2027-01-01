@@ -19,7 +19,6 @@
       "vitest/globals"
     ],
     "forceConsistentCasingInFileNames": true,
-    "rootDir": "..",
     "resolveJsonModule": true,
     "noEmit": true
   },
@@ -28,7 +27,6 @@
   ],
   "exclude": [
     "node_modules",
-    "dist",
-    "../node_modules"
+    "dist"
   ]
 }

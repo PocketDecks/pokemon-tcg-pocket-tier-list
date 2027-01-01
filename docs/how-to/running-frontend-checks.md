@@ -9,12 +9,19 @@ Install the root dependencies once, then run the checks in the order CI uses.
 ```bash
 yarn install
 yarn typecheck
+yarn --cwd analysis install --frozen-lockfile
+yarn --cwd workers/kofi install --frozen-lockfile
 yarn lint
 yarn test:ci
 ```
-`yarn typecheck` runs `tsc --noEmit` over `src/`. `yarn lint` runs Oxlint with
-the `@cloudflare/oxlint-config` preset and `--deny-warnings`, so a warning fails
-the run exactly as an error does.
+`yarn typecheck` runs two TypeScript checks: `tsc --noEmit` over `src/` and
+`tsc --noEmit -p tsconfig.node.json` over `vite.config.mts`,
+`oxlint.config.ts` and `scripts/**/*.d.mts`. `yarn lint` runs Oxlint with
+the `@cloudflare/oxlint-config` preset and `--deny-warnings`, so a warning
+fails the run exactly as an error does. It type-aware-lints the whole tree,
+including `analysis/` and `workers/kofi/`, so install those two workspaces
+first; without them the Ko-fi types do not resolve and valid code reports
+`no-unsafe-*` errors.
 `yarn test:ci` runs the Vitest suites once instead of staying in watch mode.
 
 Use `yarn test` while you are working. It watches your files and re-runs only
@@ -35,14 +42,15 @@ All four jobs use the Node version in `.nvmrc` through `.github/actions/setup`.
 Their `timeout-minutes` limits are 15, 10, 10 and 5. The Firestore rules step
 has its own five-minute limit.
 
-Root `yarn lint` also covers `analysis/`.
+Root `yarn lint` also covers `analysis/` and `workers/kofi/`, and needs all
+three workspace installs (root, `analysis`, `workers/kofi`) before it runs.
 
 The deploy and preview workflows run `yarn build:site`, which builds the site
 without repeating typecheck or lint. `yarn build` still runs typecheck and lint
 first, then calls `yarn build:site`. Both scripts run the same generation and
-prerender hooks. Deploy starts only after a successful CI run, and the
-`frontend` job in CI runs lint with `--max-warnings 0`, so a warning you ignore
-locally still stops a deployment.
+prerender hooks. Deploy starts only after a successful CI run, and the `frontend` job in CI installs the `analysis` and `workers/kofi` workspaces
+before lint, and `yarn lint` runs with `--deny-warnings`, so a warning you
+ignore locally still stops a deployment.
 
 Third-party actions are pinned to full commit SHAs with version comments.
 Dependabot reads those comments, so apply its updates without changing the

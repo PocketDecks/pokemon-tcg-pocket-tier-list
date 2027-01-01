@@ -5,6 +5,7 @@ import { getFirestore } from "firebase-admin/firestore";
 import type { Firestore } from "firebase-admin/firestore";
 
 import { PREMIUM_ARTEFACT_NAMES } from "../src/utils/premium-artefacts";
+import { isMainModule, moduleDir } from "../src/utils/module-paths";
 import { readCommittedVersion, readProjectId } from "../src/utils/premium-files";
 import { checkPremiumVersion } from "../src/utils/premium-verify";
 import type { PremiumSnapshot } from "../src/utils/premium-verify";
@@ -41,7 +42,7 @@ export const verifyPremium = async (
     console.error(line);
   }
 ): Promise<void> => {
-  const repoRoot = path.resolve(__dirname, "../..");
+  const repoRoot = path.resolve(moduleDir(import.meta.url), "../..");
   const version =
     injectedVersion ??
     readCommittedVersion(path.join(repoRoot, "public/data/data-version.json"));
@@ -89,8 +90,8 @@ export const runVerifyPremium = (
     exit(1);
   });
 
-if (require.main === module) {
-  const repoRoot = path.resolve(__dirname, "../..");
+if (isMainModule(import.meta.url)) {
+  const repoRoot = path.resolve(moduleDir(import.meta.url), "../..");
   const projectId = readProjectId(path.join(repoRoot, ".firebaserc"));
   initializeApp({ projectId, credential: applicationDefault() });
   const db = adapt(getFirestore());

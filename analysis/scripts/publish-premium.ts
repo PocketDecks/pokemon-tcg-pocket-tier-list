@@ -6,6 +6,7 @@ import { applicationDefault, initializeApp } from "firebase-admin/app";
 import { getFirestore, Timestamp } from "firebase-admin/firestore";
 import { isDocumentMap, isDocumentValue } from "../src/utils/document-value";
 import type { DocumentValue } from "../src/utils/document-value";
+import { isMainModule, moduleDir } from "../src/utils/module-paths";
 
 import {
   loadPremiumFiles,
@@ -219,7 +220,7 @@ export const publishPremium = async (
 
 export const runPublishPremiumCli = async ({
   args = process.argv.slice(2),
-  repoRoot = path.resolve(__dirname, "../.."),
+  repoRoot = path.resolve(moduleDir(import.meta.url), "../.."),
   projectId: injectedProjectId,
   files: injectedFiles,
   version: injectedVersion,
@@ -263,8 +264,6 @@ export const runPublishPremiumCli = async ({
   }
 };
 
-if (require.main === module) {
-  void runPublishPremiumCli().then((exitCode) => {
-    process.exitCode = exitCode;
-  });
+if (isMainModule(import.meta.url)) {
+  process.exitCode = await runPublishPremiumCli();
 }

@@ -4,6 +4,7 @@
 import "../src/load-env-side-effect";
 import { readFileSync, mkdirSync, existsSync } from "node:fs";
 import { dirname, resolve } from "node:path";
+import { isMainModule, moduleDir } from "../src/utils/module-paths";
 
 import {
   mergeSetPage,
@@ -20,7 +21,7 @@ import { fetchSetPage } from "../src/utils/parse-set-page";
 import type { ParsedSetPage } from "../src/utils/parse-set-page";
 import { NEWEST_STANDARD_SET_CODE } from "../src/utils/set-codes";
 
-const ROOT = resolve(__dirname, "..");
+const ROOT = resolve(moduleDir(import.meta.url), "..");
 // src/data, not data/: analysis/data is git-ignored as it holds the raw scrape.
 const STORE = resolve(ROOT, "src/data/limitless-decks.json");
 
@@ -153,13 +154,12 @@ export const main = async (options: SyncOptions = {}): Promise<SyncRunState> => 
   };
 };
 
-if (require.main === module) {
-  main()
-    .then((state) => {
-      process.exitCode = exitCodeFor(state);
-    })
-    .catch((error: unknown) => {
-      console.error(`sync-pairings failed: ${messageOf(error)}`);
-      process.exit(1);
-    });
+if (isMainModule(import.meta.url)) {
+  try {
+    const state = await main();
+    process.exitCode = exitCodeFor(state);
+  } catch (error: unknown) {
+    console.error(`sync-pairings failed: ${messageOf(error)}`);
+    process.exit(1);
+  }
 }

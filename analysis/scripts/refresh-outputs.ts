@@ -3,6 +3,7 @@ import fs from "node:fs";
 import path from "node:path";
 
 import { writeFileAtomic } from "../../scripts/atomic-write.mjs";
+import { isMainModule, moduleDir } from "../src/utils/module-paths";
 import {
   ARTEFACT_BASES,
   DEFAULT_WINDOW,
@@ -237,9 +238,9 @@ export const stageRefresh = (root: string): string[] => {
   return staged;
 };
 
-if (require.main === module) {
+if (isMainModule(import.meta.url)) {
   const action = process.argv[2];
-  const root = path.resolve(__dirname, "../..");
+  const root = path.resolve(moduleDir(import.meta.url), "../..");
   if (action === "begin") console.log(beginRefresh(root));
   else if (action === "classify") console.log(classifyRefresh(root).join("\n"));
   else if (action === "stage") console.log(stageRefresh(root).join("\n"));

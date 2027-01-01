@@ -2,7 +2,6 @@ import fs from "node:fs";
 import path from "node:path";
 import { randomUUID } from "node:crypto";
 import { createRequire } from "node:module";
-import { isMainModule } from "./is-main-module.mjs";
 import sharp from "sharp";
 import { deckNameToIconIds } from "./deck-name.mjs";
 import {
@@ -149,7 +148,7 @@ export const generateThumbnails = async ({ decks, imageById, outDir }) => {
   return generated;
 };
 
-const main = async () => {
+export const main = async () => {
   const cwd = process.cwd();
   const require = createRequire(import.meta.url);
   const decks = loadThumbDecks(path.join(cwd, "public", "data"));
@@ -159,10 +158,3 @@ const main = async () => {
   const generated = await generateThumbnails({ decks, imageById, outDir });
   console.log(`generate-deck-thumbs: wrote ${generated.length} thumbnail sets to ${outDir}`);
 };
-
-if (isMainModule(import.meta.url)) {
-  main().catch((error) => {
-    console.error(`generate-deck-thumbs: ${error.message}`);
-    process.exit(1);
-  });
-}

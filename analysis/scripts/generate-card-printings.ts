@@ -8,9 +8,10 @@ import { resolve } from "node:path";
 import { decksDir } from "../src/utils/data-paths";
 import { canonSet } from "../src/utils/set-codes";
 import { isJsonObject } from "../../src/app/json";
+import { moduleDir } from "../src/utils/module-paths";
 
 const STORE = resolve(decksDir());
-const OUT = resolve(__dirname, "../src/data/card-printings.json");
+const OUT = resolve(moduleDir(import.meta.url), "../src/data/card-printings.json");
 
 interface StoredCard {
   set: string;

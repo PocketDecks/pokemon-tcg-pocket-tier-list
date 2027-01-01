@@ -7,6 +7,7 @@ import getTournamentDecks from "./utils/get-tournament-decks";
 import { mapWithConcurrency } from "./utils/limitless-client";
 import { MANIFEST_FILE, findStagingFiles, interruptedWriteMessage, planDeckWrites } from "./utils/deck-store";
 import { decksDir, processedFile } from "./utils/data-paths";
+import { isMainModule } from "./utils/module-paths";
 import { round } from "./utils/round";
 import { writeArtefacts } from "./utils/write-artifacts";
 import { StoreLockBusyError, withStoreLock } from "./utils/store-lock";
@@ -135,11 +136,11 @@ export const downloadDecks = async ({
   }
 };
 
-if (require.main === module) {
-  Promise.resolve()
-    .then(() => downloadDecks(parseArgs(process.argv.slice(2))))
-    .catch((error: unknown) => {
+if (isMainModule(import.meta.url)) {
+  try {
+    await downloadDecks(parseArgs(process.argv.slice(2)));
+  } catch (error: unknown) {
     console.error("Fatal error:", error);
     process.exit(1);
-  });
+  }
 }

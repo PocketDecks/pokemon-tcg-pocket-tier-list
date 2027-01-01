@@ -5,6 +5,7 @@
 import "../src/load-env-side-effect";
 import fs from "node:fs";
 import path from "node:path";
+import { isMainModule } from "../src/utils/module-paths";
 import {
   MANIFEST_FILE,
   findStagingFiles,
@@ -273,12 +274,14 @@ const argument = (flag: string, fallback: string): string => {
   return index >= 0 && process.argv[index + 1] ? process.argv[index + 1] : fallback;
 };
 
-if (require.main === module) {
-  purgeNonStandardTournaments({
-    dir: argument("--dir", decksDir()),
-    apply: process.argv.includes("--apply"),
-  }).catch((error: unknown) => {
+if (isMainModule(import.meta.url)) {
+  try {
+    await purgeNonStandardTournaments({
+      dir: argument("--dir", decksDir()),
+      apply: process.argv.includes("--apply"),
+    });
+  } catch (error: unknown) {
     console.error("Fatal error:", error);
     process.exit(1);
-  });
+  }
 }

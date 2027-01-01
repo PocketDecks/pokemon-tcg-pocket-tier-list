@@ -7,9 +7,10 @@ import { readFileSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { byCodeUnit } from "../src/utils/compare";
 import { isJsonObject } from "../../src/app/json";
+import { moduleDir } from "../src/utils/module-paths";
 
-const SOURCE = resolve(__dirname, "../../public/data/best-decks.json");
-const OUT = resolve(__dirname, "../src/__fixtures__/real-deck-lists.json");
+const SOURCE = resolve(moduleDir(import.meta.url), "../../public/data/best-decks.json");
+const OUT = resolve(moduleDir(import.meta.url), "../src/__fixtures__/real-deck-lists.json");
 
 interface BestDeckArchetype {
   name: string;

@@ -5,8 +5,9 @@ import { spawnSync } from "node:child_process";
 import { windowArtefactName, windowDataFile, WINDOW_IDS, isPremiumWindow } from "../../src/types/meta-windows";
 import { PREMIUM_ARTEFACT_NAMES, PREMIUM_DIR } from "../src/utils/premium-artefacts";
 import { isJsonObject } from "../../src/app/json";
+import { isMainModule, moduleDir } from "../src/utils/module-paths";
 
-const REPO_ROOT = path.resolve(__dirname, "..", "..");
+const REPO_ROOT = path.resolve(moduleDir(import.meta.url), "..", "..");
 const PREMIUM_RELATIVE_DIR = path.relative(REPO_ROOT, PREMIUM_DIR).split(path.sep).join("/");
 
 export type JobStatus = "published" | "silent" | "needs-person" | "failed";
@@ -624,31 +625,29 @@ export const runJob = async (options: JobOptions): Promise<JobOutcome> => {
   }
 };
 
-const invokedDirectly = process.argv[1] ? path.resolve(process.argv[1]) === __filename : false;
+const invokedDirectly = isMainModule(import.meta.url);
 
 if (invokedDirectly) {
-  const root = path.resolve(__dirname, "..", "..");
+  const root = path.resolve(moduleDir(import.meta.url), "..", "..");
   const exitFor = (outcome: JobOutcome): void => {
     process.exitCode = outcome.status === "published" || outcome.status === "silent" ? 0 : outcome.status === "needs-person" ? 2 : 1;
   };
   if (process.argv.slice(2).includes("--dry-run")) {
     const recorder = createRecordingRunner(root);
-    void runJob({ root, runner: recorder.runner, publishingValues: recorder.publishingValues }).then((outcome) => {
-      for (const spec of recorder.commands()) console.log(formatCommand(spec));
-      console.log(JSON.stringify({
-        dryRun: true,
-        status: outcome.status,
-        step: outcome.step,
-        commandCount: recorder.commands().length,
-        reviewUrl: outcome.reviewUrl,
-      }));
-      exitFor(outcome);
-    });
+    const outcome = await runJob({ root, runner: recorder.runner, publishingValues: recorder.publishingValues });
+    for (const spec of recorder.commands()) console.log(formatCommand(spec));
+    console.log(JSON.stringify({
+      dryRun: true,
+      status: outcome.status,
+      step: outcome.step,
+      commandCount: recorder.commands().length,
+      reviewUrl: outcome.reviewUrl,
+    }));
+    exitFor(outcome);
   } else {
-    void runJob({ root, runner: defaultRunner }).then((outcome) => {
-      console.log(JSON.stringify(outcome));
-      exitFor(outcome);
-    });
+    const outcome = await runJob({ root, runner: defaultRunner });
+    console.log(JSON.stringify(outcome));
+    exitFor(outcome);
   }
 }
 

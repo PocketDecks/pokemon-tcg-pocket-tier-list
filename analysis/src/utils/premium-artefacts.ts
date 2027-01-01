@@ -3,6 +3,7 @@ import fs from "node:fs";
 import path from "node:path";
 
 import { freeDeckNames } from "../../../src/app/free-tier";
+import { moduleDir } from "./module-paths";
 import {
   ARTEFACT_BASES,
   DEFAULT_WINDOW,
@@ -28,7 +29,7 @@ export const PREMIUM_ARTEFACT_NAMES: readonly string[] = [
   ...TRIMMED_BASES.flatMap((base) => TRIMMED_WINDOWS.map((window) => windowArtefactName(base, window))),
 ];
 
-export const PREMIUM_DIR = path.resolve(__dirname, "../../out/premium");
+export const PREMIUM_DIR = path.resolve(moduleDir(import.meta.url), "../../out/premium");
 
 export const previousPremiumDir = (dir: string = PREMIUM_DIR): string =>
   path.join(path.dirname(dir), "premium-previous");

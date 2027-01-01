@@ -3,6 +3,7 @@ import os from "node:os";
 import path from "node:path";
 
 import { loadPremiumSnapshotForVersion, PREMIUM_DIR, premiumVersionSnapshotDir } from "../src/utils/premium-artefacts";
+import { isMainModule, moduleDir } from "../src/utils/module-paths";
 import {
   defaultGitRunner,
   inspectMainPremiumVersion,
@@ -26,7 +27,7 @@ export interface ValidateRefreshCliOptions {
 
 export const runValidateRefreshCli = ({
   args = process.argv.slice(2),
-  repoRoot = path.resolve(__dirname, "../.."),
+  repoRoot = path.resolve(moduleDir(import.meta.url), "../.."),
   git = defaultGitRunner,
   validate = validateRefresh,
   log = console.log,
@@ -134,6 +135,6 @@ export const runValidateRefreshCli = ({
   return 0;
 };
 
-if (require.main === module) {
+if (isMainModule(import.meta.url)) {
   process.exitCode = runValidateRefreshCli();
 }

@@ -1,7 +1,8 @@
 import path from "node:path";
 import { migrateLegacyDecks } from "../src/utils/migrate-legacy-decks";
+import { moduleDir } from "../src/utils/module-paths";
 
-const ROOT = path.resolve(__dirname, "..");
+const ROOT = path.resolve(moduleDir(import.meta.url), "..");
 
 const argument = (flag: string, fallback: string): string => {
   const index = process.argv.indexOf(flag);

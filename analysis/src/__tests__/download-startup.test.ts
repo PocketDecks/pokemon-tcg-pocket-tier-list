@@ -137,7 +137,7 @@ describe("downloadDecks startup", () => {
     fs.writeFileSync(manifest, JSON.stringify({ schema: 1, shards: {} }));
     fs.writeFileSync(processed, JSON.stringify([{ id: "known", date: DATE }]));
     const snapshot = JSON.stringify([{ id: "known", date: DATE }]);
-    const writer = fork(path.join(__dirname, "fixtures", "hold-processed-write.cjs"), [], {
+    const writer = fork(path.join(__dirname, "fixtures", "hold-processed-write.mjs"), [], {
       env: {
         ...process.env,
         STORE_LOCK: lock,

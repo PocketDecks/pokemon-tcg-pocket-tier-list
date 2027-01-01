@@ -364,11 +364,4 @@ const main = async () => {
   console.log(`Prerendered ${ROUTES.length * ROUTE_LOCALES.length} routes into ${DIST_DIR}`);
 };
 
-if (require.main === module) {
-  main().catch((error) => {
-    console.error(error.message);
-    process.exit(1);
-  });
-}
-
-module.exports = { alternatesFor, buildJaRouteMeta, buildRouteMeta, captureAfterRouteReady, DEFAULT_LOCALE, JA_ROUTE_META, localeMetaFor, NOT_FOUND_META, resetPrerenderAppState, resetPrerenderTheme, ROUTE_READY_ROUTES, ROUTE_META, ROUTES };
+module.exports = { alternatesFor, buildJaRouteMeta, buildRouteMeta, captureAfterRouteReady, DEFAULT_LOCALE, JA_ROUTE_META, localeMetaFor, NOT_FOUND_META, resetPrerenderAppState, resetPrerenderTheme, ROUTE_READY_ROUTES, ROUTE_META, ROUTES, main };

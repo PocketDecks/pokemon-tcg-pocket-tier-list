@@ -5,13 +5,14 @@ import { getAuth } from "firebase-admin/auth";
 import { getFirestore, Timestamp } from "firebase-admin/firestore";
 
 import { readProjectId } from "../src/utils/premium-files";
+import { isMainModule, moduleDir } from "../src/utils/module-paths";
 import {
   parseGrantArgs,
   planPremiumGrant,
 } from "../src/utils/premium-grant";
 import type { PremiumGrantPlan } from "../src/utils/premium-grant";
 
-const repoRoot = path.resolve(__dirname, "../..");
+const repoRoot = path.resolve(moduleDir(import.meta.url), "../..");
 
 const accountEmail = async (uid: string): Promise<string | undefined> => {
   try {
@@ -87,7 +88,11 @@ const run = async (): Promise<void> => {
   console.log(`Done\n${summarise(plan, verb, projectId, emailLine)}`);
 };
 
-run().catch((error: unknown) => {
-  console.error(error instanceof Error ? error.message : error);
-  process.exit(1);
-});
+if (isMainModule(import.meta.url)) {
+  try {
+    await run();
+  } catch (error: unknown) {
+    console.error(error instanceof Error ? error.message : error);
+    process.exit(1);
+  }
+}

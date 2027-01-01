@@ -2,6 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { createCanvas, loadImage } from "canvas";
 import { renameWithRetry } from "./rename-with-retry";
+import { moduleDir } from "./module-paths";
 
 interface OgDeckInput {
   slug: string;
@@ -25,7 +26,7 @@ const FETCH_CONCURRENCY = 8;
 const outputDirectory = (): string =>
   process.env.OG_OUTPUT_DIR
     ? path.resolve(process.env.OG_OUTPUT_DIR)
-    : path.join(__dirname, "..", "..", "..", "public", "og", "deck");
+    : path.join(moduleDir(import.meta.url), "..", "..", "..", "public", "og", "deck");
 
 const toPngUrl = (url: string): string => url.replaceAll("webp", "png");
 

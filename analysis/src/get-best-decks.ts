@@ -7,6 +7,7 @@ import { buildTrends, pickTrendNames } from "./utils/build-trends";
 import { modalCopies, tallyCards } from "./utils/tally-cards";
 import { buildDeckPopulation, buildWindowArtefacts, unmatchedDecksIn } from "./utils/build-window-artefacts";
 import type { WindowArtefacts } from "./utils/build-window-artefacts";
+import { isMainModule, moduleDir } from "./utils/module-paths";
 import { buildRunFiles } from "./utils/build-run-files";
 import { windowRecord } from "./utils/window-record";
 import { stageOgImages } from "./utils/generate-og-images";
@@ -209,7 +210,7 @@ const publish = (input: PublishInput): void => {
   let jsonPublished = false;
   try {
     withStoreLock(decksDir(), () => {
-      checkPublishable(input, resolvePremiumBaselineDir(path.resolve(__dirname, "../..")));
+      checkPublishable(input, resolvePremiumBaselineDir(path.resolve(moduleDir(import.meta.url), "../..")));
       fs.mkdirSync(PREMIUM_DIR, { recursive: true });
       writeArtefacts(
         buildRunFiles({ ...input.files, artefacts: input.artefacts, premiumDir: PREMIUM_DIR })
@@ -272,9 +273,11 @@ export const run = async (): Promise<void> => {
   });
 };
 
-if (require.main === module) {
-  run().catch((error: unknown) => {
+if (isMainModule(import.meta.url)) {
+  try {
+    await run();
+  } catch (error: unknown) {
     console.error("Pipeline failed:", error);
     process.exit(1);
-  });
+  }
 }

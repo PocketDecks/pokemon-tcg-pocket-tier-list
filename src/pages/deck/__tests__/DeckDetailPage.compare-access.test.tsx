@@ -16,7 +16,7 @@ const premiumState = vi.hoisted(() => ({ value: false as boolean | null }));
 vi.mock("../../../ads/AdInContent", () => ({ __esModule: true, default: () => null }));
 
 vi.mock("../../../app/use-is-premium", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("../../../app/use-is-premium")>();
+  const actual = await importOriginal<object>();
   return { ...actual, useAccountState: () => "supporter", default: () => premiumState.value };
 });
 

@@ -12,7 +12,7 @@ vi.mock("firebase/firestore/lite", () => {
 });
 
 vi.mock("../premium-data", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("../premium-data")>();
+  const actual = await importOriginal<object>();
   return { ...actual, loadPremiumArtefact: spies.loadPremiumArtefact };
 });
 

@@ -1,11 +1,11 @@
 import React, { createContext, useContext, useEffect, useRef, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import {
-  User,
   signInWithPopup,
   signOut as firebaseSignOut,
   onAuthStateChanged,
 } from "firebase/auth";
+import type { User } from "firebase/auth";
 import { auth, googleProvider } from "../config/firebase";
 import { entitlementKey, supporterScopeKey } from "../app/query-keys";
 

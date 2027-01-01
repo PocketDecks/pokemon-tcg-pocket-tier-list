@@ -41,7 +41,7 @@ __esModule: true, default: () => false }));
 const payload = vi.hoisted(() => ({ fetchBestDecks: vi.fn() }));
 
 vi.mock("../../app/deck-payload", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("../../app/deck-payload")>();
+  const actual = await importOriginal<object>();
   return { ...actual, fetchBestDecks: payload.fetchBestDecks };
 });
 

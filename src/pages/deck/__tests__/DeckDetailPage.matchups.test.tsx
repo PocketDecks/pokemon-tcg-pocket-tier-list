@@ -30,7 +30,7 @@ const premium = vi.hoisted(() => ({
 vi.mock("../../../ads/AdInContent", () => ({ __esModule: true, default: () => null }));
 
 vi.mock("../../../app/use-is-premium", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("../../../app/use-is-premium")>();
+  const actual = await importOriginal<object>();
   return { ...actual, useAccountState: () => "supporter", default: () => premium.isPremium };
 });
 
@@ -42,7 +42,7 @@ vi.mock("../../../contexts/AuthContext", () => ({
 vi.mock("../../../app/use-expansions", () => ({ __esModule: true, default: () => [] }));
 
 vi.mock("../../../app/premium-data", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("../../../app/premium-data")>();
+  const actual = await importOriginal<object>();
   return { ...actual, loadPremiumArtefact: premium.loadPremiumArtefact };
 });
 

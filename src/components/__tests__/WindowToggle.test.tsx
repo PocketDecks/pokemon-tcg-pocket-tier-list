@@ -7,7 +7,7 @@ import { MetaWindowProvider } from "../../contexts/MetaWindowContext";
 const account = vi.hoisted(() => ({ value: "guest" as "loading" | "guest" | "free" | "supporter" }));
 
 vi.mock("../../app/use-is-premium", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("../../app/use-is-premium")>();
+  const actual = await importOriginal<object>();
   return {
     ...actual,
     useAccountState: () => account.value,

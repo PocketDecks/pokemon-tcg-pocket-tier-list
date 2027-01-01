@@ -31,7 +31,7 @@ vi.mock("../../../app/use-decks", () => ({
 }));
 
 vi.mock("../../../app/use-is-premium", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("../../../app/use-is-premium")>();
+  const actual = await importOriginal<object>();
   return {
     ...actual,
     useAccountState: () => "guest",

@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { PipelineTrendRow } from "../types/pipeline-data";
+import type { PipelineTrendRow } from "../types/pipeline-data";
 import type { WindowId } from "../types/meta-windows";
 import { useMetaWindow } from "./use-meta-window";
 import { useAccountState, windowAllowedForAccount } from "./use-is-premium";

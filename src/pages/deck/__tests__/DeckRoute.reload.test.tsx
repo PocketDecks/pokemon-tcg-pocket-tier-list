@@ -26,7 +26,7 @@ vi.mock("../../../data/premium-deck-slugs.json", () => ({
 }));
 
 vi.mock("../../../app/use-is-premium", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("../../../app/use-is-premium")>();
+  const actual = await importOriginal<object>();
   return {
     ...actual,
     useAccountState: () => (access.premium === null ? "loading" : access.premium ? "supporter" : "guest"),
@@ -35,7 +35,7 @@ vi.mock("../../../app/use-is-premium", async (importOriginal) => {
 });
 
 vi.mock("../../../app/premium-data", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("../../../app/premium-data")>();
+  const actual = await importOriginal<object>();
   return { ...actual, loadPremiumArtefact: access.loadPremiumArtefact };
 });
 

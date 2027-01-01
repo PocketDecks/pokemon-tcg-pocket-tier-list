@@ -1,6 +1,6 @@
 import styled from "styled-components";
 import { useMarkContentReady } from "../../ads/ContentReadyContext";
-import { ReactNode } from "react";
+import type { ReactNode } from "react";
 
 const StyledLegalPage = styled.div`
   width: 100%;

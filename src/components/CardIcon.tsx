@@ -1,5 +1,5 @@
 import styled from "styled-components";
-import { CardScoreType } from "../app/use-cards";
+import type { CardScoreType } from "../app/use-cards";
 import useMissing from "../app/use-missing";
 import { cardThumbSrcSet, cardThumbUrl, DECK_CARD_SIZES, onDeckThumbError } from "../app/deck-thumb";
 

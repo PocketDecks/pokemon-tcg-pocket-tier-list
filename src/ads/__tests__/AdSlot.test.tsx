@@ -13,7 +13,7 @@ vi.mock("../adsense", () => ({
 }));
 
 vi.mock("../adsConfig", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("../adsConfig")>()),
+  ...(await importOriginal<object>()),
   ADSENSE_CLIENT: "ca-pub-test",
 }));
 

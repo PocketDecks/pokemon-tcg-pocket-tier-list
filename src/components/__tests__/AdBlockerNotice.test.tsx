@@ -5,6 +5,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act, render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import type { default as AdBlockerNoticeComponent } from "../AdBlockerNotice";
+import type { default as UseAdsStateHook } from "../../ads/useAdsState";
 
 vi.mock("react-i18next", () => ({
   useTranslation: () => ({
@@ -17,8 +19,8 @@ vi.mock("../../ads/useAdsState", () => ({
   default: vi.fn(),
 }));
 
-let AdBlockerNotice: typeof import("../AdBlockerNotice").default;
-let useAdsStateMock: typeof import("../../ads/useAdsState").default;
+let AdBlockerNotice: typeof AdBlockerNoticeComponent;
+let useAdsStateMock: typeof UseAdsStateHook;
 let fetchMock: ReturnType<typeof vi.fn<typeof fetch>>;
 
 const settle = () =>

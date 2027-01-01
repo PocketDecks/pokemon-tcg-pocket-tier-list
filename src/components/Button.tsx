@@ -1,6 +1,6 @@
 import styled, { keyframes, css } from "styled-components";
 import { LocaleLink as Link } from "../app/locale-link";
-import { ReactNode } from "react";
+import type { ReactNode } from "react";
 
 const rainbowAnimation = keyframes`
   0% {

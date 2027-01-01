@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { getSortValue } from "../sorting-helper";
 import { SortBy } from "../../components/FilterContext";
-import { FullDeckType } from "../../contexts/DecksContext";
+import type { FullDeckType } from "../../contexts/DecksContext";
 
 const buildDeck = (overrides: Partial<FullDeckType>): FullDeckType => ({
   id: "deck",

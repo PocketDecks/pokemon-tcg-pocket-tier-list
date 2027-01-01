@@ -8,18 +8,21 @@ import StatisticsPage from "../StatisticsPage";
 import { ThemeProvider } from "../../../contexts/ThemeContext";
 import { ContentReadyProvider } from "../../../ads/ContentReadyContext";
 import i18n from "../../../i18n";
+import type { JsonValue } from "../../../app/json";
+import type { loadPremiumArtefact as LoadPremiumArtefactFn } from "../../../app/premium-data";
+type PremiumDataActual = { loadPremiumArtefact: typeof LoadPremiumArtefactFn };
 
 const { usePipelineTrends } = vi.hoisted(() => ({ usePipelineTrends: vi.fn() }));
 const premiumData = vi.hoisted(() => ({
-  current: null as ((name: string) => Promise<import("../../../app/json").JsonValue>) | null,
+  current: null as ((name: string) => Promise<JsonValue>) | null,
 }));
 
 vi.mock("../../../app/use-is-premium", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("../../../app/use-is-premium")>();
+  const actual = await importOriginal<object>();
   return { ...actual, useAccountState: () => "supporter", default: () => true };
 });
 vi.mock("../../../app/premium-data", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("../../../app/premium-data")>();
+  const actual = await importOriginal<PremiumDataActual>();
   return {
     ...actual,
     loadPremiumArtefact: (name: string) =>
@@ -48,15 +51,15 @@ const GOOD_DECK = "venusaur-a1-004&bulbasaur-a1-001";
 const OTHER_DECK = "missingno-a1-999";
 const NO_MOVEMENT = "No deck movement in this window.";
 
-const decks: import("../../../app/json").JsonValue = [
+const decks: JsonValue = [
   { name: GOOD_DECK, lists: [{ cards: ["2:a1-004", "1:a1-219"], score: 10, strength: 5 }], percentOfGames: 50, popularity: 100 },
 ];
 
 const jsonResponse = (body: unknown) =>
   Promise.resolve(new Response(JSON.stringify(body)));
 
-const renderPage = (metaShareDecks: import("../../../app/json").JsonValue[], initialWindow?: "10d") => {
-  premiumData.current = async (name: string): Promise<import("../../../app/json").JsonValue> => {
+const renderPage = (metaShareDecks: JsonValue[], initialWindow?: "10d") => {
+  premiumData.current = async (name: string): Promise<JsonValue> => {
     if (name.startsWith("best-decks")) return decks;
     if (name.startsWith("meta-share")) {
       return { generatedAt: "2026-08-24T00:00:00Z", windowDays: 10, decks: metaShareDecks };

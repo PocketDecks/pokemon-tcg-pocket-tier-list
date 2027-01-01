@@ -85,7 +85,7 @@ reviews:
     biome:
       enabled: false
     eslint:
-      enabled: true
+      enabled: false
     languagetool:
       enabled: true
       level: "default"

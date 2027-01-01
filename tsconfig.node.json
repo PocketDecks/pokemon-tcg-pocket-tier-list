@@ -9,5 +9,5 @@
     "noEmit": true,
     "skipLibCheck": true
   },
-  "include": ["vite.config.mts", "scripts/**/*.d.mts"]
+  "include": ["vite.config.mts", "oxlint.config.ts", "scripts/**/*.d.mts"]
 }

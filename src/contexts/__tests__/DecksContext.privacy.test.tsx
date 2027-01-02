@@ -67,17 +67,16 @@ afterEach(() => {
 });
 
 describe("privacy route feed isolation", () => {
-  it("does not fetch the ranking feeds on /privacy/", async () => {
-    renderAt("/privacy/");
+  it.each(["/privacy/", "/privacy", "/ja/privacy/"])(
+    "does not fetch the ranking feeds on %s",
+    async (initialEntry) => {
+      renderAt(initialEntry);
 
-    await waitFor(() => {
-      expect(requestedUrls.some((url) => url.includes("best-decks"))).toBe(false);
-      expect(requestedUrls.some((url) => url.includes("meta-share"))).toBe(false);
-    });
-    await new Promise((resolve) => { setTimeout(resolve, 50); });
-    expect(requestedUrls.filter((url) => url.includes("best-decks"))).toEqual([]);
-    expect(requestedUrls.filter((url) => url.includes("meta-share"))).toEqual([]);
-  });
+      await new Promise((resolve) => { setTimeout(resolve, 50); });
+      expect(requestedUrls.filter((url) => url.includes("best-decks"))).toEqual([]);
+      expect(requestedUrls.filter((url) => url.includes("meta-share"))).toEqual([]);
+    }
+  );
 
   it("fetches the ranking feeds after navigating from privacy to the tier list", async () => {
     const user = userEvent.setup();

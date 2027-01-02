@@ -141,3 +141,51 @@ describe("a window holding unmatched decks", () => {
     expect(unmatchedDecksIn(windowDecks([...field, weak], "10d", TODAY).qualified).decks).toBe(3);
   });
 });
+
+describe("unmatched games in the coverage denominator", () => {
+  const fieldWithUnmatched = (unmatchedGames: number) => [
+    mkDeck("alpha-1", "Alpha", {
+      winCount: 30,
+      totalGames: 30,
+      wins: Array(2).fill("Beta"),
+    }),
+    mkDeck("beta-1", "Beta", { winCount: 35, totalGames: 35 }),
+    mkDeck("delta-1", "Delta", { winCount: 55, totalGames: 55 }),
+    unmatchedDeck("unmatched-1", { winCount: unmatchedGames, totalGames: unmatchedGames }),
+  ];
+
+  it("keeps 24 unmatched games in the denominator and leaves Alpha unranked", () => {
+    const artefacts = windowArtefacts(fieldWithUnmatched(24), "10d", TODAY);
+    const alpha = artefacts.bestDecks.find((deck) => deck.name === "Alpha");
+
+    expect(alpha).toBeDefined();
+    expect(alpha?.fieldCoverage).toBeCloseTo(35 / 144, 10);
+    expect(alpha?.powerScore).toBeNull();
+    expect(artefacts.bestDecks.map((deck) => deck.name)).not.toContain(UNMATCHED_DECK);
+    expect(artefacts.metaShare.decks.map((entry) => entry.name)).not.toContain(UNMATCHED_DECK);
+    expect(Object.keys(artefacts.matchupData)).not.toContain(UNMATCHED_DECK);
+  });
+
+  it("keeps 25 unmatched games in the denominator and leaves Alpha unranked", () => {
+    const artefacts = windowArtefacts(fieldWithUnmatched(25), "10d", TODAY);
+    const alpha = artefacts.bestDecks.find((deck) => deck.name === "Alpha");
+
+    expect(alpha).toBeDefined();
+    expect(alpha?.fieldCoverage).toBeCloseTo(35 / 145, 10);
+    expect(alpha?.powerScore).toBeNull();
+    expect(artefacts.bestDecks.map((deck) => deck.name)).not.toContain(UNMATCHED_DECK);
+    expect(artefacts.metaShare.decks.map((entry) => entry.name)).not.toContain(UNMATCHED_DECK);
+    expect(Object.keys(artefacts.matchupData)).not.toContain(UNMATCHED_DECK);
+  });
+
+  it("still applies the archetype minimum to a named deck below it", () => {
+    const thin = mkDeck("thin-1", "Thin", { winCount: 24, totalGames: 24 });
+    const names = windowArtefacts(
+      [...fieldWithUnmatched(24), thin],
+      "10d",
+      TODAY
+    ).bestDecks.map((deck) => deck.name);
+
+    expect(names).not.toContain("Thin");
+  });
+});

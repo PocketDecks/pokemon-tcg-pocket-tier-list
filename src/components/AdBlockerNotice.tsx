@@ -17,7 +17,7 @@ import { fetchBestDecks } from "../app/deck-payload";
 import { decksKey } from "../app/query-keys";
 import { DEFAULT_WINDOW } from "../types/meta-windows";
 import { deckHref } from "../app/deck-window-link";
-import { splitLocale } from "../app/locale-route";
+import { isPrivacyRoute, splitLocale } from "../app/locale-route";
 import { KOFI_URL } from "../app/constants";
 import { LocaleLink } from "../app/locale-link";
 import { useMetaWindow } from "../contexts/meta-window-state";
@@ -148,7 +148,7 @@ const AdBlockerNotice = () => {
   const { data: rawDecks = null } = useQuery({
     queryKey: decksKey(DEFAULT_WINDOW),
     queryFn: () => fetchBestDecks(DEFAULT_WINDOW),
-    enabled: blocked && draw.cta === "shiny",
+    enabled: blocked && draw.cta === "shiny" && !isPrivacyRoute(route),
   });
   const leader = useMemo(
     () => (rawDecks ? publicLeaderDeck(rawDecks, newestExpansion(expansions)?.id ?? null) : null),

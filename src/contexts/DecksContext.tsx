@@ -1,7 +1,7 @@
 import React, { createContext, useContext, useEffect, useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { UNSAFE_LocationContext } from "react-router";
-import { splitLocale } from "../app/locale-route";
+import { isPrivacyRoute, splitLocale } from "../app/locale-route";
 import useMissing from "../app/use-missing";
 import useFilters from "../app/use-filters";
 import { useAccountState, windowAllowedForAccount } from "../app/use-is-premium";
@@ -233,7 +233,7 @@ const useFeedsEnabled = () => {
   const location = useContext(UNSAFE_LocationContext)?.location;
   if (!location) return true;
   const { rest } = splitLocale(location.pathname);
-  return rest !== "/privacy" && rest !== "/privacy/";
+  return !isPrivacyRoute(rest);
 };
 
 const useDecksData = (window: WindowId, feedsEnabled = true) => {

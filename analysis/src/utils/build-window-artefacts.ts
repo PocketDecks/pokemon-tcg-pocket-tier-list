@@ -118,7 +118,9 @@ const rankDecks = (
     gamesByName.set(deck.name, (gamesByName.get(deck.name) ?? 0) + deck.totalGames);
   }
   const rankedNames = [...new Set(qualifiedDecks.map((deck) => deck.name))].filter(
-    (name) => (gamesByName.get(name) ?? 0) >= MIN_ARCHETYPE_QUALIFIED_GAMES
+    (name) =>
+      (gamesByName.get(name) ?? 0) >= MIN_ARCHETYPE_QUALIFIED_GAMES ||
+      isUnmatchedDeck(name)
   );
 
   const rankedDecks: RankedDeck[] = [];
@@ -202,6 +204,7 @@ export const buildWindowArtefacts = (
     name: deck.name,
     matchups: powerMatchupData[deck.name] ?? [],
     windowGames: gamesByName.get(deck.name) ?? 0,
+    includeInScale: !isUnmatchedDeck(deck.name),
   }));
   const powerByName = new Map(
     buildDeckPower(powerInputs).map((row) => [row.name, row] as const)

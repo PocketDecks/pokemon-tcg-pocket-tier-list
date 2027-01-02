@@ -128,7 +128,7 @@ describe("DeckDetailPage window parameter", () => {
 
     expect(await screen.findByAltText("Venusaur ex")).toBeInTheDocument();
     expect(
-      await screen.findByText("Meta share and game counts are unavailable for the 20d window right now.", {}, { timeout: 6000 })
+      await screen.findByText("Meta share and match counts are unavailable for the 20d window right now.", {}, { timeout: 6000 })
     ).toBeInTheDocument();
   });
 });

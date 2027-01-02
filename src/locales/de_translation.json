@@ -88,7 +88,7 @@
     "deckFinderHeader": "Klicke auf die Karten, die du nicht hast. Das Deck wird aktualisiert, um die besten Optionen mit deinen verfügbaren Karten anzuzeigen.",
     "relativeStrength": "Relative Stärke",
     "keyStats": "Wichtige Statistiken",
-    "popularity": "Spiele",
+    "popularity": "Matches",
     "powerScore": "Power-Wert",
     "freqScore": "Häufigkeit",
     "metaScore": "Meta-Wert",
@@ -110,9 +110,9 @@
     "freqScoreTooltip": "Wie häufig dieses Deck in qualifizierten Turnierlisten gespielt wird, skaliert auf 100 für das meistgespielte Deck im aktuellen Zeitraum.",
     "metaScoreTooltip": "Der Durchschnitt aus Power Score und Frequenz. Er gewichtet die erwartete Siegrate gegen die tatsächliche Verbreitung des Decks.",
     "cardScoreTooltip": "Wie stark die einzelnen Karten dieses Decks sind, bewertet über jede Turnierliste. Das misst nur die Kartenqualität, nicht die Gewinnrate, und hat keinen Einfluss auf den Rang.",
-    "popularityTooltip": "Qualifizierte Spiele im ausgewählten Zeitfenster ({{days}}).",
+    "popularityTooltip": "Qualifizierte Matches im ausgewählten Zeitfenster ({{days}}).",
     "winRateTooltip": "Sieg-% im aktuellen Fenster",
-    "metaShareTooltip": "Anteil qualifizierter Spiele ± wöchentliche Veränderung",
+    "metaShareTooltip": "Anteil qualifizierter Matches ± wöchentliche Veränderung",
     "showTooltip": "Erklärung anzeigen",
     "energyUsed": "Genutzte Energie",
     "matchupsUnavailable": "Matchup-Daten für das {{window}}-Fenster konnten nicht geladen werden. Lade die Seite neu, um es erneut zu versuchen.",
@@ -152,7 +152,7 @@
     "shareOverviewTitle": "Deck-Übersicht",
     "shareOverviewShare": "Teilen",
     "shareOverviewDownload": "Bild herunterladen",
-    "shareOverviewGames": "Spiele",
+    "shareOverviewGames": "Matches",
     "shareOverviewClose": "Schließen",
     "cards": "Karten",
     "shareOverviewFailed": "Teilen fehlgeschlagen. Lade das Bild stattdessen herunter.",
@@ -221,7 +221,7 @@
     "metaMovement": "Meta-Bewegung",
     "deckColumn": "Deck",
     "deckArchetype": "Deck-Archetyp",
-    "cellTitle": "{{winRate}} Siegquote gegen {{deck}} ({{games}} Spiele gesamt)",
+    "cellTitle": "{{winRate}} Siegquote gegen {{deck}} ({{games}} Matches gesamt)",
     "shareColumn": "Anteil",
     "deltaColumn": "Veränderung",
     "noTrends": "Trenddaten sind derzeit nicht verfügbar.",
@@ -229,7 +229,7 @@
     "movementPremium": "Die Bewegung wird für die zehn besten Decks angezeigt. Unterstützer sehen sie für jedes Deck.",
     "introGeneric": "Analysieren Sie die aktuelle Pokémon-TCG-Pocket-Metagame mit Live-Verlaufsdaten und Matchup-Heatmaps der Archetypen. Diese Daten zeigen, wie sich Deck-Beliebtheit und Siegquoten im Laufe der Zeit verändern.",
     "windowUnavailable": "Statistiken sind für den Zeitraum {{window}} derzeit nicht verfügbar.",
-    "gamesColumn": "Spiele",
+    "gamesColumn": "Matches",
     "windowLocked": "Das Fenster {{window}} ist nur für Supporter. Melde dich mit Supporter-Zugang an, um seine Statistiken zu sehen."
   },
   "bestDeckFinder": {
@@ -425,8 +425,8 @@
     "fanNotice": "Top Pocket Decks ist ein Fanprojekt und steht in keiner Verbindung zu Nintendo, The Pokémon Company, Creatures Inc., GAME FREAK Inc. oder DeNA und wird von diesen weder unterstützt noch gesponsert."
   },
   "gameCounts": {
-    "title": "Effektive Turnierspiele",
-    "body": "Spielzahlen sind Schätzungen der exakten Gesamtsummen. Jedes Artefakt deckt ein festes Zeitfenster ab, standardmäßig 30 Tage, und jedes Spiel innerhalb eines Zeitfensters zählt gleich viel. Der Wechsel des Zeitfensters ändert, welche Spiele zählen, nicht wie stark jedes einzelne zählt."
+    "title": "Effektive Turniermatches",
+    "body": "Matchzahlen sind Schätzungen der exakten Gesamtsummen. Jedes Artefakt deckt ein festes Zeitfenster ab, standardmäßig 30 Tage, und jedes Match innerhalb eines Zeitfensters zählt gleich viel. Der Wechsel des Zeitfensters ändert, welche Matches zählen, nicht wie stark jedes einzelne zählt."
   },
   "windowDays": {
     "10d": "10 Tage",
@@ -454,7 +454,7 @@
     "matchups": "Matchups",
     "bestMatchups": "Beste Matchups",
     "worstMatchups": "Schwächste Matchups",
-    "noMatchups": "Es sind noch nicht genug Spiele gegen andere Decks erfasst.",
+    "noMatchups": "Es sind noch nicht genug Matches gegen andere Decks erfasst.",
     "similarDecks": "Ähnliche aktuelle Decks",
     "sharedCards_one": "{{count}} gemeinsame Karte",
     "sharedCards_other": "{{count}} gemeinsame Karten",
@@ -463,8 +463,8 @@
     "peakShare": "Höchstwert {{value}} % am {{date}}",
     "statWinRate": "Kombinierte beobachtete Siegquote",
     "statMetaShare": "Kombinierter Meta-Anteil",
-    "combinedNote": "Über {{games}} Spiele",
-    "combinedShareNote": "Über {{variants}} Varianten · {{games}} von {{field}} qualifizierten Spielen",
+    "combinedNote": "Über {{games}} Matches",
+    "combinedShareNote": "Über {{variants}} Varianten · {{games}} von {{field}} qualifizierten Matches",
     "statPeakShare": "Höchster Anteil",
     "statVariants": "Erfasste Varianten",
     "peakShareValue": "{{value}}% Höchstwert",
@@ -544,7 +544,7 @@
     "headToHead": "Direkter Vergleich",
     "matchupsUnavailable": "Duell-Daten für das {{window}}-Fenster sind gerade nicht verfügbar.",
     "matchupsLoading": "Duelle werden geladen",
-    "noGames": "In diesem Zeitraum sind keine Spiele zwischen diesen Decks erfasst.",
+    "noGames": "In diesem Zeitraum sind keine Matches zwischen diesen Decks erfasst.",
     "cardsHeading": "Kartenlisten",
     "onlyIn": "Nur in {{deck}}",
     "shared": "In beiden Decks",
@@ -557,11 +557,11 @@
     "matchupHeading": "Duelle",
     "opponent": "Gegner",
     "profileHint": "Dargestellt: die {{count}} schwersten Gegner nach Meta-Anteil, gegen die beide Decks gespielt haben. Nummern entsprechen den Zeilen, der Ring markiert 50%.",
-    "gameCount_one": "{{count}} Spiel",
-    "gameCount_other": "{{count}} Spiele",
+    "gameCount_one": "{{count}} Match",
+    "gameCount_other": "{{count}} Matches",
     "vs": "gegen",
-    "noProfileGames": "Für diese Decks sind in diesem Zeitraum keine Spiele gegen gemeinsame Gegner erfasst.",
-    "profileHintBySamples": "Dargestellt: die {{count}} Gegner mit den meisten von beiden Decks gemeinsam erfassten Spielen. Nummern entsprechen den Zeilen, der Ring markiert 50%.",
+    "noProfileGames": "Für diese Decks sind in diesem Zeitraum keine Matches gegen gemeinsame Gegner erfasst.",
+    "profileHintBySamples": "Dargestellt: die {{count}} Gegner mit den meisten von beiden Decks gemeinsam erfassten Matches. Nummern entsprechen den Zeilen, der Ring markiert 50%.",
     "vsAccessible": "gegen"
   },
   "common": {
@@ -571,7 +571,7 @@
     "all": "Alle",
     "noCards": "Keine Karten gefunden",
     "noDecks": "Keine Decks gefunden",
-    "metaShareUnavailable": "Metaanteil und Spielzahlen sind für das {{window}}-Fenster momentan nicht verfügbar."
+    "metaShareUnavailable": "Metaanteil und Matchzahlen sind für das {{window}}-Fenster momentan nicht verfügbar."
   },
   "pilotGuide": {
     "reviewed": "Überprüft {{date}}",

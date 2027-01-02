@@ -98,6 +98,8 @@ interface Props {
     names: string[];
     title: string;
     failed: boolean;
+    isLoading: boolean;
+    loadingLabel: string;
     noDataLabel: string;
     activeSeries: string | null;
     pinnedSeries: string | null;
@@ -112,6 +114,8 @@ const TrendChart = ({
     names,
     title,
     failed,
+    isLoading,
+    loadingLabel,
     noDataLabel,
     activeSeries,
     pinnedSeries,
@@ -144,7 +148,9 @@ const TrendChart = ({
     return (
         <>
             <ChartContainer>
-                {failed ? (
+                {isLoading ? (
+                    <ChartLoading role="status" aria-live="polite">{loadingLabel}</ChartLoading>
+                ) : failed ? (
                     <ChartLoading>{noDataLabel}</ChartLoading>
                 ) : isPrerender ? null : (
                     <ResponsiveContainer width="100%" height="100%">

@@ -12,6 +12,9 @@ const isPairing = (value: unknown): value is Pairing =>
   typeof value.player2 === "string";
 
 // Fetches a tournament's pairings and tags each with its tournament id.
+// One pairing is one match: a match won 2-1 still counts once, so the
+// wins and losses built from pairings are match counts, not individual
+// games inside a match.
 export const getPairings = async (tournament: Tournament) => {
   const response = await fetchLimitless(`/tournaments/${tournament.id}/pairings`);
   if (!Array.isArray(response)) throw new LimitlessError("pairings response was not an array");

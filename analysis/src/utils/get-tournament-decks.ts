@@ -121,6 +121,9 @@ const getTournamentDecks = async (tournament: Tournament) => {
       cards: [...deck.decklist.pokemon, ...deck.decklist.trainer],
       pokemon: deck.decklist.pokemon.reduce((acc, card) => acc + card.count, 0),
       differentPokemon: deck.decklist.pokemon.length,
+      // The standings record is a match record, so winCount, lossCount and
+      // totalGames count matches. The wins and losses arrays below carry
+      // one opponent per pairing, in the same match unit.
       winCount: deck.record.wins,
       lossCount: deck.record.losses,
       totalGames: deck.record.wins + deck.record.losses,

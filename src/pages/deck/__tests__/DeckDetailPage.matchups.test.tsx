@@ -214,8 +214,8 @@ describe("DeckDetailPage matchups", () => {
 
     await screen.findByAltText("Venusaur ex / Oddish");
     const descriptions = [
-      ...screen.getAllByText("37 games"),
-      ...screen.getAllByText("62 games"),
+      ...screen.getAllByText("37 matches"),
+      ...screen.getAllByText("62 matches"),
     ];
     expect(descriptions.length).toBeGreaterThanOrEqual(2);
     for (const description of descriptions) {

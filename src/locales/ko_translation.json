@@ -88,7 +88,7 @@
     "deckFinderHeader": "가지고 있지 않은 카드를 클릭하세요. 이용 가능한 카드로 만들 수 있는 최적의 옵션을 보여주도록 덱이 업데이트됩니다.",
     "relativeStrength": "상대적 강도",
     "keyStats": "주요 통계",
-    "popularity": "게임 수",
+    "popularity": "경기 수",
     "powerScore": "파워 스코어",
     "freqScore": "사용 빈도",
     "metaScore": "메타 스코어",
@@ -110,9 +110,9 @@
     "freqScoreTooltip": "이 덱이 공인 토너먼트 목록에서 얼마나 자주 쓰이는지를 나타내며, 현재 기간 가장 많이 쓰인 덱을 100으로 봅니다.",
     "metaScoreTooltip": "파워 점수와 빈도의 평균입니다. 예상 승률과 실제 사용률의 균형을 보여 줍니다.",
     "cardScoreTooltip": "이 덱의 개별 카드가 얼마나 강한지 모든 토너먼트 리스트를 기준으로 점수를 매긴 것입니다. 승률이 아닌 카드의 질만 측정하며 티어에는 영향을 주지 않습니다.",
-    "popularityTooltip": "선택한 기간({{days}})에 기록된 자격 통과 게임 수입니다.",
+    "popularityTooltip": "선택한 기간({{days}})에 기록된 자격 통과 경기 수입니다.",
     "winRateTooltip": "현재 윈도우 승률(%)",
-    "metaShareTooltip": "유효 게임 점유율 ± 주간 변화",
+    "metaShareTooltip": "유효 경기 점유율 ± 주간 변화",
     "showTooltip": "설명 보기",
     "energyUsed": "사용 에너지",
     "matchupsUnavailable": "{{window}} 기간의 매치업 데이터를 불러오지 못했습니다. 페이지를 새로고침하여 다시 시도하세요.",
@@ -229,7 +229,7 @@
     "movementPremium": "동향은 상위 10개 덱에 대해서만 표시됩니다. 서포터에서는 모든 덱에 대해 표시됩니다.",
     "introGeneric": "실시간 과거 데이터와 아키타입 상성 히트맵으로 현재 포켓몬 TCG 포켓 메타를 분석하세요. 이 데이터는 덱 인기와 승률이 시간에 따라 어떻게 변하는지 보여줍니다.",
     "windowUnavailable": "{{window}} 기간의 통계는 현재 사용할 수 없습니다.",
-    "gamesColumn": "게임",
+    "gamesColumn": "경기",
     "windowLocked": "{{window}} 윈도우는 Supporter 전용입니다. Supporter 접속으로 로그인하면 통계를 볼 수 있습니다."
   },
   "bestDeckFinder": {
@@ -424,8 +424,8 @@
     "fanNotice": "Top Pocket Decks는 팬이 만든 프로젝트이며, Nintendo, The Pokémon Company, Creatures Inc., GAME FREAK Inc., DeNA와 제휴하거나 이들의 승인 또는 후원을 받지 않습니다."
   },
   "gameCounts": {
-    "title": "유효 토너먼트 게임 수",
-    "body": "게임 수는 정확한 총계의 추정치입니다. 각 아티팩트는 고정된 기간(기본 보기에서는 30일)을 다루며, 기간 내의 모든 게임은 동일한 가중치를 가집니다. 기간을 전환하면 어떤 게임이 계산되는지가 바뀌지, 개별 게임의 가중치가 바뀌지는 않습니다."
+    "title": "유효 토너먼트 경기 수",
+    "body": "경기 수는 정확한 총계의 추정치입니다. 각 아티팩트는 고정된 기간(기본 보기에서는 30일)을 다루며, 기간 내의 모든 경기는 동일한 가중치를 가집니다. 기간을 전환하면 어떤 경기가 계산되는지가 바뀌지, 개별 경기의 가중치가 바뀌지는 않습니다."
   },
   "windowDays": {
     "10d": "10일",
@@ -570,7 +570,7 @@
     "all": "전체",
     "noCards": "카드를 찾을 수 없습니다",
     "noDecks": "덱을 찾을 수 없습니다",
-    "metaShareUnavailable": "{{window}} 기간의 메타 점유율과 게임 수는 현재 사용할 수 없습니다."
+    "metaShareUnavailable": "{{window}} 기간의 메타 점유율과 경기 수는 현재 사용할 수 없습니다."
   },
   "pilotGuide": {
     "reviewed": "검토일 {{date}}",

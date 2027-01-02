@@ -74,7 +74,6 @@ describe("privacy route feed isolation", () => {
       expect(requestedUrls.some((url) => url.includes("best-decks"))).toBe(false);
       expect(requestedUrls.some((url) => url.includes("meta-share"))).toBe(false);
     });
-    // Give any queued fetch a chance to land before asserting absence.
     await new Promise((resolve) => { setTimeout(resolve, 50); });
     expect(requestedUrls.filter((url) => url.includes("best-decks"))).toEqual([]);
     expect(requestedUrls.filter((url) => url.includes("meta-share"))).toEqual([]);

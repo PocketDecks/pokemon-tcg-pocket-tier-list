@@ -67,11 +67,6 @@ export const DecksProvider: React.FC<{ children: React.ReactNode }> = ({
   const { energy, pokemonType, pokemonTypeMode, builtOnEnergy, includeEx, deckAmount, sortBy, latestExpansionCards } = useFilters();
   const expansions = useExpansions();
   const { window } = useMetaWindow();
-  // The privacy page is static and must not pull the ranking feeds. Gate
-  // both queries on the route; navigating away re-enables them, and the
-  // query cache means a return visit does not refetch. Tests render the
-  // provider without a router, so a missing location keeps the old
-  // always-fetch behaviour.
   const feedsEnabled = useFeedsEnabled();
 
   const { data: rawDecks = null, error: decksError } = useDecksData(window, feedsEnabled);
@@ -235,8 +230,6 @@ const tierOf = (account: AccountState): ArtefactTier =>
   account === "supporter" ? "full" : "public";
 
 const useFeedsEnabled = () => {
-  // The location context defaults to null outside a router, which is how
-  // the provider's tests render it; keep fetching in that case.
   const location = useContext(UNSAFE_LocationContext)?.location;
   if (!location) return true;
   const { rest } = splitLocale(location.pathname);

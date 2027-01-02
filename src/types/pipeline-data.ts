@@ -2,8 +2,7 @@
 //
 // Canonical shapes for the four JSON files analysis/src/get-best-decks.ts
 // writes to public/data/*.json. This is the single source of truth that both
-// analysis/ and src/ compile against. See private/NEXT_PRs_TO_DO.md PR6 for
-// why this exists. A hand-maintained duplicate of these shapes drifted out
+// analysis/ and src/ compile against. A hand-maintained duplicate of these shapes drifted out
 // of step once before, and PR2 fixed the card schema as a result.
 //
 // Lives inside src/ so the frontend can import it directly. The analysis

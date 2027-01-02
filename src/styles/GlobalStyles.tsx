@@ -69,7 +69,6 @@ const GlobalStyle = createGlobalStyle`
             -moz-appearance: textfield;
             appearance: textfield;
 
-            // Remove arrows from number input
             &::-webkit-outer-spin-button,
             &::-webkit-inner-spin-button {
                 -webkit-appearance: none;

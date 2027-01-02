@@ -62,14 +62,17 @@ regardless of page errors.
 
 ## Routing
 
-All routes live in the table in `src/App.tsx`. Every page component is loaded
-with `React.lazy` and rendered behind the layout's `Suspense` fallback,
-`LoadingNotice` from `src/components/ErrorBoundary.tsx`.
-
-The page routes are listed once, in the `PAGE_ROUTES` manifest in
+All page routes are listed once, in the `PAGE_ROUTES` manifest in
 `scripts/routes.mjs`. `src/App.tsx` maps each entry to its component, and the
 prerender script, the sitemap and the postbuild check `scripts/verify-dist-html.js`
-read the same list. `App` mounts the routes under one `Layout` route per entry
+read the same list. Each entry names its component with `element`, and marks
+whether the route is prerendered (`prerender`) and listed in the sitemap
+(`sitemap`). `ready` waits for data-backed content before a snapshot, and
+`deckLinks` waits for the deck links on the tier list. Routes with a `:param`
+segment are filled from data and are never prerendered from the table. Every
+page component is loaded with `React.lazy` and rendered behind the layout's
+`Suspense` fallback, `LoadingNotice` from `src/components/ErrorBoundary.tsx`.
+`App` mounts the routes under one `Layout` route per entry
 in `ROUTE_LOCALES`, at the path `LOCALE_PREFIXES` gives it (`/` and `/ja`). The
 verifier repeats each route under each prefix, to confirm every route resolves
 to a built page or a hosting rule.

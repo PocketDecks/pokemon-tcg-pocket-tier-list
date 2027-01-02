@@ -28,7 +28,6 @@ const premium = (overrides: Partial<DeckRouteInput>): Partial<DeckRouteInput> =>
 type Row = [name: string, overrides: Partial<DeckRouteInput>, kind: string, switchTo?: "30d" | "all"];
 
 const rows: Row[] = [
-  // Loading
   ["skeleton while the decks load", { status: "loading", decks: null }, "skeleton"],
   ["skeleton while loading, even for a live variant", { status: "loading" }, "skeleton"],
   [
@@ -38,7 +37,6 @@ const rows: Row[] = [
     "30d",
   ],
 
-  // Supporter-only decks (no live offer, a premium window lists them)
   ["skeleton while premium status is unknown", premium({ isPremium: null, decks: null }), "skeleton"],
   ["gate for a free viewer", premium({ isPremium: false }), "gate"],
   ["gate for a free viewer when decks fail to load", premium({ isPremium: false, decks: null }), "gate"],
@@ -93,7 +91,6 @@ const rows: Row[] = [
     "not-found",
   ],
 
-  // Decks not loaded (decks === null)
   ["error for a live variant when decks fail", { decks: null, entryHub: "garchomp" }, "error"],
   [
     "error for a retired variant when decks fail (no redirect while decks are unknown)",
@@ -103,7 +100,6 @@ const rows: Row[] = [
   ["hub for a known hub when decks fail", { decks: null, hubHasDecks: true }, "hub"],
   ["not-found for an unknown slug when decks fail", { decks: null }, "not-found"],
 
-  // Decks loaded
   ["detail for a live variant", { entryHub: "garchomp" }, "detail"],
   [
     "detail for a live variant even when its archive hub differs",

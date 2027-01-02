@@ -1,12 +1,3 @@
-// The page routes, once. App.tsx mounts them, prerender-routes.js renders the
-// static pages, generate-sitemap.js lists them and verify-dist-html checks that
-// each one resolves on Firebase Hosting.
-//
-// `element` names a component in App.tsx. `prerender` and `sitemap` mark the
-// static pages. `ready` waits for data-backed content before a snapshot, and
-// `deckLinks` waits for the deck links on the tier list. Routes with a `:param`
-// segment are filled from data and are never prerendered from this table.
-
 export const PAGE_ROUTES = Object.freeze([
   { route: "/", element: "landing", prerender: true, sitemap: true, ready: true },
   { route: "/tier-list", element: "tierList", prerender: true, sitemap: true, deckLinks: true },

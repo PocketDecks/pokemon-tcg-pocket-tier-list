@@ -1,5 +1,3 @@
-// scripts/meta-stamp.js
-//
 // Shared per-route <head> surgery for both prerenderers. The template ships
 // without a canonical tag; anything stamped here is authoritative for the page.
 const SITE_URL = "https://pocketdecks.top";

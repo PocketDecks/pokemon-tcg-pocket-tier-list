@@ -5038,10 +5038,10 @@ pokemon-tcg-pocket-cards-core@^5.7.0:
   resolved "https://registry.yarnpkg.com/pokemon-tcg-pocket-cards-core/-/pokemon-tcg-pocket-cards-core-5.7.0.tgz#55a6d1311b085e3fc71a065b374bf6e211055572"
   integrity sha512-PAlroea7Qyhu177xkxHiCRbw9M9s+NIZ4w5zGND9l2YE0pgeawQt0GNmSgMXN4PPaij5YC1FzPKuSvv3Ha5PxQ==
 
-pokemon-tcg-pocket-cards@^5.7.0:
-  version "5.7.0"
-  resolved "https://registry.yarnpkg.com/pokemon-tcg-pocket-cards/-/pokemon-tcg-pocket-cards-5.7.0.tgz#ac8fcb182ba19b2daf964d1d8f1bdc96ba6ed8bd"
-  integrity sha512-KGJ/3EAyVDWCVwPWG/SwbIlbG7k55Vn8BWwLklTVEenyKYmWonRwiYBLP1nRPvJ4ssmEt1r0Uc1drfFe15AjuQ==
+pokemon-tcg-pocket-cards@^5.7.1:
+  version "5.7.1"
+  resolved "https://registry.yarnpkg.com/pokemon-tcg-pocket-cards/-/pokemon-tcg-pocket-cards-5.7.1.tgz#4566331a7dd503d98bd30ab78cccde3294c1a246"
+  integrity sha512-LkSbdl6dnjjyzArmkYxQtq2p1u22OCiLH1YwbaACl0f0KSDqfQ1Qp5r9mh0c0Eh5S/nhcbz+HM2TsccoCnKoxw==
 
 portfinder@^1.0.32:
   version "1.0.38"

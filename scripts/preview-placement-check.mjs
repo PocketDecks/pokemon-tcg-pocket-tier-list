@@ -544,8 +544,8 @@ const pressEye = async (page) => {
   await wait(500);
 };
 
-// --- Group 1: the stationary release — pending to loaded with no scroll,
-// resize or pointer move. Rejects the beside placement losing its position
+// Stationary release, pending to loaded with no scroll, resize or pointer
+// move. Rejects the beside placement losing its position
 // (the loaded frame's top edge breaking the 8 px inset, 8 -> -82.109375).
 const stationaryRelease = async () => {
   for (const [width, height] of [
@@ -602,7 +602,7 @@ const stationaryRelease = async () => {
   }
 };
 
-// --- Group 1b: the release rows' paint predicates, answered against injected
+// Release rows' paint predicates, answered against injected
 // faults. Each lane uses the same panelBox fields the release rows require, so
 // a lane that stops rejecting its fault means the rows stopped testing paint.
 const releaseFaultLanes = async () => {
@@ -687,7 +687,7 @@ const releaseFaultLanes = async () => {
   await page.close();
 };
 
-// --- Group 2: the placement decisions and the scroll anchors.
+// Placement decisions and the scroll anchors.
 const placements = async () => {
   // the clean below placement
   {
@@ -1288,7 +1288,7 @@ const placements = async () => {
   }
 };
 
-// --- Group 3: the failed request states.
+// Failed request states.
 const errorStates = async () => {
   for (const [width, height] of [
     [320, 280],
@@ -1349,7 +1349,7 @@ const errorStates = async () => {
   }
 };
 
-// --- Group 4: the interaction controls on both surfaces.
+// Interaction controls on both surfaces.
 const interactions = async (surface, route) => {
   const label = (name) => `interaction-${surface}-${name}`;
   {
@@ -1834,7 +1834,7 @@ const scrollRide = async () => {
   await page.close();
 };
 
-// --- Group 7: the placement changes must keep the eye clear.
+// Placement changes must keep the eye clear.
 const samePitchSet = (sample) =>
   sample.eyeSpread !== null &&
   sample.controlSpread !== null &&

@@ -204,6 +204,7 @@ export const buildWindowArtefacts = (
     name: deck.name,
     matchups: powerMatchupData[deck.name] ?? [],
     windowGames: gamesByName.get(deck.name) ?? 0,
+    includeInScale: !isUnmatchedDeck(deck.name),
   }));
   const powerByName = new Map(
     buildDeckPower(powerInputs).map((row) => [row.name, row] as const)

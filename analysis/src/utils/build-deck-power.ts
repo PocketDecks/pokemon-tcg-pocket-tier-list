@@ -24,6 +24,8 @@ export interface DeckPowerInput {
   matchups: PipelineMatchupEntry[];
   /** Qualified games captured in the caller's window. */
   windowGames: number;
+  /** Whether this deck may set the Power Score scale maximum. Defaults to true. */
+  includeInScale?: boolean;
 }
 
 export interface DeckPowerResult {
@@ -98,17 +100,20 @@ export const buildDeckPower = (inputs: DeckPowerInput[]): DeckPowerResult[] => {
       fieldCoverage,
       freqScore: maxWindowGames > 0 ? (100 * deck.windowGames) / maxWindowGames : 0,
       ranked: fieldCoverage >= MIN_FIELD_COVERAGE,
+      includeInScale: deck.includeInScale !== false,
     };
   });
 
   // The scale is set by the best RANKED deck, so a thin deck with a freak
   // win rate cannot stretch everyone else's Power Score toward zero.
-  const ranked = partial.filter((d) => d.ranked);
+  // Unpublished buckets stay in the shares and coverage above but never
+  // set the maximum, so they cannot drag published decks down either.
+  const ranked = partial.filter((d) => d.ranked && d.includeInScale);
   const maxExpectedWinRate = ranked.length
     ? Math.max(...ranked.map((d) => d.expectedWinRate))
     : 0;
 
-  return partial.map(({ ranked: isRanked, ...deck }) => {
+  return partial.map(({ ranked: isRanked, includeInScale: _includeInScale, ...deck }) => {
     const powerScore = isRanked
       ? toPowerScale(deck.expectedWinRate, maxExpectedWinRate)
       : null;

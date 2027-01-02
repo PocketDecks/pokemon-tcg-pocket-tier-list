@@ -178,6 +178,39 @@ describe("unmatched games in the coverage denominator", () => {
     expect(Object.keys(artefacts.matchupData)).not.toContain(UNMATCHED_DECK);
   });
 
+  it("keeps the best published deck at 100 when unmatched matchup rows are stronger", () => {
+    const artefacts = windowArtefacts(
+      [
+        mkDeck("alpha-1", "Alpha", {
+          winCount: 30,
+          totalGames: 50,
+          wins: Array(30).fill("Beta"),
+          losses: [...Array(20).fill("Beta"), ...Array(2).fill(UNMATCHED_DECK)],
+        }),
+        mkDeck("beta-1", "Beta", {
+          winCount: 20,
+          totalGames: 33,
+          wins: Array(20).fill("Alpha"),
+          losses: [...Array(30).fill("Alpha"), ...Array(20).fill(UNMATCHED_DECK)],
+        }),
+        unmatchedDeck("unmatched-1", {
+          winCount: 22,
+          totalGames: 33,
+          wins: [...Array(2).fill("Alpha"), ...Array(20).fill("Beta")],
+          losses: [],
+        }),
+      ],
+      "10d",
+      TODAY
+    );
+
+    const alpha = artefacts.bestDecks.find((deck) => deck.name === "Alpha");
+    expect(alpha?.powerScore).toBe(100);
+    expect(artefacts.bestDecks.map((deck) => deck.name)).not.toContain(UNMATCHED_DECK);
+    expect(artefacts.metaShare.decks.map((entry) => entry.name)).not.toContain(UNMATCHED_DECK);
+    expect(Object.keys(artefacts.matchupData)).not.toContain(UNMATCHED_DECK);
+  });
+
   it("still applies the archetype minimum to a named deck below it", () => {
     const thin = mkDeck("thin-1", "Thin", { winCount: 24, totalGames: 24 });
     const names = windowArtefacts(

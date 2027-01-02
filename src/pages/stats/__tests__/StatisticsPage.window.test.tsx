@@ -115,7 +115,9 @@ describe("StatisticsPage window selector", () => {
 
     renderStatistics();
 
+    expect(screen.queryByText("statistics.trends")).not.toBeInTheDocument();
     expect(screen.queryByText("statistics.metaMovement")).not.toBeInTheDocument();
     expect(screen.queryByText("statistics.matrix")).not.toBeInTheDocument();
+    expect(screen.getByText("statistics.windowLocked")).toBeInTheDocument();
   });
 });

@@ -454,7 +454,7 @@
     "matchups": "Matchups",
     "bestMatchups": "Meilleurs matchups",
     "worstMatchups": "Pires matchups",
-    "noMatchups": "Pas encore assez de matchs contre d'autres decks enregistrées.",
+    "noMatchups": "Pas encore assez de matchs contre d'autres decks enregistrés.",
     "similarDecks": "Decks actuels similaires",
     "sharedCards_one": "{{count}} carte commune",
     "sharedCards_other": "{{count}} cartes communes",

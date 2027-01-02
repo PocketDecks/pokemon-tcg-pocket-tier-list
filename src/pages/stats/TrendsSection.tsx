@@ -50,6 +50,8 @@ const TrendsSection = ({ decks, pinnedSeries, onPinnedSeriesChange }: Props) => 
                 names={isLoading ? [] : seriesNames}
                 title={t("statistics.trends")}
                 failed={failed}
+                isLoading={isLoading}
+                loadingLabel={t("common.loading")}
                 noDataLabel={t("statistics.noTrends")}
                 activeSeries={hoveredSeries ?? pinnedSeries}
                 pinnedSeries={pinnedSeries}

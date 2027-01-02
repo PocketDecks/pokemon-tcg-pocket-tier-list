@@ -60,4 +60,62 @@ describe("StatisticsPage window selector", () => {
 
     expect(screen.getByRole("group", { name: "window.label" })).toBeInTheDocument();
   });
+
+  it("keeps movement and matrix visible when trends fail", () => {
+    Object.defineProperty(window, "matchMedia", {
+      writable: true,
+      value: () => ({
+        matches: false,
+        addEventListener: () => {},
+        removeEventListener: () => {},
+      }),
+    });
+    useDecks.mockReturnValue({ decks, metaShare: { decks: [] }, status: "ready" });
+    useMatchups.mockReturnValue({ matchupsByName: {}, loading: false, error: null });
+    usePipelineTrends.mockReturnValue({ rows: [], isLoading: false, failed: true, locked: false });
+
+    renderStatistics();
+
+    expect(screen.getByText("statistics.trends")).toBeInTheDocument();
+    expect(screen.getByText("statistics.metaMovement")).toBeInTheDocument();
+    expect(screen.getByText("statistics.matrix")).toBeInTheDocument();
+  });
+
+  it("keeps movement and matrix visible while trends load", () => {
+    Object.defineProperty(window, "matchMedia", {
+      writable: true,
+      value: () => ({
+        matches: false,
+        addEventListener: () => {},
+        removeEventListener: () => {},
+      }),
+    });
+    useDecks.mockReturnValue({ decks, metaShare: { decks: [] }, status: "ready" });
+    useMatchups.mockReturnValue({ matchupsByName: {}, loading: false, error: null });
+    usePipelineTrends.mockReturnValue({ rows: [], isLoading: true, failed: false, locked: false });
+
+    renderStatistics();
+
+    expect(screen.getByText("statistics.metaMovement")).toBeInTheDocument();
+    expect(screen.getByText("statistics.matrix")).toBeInTheDocument();
+  });
+
+  it("still gates the whole page when the window is locked", () => {
+    Object.defineProperty(window, "matchMedia", {
+      writable: true,
+      value: () => ({
+        matches: false,
+        addEventListener: () => {},
+        removeEventListener: () => {},
+      }),
+    });
+    useDecks.mockReturnValue({ decks, metaShare: { decks: [] }, status: "ready" });
+    useMatchups.mockReturnValue({ matchupsByName: {}, loading: false, error: null });
+    usePipelineTrends.mockReturnValue({ rows: [], isLoading: false, failed: false, locked: true });
+
+    renderStatistics();
+
+    expect(screen.queryByText("statistics.metaMovement")).not.toBeInTheDocument();
+    expect(screen.queryByText("statistics.matrix")).not.toBeInTheDocument();
+  });
 });

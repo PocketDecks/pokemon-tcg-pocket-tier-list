@@ -71,10 +71,6 @@ const StatisticsPage = () => {
         if (trendQuery.locked) {
             return <Loading>{t("statistics.windowLocked", { window: t(`window.${activeWindow}`) })}</Loading>;
         }
-        if (trendQuery.failed) {
-            return <Loading>{t("statistics.windowUnavailable", { window: t(`window.${activeWindow}`) })}</Loading>;
-        }
-        if (trendQuery.isLoading) return <Loading>{t("common.loading")}</Loading>;
         if (decksState.status === "loading") return <Loading>{t("common.loading")}</Loading>;
         if (decksState.status === "error") {
             return (

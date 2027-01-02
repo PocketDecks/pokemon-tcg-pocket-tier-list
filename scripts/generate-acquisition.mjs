@@ -1,4 +1,3 @@
-// scripts/generate-acquisition.mjs
 //
 // Regenerates src/content/acquisition.min.json from the installed
 // pokemon-tcg-pocket-cards collection export. Only id, pack, pack_points and

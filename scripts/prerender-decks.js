@@ -1,4 +1,3 @@
-// scripts/prerender-decks.js
 const fs = require("node:fs");
 const path = require("node:path");
 const { stampHead, escapeXml } = require("./meta-stamp");

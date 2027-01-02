@@ -11,7 +11,6 @@ export const isPremiumWindow = (window) => PREMIUM_WINDOWS.includes(window);
 
 export const WINDOW_LENGTH_DAYS = { "10d": 10, "20d": 20, "30d": 30, all: null };
 
-// Published order of the public files.
 export const ARTEFACT_BASES = ["best-decks", "meta-share", "matchup-data"];
 
 // Alphabetical, which is the order premium artefacts are listed in.

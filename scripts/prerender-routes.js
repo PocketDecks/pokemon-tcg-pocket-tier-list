@@ -1,4 +1,3 @@
-// scripts/prerender-routes.js
 //
 // Renders the SPA's static routes in headless Chromium and writes each result
 // as <route>/index.html inside the build output, mirroring what Firebase

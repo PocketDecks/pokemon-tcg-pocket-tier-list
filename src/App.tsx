@@ -118,9 +118,6 @@ export const Layout = () => {
   );
 };
 
-// Every page route is listed once, in scripts/routes.mjs. This maps each
-// manifest `element` name to its component. The block is mounted under each
-// locale prefix in `App`.
 const PAGE_ELEMENTS: Record<PageElement, ReactNode> = {
   landing: <LandingPage />,
   tierList: <TierListPage />,

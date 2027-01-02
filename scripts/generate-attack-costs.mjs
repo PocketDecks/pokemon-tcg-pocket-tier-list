@@ -1,8 +1,6 @@
-// scripts/generate-attack-costs.mjs
 //
 // Regenerates src/data/attack-costs.json from the v5 npm package's card
-// payload. Task 4 will replace the runtime parse in cards-api.ts with a
-// fetch of this file; the build-time export keeps the 1.19 MiB payload out
+// payload. cards-api.ts imports this file, so the 1.19 MiB payload stays out
 // of the frontend bundle.
 import fs from "node:fs";
 import path from "node:path";

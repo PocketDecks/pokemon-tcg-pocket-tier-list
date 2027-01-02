@@ -64,7 +64,7 @@ const ModalContent = styled.div<{ $width?: string }>`
     }
   }
 
-  /* Custom scrollbar for better mobile experience */
+  /* Scrollbar styling for the popup. */
   &::-webkit-scrollbar {
     width: 8px;
   }

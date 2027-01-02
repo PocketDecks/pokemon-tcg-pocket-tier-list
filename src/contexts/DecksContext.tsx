@@ -1,5 +1,7 @@
 import React, { createContext, useContext, useEffect, useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
+import { UNSAFE_LocationContext } from "react-router";
+import { splitLocale } from "../app/locale-route";
 import useMissing from "../app/use-missing";
 import useFilters from "../app/use-filters";
 import { useAccountState, windowAllowedForAccount } from "../app/use-is-premium";
@@ -65,10 +67,16 @@ export const DecksProvider: React.FC<{ children: React.ReactNode }> = ({
   const { energy, pokemonType, pokemonTypeMode, builtOnEnergy, includeEx, deckAmount, sortBy, latestExpansionCards } = useFilters();
   const expansions = useExpansions();
   const { window } = useMetaWindow();
+  // The privacy page is static and must not pull the ranking feeds. Gate
+  // both queries on the route; navigating away re-enables them, and the
+  // query cache means a return visit does not refetch. Tests render the
+  // provider without a router, so a missing location keeps the old
+  // always-fetch behaviour.
+  const feedsEnabled = useFeedsEnabled();
 
-  const { data: rawDecks = null, error: decksError } = useDecksData(window);
+  const { data: rawDecks = null, error: decksError } = useDecksData(window, feedsEnabled);
   useFallbackWhenDenied(decksError);
-  const shareQuery = useMetaShareData(window);
+  const shareQuery = useMetaShareData(window, feedsEnabled);
   // Share data is optional: a failed load reads as no share data.
   const metaShare = shareQuery.isError ? null : (shareQuery.data ?? null);
 
@@ -216,8 +224,8 @@ const PREMIUM_LOAD_ATTEMPTS = 3;
 const retryUnlessDenied = (failureCount: number, error: Error): boolean =>
   !(error instanceof PremiumAccessError) && failureCount < PREMIUM_LOAD_ATTEMPTS - 1;
 
-const windowQueryOptions = (window: WindowId, account: AccountState) => {
-  const enabled = windowAllowedForAccount(account, window);
+const windowQueryOptions = (window: WindowId, account: AccountState, feedsEnabled = true) => {
+  const enabled = windowAllowedForAccount(account, window) && feedsEnabled;
   return isPremiumWindow(window)
     ? { enabled, retry: retryUnlessDenied }
     : { enabled };
@@ -226,22 +234,31 @@ const windowQueryOptions = (window: WindowId, account: AccountState) => {
 const tierOf = (account: AccountState): ArtefactTier =>
   account === "supporter" ? "full" : "public";
 
-const useDecksData = (window: WindowId) => {
+const useFeedsEnabled = () => {
+  // The location context defaults to null outside a router, which is how
+  // the provider's tests render it; keep fetching in that case.
+  const location = useContext(UNSAFE_LocationContext)?.location;
+  if (!location) return true;
+  const { rest } = splitLocale(location.pathname);
+  return rest !== "/privacy" && rest !== "/privacy/";
+};
+
+const useDecksData = (window: WindowId, feedsEnabled = true) => {
   const account = useAccountState();
   return useQuery({
     queryKey: decksKey(window),
     queryFn: () => fetchBestDecks(window),
-    ...windowQueryOptions(window, account),
+    ...windowQueryOptions(window, account, feedsEnabled),
   });
 };
 
-const useMetaShareData = (window: WindowId) => {
+const useMetaShareData = (window: WindowId, feedsEnabled = true) => {
   const account = useAccountState();
   const tier = tierOf(account);
   return useQuery({
     queryKey: metaShareKey(window, tier),
     queryFn: () => loadMetaShare(window, tier),
-    ...windowQueryOptions(window, account),
+    ...windowQueryOptions(window, account, feedsEnabled),
     // Two retries for a failed share load; a denied premium read is not retried.
     retry: retryUnlessDenied,
   });

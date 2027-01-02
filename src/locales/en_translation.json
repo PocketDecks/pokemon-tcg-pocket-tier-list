@@ -88,7 +88,7 @@
     "deckFinderHeader": "Click on cards you do not have. The deck will update to show the best options with your available cards.",
     "relativeStrength": "Relative Strength",
     "keyStats": "Key Stats",
-    "popularity": "Games",
+    "popularity": "Matches",
     "powerScore": "Power Score",
     "freqScore": "Frequency",
     "metaScore": "Meta Score",
@@ -110,9 +110,9 @@
     "freqScoreTooltip": "How common this deck is in qualified tournament lists, scaled so the most played deck in the current window scores 100.",
     "metaScoreTooltip": "The average of Power Score and Frequency. It balances expected win rate against how often the deck actually appears.",
     "cardScoreTooltip": "How strong this deck's individual cards are, scored across every tournament list. This measures card quality only, not win rate, and does not affect the tier.",
-    "popularityTooltip": "Qualified games captured in the selected window ({{days}}).",
+    "popularityTooltip": "Qualified matches captured in the selected window ({{days}}).",
     "winRateTooltip": "Win % in the current window",
-    "metaShareTooltip": "Share of qualified games ± weekly change",
+    "metaShareTooltip": "Share of qualified matches ± weekly change",
     "showTooltip": "Show explanation",
     "energyUsed": "Energy Used",
     "matchupsUnavailable": "Matchup data for the {{window}} window didn't load. Refresh the page to try again.",
@@ -152,7 +152,7 @@
     "shareOverviewTitle": "Deck overview",
     "shareOverviewShare": "Share",
     "shareOverviewDownload": "Download image",
-    "shareOverviewGames": "Games",
+    "shareOverviewGames": "Matches",
     "shareOverviewClose": "Close",
     "cards": "Cards",
     "shareOverviewFailed": "Sharing failed. Try downloading the image instead.",
@@ -221,7 +221,7 @@
     "metaMovement": "Meta movement",
     "deckColumn": "Deck",
     "deckArchetype": "Deck Archetype",
-    "cellTitle": "{{winRate}} win rate vs. {{deck}} ({{games}} total games)",
+    "cellTitle": "{{winRate}} win rate vs. {{deck}} ({{games}} total matches)",
     "shareColumn": "Share",
     "deltaColumn": "Change",
     "noTrends": "Trend data is unavailable right now.",
@@ -229,7 +229,7 @@
     "movementPremium": "Movement is shown for the top 10 decks. Supporters see it for every deck.",
     "introGeneric": "Analyse the current Pokémon TCG Pocket metagame using live historical data and archetype matchup heatmaps. This tracking data maps exactly how deck popularity and win rates shift over time, and it draws on results from recent competitive events.",
     "windowUnavailable": "Statistics are unavailable for the {{window}} window right now.",
-    "gamesColumn": "Games",
+    "gamesColumn": "Matches",
     "windowLocked": "The {{window}} window is for Supporters only. Sign in with Supporter access to view its statistics."
   },
   "bestDeckFinder": {
@@ -425,8 +425,8 @@
     "fanNotice": "Top Pocket Decks is a fan-made project and is not affiliated with, endorsed by, or sponsored by Nintendo, The Pokémon Company, Creatures Inc., GAME FREAK Inc., or DeNA."
   },
   "gameCounts": {
-    "title": "Effective tournament games",
-    "body": "Game counts are estimates of exact totals. Each artefact covers a fixed window, currently 30 days on the default view, and every game inside a window carries the same weight. Switching windows changes which games count rather than how much each one counts."
+    "title": "Effective tournament matches",
+    "body": "Match counts are estimates of exact totals. Each artefact covers a fixed window, currently 30 days on the default view, and every match inside a window carries the same weight. Switching windows changes which matches count rather than how much each one counts."
   },
   "windowDays": {
     "10d": "10 days",
@@ -454,7 +454,7 @@
     "matchups": "Matchups",
     "bestMatchups": "Best matchups",
     "worstMatchups": "Worst matchups",
-    "noMatchups": "Not enough games against other decks have been recorded yet.",
+    "noMatchups": "Not enough matches against other decks have been recorded yet.",
     "similarDecks": "Similar current decks",
     "sharedCards_one": "{{count}} shared card",
     "sharedCards_other": "{{count}} shared cards",
@@ -463,8 +463,8 @@
     "peakShare": "Peak {{value}}% on {{date}}",
     "statWinRate": "Combined observed win rate",
     "statMetaShare": "Combined meta share",
-    "combinedNote": "Across {{games}} games",
-    "combinedShareNote": "Across {{variants}} variants · {{games}} qualified games of {{field}}",
+    "combinedNote": "Across {{games}} matches",
+    "combinedShareNote": "Across {{variants}} variants · {{games}} qualified matches of {{field}}",
     "statPeakShare": "Peak share",
     "statVariants": "Variants tracked",
     "peakShareValue": "{{value}}% peak",
@@ -544,7 +544,7 @@
     "headToHead": "Head to head",
     "matchupsUnavailable": "Matchup data for the {{window}} window is unavailable right now.",
     "matchupsLoading": "Loading matchups",
-    "noGames": "No games between these decks are recorded in this window.",
+    "noGames": "No matches between these decks are recorded in this window.",
     "cardsHeading": "Card lists",
     "onlyIn": "Only in {{deck}}",
     "shared": "In both decks",
@@ -557,11 +557,11 @@
     "matchupHeading": "Matchups",
     "opponent": "Opponent",
     "profileHint": "Plotted: the {{count}} heaviest opponents by meta share that both decks have played. Numbers match the rows, and the ring marks 50%.",
-    "gameCount_one": "{{count}} game",
-    "gameCount_other": "{{count}} games",
+    "gameCount_one": "{{count}} match",
+    "gameCount_other": "{{count}} matches",
     "vs": "vs",
-    "noProfileGames": "No shared opponent games are recorded for these decks in this window.",
-    "profileHintBySamples": "Plotted: the {{count}} opponents with the most recorded games shared by both decks. Numbers match the rows, and the ring marks 50%.",
+    "noProfileGames": "No shared opponent matches are recorded for these decks in this window.",
+    "profileHintBySamples": "Plotted: the {{count}} opponents with the most recorded matches shared by both decks. Numbers match the rows, and the ring marks 50%.",
     "vsAccessible": "versus"
   },
   "common": {
@@ -571,7 +571,7 @@
     "all": "All",
     "noCards": "No cards found",
     "noDecks": "No decks found",
-    "metaShareUnavailable": "Meta share and game counts are unavailable for the {{window}} window right now."
+    "metaShareUnavailable": "Meta share and match counts are unavailable for the {{window}} window right now."
   },
   "pilotGuide": {
     "reviewed": "Reviewed {{date}}",

@@ -110,7 +110,7 @@
     "observedWinRate": "観測勝率 {{value}}%"
   },
   "deckPage": {
-    "matchupGameCount": "{{count}} ゲーム"
+    "matchupGameCount": "{{count}} 試合"
   },
   "comparePage": {
     "heading": "ポケモンカードゲーム ポケット | デッキ比較",

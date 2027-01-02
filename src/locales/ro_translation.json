@@ -456,7 +456,7 @@
     "matchups": "Meciuri directe",
     "bestMatchups": "Cele mai bune meciuri directe",
     "worstMatchups": "Cele mai slabe meciuri directe",
-    "noMatchups": "Încă nu există suficiente partide înregistrate împotriva altor decks.",
+    "noMatchups": "Încă nu există suficiente meciuri înregistrate împotriva altor decks.",
     "similarDecks": "Decks actuale similare",
     "sharedCards_one": "{{count}} card comun",
     "sharedCards_other": "{{count}} carduri comune",
@@ -465,8 +465,8 @@
     "peakShare": "Vârf de {{value}}% pe {{date}}",
     "statWinRate": "Rata de victorii observate combinată",
     "statMetaShare": "Pondere în meta combinată",
-    "combinedNote": "Peste {{games}} jocuri",
-    "combinedShareNote": "Peste {{variants}} variante · {{games}} din {{field}} jocuri calificate",
+    "combinedNote": "Peste {{games}} meciuri",
+    "combinedShareNote": "Peste {{variants}} variante · {{games}} din {{field}} meciuri calificate",
     "statPeakShare": "Pondere maximă",
     "statVariants": "Variante urmărite",
     "peakShareValue": "Vârf de {{value}}%",
@@ -550,7 +550,7 @@
     "headToHead": "Cap la cap",
     "matchupsUnavailable": "Datele de matchup pentru fereastra {{window}} nu sunt disponibile acum.",
     "matchupsLoading": "Se încarcă matchup-urile",
-    "noGames": "Nu există jocuri înregistrate între aceste deck-uri în această perioadă.",
+    "noGames": "Nu există meciuri înregistrate între aceste deck-uri în această perioadă.",
     "cardsHeading": "Liste de cărți",
     "onlyIn": "Doar în {{deck}}",
     "shared": "În ambele deck-uri",
@@ -578,7 +578,7 @@
     "all": "Toate",
     "noCards": "Nu s-au găsit cărți",
     "noDecks": "Nu s-au găsit pachete",
-    "metaShareUnavailable": "Cota meta și numărul de jocuri nu sunt disponibile pentru fereastra {{window}} acum."
+    "metaShareUnavailable": "Cota meta și numărul de meciuri nu sunt disponibile pentru fereastra {{window}} acum."
   },
   "pilotGuide": {
     "reviewed": "Revizuit {{date}}",

@@ -152,7 +152,7 @@
     "shareOverviewTitle": "Resumo do deck",
     "shareOverviewShare": "Partilhar",
     "shareOverviewDownload": "Transferir imagem",
-    "shareOverviewGames": "Jogos",
+    "shareOverviewGames": "Partidas",
     "shareOverviewClose": "Fechar",
     "cards": "Cartas",
     "shareOverviewFailed": "A partilha falhou. Descarregue a imagem em vez disso.",
@@ -221,7 +221,7 @@
     "metaMovement": "Movimento do meta",
     "deckColumn": "Deck",
     "deckArchetype": "Arquétipo de deck",
-    "cellTitle": "{{winRate}} de vitórias contra {{deck}} ({{games}} jogos no total)",
+    "cellTitle": "{{winRate}} de vitórias contra {{deck}} ({{games}} partidas no total)",
     "shareColumn": "Participação",
     "deltaColumn": "Mudança",
     "noTrends": "Os dados de tendências não estão disponíveis neste momento.",
@@ -229,7 +229,7 @@
     "movementPremium": "O movimento é mostrado para os 10 melhores decks. Os apoiantes veem-no para todos os decks.",
     "introGeneric": "Analise o metajogo atual de Pokémon TCG Pocket com dados históricos ao vivo e mapas de calor de confrontos entre arquétipos. Estes dados mostram como a popularidade dos decks e as taxas de vitória mudam ao longo do tempo.",
     "windowUnavailable": "As estatísticas estão indisponíveis para o período {{window}} no momento.",
-    "gamesColumn": "Jogos",
+    "gamesColumn": "Partidas",
     "windowLocked": "A janela {{window}} é apenas para Supporter. Inicie sessão com acesso Supporter para ver as suas estatísticas."
   },
   "bestDeckFinder": {
@@ -463,8 +463,8 @@
     "peakShare": "Pico de {{value}}% em {{date}}",
     "statWinRate": "Taxa de vitórias observadas combinada",
     "statMetaShare": "Quota do meta combinada",
-    "combinedNote": "Em {{games}} jogos",
-    "combinedShareNote": "Em {{variants}} variantes · {{games}} de {{field}} jogos qualificados",
+    "combinedNote": "Em {{games}} partidas",
+    "combinedShareNote": "Em {{variants}} variantes · {{games}} de {{field}} partidas qualificadas",
     "statPeakShare": "Quota máxima",
     "statVariants": "Variantes registadas",
     "peakShareValue": "Pico de {{value}}%",
@@ -544,7 +544,7 @@
     "headToHead": "Frente a frente",
     "matchupsUnavailable": "Os dados de confronto para a janela {{window}} não estão disponíveis de momento.",
     "matchupsLoading": "A carregar confrontos",
-    "noGames": "Não há jogos registados entre estes decks neste período.",
+    "noGames": "Não há partidas registadas entre estes decks neste período.",
     "cardsHeading": "Listas de cartas",
     "onlyIn": "Apenas em {{deck}}",
     "shared": "Em ambos os decks",
@@ -557,13 +557,13 @@
     "matchupHeading": "Confrontos",
     "opponent": "Adversário",
     "profileHint": "Representados: os {{count}} adversários com mais peso no meta que ambos os baralhos enfrentaram. Os números correspondem às linhas e o anel marca 50%.",
-    "gameCount_one": "{{count}} jogo",
-    "gameCount_other": "{{count}} jogos",
+    "gameCount_one": "{{count}} partida",
+    "gameCount_other": "{{count}} partidas",
     "vs": "vs",
-    "noProfileGames": "Não há jogos registados contra adversários comuns para estes decks neste período.",
-    "profileHintBySamples": "Representados: os {{count}} adversários com mais jogos registados partilhados por ambos os baralhos. Os números correspondem às linhas e o anel marca 50%.",
+    "noProfileGames": "Não há partidas registadas contra adversários comuns para estes decks neste período.",
+    "profileHintBySamples": "Representados: os {{count}} adversários com mais partidas registadas partilhadas por ambos os baralhos. Os números correspondem às linhas e o anel marca 50%.",
     "vsAccessible": "contra",
-    "gameCount_many": "{{count}} jogos"
+    "gameCount_many": "{{count}} partidas"
   },
   "common": {
     "loading": "A carregar...",
@@ -572,7 +572,7 @@
     "all": "Todas",
     "noCards": "Nenhuma carta encontrada",
     "noDecks": "Nenhum deck encontrado",
-    "metaShareUnavailable": "A quota meta e as contagens de jogos estão indisponíveis para a janela {{window}} agora."
+    "metaShareUnavailable": "A quota meta e as contagens de partidas estão indisponíveis para a janela {{window}} agora."
   },
   "pilotGuide": {
     "reviewed": "Revisado {{date}}",

@@ -45,7 +45,7 @@
     "tierListLink": "tier list",
     "crossAfter": "to see how raw data translates into competitive rankings.",
     "matrixHeading": "Read the matchup matrix",
-    "matrixBody": "The matchup matrix shows head-to-head observed win rates for the selected window. Colours run from favourable to unfavourable. Hover a cell for the number of games behind that rate; a low game count means the rate is less reliable.",
+    "matrixBody": "The matchup matrix shows head-to-head observed win rates for the selected window. Colours run from favourable to unfavourable. Hover a cell for the number of matches behind that rate; a low match count means the rate is less reliable.",
     "weakIntro": "If you spot a severe weakness in your own deck's matchups, use the",
     "deckFinderLink": "best deck finder",
     "weakAfter": "to see if your current card collection supports building a stronger counter-meta option."
@@ -55,7 +55,7 @@
     "intro": "{{deck}} is a top-rated Pokémon TCG Pocket deck, ranked on our",
     "tierList": "tier list",
     "introAfter": "using recent tournament data.",
-    "winRate": " Across the qualified games in the selected window, this deck's observed matchup rate is {{winRate}}%.",
+    "winRate": " Across the qualified matches in the selected window, this deck's observed matchup rate is {{winRate}}%.",
     "body": "The recommended decklist above includes standard card counts, alternative swap options, and a breakdown of the deck's strengths and weaknesses. Check the matchup data to see which decks it counters and which ones to avoid.",
     "outro": "If you are missing cards for this build, tap them to rebuild the deck around your collection. You can also browse the",
     "outroAfter": "to find other competitive Pokémon TCG Pocket decks."
@@ -110,13 +110,13 @@
     "observedWinRate": "{{value}}% observed win rate"
   },
   "deckPage": {
-    "matchupGameCount": "{{count}} games"
+    "matchupGameCount": "{{count}} matches"
   },
   "comparePage": {
     "heading": "Pokémon TCG Pocket | Compare two decks",
     "intro": "Put two Pokémon TCG Pocket decks next to each other and see where they differ. The comparison shows rank, power score, meta share and observed win rate side by side, then plots both decks against up to six opponents with the largest meta share that both decks have played, dropping the plot when fewer than three shared samples exist, so a strong record against a fringe deck stands out from one against a deck people actually play.",
     "statsHeading": "Read the numbers row by row",
-    "statsBody": "Meta share is the deck's slice of the games counted in the selected window. Overall win rate uses every recorded matchup for that deck. Head to head counts only the games the two decks played against each other, so a small sample there is weaker evidence than the rows above it.",
+    "statsBody": "Meta share is the deck's slice of the matches counted in the selected window. Overall win rate uses every recorded matchup for that deck. Head to head counts only the matches the two decks played against each other, so a small sample there is weaker evidence than the rows above it.",
     "cardsHeading": "See the gap between the card lists",
     "cardsBody": "Each card column counts copies from the highest-scoring list the current filters keep. A card in both decks shows both counts, so a 2 / 1 split is visible before you rebuild either list. A comparison link can still resolve a deck the active filter hides, so a linked list may not satisfy that filter. Open a deck page from its panel to check the full profile, swaps and matchup data."
   }

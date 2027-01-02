@@ -57,8 +57,8 @@ describe("SEO metric copy", () => {
     expect(seo.deckDetail.winRate).toContain("{{winRate}}");
   });
 
-  it.each(["en_seo.json", "ja_seo.json"])("%s explains the matchup games count", (name) => {
+  it.each(["en_seo.json", "ja_seo.json"])("%s explains the matchup match count", (name) => {
     const copy = read(name).statistics.matrixBody;
-    expect(copy).toMatch(/number of games|\u8a66\u5408\u6570/);
+    expect(copy).toMatch(/number of matches|試合数/);
   });
 });

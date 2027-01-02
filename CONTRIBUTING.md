@@ -7,10 +7,13 @@ Changes reach `main` through a pull request. A repository ruleset blocks direct 
 Install the Node version in `.nvmrc` and Yarn 1. Yarn 1 reads `yarn.lock`, which is the lockfile this repository keeps; npm would ignore it. Install the root and analysis dependencies separately:
 
 ```bash
+cp .env.example .env
 yarn install
 cd analysis
 yarn install
 ```
+
+Copying `.env.example` to `.env` first gives the frontend guest placeholder Firebase values, so the dev server starts without production credentials. Replace those placeholders with a real Firebase project's web app configuration only to test sign-in.
 
 [The documentation index](docs/README.md) links the guides for the pipeline, the data contracts and the site architecture.
 

@@ -18,12 +18,13 @@ Use the Node version in `.nvmrc` and Yarn 1. Install the root and analysis depen
 ```bash
 git clone https://github.com/PocketDecks/pokemon-tcg-pocket-tier-list.git
 cd pokemon-tcg-pocket-tier-list
+cp .env.example .env
 yarn install
 cd analysis && yarn install && cd ..
 yarn start
 ```
 
-The development server runs at `http://localhost:3000`.
+The development server runs at `http://localhost:3000`. The copied `.env` carries guest placeholders for Firebase, so the site opens and browses as a guest without production credentials. Sign-in needs a real Firebase project's web app configuration in `.env` instead of the placeholders.
 
 ## ✨ Features
 

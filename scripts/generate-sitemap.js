@@ -1,4 +1,3 @@
-//
 // Regenerates public/sitemap.xml from the current deck list plus the site's
 // static routes. Run as a prebuild step so Vite copies the fresh file into
 // dist/ automatically. Firebase Hosting serves static files under public/

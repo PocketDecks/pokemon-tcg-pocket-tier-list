@@ -1,4 +1,3 @@
-//
 // Regenerates src/data/attack-costs.json from the v5 npm package's card
 // payload. cards-api.ts imports this file, so the 1.19 MiB payload stays out
 // of the frontend bundle.

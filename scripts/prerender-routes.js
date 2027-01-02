@@ -1,4 +1,3 @@
-//
 // Renders the SPA's static routes in headless Chromium and writes each result
 // as <route>/index.html inside the build output, mirroring what Firebase
 // Hosting's rewrite rule serves to crawlers. Replaces react-snap, which is

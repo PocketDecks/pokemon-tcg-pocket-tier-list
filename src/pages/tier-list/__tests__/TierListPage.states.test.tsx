@@ -130,7 +130,7 @@ describe("TierListPage filter and statistics states", () => {
     );
 
     expect(
-      screen.getByText("Meta share and game counts are unavailable for the 30d window right now.")
+      screen.getByText("Meta share and match counts are unavailable for the 30d window right now.")
     ).toHaveAttribute("role", "status");
   });
 });

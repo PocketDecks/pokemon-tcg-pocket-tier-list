@@ -493,8 +493,8 @@ describe("DeckHubPage content", () => {
     expect(screen.getByText("55.0%")).toBeTruthy();
     expect(screen.getByText("Combined meta share")).toBeTruthy();
     expect(screen.getByText("100.0%")).toBeTruthy();
-    expect(screen.getByText("Across 400 games")).toBeTruthy();
-    expect(screen.getByText("Across 1 variants · 150 qualified games of 150")).toBeTruthy();
+    expect(screen.getByText("Across 400 matches")).toBeTruthy();
+    expect(screen.getByText("Across 1 variants · 150 qualified matches of 150")).toBeTruthy();
     expect(screen.getAllByText("13.0%").length).toBeGreaterThan(0);
     const tracked = screen.getByText("Variants tracked");
     expect(tracked.parentElement?.textContent).toContain("Variants tracked2Seen from");
@@ -525,11 +525,11 @@ describe("DeckHubPage content", () => {
 
     const winRate = await screen.findByText("Combined observed win rate");
     expect(winRate.parentElement?.textContent).toContain("72.5%");
-    expect(winRate.parentElement?.textContent).toContain("Across 400 games");
+    expect(winRate.parentElement?.textContent).toContain("Across 400 matches");
     const metaShare = screen.getByText("Combined meta share");
     expect(metaShare.parentElement?.textContent).toContain("100.0%");
     expect(metaShare.parentElement?.textContent).toContain(
-      "Across 2 variants · 130 qualified games of 130"
+      "Across 2 variants · 130 qualified matches of 130"
     );
     expect(screen.getByText("52.0% model-expected win rate · 0.6% meta share")).toBeTruthy();
     expect(screen.getByText("60.0% model-expected win rate · 0.7% meta share")).toBeTruthy();
@@ -897,7 +897,7 @@ describe("DeckHubPage card breakdown", () => {
     renderAt("/deck/mega-greninja-ex");
 
     expect(
-      await screen.findByText("Meta share and game counts are unavailable for the 30d window right now.")
+      await screen.findByText("Meta share and match counts are unavailable for the 30d window right now.")
     ).toBeTruthy();
     expect(await screen.findByText("Card breakdown")).toBeTruthy();
   });

@@ -274,7 +274,7 @@ describe("ComparePage", () => {
     expect(within(section).getByText("63%")).toBeInTheDocument();
     expect(within(section).getByText("38%")).toBeInTheDocument();
     expect(within(section).getAllByText("(48)")).toHaveLength(2);
-    expect(within(section).getAllByText("48 games")).toHaveLength(2);
+    expect(within(section).getAllByText("48 matches")).toHaveLength(2);
     expect(screen.getByRole("cell", { name: "55%" })).toBeInTheDocument();
     expect(screen.getByRole("cell", { name: "51%" })).toBeInTheDocument();
   });
@@ -304,8 +304,8 @@ describe("ComparePage", () => {
     expect(within(row).getByText("8.0%")).toBeInTheDocument();
     expect(within(row).getByText("60%")).toBeInTheDocument();
     expect(within(row).getByText("35%")).toBeInTheDocument();
-    expect(within(row).getByText("40 games")).toBeInTheDocument();
-    expect(within(row).getByText("60 games")).toBeInTheDocument();
+    expect(within(row).getByText("40 matches")).toBeInTheDocument();
+    expect(within(row).getByText("60 matches")).toBeInTheDocument();
   });
 
   it("plots both decks' rates for the opponents they share, labelled with the table row numbers", async () => {
@@ -374,7 +374,7 @@ describe("ComparePage", () => {
     renderPage();
 
     expect(
-      screen.getAllByText("No games between these decks are recorded in this window.").length
+      screen.getAllByText("No matches between these decks are recorded in this window.").length
     ).toBeGreaterThan(0);
   });
 
@@ -496,7 +496,7 @@ describe("ComparePage", () => {
     expect(section).toHaveAttribute("data-compare-head-to-head", "ready");
     expect(section).toHaveAttribute("data-compare-samples", "1");
     expect(
-      screen.getAllByText("No games between these decks are recorded in this window.").length
+      screen.getAllByText("No matches between these decks are recorded in this window.").length
     ).toBeGreaterThan(0);
     expect(vi.mocked(useMarkContentReady)).toHaveBeenLastCalledWith(true, true);
   });
